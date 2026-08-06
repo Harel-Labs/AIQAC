@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v0.0.01 — Technical Specification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC;--paper-2:#DFE2E5;--white:#F7F8F9;
+  --panel:#1B1F26;--panel-2:#242932;
+  --ink:#16191F;--ink-2:#5A626D;--ink-3:#878E97;
+  --rule:#C9CED4;--rule-dark:#3A414C;
+  --declared:#3B4E9B;--observed:#A8621B;--flag:#C2352A;--pass:#2F6B4F;--unknown:#8A8F98;
+  --maxw:1240px;--col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:52px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 20px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:36px 32px 24px}
+@media(max-width:1000px){.masthead-inner{padding:28px 20px 20px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(32px,5vw,58px);line-height:.98;letter-spacing:-.025em;margin:0 0 16px;max-width:16ch}
+.standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 24px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:13px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:30px;border-right:1px solid var(--rule);margin-right:30px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:42px 0 80px}
+.rail-sticky{position:sticky;top:24px}
+@media(max-width:1000px){.rail{padding:18px 0 0;border-bottom:1px solid var(--rule)}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{display:flex;gap:9px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:.15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a.on{color:var(--ink);border-left-color:var(--flag);font-weight:600}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);min-width:16px;padding-top:2px}
+.rail a.on .n{color:var(--flag)}
+.rail a:focus-visible,button:focus-visible,.pstage:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:42px 0 110px;min-width:0}
+section{margin:0 0 74px;scroll-margin-top:22px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:24px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(22px,3vw,31px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;margin:36px 0 10px;letter-spacing:-.005em}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:28px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.bl{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px}
+.lede{font-size:19.5px;line-height:1.55;max-width:60ch;font-weight:300}
+.lede strong{font-weight:600}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:18.5px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+/* the contested block — the document's structural device */
+.arg{border:1px solid var(--rule);margin:26px 0;max-width:var(--col);background:var(--paper-2)}
+.arg-row{padding:13px 18px;border-bottom:1px solid var(--rule)}
+.arg-row:last-child{border-bottom:none}
+.arg-row .who{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;display:block;margin-bottom:5px}
+.arg-row p{font-size:15px;line-height:1.5;margin:0;max-width:none;color:var(--ink-2)}
+.arg-row.a .who{color:var(--declared)}
+.arg-row.b .who{color:var(--observed)}
+.arg-row.r{background:var(--white);border-top:2px solid var(--ink)}
+.arg-row.r .who{color:var(--ink)}
+.arg-row.r p{color:var(--ink)}
+.arg-row.r p b{font-weight:600}
+
+.note{border-left:3px solid var(--unknown);padding-left:18px;margin:22px 0;max-width:var(--col)}
+.note .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--unknown);font-weight:700;display:block;margin-bottom:6px}
+.note p{font-size:15.5px;color:var(--ink-2);margin-bottom:0}
+
+figure{margin:32px 0}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+
+/* pipeline hero */
+.pipe{background:var(--panel);border-radius:3px;overflow:hidden;box-shadow:0 14px 40px -22px rgba(0,0,0,.5)}
+.pipe-bar{padding:11px 16px;background:var(--panel-2);border-bottom:1px solid var(--rule-dark);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:#8C95A1;display:flex;gap:14px;flex-wrap:wrap}
+.pipe-bar b{color:#fff;letter-spacing:.09em}
+.pipe-bar .sp{flex:1}
+.pipe-track{display:flex;overflow-x:auto;border-bottom:1px solid var(--rule-dark)}
+.pstage{flex:1;min-width:112px;background:transparent;border:none;border-right:1px solid var(--rule-dark);padding:14px 12px;cursor:pointer;text-align:left;transition:background .18s;font-family:"JetBrains Mono",monospace}
+.pstage:last-child{border-right:none}
+.pstage:hover{background:#262C35}
+.pstage.on{background:#2E343E}
+.pstage .n{font-size:9px;color:#5F6874;letter-spacing:.12em;display:block;margin-bottom:5px}
+.pstage.on .n{color:var(--flag)}
+.pstage .t{font-size:11.5px;color:#B4BCC6;font-weight:500;display:block;margin-bottom:6px}
+.pstage.on .t{color:#fff}
+.pstage .k{font-size:8.5px;letter-spacing:.1em;padding:2px 5px;border:1px solid #454E5B;color:#69727E;display:inline-block}
+.pstage .k.det{border-color:#2F6B4F;color:#7FBF9C}
+.pstage .k.mod{border-color:#A8621B;color:#C99456}
+.pipe-body{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media(max-width:760px){.pipe-body{grid-template-columns:1fr;gap:16px}}
+.pipe-col{padding-right:22px}
+.pipe-col+.pipe-col{padding-right:0;padding-left:22px;border-left:1px solid var(--rule-dark)}
+@media(max-width:760px){.pipe-col+.pipe-col{padding-left:0;border-left:none;border-top:1px solid var(--rule-dark);padding-top:16px}}
+.pipe-col h6{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:#5F6874;margin:0 0 9px;font-weight:500}
+.pipe-col ul{list-style:none;padding:0;margin:0 0 16px;max-width:none}
+.pipe-col li{font-family:"JetBrains Mono",monospace;font-size:11px;color:#A8B0BB;margin-bottom:5px;line-height:1.5;display:flex;gap:8px}
+.pipe-col li span:first-child{color:#5F6874;min-width:12px}
+.pipe-why{font-family:"Spectral",serif;font-size:14px;line-height:1.55;color:#98A1AD;font-style:italic;margin:0}
+.pipe-why b{color:#E4E8ED;font-style:normal;font-weight:600}
+
+/* wireframe svg */
+.wf{border:1px solid var(--rule);padding:18px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-dash{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.05em}
+.w-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-dl{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-det{fill:var(--pass);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+.t-mod{fill:var(--observed);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700}
+.t-blue{fill:var(--declared);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:15px 17px;overflow-x:auto;margin:18px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6}pre .s{color:#C99456}pre .c{color:#5F6874;font-style:italic}pre .g{color:#8FCBA9}pre .f{color:#E8837A}
+
+.split{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule)}
+@media(max-width:720px){.split{grid-template-columns:1fr}}
+.split>div{padding:17px 19px}
+.split>div:first-child{border-right:1px solid var(--rule)}
+@media(max-width:720px){.split>div:first-child{border-right:none;border-bottom:1px solid var(--rule)}}
+.split h5{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin:0 0 3px;font-weight:700}
+.split .sub{font-family:"Archivo",sans-serif;font-size:14px;font-weight:600;margin:0 0 11px;letter-spacing:-.01em}
+.split ul{font-size:14px;padding-left:17px;margin:0;max-width:none}
+.split li{margin-bottom:5px;color:var(--ink-2)}
+.split .a h5{color:var(--pass)}
+.split .b h5{color:var(--observed)}
+
+.tbl{width:100%;border-collapse:collapse;margin:20px 0;font-size:14.5px}
+.tbl th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+.tbl td{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+.tbl td:first-child{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);font-weight:700;width:32px}
+.tbl td b{color:var(--ink);font-weight:600}
+.tbl .st{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;width:92px}
+.tbl .st.cut{color:var(--unknown)}
+.tbl .st.in{color:var(--pass);font-weight:700}
+.tbl .st.open{color:var(--observed)}
+.tbl .st.park{color:var(--unknown)}
+
+.who-tbl td:first-child{width:auto;font-family:"Archivo",sans-serif;font-size:14px;font-weight:600;color:var(--ink)}
+.who-tbl .win{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;width:82px;font-weight:700}
+.who-tbl .win.you{color:var(--observed)}
+.who-tbl .win.me{color:var(--declared)}
+.who-tbl .win.both{color:var(--pass)}
+
+footer{border-top:2px solid var(--ink);margin-top:56px;padding:20px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Technical specification · v0.0.01 · internal</p>
+    <h1>Measure First, Build Second</h1>
+    <p class="standfirst">v0.0.01 is an instrument, not a product. Its output is a dataset: how many real repositories boot, how long it takes, what is missing when they don't, and how much of an existing suite ever changes state.</p>
+    <div class="meta-row">
+      <div>Scope<b>Sandbox · graph · black box</b></div>
+      <div>Deferred<b>Correlation · stubs · memory</b></div>
+      <div>Stack<b>TS/Node · Postgres</b></div>
+      <div>Models<b>Local index · BYOK drive</b></div>
+      <div>Revision<b>2026-08-05</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What v0.0.01 is</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The pipeline</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Detection</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The state graph</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Signal capture</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Running environment</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Thin cuts</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Artifacts on disk</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>Where arguments landed</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>Cut from v0.0.01</span></a></li>
+        <li><a href="#s10"><span class="n">10</span><span>Open questions</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What v0.0.01 is</h2></div>
+    <p class="lede">Two questions decide whether anything else is worth building. Everything in this spec exists to answer them, and everything that does not serve them was cut.</p>
+    <ol class="bl">
+      <li><strong>Can an arbitrary repository be stood up cold?</strong> How often, how long, and what specifically is missing when it fails. This is build-order item 02 and it silently gates all white-box work.</li>
+      <li><strong>Does an existing test suite ever change state?</strong> Run their suite with capture on and count how many tests produce a durable effect. This is the decorative-suite thesis, measured on their code rather than argued.</li>
+    </ol>
+    <p>Neither needs a customer, a demo, or the ten-minute wedge. The wedge is a go-to-market constraint and there is no market contact yet — but the <em>measurement</em> is not deferred with it. Every run records time-to-boot, where the time went, and the failure mode when it dies.</p>
+
+    <div class="claim">
+      <small>The discipline for this version</small>
+      There is no novel infrastructure in v0.0.01. The risk lives entirely in what the world looks like, not in what we build.
+    </div>
+
+    <h4>Standing defaults</h4>
+    <ul>
+      <li><strong>Subcommands</strong> — <code>qarth run</code>, <code>qarth doctor</code> — rather than a scaffold shape, because the doctor must be re-runnable.</li>
+      <li><strong>TypeScript/Node with Postgres only.</strong> Two stacks doubles detection surface and halves depth, and depth is what produces the boot-reliability number.</li>
+      <li><strong>Local models for indexing, BYOK frontier for driving.</strong> Split on judgment density, not on principle.</li>
+      <li><strong>Doctor ships in v0.0.02.</strong> The detection module is built in v0.0.01; the doctor is that module with a printer attached, so deferring it costs a day of formatting rather than a week of work.</li>
+    </ul>
+
+    <div class="note">
+      <span class="tag">Run this before writing the orchestrator</span>
+      <p>Point the detection module at thirty public repositories near the ICP and record what it finds — compose, devcontainer, Dockerfile only, or nothing. Costs a weekend, needs no design partner and no working sandbox, and answers question 1 as a distribution rather than an anecdote. If most target repos have no runnable compose, boot-from-source is not a hard problem, it is the wrong problem, and this spec changes before it is built.</p>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The pipeline</h2></div>
+    <p>Seven stages. Green means deterministic — a pure function whose output is diffable across runs. Ochre means a model is involved, and everything ochre writes a versioned artifact so a prompt change shows as a diff rather than a mysterious result.</p>
+
+    <figure>
+      <div class="pipe">
+        <div class="pipe-bar"><b>qarth run</b><span>v0.0.01</span><span class="sp"></span><span id="pipeKind">deterministic</span></div>
+        <div class="pipe-track" id="pipeTrack"></div>
+        <div class="pipe-body">
+          <div class="pipe-col">
+            <h6>Reads</h6><ul id="pIn"></ul>
+            <h6>Writes</h6><ul id="pOut"></ul>
+          </div>
+          <div class="pipe-col">
+            <h6>Why it is shaped this way</h6>
+            <p class="pipe-why" id="pWhy"></p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Fig. 1 — Click any stage.</b> The alternation matters more than the sequence: every model stage is bracketed by deterministic ones, so its input is fixed and its output is checkable. That is the pattern the whole system runs on — <em>nondeterministic authoring, deterministic execution.</em></figcaption>
+    </figure>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Detection</h2></div>
+    <p class="lede">The first design error of this session, caught by one example. Worth recording in full because the same mistake will be available again at every layer.</p>
+
+    <div class="arg">
+      <div class="arg-row a"><span class="who">Position</span><p>Detection is a pure function. Glob the filesystem, parse <code>package.json</code>, compose, migration and test-runner config. No model — detection output <em>is</em> the dataset, and if a model produces it, the 30-repo scan measures the prompt instead of the world.</p></div>
+      <div class="arg-row b"><span class="who">Counter</span><p>Detection is categorical, not structural. A shopping app with 847 Vitest tests, containers and coverage would be marked <em>well tested</em> by that detector — and a shopping app has payment integration, inventory semantics and cart concurrency that unit tests cannot reach. Step one would have shipped the exact false assurance the product exists to attack.</p></div>
+      <div class="arg-row r"><span class="who">Resolved</span><p>The counter is correct and the error was real: it would have built the false-assurance machine as step one of the anti-false-assurance product. But the fix is not abandoning determinism. <b>Structural facts are measured. Semantic judgment is authored. They live in separate files.</b></p></div>
+    </div>
+
+    <h3>Three files, two model passes, one hard wall</h3>
+    <p>Rerun the model with a better prompt and <code>structural.json</code> is byte-identical while <code>profile.json</code> changes. That is exactly what is wanted — you can measure whether profiling improved, because the substrate under it did not move.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 268" role="img" aria-label="Detection pipeline with evidence boundary">
+          <rect class="w-fill" x="14" y="40" width="186" height="128" rx="2"/>
+          <text class="t-det" x="26" y="60">DETERMINISTIC</text>
+          <text class="w-lbl" x="26" y="80">structural.json</text>
+          <text class="w-sm" x="26" y="100">schema · tables · columns</text>
+          <text class="w-sm" x="26" y="116">routes · queues · jobs</text>
+          <text class="w-sm" x="26" y="132">deps · env vars · README</text>
+          <text class="w-sm" x="26" y="148">test count · runners · coverage</text>
+
+          <!-- the wall -->
+          <line x1="230" y1="18" x2="230" y2="250" stroke="#C2352A" stroke-width="2"/>
+          <text class="t-flag" x="238" y="30">EVIDENCE BOUNDARY</text>
+
+          <path class="w-line" d="M200 82 L286 82"/><polygon points="292,82 284,78 284,86" fill="#16191F"/>
+          <text class="w-sm" x="238" y="76">app evidence only</text>
+
+          <path class="w-dl" d="M200 140 L286 140 L286 196"/><polygon points="286,202 282,194 290,194" fill="#878E97"/>
+          <text class="w-sm" x="238" y="134">suite evidence withheld</text>
+
+          <rect class="w-box" x="292" y="52" width="240" height="70" rx="2" stroke="#A8621B" stroke-width="1.6"/>
+          <text class="t-mod" x="304" y="72">PASS A · PROFILE THE APP</text>
+          <text class="w-lbl" x="304" y="92">profile.json</text>
+          <text class="w-sm" x="304" y="110">what this is · its risk classes</text>
+
+          <path class="w-line" d="M412 122 L412 158"/><polygon points="412,164 408,156 416,156" fill="#16191F"/>
+          <text class="w-sm" x="420" y="146">frozen before pass B runs</text>
+
+          <rect class="w-box" x="292" y="170" width="240" height="70" rx="2" stroke="#A8621B" stroke-width="1.6"/>
+          <text class="t-mod" x="304" y="190">PASS B · JUDGE THE SUITE</text>
+          <text class="w-lbl" x="304" y="210">assessment.json</text>
+          <text class="w-sm" x="304" y="228">covered · unreachable · gap</text>
+
+          <path class="w-line" d="M532 205 L618 205"/><polygon points="624,205 616,201 616,209" fill="#16191F"/>
+
+          <rect class="w-box" x="624" y="52" width="262" height="188" rx="2"/>
+          <text class="w-tag" x="636" y="72">THE VERDICT THIS PRODUCES</text>
+          <text class="w-lbl" x="636" y="98">Commerce app with payments,</text>
+          <text class="w-lbl" x="636" y="116">inventory and async fulfilment.</text>
+          <text class="w-lbl" x="636" y="140">847 tests. Zero exercise a</text>
+          <text class="w-lbl" x="636" y="158">concurrent path, cross a process</text>
+          <text class="w-lbl" x="636" y="176">boundary, or assert durable state.</text>
+          <text class="t-flag" x="636" y="206">The suite is thorough about</text>
+          <text class="t-flag" x="636" y="224">the half that can't hurt you.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 2 — The ordering is what makes the assessment independent.</b> Same information reaches the model in total; withholding suite evidence from pass A is what stops the suite's blind spots becoming the profile's blind spots. Same discipline as declarations deriving from the ticket rather than the diff, applied one layer earlier.</figcaption>
+    </figure>
+
+    <p>Without the wall, the model profiles and judges simultaneously. It sees <code>payment.test.ts</code> and concludes payments matter; it sees no concurrency tests and never forms the hypothesis that concurrency is a risk class here. The gap assessment then compares the suite against a profile the suite shaped, comes out clean, and is worthless.</p>
+
+    <h4>Structural collection is wider than booting requires</h4>
+    <p>Because it now serves two consumers. The schema is the densest semantic signal in any repository — <code>inventory.qty_available</code>, <code>orders.idempotency_key</code>, <code>carts.expires_at</code> is the domain model stated plainly, and a parser gets it for free. Queue and job names denote the async surface, which is exactly the surface unit tests do not reach. Dependency names are vendor identity, and vendor identity is domain identity.</p>
+
+    <div class="note">
+      <span class="tag">Carried forward as a caveat</span>
+      <p>The assessment is a claim about the customer's competence, produced by a model, before any trust has been earned. It needs a confidence marker and it needs to be checkable — the mutation score is what eventually substantiates it. In v0.0.01 it is an unverified model opinion and must be labelled as one.</p>
+      <p style="margin-top:8px">Related: the profile is a <em>weak</em> oracle, roughly tier 3. It produces the canonical risk list for a category — which is also the list the copilot already knew. The bugs being chased live in this app's particular semantics, and knowing the category does not recover them. Useful for the verdict; not yet demonstrated as a goal generator.</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The state graph</h2></div>
+    <p class="lede">Not a code knowledge graph. Not a call graph. A graph of the states the code moves through at runtime, and what is emitted on each transition.</p>
+
+    <div class="claim">
+      <small>The sharpest claim in the project</small>
+      A test case should only exist if the state changes.
+    </div>
+    <p>That is a mechanical, falsifiable definition of a decorative test — and it is cheaper than the mutation score, which needs N full suite runs. This needs a state alphabet and one instrumented run.</p>
+    <p>It also explains <em>why</em> AI-written suites are decorative, structurally rather than rhetorically. A copilot writing tests per file naturally produces assertions about pure functions and internal returns, because that is what is local to the file it is editing. The decorative pattern is not laziness — it is an artifact of the unit of work.</p>
+
+    <h3>Alphabet is enumerated; states are selected</h3>
+
+    <div class="arg">
+      <div class="arg-row a"><span class="who">Position</span><p>If a model reads the code and decides what the states are, the state set is code-derived, and "this test doesn't change state" collapses to "doesn't change something the model called a state after reading the implementation." Everything downstream inherits it.</p></div>
+      <div class="arg-row b"><span class="who">Counter</span><p>That misreads the proposal. Fifty years of automata theory exist and should be used where they work. Enumerate the deterministic signals first — heap variables, traces, logs, DB connections, transitions. Then let the model decide where a state should be <em>present</em>. That is more reliable than either extreme.</p></div>
+      <div class="arg-row r"><span class="who">Resolved</span><p>The objection applied to <em>invention</em>; the proposal is <b>selection over a mechanically enumerated candidate set</b>. Those are different operations. The model cannot name a state over something not in the alphabet, so the tautology has nowhere to enter — the vocabulary was fixed before the model saw anything. This is strictly stronger than restricting states to persistent resources, because the enumeration is wider.</p></div>
+    </div>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 218" role="img" aria-label="Alphabet enumeration then model selection">
+          <rect class="w-fill" x="14" y="34" width="230" height="150" rx="2"/>
+          <text class="t-det" x="26" y="54">ENUMERATED · alphabet.json</text>
+          <text class="w-sm" x="26" y="76">every table &amp; column</text>
+          <text class="w-sm" x="26" y="94">every queue &amp; job</text>
+          <text class="w-sm" x="26" y="112">every route</text>
+          <text class="w-sm" x="26" y="130">every emitted event</text>
+          <text class="w-sm" x="26" y="148">session &amp; connection state</text>
+          <text class="w-sm" x="26" y="166">heap vars · trace points</text>
+
+          <path class="w-line" d="M244 108 L316 108"/><polygon points="322,108 314,104 314,112" fill="#16191F"/>
+          <text class="w-sm" x="250" y="102">fixed vocabulary</text>
+
+          <rect class="w-box" x="322" y="34" width="230" height="150" rx="2" stroke="#A8621B" stroke-width="1.6"/>
+          <text class="t-mod" x="334" y="54">SELECTED · states.json</text>
+          <text class="w-sm" x="334" y="78">which valuations are</text>
+          <text class="w-sm" x="334" y="96">meaningful together</text>
+          <text class="w-sm" x="334" y="114">what to call them</text>
+          <text class="w-sm" x="334" y="132">which are equivalent</text>
+          <text class="t-flag" x="334" y="162">versioned · diffable</text>
+
+          <path class="w-line" d="M552 108 L624 108"/><polygon points="630,108 622,104 622,112" fill="#16191F"/>
+
+          <rect class="w-fill" x="630" y="34" width="256" height="150" rx="2"/>
+          <text class="t-det" x="642" y="54">MECHANICAL · the verdict</text>
+          <text class="w-sm" x="642" y="78">run test → capture write set</text>
+          <text class="w-sm" x="642" y="96">→ diff valuation before/after</text>
+          <text class="w-sm" x="642" y="114">→ empty? decorative.</text>
+          <text class="w-lbl" x="642" y="146">No model in this step.</text>
+          <text class="w-sm" x="642" y="166">Coverage instrumentation, not inference.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 3 — Enumeration is deterministic; selection is not, so selection is written down and diffable.</b> If a model revision changes the state set, that appears as a diff rather than as a mysteriously different verdict.</figcaption>
+    </figure>
+
+    <h3>Hypothesized, observed, and the diff between them</h3>
+    <p>Deriving transitions statically gives <em>claimed</em> transitions; getting <em>actual</em> ones needs a running system. Both are available in v0.0.01, and the diff is the deliverable.</p>
+    <div class="split">
+      <div class="a">
+        <h5>Observed</h5>
+        <p class="sub">From instrumented runs</p>
+        <ul>
+          <li>Run their suite with logical decoding on</li>
+          <li>Diff resource valuations before and after</li>
+          <li>Deterministic, no inference</li>
+          <li>Needs test-runner-to-database capture only — not browser-to-database correlation</li>
+        </ul>
+      </div>
+      <div class="b">
+        <h5>Hypothesized</h5>
+        <p class="sub">From schema, routes and naming</p>
+        <ul>
+          <li>Transitions we believe exist</li>
+          <li>No correlation required</li>
+          <li>Weaker, and known to be</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:22px">Transitions hypothesized that no test ever produced. Transitions observed that were never hypothesized. Tests that produced no transition at all. That last one is the decorative verdict, measured.</p>
+
+    <h4>Two boundaries on the graph</h4>
+    <ul>
+      <li><strong>The graph must not feed the profile.</strong> The profile reads <em>declared</em> structure — schema, routes, queues, README — which is design intent. The graph is <em>implementation flow</em>. Let it into pass A and the profile becomes code-derived.</li>
+      <li><strong>The graph does not generate test files.</strong> Its legitimate outputs are judgment ("847 tests, 31 touch a transition") and targeting (which transitions have no coverage). Generating tests from it rebuilds the thing being replaced, with a state machine on the front.</li>
+    </ul>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Signal capture</h2></div>
+    <p class="lede">Because we control the containers, the observation surface needs zero instrumentation of the customer's code. This collapsed a fork that had been carried since the design document.</p>
+
+    <p>Postgres logical decoding — <code>wal_level=logical</code> with <code>wal2json</code> or <code>pgoutput</code> — gives every write with before and after values, transaction boundaries and commit order. That is a config flag on a container we own, not a library they install. Container stdout for logs, a proxy between containers for HTTP, Redis <code>MONITOR</code> or BullMQ's event stream for queues.</p>
+
+    <div class="claim">
+      <small>The distinction that survives</small>
+      Capture is solved. Attribution is not.
+    </div>
+    <p>Seeing <code>UPDATE inventory SET qty = qty - 1</code> is now trivial. Knowing <em>which action caused it</em> is the correlation problem, and connection pooling breaks the obvious shortcut — backend PID maps to a pooled connection, not to a user or a request.</p>
+    <p>But if execution is serialized, attribution by time window is nearly free: one action at a time, quiet period between, everything in the window belongs to that action. It falls apart under concurrency, background jobs, retries and cron — which is exactly the correlation work deferred to v0.1.</p>
+
+    <div class="note">
+      <span class="tag">Must be enforced in the schema</span>
+      <p>Temporal attribution is labelled <code>inferred</code>, never <code>direct</code>. It <em>looks</em> like correlation, and if it ships unlabelled it will silently produce confident wrong answers the day concurrency arrives.</p>
+    </div>
+
+    <h3>Signal sources, cheapest first</h3>
+    <ol class="bl">
+      <li><strong>Their existing test suite, run with capture on.</strong> Free, and the best driver available — their integration tests already handle auth, fixtures and sequencing, which is the hard part of triggering anything. Transition map and decorative verdict from the same run.</li>
+      <li><strong>Direct route probing.</strong> Routes are in <code>structural.json</code>; payload shape is often statically available via zod schemas or request types. Wide coverage in minutes, no browser, no model.</li>
+      <li><strong>Browser agents.</strong> Only for journeys that genuinely need the UI. Agents are for <em>journeys</em>, not for signal discovery — using them to find transitions pays frontier-model prices for something an HTTP client does better.</li>
+    </ol>
+
+    <div class="claim">
+      <small>The recursion in source 1</small>
+      If their suite is heavily mocked — which is the product's whole premise — it produces almost no database transactions. "847 tests, 31 produced a write" is not a limitation of the method. It is the finding, in its most damning form.
+    </div>
+
+    <h3>The exploratory agent, and why it comes second</h3>
+    <div class="arg">
+      <div class="arg-row a"><span class="who">Position</span><p>Exploration agents are the expensive way to find signals. Their suite and direct probing do it better and cheaper.</p></div>
+      <div class="arg-row b"><span class="who">Counter</span><p>Correct for <em>finding</em> signals. But once transitions are discovered mechanically, an agent that explains <em>why</em> each change happens gives the state-naming model context tied to each rule — not just the effect, but the rationale behind it.</p></div>
+      <div class="arg-row r"><span class="who">Resolved</span><p>Ordering is what makes it defensible. <b>Signals first, agent second.</b> The agent explains evidence that already exists rather than hunting for it, on a finite corpus, in exactly the role the design document assigns the perceptive agent: a narrator invoked after a mechanical detection, never a detector with an unbounded search space.</p></div>
+    </div>
+
+    <h4>Two conditions on it</h4>
+    <ul>
+      <li><strong>Provenance ordering.</strong> The agent reaches for the commit message and linked ticket first, then comments, then test names, then the implementation. Only the last is code-derived, and explanations sourced from it carry <code>provenance: derived-from-code</code>, counting against the node's code-derived percentage.</li>
+      <li><strong>Bounded exploration.</strong> One call per transition <em>cluster</em>, not per transition — many writes share a rationale, and clustering by table plus call site collapses hundreds into a handful. Give the agent the transition and a bounded neighbourhood, never repo-wide roaming.</li>
+    </ul>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Running environment</h2></div>
+
+    <h3>Resolution ladder</h3>
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 200" role="img" aria-label="Compose resolution ladder">
+          <rect class="w-fill" x="14" y="34" width="196" height="60" rx="2"/>
+          <text class="w-lbl" x="26" y="56">1 · their compose</text>
+          <text class="w-sm" x="26" y="76">docker-compose.yml exists</text>
+
+          <path class="w-line" d="M210 64 L262 64"/><polygon points="268,64 260,60 260,68" fill="#16191F"/>
+          <rect class="w-fill" x="268" y="34" width="196" height="60" rx="2"/>
+          <text class="w-lbl" x="280" y="56">2 · devcontainer</text>
+          <text class="w-sm" x="280" y="76">devcontainer.json + CLI</text>
+
+          <path class="w-line" d="M464 64 L516 64"/><polygon points="522,64 514,60 514,68" fill="#16191F"/>
+          <rect class="w-box" x="522" y="34" width="196" height="60" rx="2" stroke="#A8621B" stroke-width="1.6"/>
+          <text class="w-lbl" x="534" y="56">3 · generated</text>
+          <text class="w-sm" x="534" y="76">templated from structural.json</text>
+
+          <path class="w-line" d="M718 64 L770 64"/><polygon points="776,64 768,60 768,68" fill="#16191F"/>
+          <rect class="w-box" x="776" y="34" width="110" height="60" rx="2" stroke="#C2352A" stroke-width="1.6"/>
+          <text class="t-flag" x="788" y="56">4 · fail</text>
+          <text class="w-sm" x="788" y="76">report why</text>
+
+          <line class="w-dl" x1="14" y1="118" x2="886" y2="118"/>
+          <text class="t-flag" x="14" y="142">ONE ATTEMPT PER RUNG — NO LOOP</text>
+          <text class="w-sm" x="14" y="162">A wrong compose fails loudly in ninety seconds, which is what makes generation cheap to attempt. The boundary kept is</text>
+          <text class="w-sm" x="14" y="178">the loop, not the generation: unbounded iteration toward a working environment is the whole-quarter trap.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 4 — Generation is templating, not archaeology.</b> A lookup table over roughly fifteen common packages: <code>pg</code> implies a Postgres service, <code>bullmq</code> implies Redis, Node version from <code>engines</code> or <code>.nvmrc</code>. The generated file is written into their repo as a readable, committable artifact — independently useful to them, and the cheapest possible goodwill.</figcaption>
+    </figure>
+
+    <h3>Overlay, never edit</h3>
+    <p>Their compose is almost certainly not test-ready. It binds host ports that collide, mounts volumes that persist between runs, and lacks the configuration capture requires. So load theirs and apply an overlay — <code>docker compose -f theirs.yml -f overlay.yml</code> does this natively.</p>
+    <pre><span class="c"># overlay.yml — never touches their file</span>
+<span class="k">services</span>:
+  <span class="k">postgres</span>:
+    <span class="k">command</span>: [<span class="s">"postgres"</span>, <span class="s">"-c"</span>, <span class="s">"wal_level=logical"</span>,
+              <span class="s">"-c"</span>, <span class="s">"max_replication_slots=4"</span>]
+    <span class="k">ports</span>: []              <span class="c"># no host bindings — no collisions</span>
+    <span class="k">tmpfs</span>: [<span class="s">/var/lib/postgresql/data</span>]   <span class="c"># ephemeral</span>
+  <span class="k">qarth-capture</span>:
+    <span class="k">image</span>: <span class="s">qarth/capture:0.0.1</span>   <span class="c"># decoding sidecar</span></pre>
+    <p>That overlay is where logical decoding is switched on, which is what makes the observation story free.</p>
+
+    <h3>Snapshot after migrate, restore between runs</h3>
+    <p>Boot once, migrate, seed, then <code>pg_dump</code> or a container commit. Every subsequent run restores from that — seconds instead of minutes, and every run starts in an identical world. This is the difference between a tool run once and one run fifty times a day, and it pre-solves the state-pollution problem that would otherwise bite the moment concurrency arrives.</p>
+
+    <h3>Seeding — a lucky property</h3>
+    <p>An empty database exercises nothing interesting, and this was flagged as the real risk once stubbing absorbed the build problem. But v0.0.01 has an unusually good answer available: <strong>their test fixtures already seed.</strong> If their suite is the primary signal driver, their factories and fixtures come along for free.</p>
+
+    <h3>Stubbing — cut, and the argument parked</h3>
+    <div class="arg">
+      <div class="arg-row a"><span class="who">Position</span><p>No declarations in v0.0.01, so no <code>closure.over</code>, so no derivable line between real and fake. Let outbound calls fail and record every host attempted — that list <em>is</em> the stub requirements spec for v0.1. Get the data by not building the thing.</p></div>
+      <div class="arg-row b"><span class="who">Counter</span><p>Every serious vendor publishes test credentials and sandbox responses that cost nothing. Stubbing makes the codebase lazy, and lazy is not good.</p></div>
+      <div class="arg-row r"><span class="who">Resolved</span><p>Credentials were over-weighted as a blocker and that concession stands. Two objections survive and neither depends on credentials: a networked call to a stateful sandbox reintroduces the run-identity variance snapshot-restore just removed; and <b>a real sandbox cannot be made to send a duplicate webhook, an out-of-order callback, or a 200-with-an-error-body on demand</b> — precisely the bugs worth catching.</p><p style="margin-top:9px">Resolution along the line used everywhere else: <b>live vendor sandbox in the exploratory loop, fixtures in the scoring path.</b> Real beats fake for authoring; deterministic beats real for scoring. Parked until v0.1 — stubbing is out of v0.0.01 either way.</p></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Thin cuts</h2></div>
+    <p>Three components where the specification is deliberately shallow, because using existing tooling is the correct answer and building our own is the wrong one.</p>
+
+    <h4>Black box — one agent, one process</h4>
+    <p>Playwright plus one frontier model via BYOK, driving off ARIA snapshots. Plain-English goal, record the trace, a finding is "could not complete, stopped here, screenshot, last action." Use browser-use or Playwright MCP rather than writing an agent loop — writing one is a month of rediscovering synchronisation bugs other people already fixed.</p>
+    <p><strong>Cut:</strong> multi-agent, per-agent containers, workflow orchestration frameworks. That layer is orchestration for something that has not worked once yet, and it is the part most likely to be thrown away when effects capture arrives and changes the agent's job entirely. Keep it thin enough to replace.</p>
+
+    <h4>Mutation — Stryker, not our own engine</h4>
+    <p>Stryker is mature for TS/JS: generates mutants, runs the suite, emits JSON. Configure it and parse the output. The curated external catalogue is v0.1; generic operators give an honest first number without it.</p>
+    <div class="note">
+      <span class="tag">Objection raised against our own position</span>
+      <p>Stryker on a large repo is hours, not minutes. Needs <code>--incremental</code> and probably scoping to recently-changed files. If that does not tame it, the number becomes a nightly artifact rather than a session one — which is acceptable, since it is a property of the spec rather than of the commit. This remains the least-tested assumption in the section.</p>
+    </div>
+
+    <h4>Report — a file, not a service</h4>
+    <p>One HTML file, template string plus a JSON blob. No framework, no server, no callback. The local file is the deliverable; there is nothing worth accumulating yet.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Artifacts on disk</h2></div>
+    <p>Everything a human reviews goes in the repository. Nothing is uploaded.</p>
+    <pre><span class="k">.qarth/</span>
+  config.yaml              <span class="c"># target: sandbox   (single-valued, abstracted)</span>
+  <span class="g">structural.json</span>          <span class="c"># deterministic · the dataset</span>
+  <span class="g">alphabet.json</span>            <span class="c"># deterministic · state vocabulary</span>
+  <span class="s">profile.json</span>             <span class="c"># model · pass A · app only, suite withheld</span>
+  <span class="s">assessment.json</span>          <span class="c"># model · pass B · suite vs frozen profile</span>
+  <span class="s">states.json</span>              <span class="c"># model · selection over alphabet · versioned</span>
+  <span class="g">transitions.json</span>         <span class="c"># observed · attribution: inferred</span>
+  compose.generated.yml    <span class="c"># only when rung 3 was used — readable, committable</span>
+  runs/
+    0001/
+      report.html
+      boot.json            <span class="c"># time-to-boot, phase timings, failure mode</span>
+      hosts-attempted.json <span class="c"># → stub requirements spec for v0.1</span>
+      mutation.json</pre>
+    <p>No node IDs. Identity is an opaque ID assigned at ratification, and there is no ratification in v0.0.01.</p>
+    <p><code>config.yaml</code> carries a <code>target</code> field that currently accepts one value. Adding a staging URL later otherwise means threading a new concept through the driver, the report and the config — same argument as <code>owner</code>/<code>scope</code> in the registry and the driver adapter.</p>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Where arguments landed</h2></div>
+    <p>Recorded because the losing positions were reasonable, and reasonable positions come back.</p>
+    <table class="tbl who-tbl">
+      <thead><tr><th>Question</th><th>Outcome</th><th class="win">Moved</th></tr></thead>
+      <tbody>
+        <tr><td>Detection: function or model?</td><td>Both, split into three files with an evidence boundary. The shopping-app example was a genuine kill shot against the pure-function position.</td><td class="win you">Counter</td></tr>
+        <tr><td>Knowledge graph in v0.0.01?</td><td>Yes — but not a code graph. A state-transition graph, which is a different object and does work no existing tool does.</td><td class="win you">Counter</td></tr>
+        <tr><td>Who defines the states?</td><td>Alphabet enumerated deterministically; model selects and names over it. Selection is not invention.</td><td class="win you">Counter</td></tr>
+        <tr><td>Exploratory agents for signal discovery?</td><td>No for discovery, yes for rationale — ordered after mechanical capture, on a bounded corpus.</td><td class="win both">Both</td></tr>
+        <tr><td>Compose generation?</td><td>Allowed. Templating from a known dependency list, single attempt, no loop.</td><td class="win you">Counter</td></tr>
+        <tr><td>Live vendor sandboxes?</td><td>Credentials over-weighted as a blocker. Run-identity and fault injection survive. Split by loop; parked to v0.1.</td><td class="win both">Both</td></tr>
+        <tr><td>Local models everywhere?</td><td>Split on judgment density — local for indexing volume, BYOK frontier for driving.</td><td class="win both">Both</td></tr>
+        <tr><td>Structural detection stays deterministic?</td><td>Held. It is the dataset, and a model there measures the prompt rather than the world.</td><td class="win me">Position</td></tr>
+        <tr><td>Graph feeds the profile?</td><td>Held — never. The graph is implementation flow; the profile must read declared intent.</td><td class="win me">Position</td></tr>
+        <tr><td>Generate test files from the graph?</td><td>Held — no. Judgment and targeting only, or the product rebuilds what it replaces.</td><td class="win me">Position</td></tr>
+      </tbody>
+    </table>
+
+    <div class="claim">
+      <small>The pattern behind every row above</small>
+      Every time the design reached for "a model will figure it out," the answer was to enumerate mechanically first and let the model choose over a fixed vocabulary. Every time it reached for "a pure function is enough," the answer was that structure without semantics produces a confident wrong verdict.
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Cut from v0.0.01</h2></div>
+    <table class="tbl">
+      <thead><tr><th></th><th>Component</th><th class="st">Returns</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>Correlation.</b> Browser-action-to-database attribution. Item zero in the build order; temporal windowing stands in, labelled <code>inferred</code>.</td><td class="st cut">v0.1</td></tr>
+        <tr><td>02</td><td><b>Stubbing.</b> No declarations, so no derivable real/fake line. Hosts attempted are recorded instead.</td><td class="st cut">v0.1</td></tr>
+        <tr><td>03</td><td><b>Effect declarations and the effects diff.</b> The differentiator. Everything in v0.0.01 is groundwork for it.</td><td class="st cut">v0.1</td></tr>
+        <tr><td>04</td><td><b>Memory layer.</b> Parked by agreement.</td><td class="st cut">v0.1</td></tr>
+        <tr><td>05</td><td><b>Agent orchestration frameworks.</b> One agent, in-process, until the job stops changing.</td><td class="st cut">v0.1</td></tr>
+        <tr><td>06</td><td><b>Website and callback.</b> Local file is the deliverable; nothing worth accumulating yet.</td><td class="st cut">v0.1</td></tr>
+        <tr><td>07</td><td><b>The doctor as a shipped command.</b> Detection module built now; the printer is the only missing part.</td><td class="st cut">v0.0.02</td></tr>
+        <tr><td>08</td><td><b>Staging-URL targets.</b> <code>target</code> field abstracted, single-valued.</td><td class="st cut">v0.1</td></tr>
+        <tr><td>09</td><td><b>Enterprise-brownfield demos.</b> Their winning bug class needs correlation; demoing there now walks into the segment where evidence is weakest.</td><td class="st cut">v0.1</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Open questions</h2></div>
+    <table class="tbl">
+      <thead><tr><th></th><th>Question</th><th class="st">Status</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>What does the 30-repo scan return?</b> Distribution of compose, devcontainer, Dockerfile-only and nothing. Reshapes this spec if it comes back badly. Answerable in a weekend, with no dependencies.</td><td class="st in">Run first</td></tr>
+        <tr><td>02</td><td><b>Does Stryker survive a real customer suite?</b> Hours versus minutes decides whether mutation is a session artifact or a nightly one.</td><td class="st open">Untested</td></tr>
+        <tr><td>03</td><td><b>Is the state alphabet tractable at real repo scale?</b> Every table, column, queue, route and event on a mature app may be thousands of elements. Selection may need pre-clustering.</td><td class="st open">Untested</td></tr>
+        <tr><td>04</td><td><b>Does logical decoding work through their ORM?</b> Prisma and TypeORM connection handling may complicate slot management and transaction boundaries.</td><td class="st open">Untested</td></tr>
+        <tr><td>05</td><td><b>How weak is the profile as a goal generator?</b> Flagged as unverified. Needs testing rather than assuming, since a lot of black-box value would rest on it.</td><td class="st open">Untested</td></tr>
+        <tr><td>06</td><td><b>Guards and decision-relevant reads.</b> Unchanged from the design document. Blocks the declaration schema, which blocks v0.1.</td><td class="st park">v0.1</td></tr>
+        <tr><td>07</td><td><b>Second-session design.</b> Everything specified is first-run. The daily loop is where retention lives and it remains undesigned.</td><td class="st park">v0.1</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <p>v0.0.01 technical specification. Companion to the governing design document and the user-flow document.<br>
+      Arguments are preserved alongside conclusions. Where a position lost, the position is recorded — losing arguments were reasonable, and reasonable arguments return.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var STAGES=[
+ {n:"01",t:"detect",kind:"det",
+  in:["repo working tree","package.json · lockfile","docker-compose · devcontainer","migration &amp; test config","schema · routes · queues"],
+  out:["structural.json","alphabet.json"],
+  why:"<b>Pure function, no model.</b> This output is the dataset. If a model produces it, the 30-repo scan measures the prompt instead of the world, and results stop being diffable across runs. Collection is wider than booting needs, because it now feeds the profiler too."},
+ {n:"02",t:"profile",kind:"mod",
+  in:["structural.json — app evidence only","schema · routes · queues · deps","README · env var names"],
+  out:["profile.json — frozen","assessment.json"],
+  why:"<b>Two passes with a hard wall.</b> Pass A profiles the application with test evidence withheld entirely. Pass B judges the suite against the frozen profile. Same information in total; the ordering is what stops the suite's blind spots becoming the profile's blind spots."},
+ {n:"03",t:"boot",kind:"det",
+  in:["their compose · devcontainer","or generated from structural.json","overlay.yml"],
+  out:["running sandbox","snapshot after migrate","boot.json — timings, failure mode"],
+  why:"<b>Their file, never edited.</b> Overlay switches on logical decoding, drops host port bindings, makes volumes ephemeral and adds the capture sidecar. One attempt per rung, no loop — unbounded iteration toward a working environment is the whole-quarter trap."},
+ {n:"04",t:"capture",kind:"det",
+  in:["their test suite, instrumented","direct route probes","WAL decode · stdout · proxy"],
+  out:["transitions.json","hosts-attempted.json","per-test write sets"],
+  why:"<b>Zero instrumentation of their code</b>, because we own the containers. Their suite is the best driver available — it already handles auth, fixtures and sequencing. If it is heavily mocked it produces almost no writes, and that is the finding rather than a limitation."},
+ {n:"05",t:"states",kind:"mod",
+  in:["alphabet.json — fixed vocabulary","transitions.json","clustered rationale from agent"],
+  out:["states.json — versioned"],
+  why:"<b>Selection, not invention.</b> The model cannot name a state over something absent from the alphabet, so the tautology has nowhere to enter. The exploratory agent supplies rationale per transition cluster, reaching for ticket and commit message before implementation."},
+ {n:"06",t:"drive",kind:"mod",
+  in:["running sandbox","profile.json risk classes","their test suite"],
+  out:["black-box findings","mutation.json"],
+  why:"<b>One agent, in-process, existing tooling.</b> Playwright plus BYOK frontier off ARIA snapshots; Stryker for mutation rather than our own engine. Both layers are thin because both are likely to be replaced once effects capture changes the agent's job."},
+ {n:"07",t:"report",kind:"det",
+  in:["everything above"],
+  out:["runs/NNNN/report.html",".qarth/ — committable"],
+  why:"<b>A file, not a service.</b> Template string plus a JSON blob. No framework, no server, no callback — nothing has been accumulated worth uploading, and the local file is the deliverable."}
+];
+var cur=0,track=document.getElementById("pipeTrack");
+STAGES.forEach(function(s,i){
+  var b=document.createElement("button");
+  b.className="pstage"+(i===0?" on":"");
+  b.innerHTML='<span class="n">'+s.n+'</span><span class="t">'+s.t+'</span><span class="k '+s.kind+'">'+(s.kind==="det"?"deterministic":"model")+'</span>';
+  b.addEventListener("click",function(){cur=i;render();});
+  track.appendChild(b);
+});
+function render(){
+  var s=STAGES[cur];
+  Array.prototype.forEach.call(track.children,function(c,i){c.className="pstage"+(i===cur?" on":"");});
+  document.getElementById("pipeKind").textContent=(s.kind==="det"?"deterministic — diffable across runs":"model — output versioned");
+  document.getElementById("pIn").innerHTML=s.in.map(function(x){return '<li><span>·</span><span>'+x+'</span></li>';}).join("");
+  document.getElementById("pOut").innerHTML=s.out.map(function(x){return '<li><span>→</span><span>'+x+'</span></li>';}).join("");
+  document.getElementById("pWhy").innerHTML=s.why;
+}
+render();
+
+var links=document.querySelectorAll(".rail a"),secs=document.querySelectorAll("main section");
+if("IntersectionObserver" in window){
+  var no=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        Array.prototype.forEach.call(links,function(l){
+          l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id);
+        });
+      }
+    });
+  },{rootMargin:"-10% 0px -75% 0px"});
+  Array.prototype.forEach.call(secs,function(s){no.observe(s);});
+}
+})();
+</script>
+</body>
+</html>

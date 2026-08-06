@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Runtime Testing — User Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5; --white:#F7F8F9;
+  --panel:#1B1F26; --panel-2:#242932; --panel-3:#2E343E;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4; --rule-dark:#3A414C;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:52px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 20px}}
+
+/* masthead */
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:36px 32px 24px}
+@media(max-width:1000px){.masthead-inner{padding:28px 20px 20px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(32px,5vw,58px);line-height:.98;letter-spacing:-.025em;margin:0 0 16px;max-width:14ch}
+.standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:56ch;margin:0 0 24px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:13px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:32px;border-right:1px solid var(--rule);margin-right:32px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+/* rail */
+.rail{padding:42px 0 80px}
+.rail-sticky{position:sticky;top:24px}
+@media(max-width:1000px){.rail{padding:18px 0 0;border-bottom:1px solid var(--rule)}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{display:flex;gap:9px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:.15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a.on{color:var(--ink);border-left-color:var(--flag);font-weight:600}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);min-width:16px;padding-top:2px}
+.rail a.on .n{color:var(--flag)}
+.rail a:focus-visible,button:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:42px 0 110px;min-width:0}
+section{margin:0 0 74px;scroll-margin-top:22px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:24px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(22px,3vw,31px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;margin:36px 0 10px;letter-spacing:-.005em}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:28px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px}
+.lede{font-size:19.5px;line-height:1.55;max-width:60ch;font-weight:300}
+.lede strong{font-weight:600}
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:18.5px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:17px 20px;margin:24px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+figure{margin:32px 0}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+
+/* ---------- SESSION PLAYER (hero) ---------- */
+.session{border:1px solid var(--rule);background:var(--paper-2);border-radius:3px;overflow:hidden;box-shadow:0 14px 40px -22px rgba(0,0,0,.45)}
+.session-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;background:var(--panel-2);border-bottom:1px solid var(--rule-dark);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.05em;color:#8C95A1}
+.session-bar b{color:#fff;letter-spacing:.08em}
+.session-bar .spacer{flex:1}
+.clock{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:#8FCBA9;letter-spacing:.06em}
+.clock.over{color:#E8A87A}
+
+/* background work strip */
+.bg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule-dark)}
+@media(max-width:700px){.bg{grid-template-columns:1fr}}
+.bgjob{background:#161A20;padding:9px 14px;font-family:"JetBrains Mono",monospace;font-size:10px;color:#69727E}
+.bgjob .nm{display:flex;justify-content:space-between;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.bgjob .st{color:#5F6874}
+.bgjob.run .st{color:#C99456}
+.bgjob.done .nm,.bgjob.done .st{color:#8FCBA9}
+.bgtrack{height:3px;background:#2A3038;overflow:hidden}
+.bgfill{height:100%;background:#5F6874;width:0;transition:width .5s ease}
+.bgjob.run .bgfill{background:#A8621B}
+.bgjob.done .bgfill{background:#2F6B4F}
+
+/* terminal */
+.term{background:var(--panel);padding:14px 16px;font-family:"JetBrains Mono",monospace;font-size:11.5px;line-height:1.8;max-height:150px;overflow-y:auto;border-bottom:1px solid var(--rule-dark)}
+.term div{opacity:.4;transition:opacity .3s}
+.term div.shown{opacity:1}
+.term .p{color:#8FCBA9}
+.term .c{color:#E4E8ED}
+.term .o{color:#8C95A1}
+.term .w{color:#E8A87A}
+.term .b{color:#E8837A}
+.term .g{color:#8FCBA9}
+
+/* local report surface */
+.report{background:var(--white);padding:0;min-height:280px}
+.report-hd{padding:14px 18px;border-bottom:1px solid var(--rule);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.report-hd h5{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+.report-hd .path{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);letter-spacing:.06em}
+.report-body{padding:16px 18px}
+.stage{border:1px solid var(--rule);margin-bottom:12px;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s}
+.stage.in{opacity:1;transform:none}
+.stage-hd{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--paper-2);border-bottom:1px solid var(--rule);font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;flex-wrap:wrap}
+.stage-hd .badge{margin-left:auto;font-weight:400;letter-spacing:.06em;color:var(--ink-3);text-transform:none}
+.stage.blackbox .stage-hd{color:var(--declared)}
+.stage.whitebox .stage-hd{color:var(--flag)}
+.stage.mut .stage-hd{color:var(--observed)}
+.stage-bd{padding:12px 14px}
+.pending{padding:20px 14px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;border:1px dashed var(--rule);margin-bottom:12px}
+
+.find{display:flex;gap:11px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px;line-height:1.45}
+.find:last-child{border-bottom:none}
+.find .sev{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.1em;font-weight:700;padding:2px 6px;height:fit-content;white-space:nowrap;margin-top:2px}
+.sev.hi{background:var(--flag);color:#fff}
+.sev.md{background:var(--observed);color:#fff}
+.sev.lo{background:var(--unknown);color:#fff}
+.sev.unk{background:transparent;color:var(--unknown);border:1px solid var(--unknown)}
+.find .txt{color:var(--ink-2)}
+.find .txt b{color:var(--ink);font-weight:600;font-family:"Archivo",sans-serif;font-size:13.5px;display:block;margin-bottom:1px}
+.find .txt code{font-size:11.5px}
+
+.mini-bars{margin:4px 0 0}
+.mb{display:flex;align-items:center;gap:11px;margin-bottom:8px;font-family:"JetBrains Mono",monospace;font-size:10.5px}
+.mb .nm{min-width:126px;color:var(--ink-2)}
+.mb .tr{flex:1;height:14px;background:var(--paper-2);border:1px solid var(--rule);position:relative}
+.mb .fl{height:100%;width:0;transition:width .9s cubic-bezier(.2,.7,.3,1)}
+.mb .pc{min-width:34px;text-align:right;font-weight:700}
+.mb.empty .tr{border-style:dashed}
+.mb.empty .pc{color:var(--ink-3);font-weight:400}
+
+.controls{display:flex;gap:8px;align-items:center;padding:12px 16px;background:var(--panel-2);border-top:1px solid var(--rule-dark);flex-wrap:wrap}
+.stepbtn{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:transparent;border:1px solid #454E5B;color:#B4BCC6;padding:7px 14px;border-radius:2px;cursor:pointer;transition:.15s}
+.stepbtn:hover:not(:disabled){background:#333B47;color:#fff}
+.stepbtn:disabled{opacity:.32;cursor:default}
+.stepbtn.primary{background:var(--flag);border-color:var(--flag);color:#fff;font-weight:700}
+.stepbtn.primary:hover{background:#D64236}
+.narr{flex:1;min-width:220px;font-family:"Spectral",serif;font-size:13.5px;font-style:italic;color:#98A1AD;line-height:1.45}
+.narr b{color:#E4E8ED;font-style:normal;font-weight:600}
+
+/* wireframes */
+.wf{border:1px solid var(--rule);padding:18px;background:transparent}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-dash{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.05em}
+.w-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-dashline{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.e-eng{stroke:var(--declared);stroke-width:1.7;fill:none}
+.e-fnd{stroke:var(--observed);stroke-width:1.7;fill:none}
+.t-eng{fill:var(--declared);font-size:9.5px;font-weight:700;letter-spacing:.05em}
+.t-fnd{fill:var(--observed);font-size:9.5px;font-weight:700;letter-spacing:.05em}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+.t-unk{fill:var(--unknown);font-size:10px;font-weight:700}
+.lane{fill:var(--paper-2)}
+.lane-alt{fill:#E3E6E9}
+
+/* split */
+.split{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule)}
+@media(max-width:720px){.split{grid-template-columns:1fr}}
+.split>div{padding:17px 19px}
+.split>div:first-child{border-right:1px solid var(--rule)}
+@media(max-width:720px){.split>div:first-child{border-right:none;border-bottom:1px solid var(--rule)}}
+.split h5{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin:0 0 3px;font-weight:700}
+.split .sub{font-family:"Archivo",sans-serif;font-size:14px;font-weight:600;margin:0 0 11px;letter-spacing:-.01em}
+.split ul{font-size:14px;padding-left:17px;margin:0;max-width:none}
+.split li{margin-bottom:5px;color:var(--ink-2)}
+.split .a h5{color:var(--declared)}
+.split .b h5{color:var(--observed)}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:15px 17px;overflow-x:auto;margin:18px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic} pre .g{color:#8FCBA9}
+
+.oq{width:100%;border-collapse:collapse;margin:20px 0;font-size:14.5px}
+.oq th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+.oq td{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+.oq td:first-child{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);font-weight:700;width:32px}
+.oq td b{color:var(--ink);font-weight:600}
+
+footer{border-top:2px solid var(--ink);margin-top:56px;padding:20px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Companion to the governing design document · internal</p>
+    <h1>User Flow</h1>
+    <p class="standfirst">Three stages, arriving in order of cost. The slow parts run behind the fast parts, so the worst moment in onboarding becomes the part that sells.</p>
+    <div class="meta-row">
+      <div>Runner<b>Local-first · npx</b></div>
+      <div>Report<b>Self-contained HTML</b></div>
+      <div>State<b>Repo, not service</b></div>
+      <div>Revision<b>2026-08-05</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s1"><span class="n">01</span><span>The governing constraint</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Flow map</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>First session</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Findings inbox</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Escalation</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Spec diff in a PR</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>UNKNOWN</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>When it goes wrong</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>State &amp; egress</span></a></li>
+        <li><a href="#s10"><span class="n">10</span><span>Open UX questions</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The governing constraint</h2></div>
+    <p class="lede">The architecture needs a lot of setup. The wedge allows almost none. <strong>Time-to-first-real-bug under ten minutes, or the buyer is lost.</strong> Every screen below is downstream of resolving that.</p>
+    <p>The resolution is latency masking. Three analyses start at once and land in ascending order of cost, so the user is always reading something while something slower finishes behind it.</p>
+
+    <div class="split">
+      <div class="a">
+        <h5>What the user experiences</h5>
+        <p class="sub">Sequential, escalating</p>
+        <ul>
+          <li><b>~2 min</b> — black-box completability findings</li>
+          <li><b>~6 min</b> — instrumented run, the effects diff</li>
+          <li><b>~11 min</b> — mutation score on their existing suite</li>
+        </ul>
+      </div>
+      <div class="b">
+        <h5>What actually happens</h5>
+        <p class="sub">Parallel, from t=0</p>
+        <ul>
+          <li>Crawler explores the deployed app</li>
+          <li>Sandbox builds from source, periphery stubbed</li>
+          <li>Mutation catalogue runs against their test suite</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="margin-top:24px">The payoff escalates correctly: a cheap bug, then a strong bug, then the number that reframes both. That ordering matters more in a trial than people admit — it ends on the finding that is hardest to argue with rather than the one that arrived first.</p>
+
+    <div class="claim">
+      <small>The constraint that makes it work</small>
+      Each stage has to be a complete deliverable that happens to be followed by more — never a loading screen with content in it.
+    </div>
+    <p>Sandbox build from cold is unproven and will sometimes take fifteen minutes or fail outright. If the black-box result is framed as a warm-up act and the main act does not arrive, the session deflates to nothing. So stage one has to stand alone.</p>
+
+    <div class="tension">
+      <span class="tag">Do not choreograph this</span>
+      <p>"By the time they finish reading, instrumentation is ready" couples foreground reading time to background build time, and those are independent — reading four findings is three minutes; a cold build is ninety seconds or fifteen minutes.</p>
+      <p>Results announce themselves when they land, and the user can be anywhere when it happens. The UI is event-driven, never on rails.</p>
+    </div>
+
+    <h3>Why local-first is load-bearing, not a deployment preference</h3>
+    <p>Repo access is the largest ask in the product, and this ordering puts it first. At a 10–50 engineer company with a VP Eng and a security review, "give us your repo" before showing anything is exactly where a trial dies.</p>
+    <p>Unless it costs nothing. <code>npx qarth init</code> runs in a checkout they already have open — no GitHub app grant, no OAuth scope screen, no upload. Then repo access is not an ask at all, it is the directory they are standing in, and the ordering is free. If this were a hosted grant instead, stages one and two would have to swap.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Flow map</h2></div>
+    <p>Four surfaces, two roles. The engineer path is indigo, the founder path ochre. Note how little of the product the founder ever opens — that is intentional.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 1000 440" role="img" aria-label="Flow map across four surfaces and two roles">
+          <!-- lanes -->
+          <rect class="lane" x="106" y="46" width="884" height="86"/>
+          <rect class="lane-alt" x="106" y="134" width="884" height="112"/>
+          <rect class="lane" x="106" y="248" width="884" height="86"/>
+          <rect class="lane-alt" x="106" y="336" width="884" height="86"/>
+
+          <text class="w-tag" x="12" y="80">CLI</text>
+          <text class="w-sm" x="12" y="94">local</text>
+          <text class="w-tag" x="12" y="176">LOCAL HTML</text>
+          <text class="w-sm" x="12" y="190">report file</text>
+          <text class="w-tag" x="12" y="282">GITHUB PR</text>
+          <text class="w-sm" x="12" y="296">zero install</text>
+          <text class="w-tag" x="12" y="370">WEB</text>
+          <text class="w-sm" x="12" y="384">optional service</text>
+
+          <!-- phase headers -->
+          <text class="w-tag" x="120" y="34">FIRST SESSION</text>
+          <text class="w-tag" x="430" y="34">DAILY LOOP</text>
+          <text class="w-tag" x="644" y="34">PR LOOP</text>
+          <text class="w-tag" x="852" y="34">ESCALATION</text>
+          <line class="w-dashline" x1="418" y1="40" x2="418" y2="424"/>
+          <line class="w-dashline" x1="632" y1="40" x2="632" y2="424"/>
+          <line class="w-dashline" x1="840" y1="40" x2="840" y2="424"/>
+
+          <!-- CLI lane -->
+          <rect class="w-fill" x="120" y="60" width="132" height="34" rx="2"/>
+          <text class="w-lbl" x="130" y="82">npx qarth init</text>
+          <rect class="w-box" x="264" y="60" width="132" height="34" rx="2"/>
+          <text class="w-lbl" x="274" y="82">3 jobs in parallel</text>
+          <rect class="w-fill" x="430" y="60" width="120" height="34" rx="2"/>
+          <text class="w-lbl" x="440" y="82">qarth run</text>
+          <rect class="w-fill" x="644" y="60" width="132" height="34" rx="2"/>
+          <text class="w-lbl" x="654" y="82">qarth check · CI</text>
+          <text class="w-sm" x="644" y="112">replay layer · 90s merge gate</text>
+
+          <path class="e-eng" d="M252 77 L258 77"/><polygon points="264,77 256,73 256,81" fill="#3B4E9B"/>
+          <path class="e-eng" d="M396 77 L424 77"/><polygon points="430,77 422,73 422,81" fill="#3B4E9B"/>
+
+          <!-- CLI -> report -->
+          <path class="e-eng" d="M330 94 L330 150"/><polygon points="330,156 326,148 334,148" fill="#3B4E9B"/>
+          <path class="e-eng" d="M490 94 L490 150"/><polygon points="490,156 486,148 494,148" fill="#3B4E9B"/>
+
+          <!-- report lane -->
+          <rect class="w-box" x="264" y="156" width="132" height="76" rx="2"/>
+          <text class="w-lbl" x="274" y="176">report.html</text>
+          <text class="w-sm" x="274" y="192">1 · black box</text>
+          <text class="w-sm" x="274" y="206">2 · instrumented</text>
+          <text class="w-sm" x="274" y="220">3 · mutation</text>
+
+          <rect class="w-box" x="430" y="156" width="176" height="76" rx="2"/>
+          <text class="w-lbl" x="440" y="176">findings inbox</text>
+          <text class="w-sm" x="440" y="192">daily driver · triage</text>
+          <text class="w-sm" x="440" y="206">graph = a view you open</text>
+          <text class="w-sm" x="440" y="220">to understand one run</text>
+
+          <path class="e-eng" d="M396 194 L424 194"/><polygon points="430,194 422,190 422,198" fill="#3B4E9B"/>
+
+          <!-- report -> PR -->
+          <path class="e-eng" d="M540 232 L540 264 L638 264"/><polygon points="644,264 636,260 636,268" fill="#3B4E9B"/>
+
+          <!-- PR lane -->
+          <rect class="w-fill" x="644" y="248" width="132" height="34" rx="2"/>
+          <text class="w-lbl" x="654" y="270">spec diff comment</text>
+          <rect class="w-box" x="788" y="248" width="42" height="34" rx="2"/>
+          <text class="w-sm" x="796" y="270">gate</text>
+          <path class="e-eng" d="M776 265 L782 265"/><polygon points="788,265 780,261 780,269" fill="#3B4E9B"/>
+          <text class="w-sm" x="644" y="300">git diff of committed YAML — renders for people</text>
+          <text class="w-sm" x="644" y="314">who have never installed anything</text>
+
+          <!-- escalation to founder -->
+          <path class="e-fnd" d="M700 282 L700 350 L852 350"/><polygon points="858,350 850,346 850,354" fill="#A8621B"/>
+          <rect class="w-fill" x="858" y="336" width="126" height="52" rx="2" stroke="#A8621B"/>
+          <text class="t-fnd" x="868" y="356">escalation</text>
+          <text class="w-sm" x="868" y="372">a priced decision</text>
+
+          <!-- founder answer back into repo -->
+          <path class="e-fnd" d="M858 362 L820 362 L820 198 L612 198"/><polygon points="606,198 614,194 614,202" fill="#A8621B"/>
+          <text class="t-fnd" x="628" y="190">answer → policy clause</text>
+
+          <!-- web lane optional -->
+          <rect class="w-dash" x="430" y="350" width="176" height="52" rx="2"/>
+          <text class="w-sm" x="440" y="370">history · mutation trend</text>
+          <text class="w-sm" x="440" y="386">optional upload, redacted</text>
+          <path class="w-dashline" d="M518 232 L518 344"/><polygon points="518,350 514,342 522,342" fill="#878E97"/>
+
+          <!-- legend -->
+          <line class="e-eng" x1="120" y1="416" x2="146" y2="416"/>
+          <text class="t-eng" x="152" y="420">engineer</text>
+          <line class="e-fnd" x1="228" y1="416" x2="254" y2="416"/>
+          <text class="t-fnd" x="260" y="420">founder</text>
+          <line class="w-dashline" x1="326" y1="416" x2="352" y2="416"/>
+          <text class="w-sm" x="358" y="420">optional</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1 — The founder touches exactly one surface.</b> One priced question, answered in ten seconds, which becomes a policy clause and silences that class permanently. Everything else belongs to the engineer. Routing by role is what keeps the escalation queue short enough to still be read in month three.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 03 HERO -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>First session</h2></div>
+    <p class="lede">Step through it. The three background jobs run from t=0 and announce themselves as they land — watch the strip under the header rather than the terminal.</p>
+
+    <figure>
+      <div class="session">
+        <div class="session-bar">
+          <b>qarth</b>
+          <span>v0.1.0</span>
+          <span>~/src/acme-shop</span>
+          <span class="spacer"></span>
+          <span class="clock" id="clock">00:00</span>
+        </div>
+
+        <div class="bg" id="bgstrip">
+          <div class="bgjob" id="job-crawl">
+            <div class="nm"><span>black box</span><span class="st">queued</span></div>
+            <div class="bgtrack"><div class="bgfill"></div></div>
+          </div>
+          <div class="bgjob" id="job-sandbox">
+            <div class="nm"><span>sandbox build</span><span class="st">queued</span></div>
+            <div class="bgtrack"><div class="bgfill"></div></div>
+          </div>
+          <div class="bgjob" id="job-mut">
+            <div class="nm"><span>mutation</span><span class="st">queued</span></div>
+            <div class="bgtrack"><div class="bgfill"></div></div>
+          </div>
+        </div>
+
+        <div class="term" id="term"></div>
+
+        <div class="report">
+          <div class="report-hd">
+            <h5>acme-shop — run 0447</h5>
+            <span class="path">.qarth/reports/0447.html</span>
+          </div>
+          <div class="report-body" id="reportBody">
+            <div class="pending" id="emptyState">Nothing to show yet. Results appear here as each analysis lands.</div>
+
+            <div class="stage blackbox" id="stage1" hidden>
+              <div class="stage-hd">1 · Black box · completability<span class="badge">no repo needed · 18 agents</span></div>
+              <div class="stage-bd">
+                <div class="find"><span class="sev hi">BLOCKED</span><span class="txt"><b>9 of 14 agents could not complete checkout</b>Payment step returns a spinner that never resolves. No error shown to the user.</span></div>
+                <div class="find"><span class="sev md">FRICTION</span><span class="txt"><b>Coupon field rejects valid codes silently</b>No feedback on failure. 6 agents retried three times before abandoning.</span></div>
+                <div class="find"><span class="sev lo">DEAD END</span><span class="txt"><b>Back from checkout empties the cart</b>Recoverable, but every agent that tried it restarted the journey.</span></div>
+              </div>
+            </div>
+
+            <div class="stage whitebox" id="stage2" hidden>
+              <div class="stage-hd">2 · Instrumented · effects diff<span class="badge">sandbox · periphery stubbed</span></div>
+              <div class="stage-bd">
+                <div class="find"><span class="sev hi">UNDECLARED</span><span class="txt"><b><code>add_to_cart</code> writes to <code>inventory:sku/*</code></b>Declared 2 effects, observed 3. Decrementing on cart-add causes false scarcity and blocks real buyers. Caught at t+3.4s, at the moment it happened.</span></div>
+                <div class="find"><span class="sev hi">ATOMIC</span><span class="txt"><b>Order row written, <code>order.placed</code> never emitted</b>The data is right and every downstream system disagrees.</span></div>
+                <div class="find"><span class="sev unk">UNKNOWN</span><span class="txt"><b>Refund worker could not be observed</b>Not reporting a pass. See §07.</span></div>
+              </div>
+            </div>
+
+            <div class="stage mut" id="stage3" hidden>
+              <div class="stage-hd">3 · Mutation · your existing suite<span class="badge">47 catalogue defects injected</span></div>
+              <div class="stage-bd">
+                <div class="mini-bars">
+                  <div class="mb"><span class="nm">your Jest suite</span><span class="tr"><span class="fl" data-w="18" style="background:var(--flag)"></span></span><span class="pc" style="color:var(--flag)">18%</span></div>
+                  <div class="mb"><span class="nm">+ your E2E</span><span class="tr"><span class="fl" data-w="31" style="background:var(--observed)"></span></span><span class="pc" style="color:var(--observed)">31%</span></div>
+                  <div class="mb empty"><span class="nm">journey specs</span><span class="tr"><span class="fl" data-w="0"></span></span><span class="pc">—</span></div>
+                </div>
+                <p style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-3);margin:10px 0 0;line-height:1.6">
+                  Third bar is empty because no journey specs exist yet. 894 of your tests pass. 38 of 47 catalogue defects survive them.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="stepbtn" id="btnPrev" disabled>← prev</button>
+          <button class="stepbtn primary" id="btnNext">next →</button>
+          <button class="stepbtn" id="btnReset">reset</button>
+          <p class="narr" id="narr"><b>Ready.</b> A developer in a checkout they already have open. Press next.</p>
+        </div>
+      </div>
+      <figcaption><b>Fig. 2 — The session ends on an unfilled bar.</b> That is the hook, and it is honest rather than manufactured: the side-by-side cannot exist until journey specs do, and saying so is more persuasive than inventing a number.</figcaption>
+    </figure>
+
+    <h3>What the three stages cost, and why that order</h3>
+    <p>Black box is cheap because it needs nothing but a URL and synthetic credentials — no repo, no sandbox, no declarations. It also produces the weakest bug class: completability failures. Real, and genuinely what breaks in fast-shipped software, but not the finding that closes a deal.</p>
+    <p>Instrumented is the strong bug and needs the sandbox, which is the unproven part. Mutation is slowest because it runs their entire suite once per injected defect, which is exactly why starting it at t=0 is the whole trick.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Findings inbox</h2></div>
+    <p>The daily driver. Nobody opens a canvas every morning — the graph is where you go to <em>understand</em> a run, not where you live. Findings are the spine; the graph is a view you open from one.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 300" role="img" aria-label="Findings inbox wireframe">
+          <rect class="w-box" x="10" y="10" width="880" height="280" rx="2"/>
+          <line class="w-line" x1="10" y1="48" x2="890" y2="48"/>
+          <text class="w-lbl" x="24" y="34">Findings · acme-shop</text>
+          <text class="w-sm" x="640" y="34">unresolved 7 · accepted 22 · dismissed 4</text>
+
+          <!-- filter strip -->
+          <rect class="w-fill" x="24" y="62" width="86" height="22" rx="2"/><text class="w-sm" x="36" y="77">all runs</text>
+          <rect class="w-box" x="118" y="62" width="94" height="22" rx="2"/><text class="w-sm" x="130" y="77">invariant</text>
+          <rect class="w-box" x="220" y="62" width="80" height="22" rx="2"/><text class="w-sm" x="232" y="77">unknown</text>
+          <rect class="w-box" x="308" y="62" width="98" height="22" rx="2"/><text class="w-sm" x="320" y="77">new today</text>
+
+          <!-- rows -->
+          <line class="w-dashline" x1="24" y1="98" x2="876" y2="98"/>
+          <rect x="24" y="108" width="58" height="15" fill="#C2352A"/><text x="30" y="120" fill="#fff" font-size="8.5" letter-spacing=".08em">UNDECL</text>
+          <text class="w-lbl" x="96" y="120">add_to_cart writes inventory:sku/*</text>
+          <text class="w-sm" x="500" y="120">node 8f2a</text>
+          <text class="w-sm" x="600" y="120">3 runs</text>
+          <text class="w-sm" x="680" y="120">escalated →</text>
+          <text class="w-sm" x="790" y="120">open graph ↗</text>
+
+          <line class="w-dashline" x1="24" y1="134" x2="876" y2="134"/>
+          <rect x="24" y="144" width="58" height="15" fill="#C2352A"/><text x="32" y="156" fill="#fff" font-size="8.5" letter-spacing=".08em">ATOMIC</text>
+          <text class="w-lbl" x="96" y="156">order written, order.placed absent</text>
+          <text class="w-sm" x="500" y="156">node 5d63</text>
+          <text class="w-sm" x="600" y="156">1 run</text>
+          <text class="w-sm" x="680" y="156">accept · dismiss</text>
+
+          <line class="w-dashline" x1="24" y1="170" x2="876" y2="170"/>
+          <rect x="24" y="180" width="58" height="15" fill="none" stroke="#8A8F98"/><text x="34" y="192" fill="#8A8F98" font-size="8.5" letter-spacing=".08em">UNKN</text>
+          <text class="w-lbl" x="96" y="192">refund worker not observable</text>
+          <text class="w-sm" x="500" y="192">node 5d63</text>
+          <text class="w-sm" x="600" y="192">5 runs</text>
+          <text class="w-sm" x="680" y="192">how to fix ↗</text>
+
+          <line class="w-dashline" x1="24" y1="206" x2="876" y2="206"/>
+          <rect x="24" y="216" width="58" height="15" fill="#A8621B"/><text x="32" y="228" fill="#fff" font-size="8.5" letter-spacing=".08em">DECOR</text>
+          <text class="w-lbl" x="96" y="228">checkout_confirm spec cannot fail</text>
+          <text class="w-sm" x="500" y="228">node 5d63</text>
+          <text class="w-sm" x="600" y="228">mut 0.04</text>
+          <text class="w-sm" x="680" y="228">why ↗</text>
+
+          <line class="w-dashline" x1="24" y1="242" x2="876" y2="242"/>
+          <text class="w-sm" x="24" y="262">Sorted by invariant class, then by whether a human has ever seen it. Not by severity —</text>
+          <text class="w-sm" x="24" y="276">severity is a guess, and the point of the product is not to guess.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 3 — The decorative-suite finding sits in the same list as real bugs.</b> "This spec cannot fail" is a finding about the tooling, filed against the node it belongs to, competing for the same attention. That is the honest placement and it keeps the instrument from becoming a page nobody visits.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Escalation</h2></div>
+    <p>The founder's only surface. Not a spec review — a business decision with both consequences priced, answerable in ten seconds by someone who already holds an opinion they have never written down.</p>
+
+    <figure>
+      <div class="wf" style="max-width:672px">
+        <svg class="wsvg" viewBox="0 0 620 258" role="img" aria-label="Escalation as a priced decision">
+          <rect class="w-box" x="10" y="10" width="600" height="238" rx="2"/>
+          <line class="w-line" x1="10" y1="44" x2="610" y2="44"/>
+          <text class="w-tag" x="24" y="32">DECISION · INVENTORY</text>
+          <text class="w-sm" x="470" y="32">1 of 2 this week</text>
+
+          <text class="w-lbl" x="24" y="70" font-size="13">Does adding to the cart reserve stock?</text>
+
+          <rect class="w-box" x="24" y="86" width="272" height="94" rx="2" stroke="#3B4E9B"/>
+          <text class="t-eng" x="36" y="106">RESERVE</text>
+          <text class="w-sm" x="36" y="126">✓ oversell impossible</text>
+          <text class="w-sm" x="36" y="144">✕ abandoned carts hold stock</text>
+          <text class="w-sm" x="36" y="162">→ for how long?</text>
+
+          <rect class="w-box" x="316" y="86" width="272" height="94" rx="2" stroke="#A8621B"/>
+          <text class="t-fnd" x="328" y="106">DON'T RESERVE</text>
+          <text class="w-sm" x="328" y="126">✓ no false scarcity</text>
+          <text class="w-sm" x="328" y="144">✕ oversell at checkout</text>
+          <text class="w-sm" x="328" y="162">→ under concurrency</text>
+
+          <line class="w-dashline" x1="24" y1="196" x2="596" y2="196"/>
+          <text class="w-sm" x="24" y="216">Your answer becomes a policy clause. It applies to every node touching inventory,</text>
+          <text class="w-sm" x="24" y="232">survives refactors, and silences this question permanently.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 4 — Escalation volume falls as the policy layer fills.</b> That is the mechanism preventing rubber-stamp decay: ten decisions a week that each matter, not forty that don't. If a trigger fires often and never produces a clause, it is noise wearing a uniform and should be retired.</figcaption>
+    </figure>
+
+    <p>Confirming the compile is a separate step, and it does not happen by paraphrase. <strong>Confirm by blast radius:</strong> enabling this clause flags four existing nodes and would have failed last Tuesday's run — here they are. The human looks and says "no, three of those are fine." That validates a compile in a way "did I understand you correctly" never does.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Spec diff in a PR</h2></div>
+    <p>Because declarations are committed YAML, the highest-leverage surface in the product needs no product. It is a git diff. It renders in GitHub for people who have never installed anything, which makes it the thing that spreads from one engineer to the VP Eng.</p>
+
+    <pre><span class="c">.qarth/nodes/add_to_cart.yaml</span>
+  effects:
+    - verb: upsert
+      resource: <span class="s">cart:user/{uid}/items/{sku}</span>
+<span class="g">+   - verb: update</span>
+<span class="g">+     resource: inventory:sku/{sku}.available</span>
+<span class="g">+     cardinality: exactly_one</span>
+<span class="g">+     provenance: derived-from-diff   </span><span class="c"># ← flagged</span>
+<span class="g">+   - verb: emit</span>
+<span class="g">+     resource: event:stock.reserved</span></pre>
+
+    <p>Three lines a reviewer adjudicates in ten seconds, at precisely the layer where the interesting bugs are decided. Note <code>provenance: derived-from-diff</code> — the declaration was written by reading the implementation rather than the ticket, so it carries no independent information and the UI says so.</p>
+
+    <div class="claim">
+      <small>The discipline this surface exists to enforce</small>
+      Declarations derive from the ticket, not the diff. When an implementation touches something undeclared, that is the signal — and it surfaces as a question, never as an automatic amendment.
+    </div>
+    <p>Because <code>inventory</code> is an invariant class, this diff requires a human even though everything around it is automated. Spec changes that survive the mutation gate and touch no invariant class auto-approve. Human attention is budgeted where it has leverage instead of where it is ceremony.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>UNKNOWN</h2></div>
+    <p class="lede">Every competitor renders this case as either green or a crash. Designing it as a calm, deliberate state is the visual equivalent of the decorative-suite indicator — and it is the product's whole personality in one screen.</p>
+
+    <figure>
+      <div class="wf" style="max-width:672px">
+        <svg class="wsvg" viewBox="0 0 620 190" role="img" aria-label="The UNKNOWN state">
+          <rect class="w-box" x="10" y="10" width="600" height="170" rx="2" stroke="#8A8F98" stroke-width="1.6"/>
+          <rect x="10" y="10" width="600" height="30" fill="#DFE2E5"/>
+          <text class="t-unk" x="24" y="30">UNKNOWN — NOT A PASS, NOT A FAILURE</text>
+
+          <text class="w-lbl" x="24" y="66" font-size="12.5">We could not observe the refund worker.</text>
+          <text class="w-sm" x="24" y="88">The browser action succeeded and the API returned 200. The durable effect</text>
+          <text class="w-sm" x="24" y="104">was never visible to us, so we are not telling you this passed.</text>
+
+          <line class="w-dashline" x1="24" y1="122" x2="596" y2="122"/>
+          <text class="w-tag" x="24" y="142">TO RESOLVE</text>
+          <text class="w-sm" x="24" y="160">Bind the worker queue in .qarth/bindings.yaml — or mark this node out of scope.</text>
+          <text class="w-sm" x="24" y="174">This finding will keep appearing until one of those happens.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 5 — Refusing both false confidence and false blame.</b> The empty screen is an invitation to act: it names exactly what is missing and exactly what would fix it. It does not apologise and it is not vague about what happened.</figcaption>
+    </figure>
+    <p>This state also has to be rare enough to be credible. A tool that says UNKNOWN constantly is a tool that has not been configured, and the dossier's kill conditions already name that failure — <em>UNKNOWN is too frequent or not actionable</em>. The UI should surface the rate, not just the instances.</p>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>When it goes wrong</h2></div>
+    <p>Sandbox build from cold is build-order item 02 and unproven. These are not edge cases; on early customers they are the median experience, and they decide whether the trial survives.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 226" role="img" aria-label="Three failure paths">
+          <rect class="w-box" x="10" y="14" width="280" height="196" rx="2"/>
+          <text class="w-tag" x="24" y="36">OVERRUN</text>
+          <text class="w-lbl" x="24" y="60" font-size="11.5">Build is still going at 15 min</text>
+          <text class="w-sm" x="24" y="84">Stage 1 and 3 already landed.</text>
+          <text class="w-sm" x="24" y="100">Say so plainly, keep building,</text>
+          <text class="w-sm" x="24" y="116">offer to email when ready.</text>
+          <line class="w-dashline" x1="24" y1="134" x2="276" y2="134"/>
+          <text class="t-pass" x="24" y="154">Session still succeeded</text>
+          <text class="w-sm" x="24" y="176">Two of three deliverables landed.</text>
+          <text class="w-sm" x="24" y="192">Never frame this as a failure.</text>
+
+          <rect class="w-box" x="310" y="14" width="280" height="196" rx="2"/>
+          <text class="w-tag" x="324" y="36">BUILD DIED</text>
+          <text class="w-lbl" x="324" y="60" font-size="11.5">No docker-compose, no devcontainer</text>
+          <text class="w-sm" x="324" y="84">Name the missing artifact and</text>
+          <text class="w-sm" x="324" y="100">what it would unlock. Do not</text>
+          <text class="w-sm" x="324" y="116">dump a stack trace.</text>
+          <line class="w-dashline" x1="324" y1="134" x2="576" y2="134"/>
+          <text class="t-flag" x="324" y="154">Environment archaeology</text>
+          <text class="w-sm" x="324" y="176">The honest answer may be that</text>
+          <text class="w-sm" x="324" y="192">this repo is not supported yet.</text>
+
+          <rect class="w-box" x="610" y="14" width="280" height="196" rx="2"/>
+          <text class="w-tag" x="624" y="36">RUN FLAKED</text>
+          <text class="w-lbl" x="624" y="60" font-size="11.5">Same commit, different result</text>
+          <text class="w-sm" x="624" y="84">Do not report it as a finding.</text>
+          <text class="w-sm" x="624" y="100">Quarantine, re-run, and count</text>
+          <text class="w-sm" x="624" y="116">it against the flake metric.</text>
+          <line class="w-dashline" x1="624" y1="134" x2="876" y2="134"/>
+          <text class="t-flag" x="624" y="154">The adoption killer</text>
+          <text class="w-sm" x="624" y="176">Red Tuesday, green Wednesday,</text>
+          <text class="w-sm" x="624" y="192">muted by Friday.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 6 — Errors explain what went wrong and how to fix it, in the interface's voice.</b> The flake path matters most: surfacing a flaky result as a finding is how the previous generation of E2E tools lost trust, and once a suite is muted the product is shelfware.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>State &amp; egress</h2></div>
+    <p>If the runner is local and the report is a file, where does state live? The compounding assets all need continuity across runs — node identity assigned at ratification, mutation history keyed by fingerprint, the registry, the policy layer. A snapshot HTML file holds none of it.</p>
+
+    <div class="claim">
+      <small>The split</small>
+      Anything a human reviews goes in the repo. Anything merely accumulated goes to the service.
+    </div>
+
+    <div class="split">
+      <div class="a">
+        <h5>Repo · .qarth/ · committed</h5>
+        <p class="sub">Reviewable</p>
+        <ul>
+          <li>Effect declarations</li>
+          <li>Resource registry, with owner and scope</li>
+          <li>Opaque node IDs</li>
+          <li>Policy clauses</li>
+          <li>Ratified journey graph</li>
+          <li>Physical bindings</li>
+        </ul>
+      </div>
+      <div class="b">
+        <h5>Service · optional · redacted</h5>
+        <p class="sub">Accumulated</p>
+        <ul>
+          <li>Run history</li>
+          <li>Mutation scores over time</li>
+          <li>Cross-repo policy</li>
+          <li>Flake and UNKNOWN rates</li>
+          <li>Dashboards</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="margin-top:24px">All text, all reviewable, and git supplies versioning, blame, diff and PR review for free. That is also what makes §06 work — the spec diff is not a feature we build, it is a consequence of where state lives.</p>
+
+    <h3>The security question moved; it did not disappear</h3>
+    <p>Local-first removed the repo-access ask. It relocated the egress question somewhere less obvious, which is worse if left unstated.</p>
+    <p><strong>The callback upload</strong> carries DB write sets — rows touched, before and after values. That is production-shaped data even from staging. Redaction has to be visible, configurable, and conservative by default, so that a security reviewer finding it discovers the answer to their question rather than the thing that ends the trial.</p>
+    <p><strong>Local is not offline.</strong> Agents driving a browser send DOM snapshots to a model provider. Copilot-authored declarations send ticket and code context. "Nothing leaves your machine" is not true as stated and will cost credibility the first time it is tested.</p>
+    <p>The clean answer is <strong>bring your own key</strong> — run against the customer's existing enterprise model contract. Their legal has already cleared that vendor, the data never touches our infrastructure, and the hardest question in the security review becomes a line item they have already approved. Build it in from the start rather than retrofit it.</p>
+
+    <div class="tension">
+      <span class="tag">The claim that survives a security review</span>
+      <p>Your code and your data never reach our servers. Model calls go to your own provider account. Results upload only what you choose to upload.</p>
+      <p>The stronger version does not survive, and should not be made.</p>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Open UX questions</h2></div>
+    <table class="oq">
+      <thead><tr><th></th><th>Question</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>Should the ten-minute clock be visible during onboarding?</b> It makes the promise legible and holds the product accountable to its own claim. Also slightly dangerous — if setup regularly overruns, it is a timer that publicly fails. Shown in Fig. 2; easy to remove.</td></tr>
+        <tr><td>02</td><td><b>How much ratification before the first run?</b> Confirming an entry point and one critical journey is minimal. Forty nodes is not. The line between them decides whether ten minutes holds.</td></tr>
+        <tr><td>03</td><td><b>Where does the escalation actually reach the founder?</b> Web queue, Slack, or email. Slack is where they are; a queue is where it accumulates. Probably both, but the answer changes what gets built.</td></tr>
+        <tr><td>04</td><td><b>Does the black-box stage need the journey graph at all?</b> If a crawler can drive completability testing without ratification, stage one gets faster and the graph moves entirely into stage two.</td></tr>
+        <tr><td>05</td><td><b>What does the second session look like?</b> Everything here is first-run. The daily loop — what changed, what is new, what regressed — is undesigned, and it is where retention actually lives.</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <p>Companion to the governing design document. The flow assumes local-first execution and repo-resident state; if either changes, the stage ordering in §01 has to be re-derived rather than adjusted.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(i){return document.getElementById(i);};
+
+  var STEPS=[
+    {
+      clock:"00:00",
+      narr:"<b>Ready.</b> A developer in a checkout they already have open. Press next.",
+      jobs:{crawl:[0,"queued",""],sandbox:[0,"queued",""],mut:[0,"queued",""]},
+      term:[],
+      stages:[]
+    },
+    {
+      clock:"00:14",
+      narr:"<b>Init.</b> Stack detected from the lockfile. Two questions, then three jobs start at once — nothing has been uploaded and no grant was requested.",
+      jobs:{crawl:[8,"crawling","run"],sandbox:[5,"resolving","run"],mut:[3,"indexing tests","run"]},
+      term:[
+        {c:"p",t:"$ npx qarth init"},
+        {c:"o",t:"detected  next@15 · postgres · bullmq"},
+        {c:"c",t:"? staging url   https://staging.acme-shop.dev"},
+        {c:"c",t:"? test account  qa+bot@acme-shop.dev"},
+        {c:"g",t:"→ 3 analyses started · nothing leaves this machine"}
+      ],
+      stages:[]
+    },
+    {
+      clock:"01:32",
+      narr:"<b>Crawl done, graph proposed.</b> Eleven states, six journeys. The human confirms the entry point and one critical journey — not forty nodes.",
+      jobs:{crawl:[62,"18 agents running","run"],sandbox:[24,"stubbing periphery","run"],mut:[11,"7 / 47 mutants","run"]},
+      term:[
+        {c:"g",t:"→ 3 analyses started · nothing leaves this machine"},
+        {c:"o",t:"crawl     11 states · 6 journeys proposed"},
+        {c:"c",t:"? ratify checkout journey   [Y/n] y"},
+        {c:"o",t:"blackbox  18 agents dispatched"}
+      ],
+      stages:[]
+    },
+    {
+      clock:"02:11",
+      narr:"<b>Stage one lands.</b> Three completability findings, no repo required. This has to read as a finished deliverable — because the next one might be fifteen minutes away, or might not arrive at all.",
+      jobs:{crawl:[100,"complete","done"],sandbox:[48,"migrating","run"],mut:[26,"14 / 47 mutants","run"]},
+      term:[
+        {c:"o",t:"blackbox  18 agents dispatched"},
+        {c:"w",t:"blackbox  9/14 blocked at checkout"},
+        {c:"g",t:"✓ stage 1 complete · 3 findings"},
+        {c:"o",t:"          → .qarth/reports/0447.html"}
+      ],
+      stages:[1]
+    },
+    {
+      clock:"05:58",
+      narr:"<b>Stage two lands while they are still reading.</b> The sandbox finished behind the black-box report. Now the effects diff catches the bug no unit test in that repo could catch.",
+      jobs:{crawl:[100,"complete","done"],sandbox:[100,"complete","done"],mut:[64,"31 / 47 mutants","run"]},
+      term:[
+        {c:"g",t:"✓ stage 1 complete · 3 findings"},
+        {c:"o",t:"sandbox   2 containers up in 41s"},
+        {c:"b",t:"effects   add_to_cart declared 2, observed 3"},
+        {c:"b",t:"          + UPDATE inventory:sku/* (undeclared)"},
+        {c:"g",t:"✓ stage 2 complete · 2 findings, 1 unknown"}
+      ],
+      stages:[1,2]
+    },
+    {
+      clock:"10:47",
+      narr:"<b>Stage three lands last, because it is slowest.</b> Starting it at t=0 is the whole trick — and it ends the session on the number that reframes the other two.",
+      jobs:{crawl:[100,"complete","done"],sandbox:[100,"complete","done"],mut:[100,"complete","done"]},
+      term:[
+        {c:"g",t:"✓ stage 2 complete · 2 findings, 1 unknown"},
+        {c:"o",t:"mutation  47 catalogue defects injected"},
+        {c:"b",t:"mutation  38 survived your suite"},
+        {c:"g",t:"✓ stage 3 complete · caught 18%"},
+        {c:"c",t:"$ open .qarth/reports/0447.html"}
+      ],
+      stages:[1,2,3]
+    },
+    {
+      clock:"10:47",
+      narr:"<b>Session over.</b> Six findings, one unfilled bar. State is in .qarth/, committed and reviewable — nothing uploaded unless they choose to.",
+      jobs:{crawl:[100,"complete","done"],sandbox:[100,"complete","done"],mut:[100,"complete","done"]},
+      term:[
+        {c:"g",t:"✓ stage 3 complete · caught 18%"},
+        {c:"o",t:"wrote     .qarth/nodes/ (11) · registry · graph"},
+        {c:"c",t:"          git add .qarth && git commit"},
+        {c:"o",t:"optional  qarth push --redact  (nothing sent yet)"},
+        {c:"g",t:"next      qarth spec add_to_cart  → fill the third bar"}
+      ],
+      stages:[1,2,3]
+    }
+  ];
+
+  var cur=0;
+  var termEl=$("term"), clockEl=$("clock"), narrEl=$("narr"),
+      btnPrev=$("btnPrev"), btnNext=$("btnNext"), btnReset=$("btnReset"),
+      emptyState=$("emptyState");
+
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  function setJob(id,arr){
+    var el=$("job-"+id); if(!el) return;
+    el.className="bgjob"+(arr[2]?" "+arr[2]:"");
+    el.querySelector(".st").textContent=arr[1];
+    el.querySelector(".bgfill").style.width=arr[0]+"%";
+  }
+
+  function render(){
+    var st=STEPS[cur];
+    clockEl.textContent=st.clock;
+    clockEl.className="clock"+(parseInt(st.clock,10)>=10?" over":"");
+    narrEl.innerHTML=st.narr;
+
+    setJob("crawl",st.jobs.crawl);
+    setJob("sandbox",st.jobs.sandbox);
+    setJob("mut",st.jobs.mut);
+
+    termEl.innerHTML="";
+    st.term.forEach(function(l,i){
+      var d=document.createElement("div");
+      d.innerHTML='<span class="'+l.c+'">'+esc(l.t)+'</span>';
+      termEl.appendChild(d);
+      setTimeout(function(){d.classList.add("shown");},45*i);
+    });
+    termEl.scrollTop=termEl.scrollHeight;
+
+    emptyState.hidden = st.stages.length>0;
+    [1,2,3].forEach(function(n){
+      var el=$("stage"+n);
+      var on=st.stages.indexOf(n)>-1;
+      el.hidden=!on;
+      if(on){ setTimeout(function(){el.classList.add("in");},30); }
+      else { el.classList.remove("in"); }
+    });
+
+    if(st.stages.indexOf(3)>-1){
+      document.querySelectorAll("#stage3 .fl").forEach(function(f){
+        setTimeout(function(){f.style.width=f.dataset.w+"%";},120);
+      });
+    } else {
+      document.querySelectorAll("#stage3 .fl").forEach(function(f){f.style.width="0";});
+    }
+
+    btnPrev.disabled=(cur===0);
+    btnNext.disabled=(cur===STEPS.length-1);
+    btnNext.textContent=(cur===STEPS.length-1)?"session complete":"next →";
+  }
+
+  btnNext.addEventListener("click",function(){if(cur<STEPS.length-1){cur++;render();}});
+  btnPrev.addEventListener("click",function(){if(cur>0){cur--;render();}});
+  btnReset.addEventListener("click",function(){cur=0;render();});
+  render();
+
+  /* nav highlight */
+  var links=document.querySelectorAll(".rail a"), secs=document.querySelectorAll("main section");
+  if("IntersectionObserver" in window){
+    var no=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          Array.prototype.forEach.call(links,function(l){
+            l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id);
+          });
+        }
+      });
+    },{rootMargin:"-10% 0px -75% 0px"});
+    Array.prototype.forEach.call(secs,function(s){no.observe(s);});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Runtime Testing — Governing Design Document</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC;
+  --paper-2:#DFE2E5;
+  --panel:#1B1F26;
+  --panel-2:#242932;
+  --panel-3:#2E343E;
+  --ink:#16191F;
+  --ink-2:#5A626D;
+  --ink-3:#878E97;
+  --rule:#C9CED4;
+  --rule-dark:#3A414C;
+  --declared:#3B4E9B;
+  --observed:#A8621B;
+  --flag:#C2352A;
+  --pass:#2F6B4F;
+  --unknown:#8A8F98;
+  --paper-ink-on-dark:#D6DAE0;
+  --maxw:1240px;
+  --col:672px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Spectral",Georgia,serif;
+  font-weight:400;
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- shell ---------- */
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+/* ---------- masthead ---------- */
+.masthead{border-bottom:1px solid var(--rule);margin-bottom:0}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-2);margin:0 0 20px;
+}
+.masthead h1{
+  font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);
+  line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:15ch;
+}
+.masthead .standfirst{
+  font-size:19px;line-height:1.5;color:var(--ink-2);max-width:56ch;margin:0 0 26px;font-style:italic;font-weight:300;
+}
+.meta-row{
+  display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--rule);padding-top:14px;
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2);
+}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+/* ---------- nav rail ---------- */
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){
+  .rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}
+  .rail-sticky{position:static}
+}
+.rail h2{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 14px;font-weight:500;
+}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{
+  display:flex;gap:10px;text-decoration:none;color:var(--ink-2);
+  font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;
+  border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s;
+}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a.on{color:var(--ink);border-left-color:var(--flag);font-weight:600}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a.on .n{color:var(--flag)}
+.rail a:focus-visible,.stepbtn:focus-visible,.gnode:focus-visible,.tabbtn:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+/* ---------- body column ---------- */
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 78px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{
+  font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);
+  letter-spacing:-.02em;line-height:1.1;margin:0;
+}
+h3{
+  font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;
+  margin:38px 0 10px;
+}
+h4{
+  font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-2);margin:30px 0 8px;
+}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+em{font-style:italic}
+code{
+  font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);
+  padding:1.5px 5px;border-radius:2px;color:var(--ink);
+}
+a.inline{color:var(--declared);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+.lede strong{font-weight:600}
+
+/* pull quote */
+.claim{
+  border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);
+  font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em;
+}
+.claim small{
+  display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400;
+}
+
+/* tension callout */
+.tension{
+  border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);
+  padding:18px 20px;margin:26px 0;max-width:var(--col);
+}
+.tension .tag{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--observed);font-weight:700;display:block;margin-bottom:8px;
+}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+/* rejected */
+.rejected{border-left:3px solid var(--unknown);padding-left:18px;margin:22px 0;max-width:var(--col)}
+.rejected .tag{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--unknown);font-weight:700;display:block;margin-bottom:6px;
+}
+.rejected p{font-size:15.5px;color:var(--ink-2);margin-bottom:0}
+
+/* figure wrapper — breaks out of the column */
+figure{margin:34px 0 34px;max-width:none}
+figcaption{
+  font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);
+  margin-top:11px;max-width:66ch;
+}
+figcaption b{color:var(--ink);font-weight:500}
+
+/* ---------- HERO: the run player ---------- */
+.player{
+  background:var(--panel);color:var(--paper-ink-on-dark);border-radius:3px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(0,0,0,.3),0 18px 44px -20px rgba(0,0,0,.55);
+}
+.player-bar{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px 18px;border-bottom:1px solid var(--rule-dark);background:var(--panel-2);
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.05em;
+}
+.player-bar .runid{color:#fff;font-weight:700;letter-spacing:.08em}
+.player-bar .dim{color:#7C8593}
+.pill{
+  border:1px solid var(--rule-dark);border-radius:2px;padding:2px 7px;color:#9AA3B0;font-size:10px;letter-spacing:.09em;
+}
+.pill.live{color:#8FCBA9;border-color:#2F6B4F}
+.player-bar .spacer{flex:1}
+.ticks{display:flex;gap:3px}
+.tick{width:16px;height:5px;background:var(--rule-dark);border-radius:1px;transition:background .2s}
+.tick.done{background:#5A6673}
+.tick.now{background:var(--flag)}
+
+.player-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media(max-width:860px){.player-body{grid-template-columns:1fr}}
+.stage{padding:22px 18px 12px;border-right:1px solid var(--rule-dark);min-height:430px}
+@media(max-width:860px){.stage{border-right:none;border-bottom:1px solid var(--rule-dark);min-height:0}}
+.side{display:flex;flex-direction:column;min-width:0}
+.side-block{padding:16px 18px;border-bottom:1px solid var(--rule-dark)}
+.side-block:last-child{border-bottom:none;flex:1}
+.side-title{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:#7C8593;margin:0 0 12px;font-weight:500;display:flex;justify-content:space-between;align-items:center;
+}
+.side-title span{color:#4E5763}
+
+/* graph svg */
+.gsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.gnode{cursor:pointer}
+.gnode-box{fill:var(--panel-2);stroke:#454E5B;stroke-width:1.5;transition:fill .25s,stroke .25s}
+.gnode.state-active .gnode-box{stroke:#fff;fill:#333B47}
+.gnode.state-pass .gnode-box{stroke:#2F6B4F;fill:#1F2C27}
+.gnode.state-flag .gnode-box{stroke:var(--flag);fill:#33211F}
+.gnode.state-fail .gnode-box{stroke:var(--flag);fill:#3B1E1C;stroke-dasharray:none}
+.gnode.sel .gnode-box{stroke-width:2.5}
+.gnode-label{fill:#C2C9D2;font-size:11px;font-weight:500;pointer-events:none}
+.gnode.state-idle .gnode-label{fill:#69727E}
+.gnode-count{font-size:10px;font-weight:700;pointer-events:none;fill:#8C95A1}
+.gnode.state-pass .gnode-count{fill:#7FBF9C}
+.gnode.state-flag .gnode-count{fill:#E8837A}
+.gnode.state-fail .gnode-count{fill:#E8837A}
+.gedge{stroke:#3E4652;stroke-width:1.5;fill:none;transition:stroke .25s}
+.gedge.hot{stroke:#9AA3B0}
+.gedge.dead{stroke:var(--flag);stroke-dasharray:3 3}
+.gedge-lbl{fill:#69727E;font-size:9px;letter-spacing:.06em}
+
+/* log */
+.log{font-family:"JetBrains Mono",monospace;font-size:11.5px;line-height:1.75;margin:0;max-height:150px;overflow-y:auto}
+.log div{display:flex;gap:10px;opacity:.35;transition:opacity .3s}
+.log div.shown{opacity:1}
+.log .t{color:#5F6874;min-width:46px}
+.log .m{color:#B4BCC6}
+.log div.warn .m{color:#E8A87A}
+.log div.bad .m{color:#E8837A}
+.log div.ok .m{color:#8FCBA9}
+
+/* effects table = the declared/observed spine */
+.efx{width:100%;border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:11px}
+.efx th{
+  text-align:left;font-weight:500;color:#69727E;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  padding:0 0 7px;border-bottom:1px solid var(--rule-dark);
+}
+.efx th.o{color:#C99456}
+.efx th.d{color:#8B9AD6}
+.efx td{padding:7px 8px 7px 0;border-bottom:1px solid #262C35;color:#A8B0BB;vertical-align:top}
+.efx td.mark{width:20px;text-align:center;font-weight:700}
+.efx tr.match td{color:#96A0AC}
+.efx tr.miss td,.efx tr.miss td.mark{color:#E8837A}
+.efx tr.miss{background:rgba(194,53,42,.09)}
+.efx .none{color:#4E5763}
+
+.controls{display:flex;gap:8px;align-items:center;padding:12px 18px;background:var(--panel-2);border-top:1px solid var(--rule-dark);flex-wrap:wrap}
+.stepbtn{
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  background:transparent;border:1px solid #454E5B;color:#B4BCC6;padding:7px 14px;border-radius:2px;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.stepbtn:hover:not(:disabled){background:#333B47;color:#fff;border-color:#69727E}
+.stepbtn:disabled{opacity:.32;cursor:default}
+.stepbtn.primary{background:var(--flag);border-color:var(--flag);color:#fff;font-weight:700}
+.stepbtn.primary:hover{background:#D64236;border-color:#D64236}
+.narr{
+  flex:1;min-width:220px;font-family:"Spectral",serif;font-size:13.5px;font-style:italic;color:#98A1AD;line-height:1.45;
+}
+.narr b{color:#E4E8ED;font-style:normal;font-weight:600}
+
+/* node inspector */
+.inspector{
+  padding:14px 18px;background:#161A20;border-top:1px solid var(--rule-dark);
+  font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.7;color:#8C95A1;
+}
+.inspector b{color:#E4E8ED;font-weight:700;letter-spacing:.06em}
+.inspector .kv{display:flex;gap:8px}
+.inspector .kv span:first-child{color:#5F6874;min-width:88px}
+
+/* ---------- wireframe figures ---------- */
+.wf{background:transparent;border:1px solid var(--rule);padding:20px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-box-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-box-dash{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-lbl-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.06em}
+.w-lbl-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-line-dash{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.w-declared{stroke:var(--declared);fill:none;stroke-width:1.6}
+.w-observed{stroke:var(--observed);fill:none;stroke-width:1.6}
+.w-flag{stroke:var(--flag);fill:none;stroke-width:1.8}
+.t-declared{fill:var(--declared);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-observed{fill:var(--observed);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+
+/* two-col split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule)}
+@media(max-width:720px){.split{grid-template-columns:1fr}}
+.split > div{padding:18px 20px}
+.split > div:first-child{border-right:1px solid var(--rule)}
+@media(max-width:720px){.split > div:first-child{border-right:none;border-bottom:1px solid var(--rule)}}
+.split h5{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  margin:0 0 4px;font-weight:700;
+}
+.split .sub{font-family:"Archivo",sans-serif;font-size:14px;font-weight:600;margin:0 0 12px;letter-spacing:-.01em}
+.split ul{font-size:14px;padding-left:17px;margin:0;max-width:none}
+.split li{margin-bottom:5px;color:var(--ink-2)}
+.split .d h5{color:var(--declared)}
+.split .o h5{color:var(--observed)}
+
+/* code block */
+pre{
+  font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;
+  padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col);
+}
+pre .k{color:#8B9AD6}
+pre .s{color:#C99456}
+pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A}
+
+/* tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin:24px 0 0;max-width:var(--col);flex-wrap:wrap}
+.tabbtn{
+  font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+  background:none;border:none;border-bottom:2px solid transparent;padding:9px 14px 8px;cursor:pointer;
+  color:var(--ink-3);transition:color .15s,border-color .15s;
+}
+.tabbtn:hover{color:var(--ink)}
+.tabbtn.on{color:var(--ink);border-bottom-color:var(--flag);font-weight:700}
+.tabpane{display:none;padding:18px 0 0;max-width:var(--col)}
+.tabpane.on{display:block}
+.tabpane p{font-size:15.5px}
+
+/* score bars */
+.bars{max-width:var(--col);margin:22px 0}
+.bar-row{display:flex;align-items:center;gap:14px;margin-bottom:11px;font-family:"JetBrains Mono",monospace;font-size:11px}
+.bar-row .nm{min-width:132px;color:var(--ink-2);letter-spacing:.04em}
+.bar-track{flex:1;height:16px;background:var(--paper-2);border:1px solid var(--rule);position:relative}
+.bar-fill{height:100%;transition:width .8s cubic-bezier(.2,.7,.3,1)}
+.bar-row .pct{min-width:38px;text-align:right;font-weight:700}
+
+/* decorative-suite card */
+.dead-card{
+  border:1px solid var(--flag);background:var(--paper-2);padding:0;max-width:var(--col);margin:24px 0;
+}
+.dead-card-hd{
+  background:var(--flag);color:#fff;padding:9px 16px;
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.dead-card-hd span{font-weight:400;letter-spacing:.06em;opacity:.85}
+.dead-card-bd{padding:14px 16px}
+.dead-card-bd .why{
+  font-family:"JetBrains Mono",monospace;font-size:11.5px;line-height:2;color:var(--ink-2);margin:0;list-style:none;padding:0;
+}
+.dead-card-bd .why li{display:flex;gap:10px;margin:0}
+.dead-card-bd .why .x{color:var(--flag);font-weight:700}
+
+/* open questions table */
+.oq{width:100%;border-collapse:collapse;margin:20px 0;font-size:14.5px}
+.oq th{
+  text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink);
+}
+.oq td{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+.oq td:first-child{
+  font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);font-weight:700;width:34px;
+}
+.oq td b{color:var(--ink);font-weight:600}
+.oq .stat{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;width:96px}
+.oq .stat.new{color:var(--flag);font-weight:700}
+.oq .stat.open{color:var(--observed)}
+.oq .stat.parked{color:var(--unknown)}
+
+/* build order */
+.build{max-width:var(--col);margin:22px 0;counter-reset:b}
+.build li{
+  list-style:none;counter-increment:b;position:relative;padding:12px 0 12px 46px;border-bottom:1px solid var(--rule);margin:0;
+}
+.build li::before{
+  content:counter(b,decimal-leading-zero);position:absolute;left:0;top:13px;
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--flag);
+}
+.build li b{font-family:"Archivo",sans-serif;font-size:15px;display:block;margin-bottom:2px;letter-spacing:-.01em}
+.build li span{font-size:14.5px;color:var(--ink-2);line-height:1.5}
+.build li.moved b::after{
+  content:"MOVED";font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.14em;
+  color:#fff;background:var(--flag);padding:2px 5px;margin-left:9px;vertical-align:2px;border-radius:2px;
+}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Governing design document · internal · not for circulation</p>
+    <h1>Agentic Runtime Testing</h1>
+    <p class="standfirst">The oracle must come from outside the code. Everything below is a consequence of that sentence — including the parts that don't work yet.</p>
+    <div class="meta-row">
+      <div>Status<b>Architecture thread — active</b></div>
+      <div>Validation<b>QARTH dossier — separate track</b></div>
+      <div>Build authorization<b>None</b></div>
+      <div>Revision<b>2026-08-05</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What governs what</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The premise</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>A run, walked through</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The determinism split</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Declarations &amp; the effects diff</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Correlation — item zero</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Mutation</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Escalation &amp; policy</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>The spec diff</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>Concurrency</span></a></li>
+        <li><a href="#s10"><span class="n">10</span><span>Decorative-suite indicator</span></a></li>
+        <li><a href="#s11"><span class="n">11</span><span>Rejected, with reasons</span></a></li>
+        <li><a href="#s12"><span class="n">12</span><span>Open questions</span></a></li>
+        <li><a href="#s13"><span class="n">13</span><span>Build order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What governs what</h2></div>
+    <p class="lede">Two documents exist. This one governs <strong>architecture</strong>. The QARTH dossier governs <strong>validation</strong>. They are deliberately not merged, and the seam between them needs stating so nobody re-litigates it in three months.</p>
+    <p>The dossier is good at something this document is bad at: falsifiable gates, evidence hygiene, and refusing to upgrade a plausible claim into a proven one. Its rules — <code>ND</code> never means proven absent, prices stay hypotheses, <code>PASS</code>/<code>FAIL</code>/<code>UNKNOWN</code> are preserved — should be applied to the market claims made here, several of which would currently fail them.</p>
+    <p>The dossier is bad at something this document is good at: it narrowed the scope to a boundary it could prove (one frozen contract, TypeScript/Node, Playwright, Postgres, one worker) and in doing so designed away the two ideas that are actually differentiated — the mutation score and concurrent agents against shared state. Neither appears anywhere in its twenty-product competitor matrix.</p>
+    <p>So: the dossier's gates stay live and unchanged. The architecture below is allowed to exceed its scope, on the condition that anything claimed here as market fact gets marked as hypothesis until the dossier's evidence rules are satisfied.</p>
+    <div class="tension">
+      <span class="tag">Unresolved between the documents</span>
+      <p>The dossier targets 2–20 engineers. This document targets 10–50. The dossier's Stage&nbsp;A interview plan caps the 21–50 cohort at five of fifteen, which means it is currently pointed at a population this architecture is no longer for.</p>
+      <p>Partial resolution available: run the sandbox <b>customer-side</b>, per the dossier's own CLI/runner model. That keeps the larger buyer without the security cliff that building their source in our infrastructure would create. It does not resolve the interview allocation, which still needs a decision.</p>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The premise</h2></div>
+    <p>The loose complaint: AI writes tests, all tests pass, a human opens the app and the first thing they touch is broken.</p>
+    <p>The precise version, which is the one that tells you what to build:</p>
+    <div class="claim">
+      <small>The single claim the product rests on</small>
+      AI-written unit tests are change detectors, not specifications. A test derived from the implementation cannot falsify the implementation. It is a tautology with a green checkmark on it.
+    </div>
+    <p>This is the oracle problem, and it does not improve with model capability. A stronger model writes a <em>more thorough</em> tautology — more branches, more mocks, more enumerated edge cases, all describing the same wrong behaviour with greater fidelity. Scaling makes the false assurance more convincing, not less.</p>
+    <p>Underneath it is the observation that explains why the old test format was ever right. Traditional tests were built for humans, who had strong cognitive framing (<em>what should this do?</em>) and weak logical resolution (<em>did I handle the null?</em>). Unit tests supplied the missing half. AI has the profile inverted: near-perfect logical resolution, near-zero independent framing. It will not forget the null check. It will confidently implement the wrong thing and test it thoroughly.</p>
+    <p>So the artifact that supplied the missing half for humans now supplies the half that isn't missing. That is the whole diagnosis.</p>
+
+    <h3>What we are honest about</h3>
+    <p>The journey graph, with per-node descriptions of what a module is, what it must do, what it must <em>not</em> do, is a <strong>specification</strong>. Spec-writing has not been eliminated. It has been relocated — from test files to graph nodes — and raised from function-call to user-journey abstraction.</p>
+    <p>That is a good trade and should be sold as exactly that, never as "no more tests." One node description subsumes a hundred generated assertions; it is readable by a PM or a support lead; it survives refactors because it describes behaviour rather than structure; and it is reusable across applications, because OAuth-with-Google has the same specification in every app on earth.</p>
+    <p>The counterweight, which must not be forgotten: <strong>the shared library is the thin part.</strong> Most real bugs live in custom logic — this app's cart, this app's pricing, this app's inventory semantics — which nobody can pre-write. The library buys time-to-first-value. It does not buy coverage.</p>
+    <div class="tension">
+      <span class="tag">Flagged under dossier evidence rules</span>
+      <p>An earlier draft put a number on that — "roughly 80% of real bugs live in custom logic." There is no source for it and it is doing real argumentative work, since it's the counterweight that stops the shared library from looking like the moat. Treat as unmeasured until it isn't.</p>
+    </div>
+  </section>
+
+  <!-- 02 HERO -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>A run, walked through</h2></div>
+    <p class="lede">Everything in this document converges on one screen. Step through it — eighteen agents enter a shopping app, and by the end the system has caught a bug that no unit test in that repository could have caught, because the bug is that the code is <strong>internally coherent and wrong</strong>.</p>
+
+    <figure>
+      <div class="player">
+        <div class="player-bar">
+          <span class="runid">RUN 0447</span>
+          <span class="pill live" id="envPill">staging</span>
+          <span class="dim">commit <span style="color:#B4BCC6">a3f19c2</span></span>
+          <span class="dim">18 agents</span>
+          <span class="spacer"></span>
+          <span class="dim" id="stepLabel">step 0 / 7</span>
+          <span class="ticks" id="ticks"></span>
+        </div>
+
+        <div class="player-body">
+          <div class="stage">
+            <svg class="gsvg" viewBox="0 0 400 400" role="img" aria-label="Journey graph with run results overlaid">
+              <!-- edges -->
+              <path class="gedge" id="e-start-auth" d="M110 52 L110 88"/>
+              <path class="gedge" id="e-auth-browse" d="M110 126 L110 162"/>
+              <path class="gedge" id="e-browse-cart" d="M110 200 L110 236"/>
+              <path class="gedge" id="e-cart-checkout" d="M110 274 L110 310"/>
+              <path class="gedge" id="e-browse-away" d="M148 181 L246 181 L246 205"/>
+              <path class="gedge" id="e-cart-abandon" d="M148 255 L286 255 L286 205"/>
+
+              <text class="gedge-lbl" x="156" y="176">abandon</text>
+              <text class="gedge-lbl" x="156" y="250">back-edge</text>
+
+              <!-- nodes -->
+              <g class="gnode state-idle" id="n-start" tabindex="0" data-node="start">
+                <rect class="gnode-box" x="46" y="24" width="128" height="30" rx="2"/>
+                <text class="gnode-label" x="58" y="43">start</text>
+                <text class="gnode-count" x="162" y="43" text-anchor="end">—</text>
+              </g>
+              <g class="gnode state-idle" id="n-auth" tabindex="0" data-node="auth">
+                <rect class="gnode-box" x="46" y="96" width="128" height="30" rx="2"/>
+                <text class="gnode-label" x="58" y="115">auth</text>
+                <text class="gnode-count" x="162" y="115" text-anchor="end">—</text>
+              </g>
+              <g class="gnode state-idle" id="n-browse" tabindex="0" data-node="browse">
+                <rect class="gnode-box" x="46" y="170" width="128" height="30" rx="2"/>
+                <text class="gnode-label" x="58" y="189">browse</text>
+                <text class="gnode-count" x="162" y="189" text-anchor="end">—</text>
+              </g>
+              <g class="gnode state-idle" id="n-cart" tabindex="0" data-node="cart">
+                <rect class="gnode-box" x="46" y="244" width="128" height="30" rx="2"/>
+                <text class="gnode-label" x="58" y="263">add_to_cart</text>
+                <text class="gnode-count" x="162" y="263" text-anchor="end">—</text>
+              </g>
+              <g class="gnode state-idle" id="n-checkout" tabindex="0" data-node="checkout">
+                <rect class="gnode-box" x="46" y="318" width="128" height="30" rx="2"/>
+                <text class="gnode-label" x="58" y="337">checkout</text>
+                <text class="gnode-count" x="162" y="337" text-anchor="end">—</text>
+              </g>
+              <g class="gnode state-idle" id="n-exit" tabindex="0" data-node="exit">
+                <rect class="gnode-box" x="222" y="176" width="128" height="30" rx="2" stroke-dasharray="4 3"/>
+                <text class="gnode-label" x="234" y="195">left the journey</text>
+                <text class="gnode-count" x="338" y="195" text-anchor="end">—</text>
+              </g>
+
+              <text class="gedge-lbl" x="46" y="378" id="graphNote"></text>
+            </svg>
+          </div>
+
+          <div class="side">
+            <div class="side-block">
+              <p class="side-title">Event log <span id="logCount">0 events</span></p>
+              <div class="log" id="log"></div>
+            </div>
+            <div class="side-block">
+              <p class="side-title">Effects · <span id="efxNode">—</span></p>
+              <table class="efx">
+                <thead>
+                  <tr><th class="d" style="width:44%">Declared</th><th class="mark"></th><th class="o">Observed</th></tr>
+                </thead>
+                <tbody id="efxBody">
+                  <tr><td colspan="3" class="none" style="padding:14px 0">No action executed yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector" id="inspector" hidden>
+          <div class="kv"><span>node</span><b id="insName"></b></div>
+          <div class="kv"><span>node id</span><span id="insId"></span></div>
+          <div class="kv"><span>mutation</span><span id="insMut"></span></div>
+          <div class="kv"><span>closure</span><span id="insClosure"></span></div>
+        </div>
+
+        <div class="controls">
+          <button class="stepbtn" id="btnPrev" disabled>← prev</button>
+          <button class="stepbtn primary" id="btnNext">next step →</button>
+          <button class="stepbtn" id="btnReset">reset</button>
+          <p class="narr" id="narration"><b>Idle.</b> Eighteen agents queued against staging. Press next to spawn them.</p>
+        </div>
+      </div>
+      <figcaption><b>Fig. 1 — The hero screen.</b> Click any node to inspect its identity, mutation score, and closure scope. The graph is the domain model, not a skin over text: results overlay onto topology, and unvisited nodes are visible coverage gaps in a way a line-coverage percentage never is.</figcaption>
+    </figure>
+
+    <h3>Why this sequence, specifically</h3>
+    <p>The run is constructed so that three separate mechanisms each fire once, on the same underlying defect, from different directions.</p>
+    <p>At step 4 the <strong>effects diff</strong> catches an undeclared write to <code>inventory:sku/*</code> at the moment it happens — mechanically, with no model in the loop. At step 6 the <strong>concurrency scheduler</strong> produces an oversell from the same root cause, arriving at it through contention rather than declaration. At step 7 <strong>escalation</strong> fires on two structural triggers simultaneously: a contested resource written at two journey points, and an uncompensated write on an abandonable path.</p>
+    <p>None of the three required an agent to have an opinion. That is the design intent — judgment is the residue, not the mechanism.</p>
+    <p>And the defect itself is the canonical case: decrementing inventory on cart-add is <em>not sloppy</em>. There is no missing edge case. It is internally coherent with a defensible rationale, and a reviewer agent asked "is this sound?" says yes — because correctness depends on a business decision (do we reserve stock on cart-add?) that exists in nobody's head at review time.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The determinism split</h2></div>
+    <p class="lede">The most important structural decision in the system, and the one most likely to be quietly compromised under delivery pressure.</p>
+    <p>LLM agents driving an interface are nondeterministic. The same commit, run twice, produces different results. A suite that is red on Tuesday and green on Wednesday with no code change gets muted within a week, and then the product is shelfware. This is not a tuning problem; it is the nature of the driver.</p>
+    <p>The resolution is to separate the agent's role as test <strong>author</strong> from the pipeline's role as test <strong>runner</strong>.</p>
+
+    <figure>
+      <div class="split">
+        <div class="d">
+          <h5>Exploratory loop</h5>
+          <p class="sub">Nondeterministic authoring</p>
+          <ul>
+            <li>Agents wander the journey graph and improvise</li>
+            <li>Slow, expensive, high variance, high value</li>
+            <li>Finds failures nobody scripted</li>
+            <li>Adversarial agents play hostile third parties</li>
+            <li>Runs nightly, on demand, or after a significant merge</li>
+            <li><strong>Never in the scoring path</strong></li>
+          </ul>
+        </div>
+        <div class="o">
+          <h5>Regression loop</h5>
+          <p class="sub">Deterministic execution</p>
+          <ul>
+            <li>Successful journeys are recorded: selectors, network calls, timings, observed effects</li>
+            <li>Compiled to a replay script</li>
+            <li>Ninety seconds, every PR, merge gate</li>
+            <li>Agents heal it when a selector changes</li>
+            <li>Nobody hand-writes or hand-maintains Playwright</li>
+            <li><strong>This is what CI sees</strong></li>
+          </ul>
+        </div>
+      </div>
+      <figcaption><b>Fig. 2 — The load-bearing wall.</b> Without this split, cost per PR is unbounded and flake rate makes the product unadoptable. The MVP's headline internal metric is the flake rate of the replay layer: if that number is good, everything else is buildable; if it is bad, nothing else matters.</figcaption>
+    </figure>
+
+    <div class="claim">
+      <small>Recurring pattern A</small>
+      Nondeterministic authoring, deterministic execution. Whenever an LLM appears in a hot path or a scoring path, that is a design smell. Move it to the authoring path and freeze its output.
+    </div>
+    <p>The pattern recurs at every layer, and recognising it saves time each time. It applies to journeys (agent explores → replay script), to stubs (agent authors → frozen fixture), to specs (copilot drafts → ratified declaration), and to policy (interview elicits → compiled predicate).</p>
+
+    <h4>Environment boundary</h4>
+    <p>Staging is the target and results there are gating. Dev runs are allowed but explicitly marked non-gating, and <strong>replay scripts are never recorded from dev</strong> — otherwise the deterministic layer gets poisoned by artifacts of someone's half-migrated local database.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Declarations &amp; the effects diff</h2></div>
+    <p>"A perceptive agent watches log traces and DB changes" is the right instinct with the wrong mechanism. An LLM reading a firehose of logs is expensive, slow, unreliable, and puts a nondeterministic component in the scoring path.</p>
+    <p>The tractable version: for each action, capture a structured <strong>effect set</strong> — request spans, database write set (rows touched, before/after), emitted events, outbound calls, cache mutations. Then diff observed effects against declared effects on that graph edge. Detection is mechanical; explanation is agentic.</p>
+
+    <pre><span class="k">action</span>: add_to_cart
+<span class="k">effects</span>:
+  - <span class="k">verb</span>: upsert
+    <span class="k">resource</span>: <span class="s">cart:user/{uid}/items/{sku}</span>
+    <span class="k">cardinality</span>: exactly_one
+    <span class="k">provenance</span>: <span class="s">ticket/PROD-412</span>
+    <span class="k">reversible_by</span>: remove_from_cart
+  - <span class="k">verb</span>: emit
+    <span class="k">resource</span>: <span class="s">event:cart.updated</span>
+    <span class="k">cardinality</span>: exactly_one
+    <span class="k">provenance</span>: <span class="s">ticket/PROD-412</span>
+<span class="k">atomic</span>: [upsert cart, emit cart.updated]   <span class="c"># both or neither</span>
+<span class="k">closure</span>:
+  <span class="k">over</span>: [<span class="s">cart:*, inventory:*, order:*, payment:*</span>]
+  <span class="k">exempt</span>: [<span class="s">log:*, metric:*, session:*</span>]</pre>
+
+    <h3>Three decisions do most of the work</h3>
+    <p><strong>Effects attach to transitions, not states.</strong> An effect is caused by an action. <code>add_to_cart</code> is an edge; <code>cart_has_items</code> is a node. Getting this wrong makes conflict detection structurally impossible later.</p>
+    <p><strong>Resources are logical, not physical.</strong> <code>inventory:sku/{sku}.available</code>, not <code>postgres.public.inventory.qty_available</code>. A separate binding layer maps logical to physical per application. The binding file churns constantly; the declarations barely change. Keeping them in separate files is the whole point.</p>
+    <p><strong>Closure needs a scope.</strong> "Touches nothing else" is the most valuable clause in the schema and unusable unbounded — logging, metrics, analytics, session heartbeats and APM will bury the signal. Closure is asserted over a declared resource domain with an explicit exempt set.</p>
+
+    <h4>Why each field earns its place</h4>
+    <ul>
+      <li><code>atomic</code> catches the bug class where the row is written and the event never fires — extremely common, invisible to unit tests, responsible for a large share of "the data is right but the downstream system disagrees" incidents.</li>
+      <li><code>reversible_by</code> makes the abandonable-path escalation mechanical rather than a judgment call.</li>
+      <li><code>cardinality</code> turns one mutant into several — drop it, duplicate it, make it conditional.</li>
+      <li><code>provenance</code> per clause is what allows computing the code-derived percentage per node, which is the core anti-tautology instrument.</li>
+    </ul>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 300" role="img" aria-label="Sequence diagram of the effects diff">
+          <!-- lifelines -->
+          <g>
+            <text class="w-lbl" x="20" y="22">agent</text>
+            <text class="w-lbl" x="180" y="22">app</text>
+            <text class="w-lbl" x="360" y="22">datastore</text>
+            <text class="w-lbl" x="530" y="22">event bus</text>
+            <text class="w-lbl" x="690" y="22">collector</text>
+            <line class="w-line-dash" x1="42" y1="34" x2="42" y2="262"/>
+            <line class="w-line-dash" x1="196" y1="34" x2="196" y2="262"/>
+            <line class="w-line-dash" x1="392" y1="34" x2="392" y2="262"/>
+            <line class="w-line-dash" x1="560" y1="34" x2="560" y2="262"/>
+            <line class="w-line-dash" x1="726" y1="34" x2="726" y2="262"/>
+          </g>
+          <!-- messages -->
+          <path class="w-line" d="M42 62 L190 62"/><polygon points="196,62 188,58 188,66" fill="#16191F"/>
+          <text class="w-lbl-sm" x="52" y="56">click "add to cart"</text>
+
+          <path class="w-line" d="M196 100 L386 100"/><polygon points="392,100 384,96 384,104" fill="#16191F"/>
+          <text class="w-lbl-sm" x="206" y="94">UPSERT cart_items</text>
+
+          <path class="w-flag" d="M196 138 L386 138"/><polygon points="392,138 384,134 384,142" fill="#C2352A"/>
+          <text class="t-flag" x="206" y="132">UPDATE inventory  ← undeclared</text>
+
+          <path class="w-line" d="M196 176 L554 176"/><polygon points="560,176 552,172 552,180" fill="#16191F"/>
+          <text class="w-lbl-sm" x="206" y="170">emit cart.updated</text>
+
+          <path class="w-line-dash" d="M392 214 L720 214"/><polygon points="726,214 718,210 718,218" fill="#878E97"/>
+          <path class="w-line-dash" d="M560 232 L720 232"/><polygon points="726,232 718,228 718,236" fill="#878E97"/>
+          <text class="w-lbl-sm" x="402" y="208">write set + spans</text>
+
+          <!-- comparison box -->
+          <rect class="w-box" x="640" y="248" width="248" height="40" rx="2"/>
+          <text class="t-declared" x="652" y="266">declared: 2</text>
+          <text class="t-observed" x="740" y="266">observed: 3</text>
+          <text class="t-flag" x="652" y="280">1 undeclared write → flag, at t+3.4s</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 3 — Detection is mechanical.</b> The undeclared <code>inventory</code> write is caught at the moment it happens, not inferred downstream from a symptom and not hoped for by an observing agent. The LLM is invoked only <em>after</em> the diff catches something — to explain, triage, and phrase it for a human.</figcaption>
+    </figure>
+
+    <h3>Fields the schema still needs</h3>
+    <p>This is the next design thread and it is genuinely unfinished.</p>
+    <p><strong>Reads.</strong> The schema has none. Write–write conflict is the easy half. The classic commerce race is read-then-write across nodes: check availability at cart, decrement at checkout, nothing held in between. TOCTOU. Conflict derivation is blind to it without read declarations.</p>
+    <p>Declaring reads exhaustively is hopeless — every page reads everything. The workable restriction: declare only reads whose value <em>feeds a decision</em> — a branch, a guard, or a number displayed to the user that they then act on. Those are few, semantically meaningful, and precisely what makes a race a race. The working hypothesis to design from: <strong>a read needs declaring when its value crosses a transition boundary</strong>, because that is exactly when it can go stale.</p>
+    <p><strong>Guards / conditional effects.</strong> <code>decrement inventory WHEN payment.captured</code>. Necessary, but guards are where a declarative schema turns into a programming language and stops being reviewable by a non-engineer. The constraint to fight for: guard conditions may reference only declared journey state and declared reads, never arbitrary expressions over application internals. If a guard needs to inspect something undeclared, that is a signal the something should be declared.</p>
+    <p>These two are the same construct viewed from different sides. Decision-relevant reads <em>are</em> what guards are permitted to reference. One design problem, not two.</p>
+
+    <h3>The registry</h3>
+    <p>Resources are first-class objects with their own attributes, answered once and reused everywhere.</p>
+    <pre><span class="k">resource</span>: <span class="s">inventory:sku/*</span>
+  <span class="k">multi_writer</span>: contested        <span class="c"># allowed | contested | forbidden</span>
+  <span class="k">invariant_class</span>: inventory
+  <span class="k">owner</span>: &lt;team&gt;
+  <span class="k">scope</span>: &lt;product&gt;</pre>
+    <p><code>owner</code> and <code>scope</code> are not needed at five people. They go in now anyway, because they cost nothing today and cost a schema migration later.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Correlation — item zero</h2></div>
+    <p class="lede">Everything in §04 assumes you can bind an observed effect to the action that caused it. That assumption is doing enormous work and it is the one component an independent audit has already found unproven on a real route.</p>
+    <p>The QARTH spike reported 20/20 clean sequential bindings and 20/20 concurrent bindings across five tenants — on a designed corpus, on one repository, through a legacy proof path. The audit's critical blocker is that the hardened bound proof and deterministic action window are not wired into the real route and Chromium flow: nonce consumption is not proven atomic end to end, and missing evidence settles too early.</p>
+    <p>That is not a footnote. It is the foundation of the effects diff, the mutation score, and the concurrency differentiator simultaneously.</p>
+
+    <h3>The fork nobody had noticed</h3>
+    <p>There are two ways to get attribution, and they have opposite failure modes.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 268" role="img" aria-label="Two approaches to correlation and where each breaks">
+          <text class="w-lbl-tag" x="20" y="18">PATH A</text>
+          <rect class="w-box-fill" x="20" y="28" width="180" height="46" rx="2"/>
+          <text class="w-lbl" x="32" y="48">app-level trace</text>
+          <text class="w-lbl" x="32" y="64">propagation</text>
+
+          <path class="w-declared" d="M200 51 L286 51"/><polygon points="292,51 284,47 284,55" fill="#3B4E9B"/>
+          <rect class="w-box" x="292" y="28" width="180" height="46" rx="2"/>
+          <text class="w-lbl" x="304" y="48">instrument the</text>
+          <text class="w-lbl" x="304" y="64">customer's code</text>
+
+          <path class="w-declared" d="M472 51 L558 51"/><polygon points="564,51 556,47 556,55" fill="#3B4E9B"/>
+          <text class="t-pass" x="570" y="42">accurate across async boundaries</text>
+          <text class="t-flag" x="570" y="60">✕ per-stack — "language agnostic" becomes false</text>
+
+          <line class="w-line-dash" x1="20" y1="104" x2="880" y2="104"/>
+
+          <text class="w-lbl-tag" x="20" y="132">PATH B</text>
+          <rect class="w-box-fill" x="20" y="142" width="180" height="46" rx="2"/>
+          <text class="w-lbl" x="32" y="162">infrastructure-level</text>
+          <text class="w-lbl" x="32" y="178">observation</text>
+
+          <path class="w-observed" d="M200 165 L286 165"/><polygon points="292,165 284,161 284,169" fill="#A8621B"/>
+          <rect class="w-box" x="292" y="142" width="180" height="46" rx="2"/>
+          <text class="w-lbl" x="304" y="162">CDC on the WAL,</text>
+          <text class="w-lbl" x="304" y="178">capture at the proxy</text>
+
+          <path class="w-observed" d="M472 165 L558 165"/><polygon points="564,165 556,161 556,169" fill="#A8621B"/>
+          <text class="t-pass" x="570" y="156">genuinely stack-agnostic</text>
+          <text class="t-flag" x="570" y="174">✕ gives ordering, not causation</text>
+
+          <rect class="w-box" x="20" y="212" width="860" height="44" rx="2" stroke="#C2352A" stroke-width="1.8"/>
+          <text class="t-flag" x="34" y="232">THE COLLISION</text>
+          <text class="w-lbl-sm" x="152" y="232">Under N concurrent agents, Path B holds only where writes carry a user identifier.</text>
+          <text class="w-lbl-sm" x="152" y="248">The writes that don't are the contested ones — the inventory decrement — which is exactly the case §09 exists to catch.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 4 — The language-agnostic promise and the concurrency differentiator pull against each other, and they collide at the hardest attribution case.</b> Distinct authenticated agents get Path B surprisingly far, since most writes carry a <code>user_id</code>. The exception is precisely the resource the product is best at catching.</figcaption>
+    </figure>
+
+    <div class="tension">
+      <span class="tag">Decide on paper before it's discovered in code</span>
+      <p>Options include: require thread-local or async-context tagging at the ORM layer only (one integration point per stack, not full instrumentation); accept a hybrid where contested resources demand Path A and everything else uses Path B; or narrow the concurrency claim to resources whose writes are attributable.</p>
+      <p>The third is the cheapest and the least honest. The first is probably right and should be prototyped against two stacks before the schema hardens.</p>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Mutation</h2></div>
+    <p class="lede">The metric the product rests on, and the only number a skeptical buyer cannot argue with.</p>
+
+    <h3>Why reviewer agents are insufficient</h3>
+    <p>Reviewer agents catch the sloppy majority: specs with no negative clauses, no failure modes, no invariants. That is real work and should be built. But notice the <em>kind</em> of filter it is. A reviewer agent asks <em>does this spec look right?</em> — which removes errors in proportion to how implausible they look.</p>
+    <div class="claim">
+      <small>Correlated failure</small>
+      The errors that survive are the ones that look correct to a model. Which is exactly the population of bugs we were trying to catch, because the copilot wrote the code for the same reason the reviewer approved it: it seemed right.
+    </div>
+    <p>More reviewers of the same kind converge <em>faster</em> on the same wrong answer. That is not redundancy.</p>
+
+    <h3>The mechanical layer</h3>
+    <p>Stop asking whether the spec is good. Break the code and see whether the spec notices. Delete the inventory write. Flip a boundary condition. Strip an auth check. Drop the idempotency key. Re-run the journey. If the effects diff stays green, that declaration is <strong>decorative</strong>, and this has been proven rather than opined.</p>
+
+    <div class="bars">
+      <div class="bar-row">
+        <span class="nm">their Jest suite</span>
+        <span class="bar-track"><span class="bar-fill" data-w="18" style="width:0;background:var(--flag)"></span></span>
+        <span class="pct" style="color:var(--flag)">18%</span>
+      </div>
+      <div class="bar-row">
+        <span class="nm">+ their E2E</span>
+        <span class="bar-track"><span class="bar-fill" data-w="31" style="width:0;background:var(--observed)"></span></span>
+        <span class="pct" style="color:var(--observed)">31%</span>
+      </div>
+      <div class="bar-row">
+        <span class="nm">journey specs</span>
+        <span class="bar-track"><span class="bar-fill" data-w="71" style="width:0;background:var(--pass)"></span></span>
+        <span class="pct" style="color:var(--pass)">71%</span>
+      </div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-3);margin:14px 0 0;max-width:60ch;line-height:1.6">
+        ILLUSTRATIVE — shape of the demo, not measured. The real numbers are unknown and getting them is the cheapest high-value experiment available.
+      </p>
+    </div>
+    <p>The demo is the side-by-side: run the catalogue against their existing suite, then against the spec. Nothing further needs to be said.</p>
+
+    <h3>Three rules for computing it without lying</h3>
+    <div class="tabs" role="tablist">
+      <button class="tabbtn on" data-tab="t1" role="tab">External catalogue</button>
+      <button class="tabbtn" data-tab="t2" role="tab">Always with an FP rate</button>
+      <button class="tabbtn" data-tab="t3" role="tab">Property of the spec</button>
+    </div>
+    <div class="tabpane on" id="t1">
+      <p><strong>Mutants come from a fixed external catalogue, never from the declarations.</strong> If the schema generates the mutants and the schema is what's being graded, it's being graded against itself — the same tautology in a lab coat.</p>
+      <p>The catalogue is app-independent, curated, versioned, published: missing auth check, absent idempotency key, off-by-one on a boundary, dropped compensating write, unhandled null from a third party, widened race window, silent exception swallow, duplicate webhook, out-of-order callback. Then the score means <em>"caught 71% of the industry defect catalogue"</em> — a claim about the product, not about itself.</p>
+    </div>
+    <div class="tabpane" id="t2">
+      <p><strong>Never quote the score without a false-positive rate beside it.</strong> The metric is trivially gamed by declaring everything and asserting closure aggressively — perfect catch rate, user drowned in noise.</p>
+      <p>Score alone is meaningless; score plus flake/FP rate is honest. Volunteering the pair is what makes a buyer believe the first number.</p>
+    </div>
+    <div class="tabpane" id="t3">
+      <p><strong>It is a property of the spec, not of the commit.</strong> So it does not need to be a merge gate. Nightly, or on spec change, is correct. The PR gate remains the deterministic replay layer.</p>
+      <p>This resolves the cost tension entirely: the metric is obtained without paying for it per merge. Cache by node fingerprint — only re-score declarations whose code or spec actually changed.</p>
+    </div>
+
+    <div class="tension">
+      <span class="tag">Unstated and load-bearing</span>
+      <p>Nothing currently says whether mutation scoring runs <b>agentic</b> journeys or <b>replayed</b> ones. The answer decides two things at once.</p>
+      <p>Replayed: cost is bounded, the substrate is stable, the score means something. Agentic: N mutants × M journeys × dollars-per-journey, <em>and</em> the metric inherits agent nondeterminism — a mutant survives and you cannot tell whether the spec missed it or the agent took a different path that run. That is the same objection that killed agent-as-emulator, one layer up.</p>
+      <p>Replay is almost certainly the intent. It needs to be a sentence in the spec rather than an inference.</p>
+    </div>
+
+    <h3>Execution — sandbox, not proxy</h3>
+    <p>Mutation runs in an ephemeral sandbox built from source, never against a deployed environment. The naive worry was environment archaeology — standing up an arbitrary customer stack, every app a snowflake of services, migrations, env vars, third-party keys. Stubbing the periphery resolves most of it: Razorpay, Google OAuth, SES, S3, recommendations, analytics all faked, and a typical Next.js + Postgres app drops to two containers that boot in seconds.</p>
+    <div class="claim">
+      <small>The line stubbing cannot cross</small>
+      You cannot stub the thing you are measuring.
+    </div>
+    <p>If <code>add_to_cart</code> declares a write to <code>cart:*</code> and an emit of <code>cart.updated</code>, the cart store and the event bus must be real — they <em>are</em> the observation surface. Stub them and the effects diff is diffing its own fixture.</p>
+    <p>Conveniently this rule is mechanically derivable from the declarations: <code>closure.over</code> defines what must be real; <code>exempt</code> and everything unmentioned may be faked. Auth is real whenever a journey's declarations touch permissions. The contested resource is real in any concurrency run.</p>
+    <p>What stubbing does <em>not</em> solve, and what has now inherited the sandbox risk, is <strong>state seeding</strong>. An empty database exercises nothing interesting; production data is unusable; synthetic fixtures rich enough to trigger real bugs are the actual work.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Escalation &amp; policy</h2></div>
+    <p>Escalating "when the agent is uncertain" does not work, for the reason established in §06: in the inventory case every reviewer says "looks fine." Uncertainty is precisely the signal that is unavailable.</p>
+    <p>So escalate on <strong>structural category</strong>, firing regardless of confidence.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 250" role="img" aria-label="Escalation trigger flow">
+          <text class="w-lbl-tag" x="20" y="16">TRIGGERS — ANY FIRES</text>
+          <rect class="w-box" x="20" y="26" width="250" height="30" rx="2"/><text class="w-lbl" x="32" y="45">contested resource</text>
+          <rect class="w-box" x="20" y="62" width="250" height="30" rx="2"/><text class="w-lbl" x="32" y="81">uncompensated write, abandonable</text>
+          <rect class="w-box" x="20" y="98" width="250" height="30" rx="2"/><text class="w-lbl" x="32" y="117">invariant class: money/auth/inventory/PII</text>
+          <rect class="w-box" x="20" y="134" width="250" height="30" rx="2"/><text class="w-lbl" x="32" y="153">novel resource</text>
+          <rect class="w-box-dash" x="20" y="170" width="250" height="30" rx="2"/><text class="w-lbl-sm" x="32" y="189">production telemetry disagrees (later)</text>
+
+          <path class="w-line" d="M270 100 L340 100"/><polygon points="346,100 338,96 338,104" fill="#16191F"/>
+
+          <rect class="w-box-fill" x="346" y="76" width="150" height="48" rx="2"/>
+          <text class="w-lbl" x="358" y="98">policy layer</text>
+          <text class="w-lbl-sm" x="358" y="114">already answered?</text>
+
+          <path class="w-line" d="M496 90 L566 62"/><polygon points="572,60 563,58 566,66" fill="#16191F"/>
+          <path class="w-line" d="M496 110 L566 138"/><polygon points="572,140 563,134 566,142" fill="#16191F"/>
+
+          <rect class="w-box" x="572" y="36" width="200" height="46" rx="2" stroke="#2F6B4F"/>
+          <text class="t-pass" x="584" y="56">SILENT</text>
+          <text class="w-lbl-sm" x="584" y="72">compiled clause answers it</text>
+
+          <rect class="w-box" x="572" y="116" width="200" height="46" rx="2" stroke="#C2352A"/>
+          <text class="t-flag" x="584" y="136">ASK A HUMAN</text>
+          <text class="w-lbl-sm" x="584" y="152">as a priced decision, not a spec review</text>
+
+          <path class="w-line-dash" d="M672 162 L672 196 L500 196"/><polygon points="494,196 502,192 502,200" fill="#878E97"/>
+          <text class="w-lbl-sm" x="508" y="212">answer becomes a policy clause →</text>
+          <text class="w-lbl-sm" x="508" y="226">escalation volume falls over time</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 5 — Escalation is a category query, not a confidence threshold.</b> Any trigger fires → human. None fire → do not interrupt them, <em>even if an agent feels uneasy.</em></figcaption>
+    </figure>
+
+    <h3>Conflicts are derived, not authored</h3>
+    <p>Hand-authoring <code>conflicts_with</code> has the familiar defect: you cannot declare a conflict you did not notice, and the ones you did not notice are the entire point. So conflicts are derived — the registry scans for resources with more than one writer.</p>
+    <p>The noise objection is real: plenty of resources have many legitimate writers (<code>session</code>, <code>audit_log</code>, <code>user.last_seen</code>). But the fix is not authoring conflicts; it is suppressing at the <em>resource</em>, not the node. Multi-writer-ness is a property of the resource, answered once, stored in the registry. Default <code>contested</code> → escalates once, ever, then becomes a permanent registry fact.</p>
+
+    <h3>Ask the policy question, not the spec question</h3>
+    <p>"Does this spec look right?" is unanswerable by a human at speed for the same reason it is unanswerable by the agent. Pose the decision, with both consequences priced:</p>
+    <div class="claim">
+      <small>The escalation, as the human sees it</small>
+      Cart-add reserves stock. <strong>Reserve:</strong> oversell impossible; abandoned carts hold inventory — for how long? <strong>Don't:</strong> no false scarcity; oversell possible at checkout under concurrency.
+    </div>
+    <p>A founder answers that in ten seconds, correctly, because it is their actual business and they probably already hold an opinion they have never written down.</p>
+
+    <h3>Cold start, and rubber-stamp decay</h3>
+    <p><code>novel_resource</code> fires on everything the first time. Empty registry, crawl of a real app, two hundred escalations on day one, attention budget destroyed before the user has seen a single bug. Mitigations, all required: triggers arm <em>after</em> the first graph is ratified; seed the registry from the crawl; batch day-one questions by resource rather than by node; rank by invariant class; let the shared library pre-classify known resources so the founder answers eight questions, not two hundred.</p>
+    <p>At the other end, human ratification degrades to reflex clicking faster than anyone expects. Forty spec-diff approvals a week becomes a reflex by week three, and the ceremony is retained while the oracle is lost. Budget attention hard: auto-approve spec changes that survive the mutation gate and touch no invariant class; escalate only when a declaration crosses money, auth, inventory or PII; give them the three-line diff, not the PR. <strong>Ten human decisions a week that each matter beats forty that don't.</strong></p>
+
+    <h3>Compile policy, don't just prompt with it</h3>
+    <p>If a clause is mechanically checkable — <em>no write to <code>inventory</code> on an abandonable path</em>, <em>no money movement without an idempotency key</em>, <em>no <code>pii:*</code> in a response on an unauthenticated route</em> — it must be a registry query or an effects-diff rule, not a paragraph in a reviewer agent's context. Prose policy degrades with context length and gets silently ignored. A compiled check fires every time.</p>
+    <p>The reviewer agent's job is the residue: clauses genuinely needing judgment, plus cases the compiled rules flag as ambiguous. The prompted ones are <strong>explicitly marked</strong>, so it is always visible how much of the system's safety rests on attention rather than mechanism.</p>
+    <p>Three tiers, three trust levels: the <strong>universal library</strong> we curate and version (inventory never negative, ledger sums to zero, no money movement without idempotency); <strong>app policy</strong> answered by the customer; and <strong>node-local exceptions</strong>, where rot enters — require an explicit reason and <em>expire by default</em>, so "temporary" cannot become permanent.</p>
+    <p>Policy is also generative, and that is the part to demo. "Reserves for 15 minutes" does not merely silence escalations — it emits mutants: never expire, expire early, expire during checkout, lose the timer on restart, expire while payment is in flight. One founder answer becomes a dozen deterministic checks and a race-condition search space.</p>
+    <p>And apply the mutation logic to policy itself: <strong>a policy clause that never fires on any mutant is decorative</strong>, exactly like a decorative declaration. Mechanically computable, and it prevents the layer silting up with plausible-sounding rules nobody has tested.</p>
+
+    <h4>Elicitation, briefly</h4>
+    <p>Getting a clause out of a human and compiling it into a predicate are separate steps, and the second needs its own confirmation, because translations fail silently. <strong>Confirm by blast radius, not by paraphrase</strong> — don't ask "did I understand you correctly," show that enabling this clause flags four existing nodes and would have failed last Tuesday's run. Prefer discrimination over specification: people are bad at stating policy and good at judging cases, so show two diverging traces and ask which is correct. Elicit just-in-time with the failure as interviewer. Route by role — the founder owns business policy, the engineer owns technical invariants. And tag every answer with how it was obtained (hypothetical, discriminated-from-trace, confirmed-by-telemetry), so production can overrule a 3 a.m. guess without a human adjudicating.</p>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>The spec diff</h2></div>
+    <p>This falls out of the architecture and is a genuinely good product surface. Not four hundred lines of code review — three lines.</p>
+
+    <figure>
+      <div class="wf" style="max-width:672px">
+        <svg class="wsvg" viewBox="0 0 620 200" role="img" aria-label="Spec diff review surface mockup">
+          <rect class="w-box" x="10" y="10" width="600" height="180" rx="2"/>
+          <line class="w-line" x1="10" y1="44" x2="610" y2="44"/>
+          <text class="w-lbl" x="24" y="32">PR #1204 · add_to_cart</text>
+          <text class="w-lbl-tag" x="470" y="32">SPEC DIFF</text>
+
+          <text class="t-observed" x="24" y="70">+ writes</text>
+          <text class="w-lbl" x="96" y="70">inventory:sku/{sku}.available</text>
+          <text class="t-observed" x="24" y="92">+ emits</text>
+          <text class="w-lbl" x="96" y="92">event:stock.reserved</text>
+          <text class="t-observed" x="24" y="114">+ calls</text>
+          <text class="w-lbl" x="96" y="114">redis:reservation/{sku}</text>
+
+          <line class="w-line-dash" x1="24" y1="132" x2="596" y2="132"/>
+          <text class="w-lbl-sm" x="24" y="152">inventory is an invariant class → human approval required</text>
+          <rect class="w-box" x="24" y="160" width="112" height="22" rx="2" stroke="#2F6B4F"/>
+          <text class="t-pass" x="46" y="175">intended</text>
+          <rect class="w-box" x="146" y="160" width="112" height="22" rx="2" stroke="#C2352A"/>
+          <text class="t-flag" x="176" y="175">not intended</text>
+          <text class="w-lbl-sm" x="278" y="175">mutation score on this node: 0.71 · FP 0.04</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 6 — Human-in-the-loop placed where it has leverage instead of where it is ceremony.</b> A reviewer adjudicates this in ten seconds, and it is precisely the layer where the interesting bugs are decided.</figcaption>
+    </figure>
+
+    <div class="claim">
+      <small>The pitch, sharpest version</small>
+      Your reviewers can no longer verify what your copilots produce, and the spec diff is the only review artifact that scales with generation speed.
+    </div>
+
+    <h3>The tautology climbs</h3>
+    <p>The failure this whole section exists to prevent: if the copilot declares effects by <em>reading its own diff</em> — "I wrote an inventory decrement, therefore <code>add_to_cart</code> declares a write to <code>inventory</code>" — the bug has been laundered into the spec. The effects diff goes green. We have rebuilt Jest with extra steps, one layer up, and <em>harder to see</em>, because the spec now looks human-readable and authoritative.</p>
+    <p><strong>The discipline: declarations derive from the ticket, not the diff.</strong> Spec-first, from PRD context rather than code context. When an implementation later touches something undeclared, that is the <em>signal</em> — and it surfaces as a question, never as an automatic amendment.</p>
+    <div class="rejected">
+      <span class="tag">Rejected — permanently</span>
+      <p>Auto-amendment of a declaration from observed behaviour is the single most dangerous feature this product could ship. It would be convenient, it would reduce noise, and it would silently convert the entire system back into a change detector.</p>
+    </div>
+
+    <h4>The oracle chain, in descending order of strength</h4>
+    <ol class="body-list">
+      <li><strong>Production telemetry.</strong> Real observed effects nobody authored. The only oracle that is not a prior, and the only trigger that can adjudicate "is the policy stale, or is the code wrong?"</li>
+      <li><strong>The ticket / PRD.</strong> Written before the code, by someone with intent.</li>
+      <li><strong>A human-authored domain invariant library.</strong> Written once, outside any application. Underrated, because the model cannot rationalise these away — they do not come from the code.</li>
+      <li><strong>Cross-implementation disagreement.</strong> Two clients, one contract; if they disagree, one is wrong.</li>
+      <li><strong>Model judgment.</strong> Weakest. Useful for triage and phrasing, near-worthless as an independent oracle.</li>
+    </ol>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Concurrency</h2></div>
+    <p class="lede">The differentiator sitting in plain sight. The architecture already spawns many agents — run them concurrently against shared state.</p>
+    <p>Agent A holds three units in a cart. Agent B tries to buy the last one. Agent C applies the same single-use coupon. Agent D triggers a refund mid-checkout. Agent E retries a payment that already succeeded.</p>
+    <p>Oversell, double-spend, inventory races, coupon reuse, idempotency failures, lost-update on cart merge, webhook arriving before the redirect — <strong>this is where the money-losing bugs actually live.</strong> And essentially nothing on the market tests it, because scripted E2E frameworks are single-session by construction: one browser, one user, one timeline.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 220" role="img" aria-label="Concurrency swimlane showing three agents contending on one inventory row">
+          <text class="w-lbl-tag" x="20" y="16">t →</text>
+          <line class="w-line-dash" x1="120" y1="24" x2="880" y2="24"/>
+
+          <text class="w-lbl" x="20" y="56">agent A</text>
+          <line class="w-line" x1="120" y1="50" x2="880" y2="50"/>
+          <circle cx="230" cy="50" r="5" fill="#3B4E9B"/><text class="w-lbl-sm" x="212" y="40">read: 1 left</text>
+          <circle cx="560" cy="50" r="5" fill="#A8621B"/><text class="w-lbl-sm" x="536" y="40">write: buy</text>
+
+          <text class="w-lbl" x="20" y="102">agent B</text>
+          <line class="w-line" x1="120" y1="96" x2="880" y2="96"/>
+          <circle cx="290" cy="96" r="5" fill="#3B4E9B"/><text class="w-lbl-sm" x="272" y="86">read: 1 left</text>
+          <circle cx="620" cy="96" r="5" fill="#A8621B"/><text class="w-lbl-sm" x="596" y="86">write: buy</text>
+
+          <text class="w-lbl" x="20" y="148">agent C</text>
+          <line class="w-line" x1="120" y1="142" x2="880" y2="142"/>
+          <circle cx="340" cy="142" r="5" fill="#3B4E9B"/><text class="w-lbl-sm" x="322" y="132">read: 1 left</text>
+          <circle cx="680" cy="142" r="5" fill="#A8621B"/><text class="w-lbl-sm" x="656" y="132">write: buy</text>
+
+          <rect x="200" y="34" width="160" height="124" fill="none" stroke="#3B4E9B" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <text class="t-declared" x="200" y="176">all three read the same value</text>
+
+          <rect x="530" y="34" width="180" height="124" fill="none" stroke="#C2352A" stroke-width="1.6"/>
+          <text class="t-flag" x="530" y="176">nothing held in between → oversell 3×</text>
+
+          <text class="w-lbl-sm" x="20" y="204">Contested resource: inventory:sku/SKU-9931.available — must be REAL for every participating agent. Unstubbable by definition.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 7 — TOCTOU across nodes, which is the read-declaration problem from §04 seen from the runtime side.</b> The schema cannot currently derive this conflict, because it has no reads.</figcaption>
+    </figure>
+
+    <div class="tension">
+      <span class="tag">Open — blocks the differentiator</span>
+      <p><b>Race reproducibility.</b> A race that fires once in fifty runs and cannot be replayed is a bug report nobody can act on. The scheduler must record enough interleaving information — effect ordering, transaction boundaries, arrival times — to replay the <em>sequence</em>, not just the inputs.</p>
+      <p>This compounds with §05: attributing writes under concurrency is the hardest attribution case, and this is the feature that needs it most.</p>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>The decorative-suite indicator</h2></div>
+    <p>The direct answer to the problem this project opened with. A green dashboard from a sophisticated-looking system produces <em>more</em> false assurance than no tests at all — that is the exact disease being diagnosed, and this architecture is structurally capable of contracting it.</p>
+    <p>So ship the instrument that detects it.</p>
+
+    <div class="dead-card">
+      <div class="dead-card-hd">This specification cannot fail<span>node 8f2a·checkout_confirm</span></div>
+      <div class="dead-card-bd">
+        <ul class="why">
+          <li><span class="x">✕</span><span>mutation score 0.04 — 2 of 47 catalogue defects caught</span></li>
+          <li><span class="x">✕</span><span>91% of clauses code-derived — written by reading the implementation</span></li>
+          <li><span class="x">✕</span><span>closure scope covers 1 resource; the node touches 6</span></li>
+          <li><span class="x">✕</span><span>no negative clauses, no invariants, no boundaries</span></li>
+          <li><span class="x">✕</span><span>2 policy clauses attached, neither has ever fired</span></li>
+          <li><span class="x">✕</span><span>payment stub last verified against vendor sandbox 7 months ago</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <p>Shipping a product that tells the user its own coverage is fake is unusual enough to be memorable, and it is the honest position. Every competitor's dashboard is green by construction.</p>
+    <p>Note also what this shares with the dossier's <code>UNKNOWN</code> verdict: both are refusals to manufacture confidence. The dossier expresses it as a verdict state, this expresses it as a UI surface, and they are the same conviction. That convergence — arrived at independently on two tracks — is the strongest evidence either document offers that the conviction is right.</p>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <div class="sec-head"><span class="sec-num">11</span><h2>Rejected, with reasons</h2></div>
+    <p>Recorded because rejected ideas come back, and they come back wearing better clothes.</p>
+
+    <div class="rejected">
+      <span class="tag">Rejected — agents as stub runtimes</span>
+      <p>An LLM deciding what Razorpay returns puts a hallucinated substrate under the one metric that cannot tolerate one. A mutant survives — spec failure or emulator smoothing? A mutant dies — the spec, or emulator variance? Unanswerable. It is also the correlated-failure pattern again: the emulator and the copilot share priors, so the emulator faithfully reproduces the misunderstanding and the bug becomes invisible because <em>the environment agrees with the code</em>. And the valuable bugs — duplicate webhooks, out-of-order callbacks, 200-with-an-error-body, silent field renames — are precisely the ones it will not produce. <strong>Retained for the exploratory loop only</strong>, as an adversarial agent playing a hostile third party. Never in the scoring path.</p>
+    </div>
+
+    <div class="rejected">
+      <span class="tag">Rejected — conflicts_with in the node schema</span>
+      <p>You cannot declare a conflict you did not notice, and the ones you did not notice are the entire point. Conflicts are derived from the registry. Nodes declare what they do; the registry holds what is true about resources.</p>
+    </div>
+
+    <div class="rejected">
+      <span class="tag">Rejected — node identity keyed on URL</span>
+      <p>SPAs route client-side; modals and drawers do not change the URL at all; a single-page checkout can be five distinct journey states behind one path; and a marketing redesign changes every URL without changing a single behaviour. Node identity is an <strong>opaque ID assigned at ratification</strong> and never derived from anything observable. URL, DOM signature, semantic assertion, workflow name and declared effects are <em>evidence</em> used to re-identify a node after a change — multiple weak signals, any of which may churn. When re-identification is ambiguous, that is an escalation.</p>
+      <p style="margin-top:10px">Selector churn killed the previous generation of E2E tools — but the fatal part was not that selectors broke. It was that when they broke, the tool lost track of <em>which test it was</em>, and with it the history, the ownership, and the accumulated context. Cheap useful signal: the effects declaration is itself good identity evidence. A node that writes <code>cart:*</code> and emits <code>cart.updated</code> is probably still the add-to-cart node even if its URL and DOM have changed completely.</p>
+    </div>
+
+    <div class="rejected">
+      <span class="tag">Rejected — "pure review on UX"</span>
+      <p>An agent does not get frustrated by a four-second spinner, does not miss a low-contrast button, does not rage-quit, does not feel confused. It will also solve puzzles a real user cannot, because it reads the DOM rather than the rendered pixels. Affective UX judgment will not survive contact with a real design team. <strong>Sell instead:</strong> completability — can a competent stranger, without insider knowledge, finish this journey? — and contract violations.</p>
+    </div>
+
+    <div class="rejected">
+      <span class="tag">Rejected — the canvas as an app-building surface</span>
+      <p>The rule: a canvas works when the graph <em>is</em> the domain model, not a skin over text. App-building fails it — you lose diff, grep, refactor, code review, and every tool built over fifty years of text, and end up writing code inside the nodes anyway. Testing passes it on four counts: a user journey <em>is</em> a state machine; node count is bounded (journey maps saturate around a couple of hundred meaningful states while applications grow without limit); the readership is non-programmers; and results overlay onto topology. The fourth is decisive. In app-building the canvas taxes you on every edit and returns nothing; in testing you pay the layout cost once and collect on every run, forever.</p>
+    </div>
+
+    <div class="rejected">
+      <span class="tag">Deferred — platform breadth</span>
+      <p>Breadth before depth is how infrastructure tools die: mediocre on five surfaces, beaten by a specialist on each. The compounding assets — the spec library and the effects registry — compound <em>within</em> a stack, not across clients. Note that the moat half ports for free: backend telemetry does not care whether the request came from Chrome, an iPhone, or a VS Code extension. It is the commodity half, perception and actuation, that is platform-specific. <strong>The better second axis is more of one product's surface area, not more platforms</strong> — a company with a web app and an iOS app wants both tested against the same cart contract with a flag when the two clients disagree. <strong>Cheap precaution to take now:</strong> keep the journey graph and effect declarations free of client-specific vocabulary, and put everything platform-shaped behind a driver adapter. "Click the checkout button" is a driver concern; "reaches checkout state" is a graph concern.</p>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <div class="sec-head"><span class="sec-num">12</span><h2>Open questions</h2></div>
+    <table class="oq">
+      <thead><tr><th></th><th>Question</th><th class="stat">Status</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>The correlation fork.</b> App-level propagation or infrastructure observation — and what happens at contested resources under concurrency. Blocks §04, §06 and §09 simultaneously.</td><td class="stat new">New · item zero</td></tr>
+        <tr><td>02</td><td><b>Does mutation scoring run agentic or replayed journeys?</b> Unstated, and it decides both cost structure and metric integrity.</td><td class="stat new">New</td></tr>
+        <tr><td>03</td><td><b>Guards and decision-relevant reads.</b> Start from: a read needs declaring when its value crosses a transition boundary.</td><td class="stat open">Open · next thread</td></tr>
+        <tr><td>04</td><td><b>Race reproducibility.</b> What must be recorded to replay an interleaving rather than just the inputs?</td><td class="stat open">Open</td></tr>
+        <tr><td>05</td><td><b>State seeding.</b> Stubbing solved the build problem and left this one. Synthetic fixtures rich enough to trigger real bugs.</td><td class="stat open">Open</td></tr>
+        <tr><td>06</td><td><b>Replay flake rate.</b> Unsolved by anyone. "The agent heals the selector" needs a number before it can be architecture.</td><td class="stat open">Open</td></tr>
+        <tr><td>07</td><td><b>Cost floor per journey-run.</b> Silently constrains how much of the suite can be agentic versus replayed.</td><td class="stat open">Open</td></tr>
+        <tr><td>08</td><td><b>Deep-linking and state seeding mid-graph.</b> Can a journey start mid-graph with seeded state, or must every run traverse from the entry node? Determines suite runtime more than anything else.</td><td class="stat open">Open</td></tr>
+        <tr><td>09</td><td><b>Policy-layer ownership at scale.</b> Who holds the pen; what happens when two teams answer the same resource differently.</td><td class="stat parked">Parked</td></tr>
+        <tr><td>10</td><td><b>Buyer allocation across the two documents.</b> The dossier's interview plan is pointed at 2–20; this architecture targets 10–50.</td><td class="stat parked">Parked · §00</td></tr>
+        <tr><td>11</td><td><b>MVP versus roadmap.</b> Roughly half of this document is a two-month build and half is a two-year one, and they have been discussed as one thing throughout. Separating them is a prerequisite to planning anything.</td><td class="stat parked">Parked</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <div class="sec-head"><span class="sec-num">13</span><h2>Build order</h2></div>
+    <p>Ordered by what invalidates what — each item is a thing that, if it fails, makes the items below it pointless.</p>
+    <ol class="build">
+      <li class="moved"><b>Correlation on the real route</b><span>Binding an observed effect to the action that caused it, through a real browser, under concurrency. Previously implicit; promoted to first because §04, §06 and §09 all assume it and an independent audit says it is unproven.</span></li>
+      <li><b>Sandbox build-from-source reliability</b><span>Can an arbitrary customer repo be stood up cold, periphery stubbed, in under N minutes — with state seeded richly enough to matter? Gates all white-box work.</span></li>
+      <li><b>Deterministic replay layer, and its flake rate</b><span>The load-bearing wall. If this number is bad, nothing else matters.</span></li>
+      <li><b>Crawler → proposed journey graph → human ratification</b><span>The wedge. Time-to-first-real-bug under ten minutes, or the buyer is lost.</span></li>
+      <li><b>Effect-declaration schema and the effects diff</b><span>Including reads and guards once question 03 is settled. Everything downstream bottoms out here, which is why it kept coming up.</span></li>
+      <li><b>Mutation harness against the external catalogue</b><span>Build <em>before</em> the reviewer agents, because it is also the only way to know whether the reviewer agents are doing anything.</span></li>
+      <li><b>Registry, escalation triggers, policy layer</b><span>Compiled clauses first, prompted clauses second.</span></li>
+      <li><b>Reviewer agents</b><span>For the residue only.</span></li>
+      <li><b>Concurrent multi-agent runs</b><span>The differentiator. Needs 01, 03 and 05 solid first.</span></li>
+      <li><b>Production telemetry ingestion</b><span>The strongest oracle, and the thing that makes stale policy decidable rather than debatable.</span></li>
+      <li><b>MCP surface for copilots</b><span>Can come earlier if design-partner demand pulls it forward.</span></li>
+    </ol>
+
+    <h3>Appendix — recurring patterns</h3>
+    <p>Three ideas surfaced repeatedly in different guises. Each one caught a mistake that looked reasonable at the time, so they are worth holding as explicit tests rather than rediscovering.</p>
+    <p><strong>A. Nondeterministic authoring, deterministic execution.</strong> Applies to journeys, stubs, specs and policy. Whenever an LLM appears in a hot path or a scoring path, move it to the authoring path and freeze its output.</p>
+    <p><strong>B. The tautology climbs.</strong> Every layer added on top of the code is capable of re-deriving itself <em>from</em> the code, losing its independence while looking more authoritative than the layer below. It happened at unit tests, then at specs, then at reviewer agents, then at agent-emulated dependencies. Expect it again. The test each time: <em>does this artifact have an information source the code does not?</em></p>
+    <p><strong>C. Mechanism over judgment.</strong> Whenever the design reached for "an agent will notice," the correct move was a structural query instead — category-based escalation over confidence-based, derived conflicts over authored ones, effects diff over log reading, mutation over review, compiled policy over prompted policy. Judgment is the residue, not the mechanism.</p>
+
+    <footer>
+      <p>Working document. The arguments are preserved alongside the conclusions, because in six months the conclusions will look arbitrary without them.<br>
+      Market claims in this document have not been through the QARTH dossier's evidence rules and should be treated as hypotheses until they have.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- run player ---------- */
+  var NODES = ["start","auth","browse","cart","checkout","exit"];
+
+  var NODE_META = {
+    start:    {name:"start",       id:"n_0c41", mut:"—",    closure:"—"},
+    auth:     {name:"auth",        id:"n_7b19", mut:"0.83 · FP 0.02", closure:"session:*, user:*"},
+    browse:   {name:"browse",      id:"n_2ef0", mut:"0.44 · FP 0.01", closure:"catalog:*"},
+    cart:     {name:"add_to_cart", id:"n_8f2a", mut:"0.71 · FP 0.04", closure:"cart:*, inventory:*, order:*, payment:*"},
+    checkout: {name:"checkout",    id:"n_5d63", mut:"0.62 · FP 0.05", closure:"order:*, payment:*, inventory:*"},
+    exit:     {name:"left journey",id:"n_1a08", mut:"—",    closure:"—"}
+  };
+
+  var EFX_IDLE = [];
+  var EFX_AUTH = [
+    {d:"session:user/{uid} upsert", m:"ok",  o:"session:user/{uid} upsert", s:"match"},
+    {d:"event:auth.granted emit",   m:"ok",  o:"event:auth.granted emit",   s:"match"}
+  ];
+  var EFX_CART = [
+    {d:"cart:user/{uid}/items/{sku} upsert", m:"ok",  o:"cart:user/{uid}/items/{sku} upsert", s:"match"},
+    {d:"event:cart.updated emit",            m:"ok",  o:"event:cart.updated emit",            s:"match"},
+    {d:"—",                                  m:"!",   o:"inventory:sku/{sku}.available −1",   s:"miss"}
+  ];
+  var EFX_CHECKOUT = [
+    {d:"order:{id} insert",        m:"ok", o:"order:{id} insert",       s:"match"},
+    {d:"payment:{id} capture",     m:"!",  o:"9 × gateway timeout",     s:"miss"},
+    {d:"event:order.placed emit",  m:"!",  o:"—",                       s:"miss"}
+  ];
+  var EFX_RACE = [
+    {d:"inventory read = 1",       m:"ok", o:"3 agents read 1",         s:"match"},
+    {d:"exactly_one purchase",     m:"!",  o:"3 purchases committed",   s:"miss"},
+    {d:"inventory ≥ 0",            m:"!",  o:"inventory = −2",          s:"miss"}
+  ];
+
+  var STEPS = [
+    {
+      label:"step 0 / 7",
+      narr:"<b>Idle.</b> Eighteen agents queued against staging. Press next to spawn them.",
+      states:{start:"idle",auth:"idle",browse:"idle",cart:"idle",checkout:"idle",exit:"idle"},
+      counts:{start:"—",auth:"—",browse:"—",cart:"—",checkout:"—",exit:"—"},
+      hot:[], dead:[], log:[], efx:EFX_IDLE, efxNode:"—", note:""
+    },
+    {
+      label:"step 1 / 7",
+      narr:"<b>Spawn.</b> Eighteen agents enter at the ratified entry node. No journey has been scripted — the graph was proposed by the crawler and ratified by a human.",
+      states:{start:"active",auth:"idle",browse:"idle",cart:"idle",checkout:"idle",exit:"idle"},
+      counts:{start:"18",auth:"—",browse:"—",cart:"—",checkout:"—",exit:"—"},
+      hot:["e-start-auth"], dead:[],
+      log:[{t:"t+0.0",m:"18 agents spawned · staging · commit a3f19c2",c:""}],
+      efx:EFX_IDLE, efxNode:"—", note:""
+    },
+    {
+      label:"step 2 / 7",
+      narr:"<b>Auth is real, never stubbed.</b> The journey's declarations touch permissions, so the closure rule forces a real auth path. Stubbing a session here would hide the entire auth bug class.",
+      states:{start:"pass",auth:"active",browse:"idle",cart:"idle",checkout:"idle",exit:"idle"},
+      counts:{start:"18",auth:"18",browse:"—",cart:"—",checkout:"—",exit:"—"},
+      hot:["e-start-auth","e-auth-browse"], dead:[],
+      log:[
+        {t:"t+0.0",m:"18 agents spawned · staging · commit a3f19c2",c:""},
+        {t:"t+1.2",m:"auth 18/18 · real path, not stubbed",c:"ok"}
+      ],
+      efx:EFX_AUTH, efxNode:"auth", note:""
+    },
+    {
+      label:"step 3 / 7",
+      narr:"<b>Browse.</b> Four agents leave the journey — recorded as a back-edge, not a failure. Unvisited nodes stay visibly grey; that is coverage a percentage cannot express.",
+      states:{start:"pass",auth:"pass",browse:"active",cart:"idle",checkout:"idle",exit:"active"},
+      counts:{start:"18",auth:"18",browse:"18",cart:"—",checkout:"—",exit:"4"},
+      hot:["e-browse-cart","e-browse-away"], dead:[],
+      log:[
+        {t:"t+1.2",m:"auth 18/18 · real path, not stubbed",c:"ok"},
+        {t:"t+2.1",m:"browse 18/18",c:"ok"},
+        {t:"t+2.8",m:"4 agents abandoned at browse (back-edge)",c:""}
+      ],
+      efx:EFX_AUTH, efxNode:"browse", note:"4 left the journey here"
+    },
+    {
+      label:"step 4 / 7",
+      narr:"<b>The effects diff fires.</b> All fourteen agents complete add_to_cart successfully — every assertion a unit test would make is green. The diff catches an undeclared write to inventory at the moment it happens.",
+      states:{start:"pass",auth:"pass",browse:"pass",cart:"flag",checkout:"idle",exit:"active"},
+      counts:{start:"18",auth:"18",browse:"18",cart:"14",checkout:"—",exit:"4"},
+      hot:["e-cart-checkout"], dead:[],
+      log:[
+        {t:"t+2.8",m:"4 agents abandoned at browse (back-edge)",c:""},
+        {t:"t+3.4",m:"add_to_cart 14/14 · UI success",c:"ok"},
+        {t:"t+3.4",m:"⚠ undeclared write: inventory:sku/* −1",c:"warn"},
+        {t:"t+3.4",m:"closure violation · declared 2, observed 3",c:"warn"}
+      ],
+      efx:EFX_CART, efxNode:"add_to_cart", note:"undeclared write detected here"
+    },
+    {
+      label:"step 5 / 7",
+      narr:"<b>Checkout.</b> Nine agents die on the payment edge — and the atomic clause catches that the order row was written while order.placed never fired.",
+      states:{start:"pass",auth:"pass",browse:"pass",cart:"flag",checkout:"fail",exit:"active"},
+      counts:{start:"18",auth:"18",browse:"18",cart:"14",checkout:"5",exit:"4"},
+      hot:[], dead:["e-cart-checkout"],
+      log:[
+        {t:"t+3.4",m:"⚠ undeclared write: inventory:sku/* −1",c:"warn"},
+        {t:"t+5.9",m:"checkout 5/14 completed",c:""},
+        {t:"t+5.9",m:"✕ 9 agents failed at payment edge",c:"bad"},
+        {t:"t+6.1",m:"✕ atomic violated: order written, event absent",c:"bad"}
+      ],
+      efx:EFX_CHECKOUT, efxNode:"checkout", note:"9 of 14 died on this edge"
+    },
+    {
+      label:"step 6 / 7",
+      narr:"<b>Concurrency, same root cause from a second direction.</b> Three agents read one unit remaining and all three commit. Nothing was held in between. Inventory lands at −2.",
+      states:{start:"pass",auth:"pass",browse:"pass",cart:"flag",checkout:"fail",exit:"active"},
+      counts:{start:"18",auth:"18",browse:"18",cart:"14",checkout:"5",exit:"4"},
+      hot:[], dead:["e-cart-checkout"],
+      log:[
+        {t:"t+5.9",m:"✕ 9 agents failed at payment edge",c:"bad"},
+        {t:"t+7.2",m:"3 agents contend · inventory:sku/SKU-9931",c:"warn"},
+        {t:"t+7.4",m:"✕ oversell: 3 purchases, 1 unit available",c:"bad"},
+        {t:"t+7.4",m:"✕ invariant broken: inventory ≥ 0 → −2",c:"bad"}
+      ],
+      efx:EFX_RACE, efxNode:"concurrency · SKU-9931", note:"contested resource — real, unstubbable"
+    },
+    {
+      label:"step 7 / 7",
+      narr:"<b>Escalation, on category rather than confidence.</b> Two structural triggers fire. The human is asked a priced business decision, not to review a spec — and their answer becomes a policy clause that silences this class permanently.",
+      states:{start:"pass",auth:"pass",browse:"pass",cart:"flag",checkout:"fail",exit:"active"},
+      counts:{start:"18",auth:"18",browse:"18",cart:"14",checkout:"5",exit:"4"},
+      hot:[], dead:["e-cart-checkout"],
+      log:[
+        {t:"t+7.4",m:"✕ invariant broken: inventory ≥ 0 → −2",c:"bad"},
+        {t:"t+8.0",m:"trigger: contested resource (2 writers)",c:"warn"},
+        {t:"t+8.0",m:"trigger: uncompensated write, abandonable path",c:"warn"},
+        {t:"t+8.1",m:"→ ask: does cart-add reserve stock?",c:""},
+        {t:"t+8.1",m:"run complete · 1 escalation, 3 findings",c:"ok"}
+      ],
+      efx:EFX_CART, efxNode:"add_to_cart", note:"escalated — awaiting policy answer"
+    }
+  ];
+
+  var cur = 0, selected = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var ticksEl=$("ticks"), logEl=$("log"), efxBody=$("efxBody"), efxNode=$("efxNode"),
+      narration=$("narration"), stepLabel=$("stepLabel"), graphNote=$("graphNote"),
+      btnPrev=$("btnPrev"), btnNext=$("btnNext"), btnReset=$("btnReset"),
+      logCount=$("logCount"), inspector=$("inspector");
+
+  // build ticks
+  for(var i=0;i<STEPS.length;i++){
+    var s=document.createElement("span"); s.className="tick"; ticksEl.appendChild(s);
+  }
+
+  function esc(str){ return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function render(){
+    var st = STEPS[cur];
+
+    stepLabel.textContent = st.label;
+    narration.innerHTML = st.narr;
+
+    var tks = ticksEl.children;
+    for(var i=0;i<tks.length;i++){
+      tks[i].className = "tick" + (i<cur ? " done" : (i===cur ? " now" : ""));
+    }
+
+    // nodes
+    NODES.forEach(function(n){
+      var g = document.getElementById("n-"+n);
+      if(!g) return;
+      var isSel = (selected===n);
+      g.setAttribute("class","gnode state-"+st.states[n]+(isSel?" sel":""));
+      var c = g.querySelector(".gnode-count");
+      if(c) c.textContent = st.counts[n];
+    });
+
+    // edges
+    ["e-start-auth","e-auth-browse","e-browse-cart","e-cart-checkout","e-browse-away","e-cart-abandon"].forEach(function(id){
+      var e=document.getElementById(id); if(!e) return;
+      var cls="gedge";
+      if(st.hot.indexOf(id)>-1) cls+=" hot";
+      if(st.dead.indexOf(id)>-1) cls+=" dead";
+      e.setAttribute("class",cls);
+    });
+
+    graphNote.textContent = st.note || "";
+
+    // log
+    logEl.innerHTML = "";
+    st.log.forEach(function(entry,idx){
+      var d=document.createElement("div");
+      d.className = entry.c;
+      d.innerHTML = '<span class="t">'+esc(entry.t)+'</span><span class="m">'+esc(entry.m)+'</span>';
+      logEl.appendChild(d);
+      setTimeout(function(){ d.classList.add("shown"); }, 40*idx);
+    });
+    logCount.textContent = st.log.length + (st.log.length===1?" event":" events");
+
+    // effects
+    efxNode.textContent = st.efxNode;
+    efxBody.innerHTML = "";
+    if(!st.efx.length){
+      efxBody.innerHTML = '<tr><td colspan="3" class="none" style="padding:14px 0">No action executed yet.</td></tr>';
+    } else {
+      st.efx.forEach(function(r){
+        var tr=document.createElement("tr");
+        tr.className=r.s;
+        tr.innerHTML =
+          '<td>'+esc(r.d)+'</td>'+
+          '<td class="mark">'+(r.m==="ok"?"✓":"⚑")+'</td>'+
+          '<td>'+esc(r.o)+'</td>';
+        efxBody.appendChild(tr);
+      });
+    }
+
+    btnPrev.disabled = (cur===0);
+    btnNext.disabled = (cur===STEPS.length-1);
+    btnNext.textContent = (cur===STEPS.length-1) ? "run complete" : "next step →";
+  }
+
+  btnNext.addEventListener("click",function(){ if(cur<STEPS.length-1){cur++;render();} });
+  btnPrev.addEventListener("click",function(){ if(cur>0){cur--;render();} });
+  btnReset.addEventListener("click",function(){ cur=0; selected=null; inspector.hidden=true; render(); });
+
+  // node inspector
+  NODES.forEach(function(n){
+    var g=document.getElementById("n-"+n);
+    if(!g) return;
+    function open(){
+      selected = (selected===n) ? null : n;
+      if(selected){
+        var m=NODE_META[n];
+        $("insName").textContent=m.name;
+        $("insId").textContent=m.id;
+        $("insMut").textContent=m.mut;
+        $("insClosure").textContent=m.closure;
+        inspector.hidden=false;
+      } else {
+        inspector.hidden=true;
+      }
+      render();
+    }
+    g.addEventListener("click",open);
+    g.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); }
+    });
+  });
+
+  render();
+
+  /* ---------- tabs ---------- */
+  var tabbtns=document.querySelectorAll(".tabbtn");
+  Array.prototype.forEach.call(tabbtns,function(b){
+    b.addEventListener("click",function(){
+      Array.prototype.forEach.call(tabbtns,function(x){x.classList.remove("on");});
+      document.querySelectorAll(".tabpane").forEach(function(p){p.classList.remove("on");});
+      b.classList.add("on");
+      var pane=document.getElementById(b.dataset.tab);
+      if(pane) pane.classList.add("on");
+    });
+  });
+
+  /* ---------- score bars on reveal ---------- */
+  var bars=document.querySelectorAll(".bar-fill");
+  if("IntersectionObserver" in window){
+    var bo=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          e.target.style.width=e.target.dataset.w+"%";
+          bo.unobserve(e.target);
+        }
+      });
+    },{threshold:.4});
+    Array.prototype.forEach.call(bars,function(b){bo.observe(b);});
+  } else {
+    Array.prototype.forEach.call(bars,function(b){b.style.width=b.dataset.w+"%";});
+  }
+
+  /* ---------- nav highlight ---------- */
+  var links=document.querySelectorAll(".rail a");
+  var secs=document.querySelectorAll("main section");
+  if("IntersectionObserver" in window){
+    var no=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Array.prototype.forEach.call(links,function(l){
+            l.classList.toggle("on", l.getAttribute("href")==="#"+e.target.id);
+          });
+        }
+      });
+    },{rootMargin:"-10% 0px -75% 0px"});
+    Array.prototype.forEach.call(secs,function(s){no.observe(s);});
+  }
+})();
+</script>
+</body>
+</html>

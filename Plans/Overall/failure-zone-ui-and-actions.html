@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Failure Zone — UI Surface and Actions Behind It</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC;--paper-2:#DFE2E5;--white:#F7F8F9;
+  --panel:#1B1F26;--panel-2:#242932;
+  --ink:#16191F;--ink-2:#5A626D;--ink-3:#878E97;
+  --rule:#C9CED4;--rule-dark:#3A414C;
+  --declared:#3B4E9B;--observed:#A8621B;--flag:#C2352A;--pass:#2F6B4F;--unknown:#8A8F98;
+  --maxw:1240px;--col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:52px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 20px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:36px 32px 24px}
+@media(max-width:1000px){.masthead-inner{padding:28px 20px 20px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(32px,5vw,58px);line-height:.98;letter-spacing:-.025em;margin:0 0 16px;max-width:14ch}
+.standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 24px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:13px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:30px;border-right:1px solid var(--rule);margin-right:30px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:42px 0 80px}
+.rail-sticky{position:sticky;top:24px}
+@media(max-width:1000px){.rail{padding:18px 0 0;border-bottom:1px solid var(--rule)}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{display:flex;gap:9px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:.15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a.on{color:var(--ink);border-left-color:var(--flag);font-weight:600}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);min-width:16px;padding-top:2px}
+.rail a.on .n{color:var(--flag)}
+.rail a:focus-visible,button:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:42px 0 110px;min-width:0}
+section{margin:0 0 74px;scroll-margin-top:22px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:24px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(22px,3vw,31px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;margin:36px 0 10px;letter-spacing:-.005em}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:28px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.bl{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px}
+a.inl{color:var(--declared);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.lede{font-size:19.5px;line-height:1.55;max-width:60ch;font-weight:300}
+.lede strong{font-weight:600}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:18.5px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.arg{border:1px solid var(--rule);margin:26px 0;max-width:var(--col);background:var(--paper-2)}
+.arg-row{padding:13px 18px;border-bottom:1px solid var(--rule)}
+.arg-row:last-child{border-bottom:none}
+.arg-row .who{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;display:block;margin-bottom:5px}
+.arg-row p{font-size:15px;line-height:1.5;margin:0;max-width:none;color:var(--ink-2)}
+.arg-row.a .who{color:var(--declared)}
+.arg-row.b .who{color:var(--observed)}
+.arg-row.r{background:var(--white);border-top:2px solid var(--ink)}
+.arg-row.r .who{color:var(--ink)}
+.arg-row.r p{color:var(--ink)}
+
+.note{border-left:3px solid var(--unknown);padding-left:18px;margin:22px 0;max-width:var(--col)}
+.note .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--unknown);font-weight:700;display:block;margin-bottom:6px}
+.note p{font-size:15.5px;color:var(--ink-2);margin-bottom:0}
+
+figure{margin:32px 0}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+
+/* interactive failure zone */
+.fz{background:var(--panel);border-radius:3px;overflow:hidden;box-shadow:0 14px 40px -22px rgba(0,0,0,.5)}
+.fz-bar{padding:11px 16px;background:var(--panel-2);border-bottom:1px solid var(--rule-dark);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:#8C95A1;display:flex;gap:14px;flex-wrap:wrap}
+.fz-bar b{color:#fff;letter-spacing:.09em}
+.fz-picks{display:flex;overflow-x:auto;border-bottom:1px solid var(--rule-dark)}
+.fzb{flex:1;min-width:118px;background:transparent;border:none;border-right:1px solid var(--rule-dark);padding:13px 12px;cursor:pointer;text-align:left;transition:background .18s;font-family:"JetBrains Mono",monospace}
+.fzb:last-child{border-right:none}
+.fzb:hover{background:#262C35}
+.fzb.on{background:#2E343E}
+.fzb .t{font-size:11px;color:#B4BCC6;font-weight:500;display:block;line-height:1.4}
+.fzb.on .t{color:#fff}
+.fz-stage{padding:20px 18px 8px}
+.fz-body{padding:0 18px 18px;display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media(max-width:760px){.fz-body{grid-template-columns:1fr}}
+.fz-col{padding-right:22px}
+.fz-col+.fz-col{padding-right:0;padding-left:22px;border-left:1px solid var(--rule-dark)}
+@media(max-width:760px){.fz-col+.fz-col{padding-left:0;border-left:none;border-top:1px solid var(--rule-dark);padding-top:16px;margin-top:16px}}
+.fz-col h6{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:#5F6874;margin:0 0 9px;font-weight:500}
+.fz-col p{font-family:"Spectral",serif;font-size:14px;line-height:1.55;color:#98A1AD;margin:0;max-width:none}
+.fz-col p b{color:#E4E8ED;font-weight:600}
+.fz-col .verdict{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.05em;margin-bottom:8px;display:block;font-weight:700}
+.fz-col .verdict.miss{color:#E8837A}
+.fz-col .verdict.hit{color:#8FCBA9}
+.fzsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.fz-seg{fill:#242932;stroke:#454E5B;stroke-width:1.4;transition:fill .25s,stroke .25s}
+.fz-seg.live{fill:#33211F;stroke:var(--flag);stroke-width:2}
+.fz-lbl{fill:#8C95A1;font-size:10px;font-weight:500;pointer-events:none}
+.fz-seg-g.live .fz-lbl{fill:#fff}
+.fz-arrow{stroke:#5F6874;stroke-width:1.4;fill:none}
+.fz-entry{stroke:var(--declared);stroke-width:2;fill:none;stroke-dasharray:4 3}
+
+/* wireframe */
+.wf{border:1px solid var(--rule);padding:18px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.05em}
+.w-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-dl{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:15px 17px;overflow-x:auto;margin:18px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6}pre .s{color:#C99456}pre .c{color:#5F6874;font-style:italic}pre .g{color:#8FCBA9}pre .f{color:#E8837A}
+
+.tiers{border:1px solid var(--rule);margin:24px 0;max-width:var(--col)}
+.tier{padding:16px 19px;border-bottom:1px solid var(--rule)}
+.tier:last-child{border-bottom:none}
+.tier .hd{display:flex;align-items:baseline;gap:11px;margin-bottom:7px;flex-wrap:wrap}
+.tier .num{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.13em;font-weight:700}
+.tier .nm{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tier .badge{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.11em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--rule)}
+.tier.t1 .num{color:var(--pass)}.tier.t1 .badge{color:var(--pass);border-color:var(--pass)}
+.tier.t2 .num{color:var(--declared)}.tier.t2 .badge{color:var(--declared);border-color:var(--declared)}
+.tier.t3 .num{color:var(--observed)}.tier.t3 .badge{color:var(--observed);border-color:var(--observed)}
+.tier p{font-size:14.5px;color:var(--ink-2);margin:0 0 8px;max-width:none;line-height:1.55}
+.tier ul{margin:0;font-size:13.5px;padding-left:17px;max-width:none}
+.tier li{margin-bottom:3px;color:var(--ink-2)}
+
+.refs{margin:22px 0;max-width:var(--col)}
+.ref{border-bottom:1px solid var(--rule);padding:13px 0}
+.ref:last-child{border-bottom:none}
+.ref .rt{font-family:"Archivo",sans-serif;font-size:14.5px;font-weight:600;margin:0 0 3px;letter-spacing:-.01em}
+.ref .ru{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--declared);word-break:break-all;display:block;margin-bottom:5px}
+.ref .rd{font-size:14px;color:var(--ink-2);margin:0;line-height:1.5;max-width:none}
+
+footer{border-top:2px solid var(--ink);margin-top:56px;padding:20px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Discussion draft · UI surface &amp; actions behind it · internal</p>
+    <h1>The Failure Zone</h1>
+    <p class="standfirst">Two halves landed in one session. The interface layer is mechanically testable without an oracle. The action layer is reachable through declared tools. The line between them is where the assertion has to happen.</p>
+    <div class="meta-row">
+      <div>UI surface<b>Sweep · no model, no oracle</b></div>
+      <div>Actions<b>Declared tools · we author</b></div>
+      <div>Boundary<b>Arrive by tool, assert by interface</b></div>
+      <div>Revision<b>2026-08-11</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>Where we landed</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The failure zone</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Three tiers</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The sweep</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>The z-index bug</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Actions behind the UI</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>How the argument went</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Effect on v0.0.01</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>References</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>Where we landed</h2></div>
+    <p class="lede">Both halves are solved, but not by the same mechanism, and the reason they can't be is structural rather than a matter of effort.</p>
+
+    <div class="split" style="display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule)">
+      <div style="padding:17px 19px;border-right:1px solid var(--rule)">
+        <h5 style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin:0 0 3px;font-weight:700;color:var(--pass)">The interface layer</h5>
+        <p style="font-family:'Archivo',sans-serif;font-size:14px;font-weight:600;margin:0 0 11px;letter-spacing:-.01em;max-width:none">Solved mechanically</p>
+        <p style="font-size:14px;color:var(--ink-2);max-width:none;margin:0">Hit testing, computed style, handler presence, effect observation. No model, no goals, no declarations. An element that cannot be reached is broken regardless of what it was meant to do — which sidesteps the oracle problem entirely.</p>
+      </div>
+      <div style="padding:17px 19px">
+        <h5 style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin:0 0 3px;font-weight:700;color:var(--observed)">The action layer</h5>
+        <p style="font-family:'Archivo',sans-serif;font-size:14px;font-weight:600;margin:0 0 11px;letter-spacing:-.01em;max-width:none">Solved by declared tools</p>
+        <p style="font-size:14px;color:var(--ink-2);max-width:none;margin:0">A tool surface we author reaches any application state in one call, without DOM fragility, selector churn or a thirty-step journey. It answers the deep-linking question that governs suite runtime more than anything else.</p>
+      </div>
+    </div>
+
+    <div class="claim">
+      <small>The boundary between them</small>
+      Arrive by tool. Assert by interface.
+    </div>
+    <p>Declared tools are excellent for constructing state and worthless for verifying it, because a tool call enters the pipeline downstream of every bug in the interface layer. That is a property of <em>where the layer sits</em>, not of who authored it — which is the finding that took the longest to arrive at and is the one most likely to be forgotten.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The failure zone</h2></div>
+    <p class="lede">Between a user forming an intent and a handler firing, there are four stages where the interaction can die. A tool call enters at stage five.</p>
+
+    <figure>
+      <div class="fz">
+        <div class="fz-bar"><b>failure zone</b><span>select a bug class</span></div>
+        <div class="fz-picks" id="fzPicks"></div>
+        <div class="fz-stage">
+          <svg class="fzsvg" viewBox="0 0 900 132" role="img" aria-label="Interaction pipeline with a highlighted failure stage">
+            <g class="fz-seg-g" id="g-intent"><rect class="fz-seg" x="8" y="34" width="146" height="44" rx="2"/><text class="fz-lbl" x="24" y="61">1 · intent</text></g>
+            <path class="fz-arrow" d="M154 56 L172 56"/><polygon points="178,56 170,52 170,60" fill="#5F6874"/>
+            <g class="fz-seg-g" id="g-hit"><rect class="fz-seg" x="178" y="34" width="146" height="44" rx="2"/><text class="fz-lbl" x="194" y="61">2 · hit test</text></g>
+            <path class="fz-arrow" d="M324 56 L342 56"/><polygon points="348,56 340,52 340,60" fill="#5F6874"/>
+            <g class="fz-seg-g" id="g-dispatch"><rect class="fz-seg" x="348" y="34" width="146" height="44" rx="2"/><text class="fz-lbl" x="364" y="61">3 · dispatch</text></g>
+            <path class="fz-arrow" d="M494 56 L512 56"/><polygon points="518,56 510,52 510,60" fill="#5F6874"/>
+            <g class="fz-seg-g" id="g-handler"><rect class="fz-seg" x="518" y="34" width="146" height="44" rx="2"/><text class="fz-lbl" x="534" y="61">4 · handler</text></g>
+            <path class="fz-arrow" d="M664 56 L682 56"/><polygon points="688,56 680,52 680,60" fill="#5F6874"/>
+            <g class="fz-seg-g" id="g-effect"><rect class="fz-seg" x="688" y="34" width="204" height="44" rx="2"/><text class="fz-lbl" x="704" y="61">5 · effects &amp; feedback</text></g>
+
+            <path class="fz-entry" d="M600 118 L600 82"/><polygon points="600,76 596,84 604,84" fill="#3B4E9B"/>
+            <text x="614" y="116" fill="#8B9AD6" font-size="10" font-weight="700">a tool call enters here</text>
+            <text x="8" y="20" fill="#5F6874" font-size="9" letter-spacing=".14em">EVERYTHING LEFT OF THE DASHED LINE IS INVISIBLE TO A DECLARED TOOL INTERFACE</text>
+          </svg>
+        </div>
+        <div class="fz-body">
+          <div class="fz-col"><h6>What breaks</h6><p id="fzWhat"></p></div>
+          <div class="fz-col"><h6>Detection</h6><span class="verdict" id="fzVerdict"></span><p id="fzHow"></p></div>
+        </div>
+      </div>
+      <figcaption><b>Fig. 1 — Click through the bug classes.</b> Four of the five live upstream of the handler. A tool surface that invokes the handler directly reports green on every one of them, no matter how carefully the tool was authored.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Three tiers</h2></div>
+    <p>The UI problem collapses further than it appears, because most of it needs no oracle. You are not asking <em>is this right</em>. You are asking <em>is this reachable, and does it respond.</em> Both are answerable without knowing intent.</p>
+
+    <div class="tiers">
+      <div class="tier t1">
+        <div class="hd"><span class="num">TIER 1</span><span class="nm">Universally wrong</span><span class="badge">no goal · no model</span></div>
+        <p>An element that cannot be reached is broken regardless of what it was meant to do. Load a route, enumerate every interactive element, sweep.</p>
+        <ul>
+          <li>Zero or partial clickable area</li>
+          <li>No click handler anywhere in the ancestry</li>
+          <li><code>pointer-events: none</code> inherited from an ancestor</li>
+          <li>Visually enabled but <code>aria-disabled</code>, or the reverse</li>
+          <li>Zero-size rect, offscreen position, <code>visibility: hidden</code></li>
+          <li>Label with no matching input</li>
+        </ul>
+      </div>
+      <div class="tier t2">
+        <div class="hd"><span class="num">TIER 2</span><span class="nm">Locally wrong</span><span class="badge">action · no goal</span></div>
+        <p>Click, then observe within a deadline. "Something should happen when I click" is a universal claim about interfaces, not a claim about this app — so still no oracle.</p>
+        <ul>
+          <li>No DOM mutation, no network, no navigation, no console output → the click did nothing</li>
+          <li>Network fired but zero pixels changed within ~300ms → no feedback</li>
+          <li>Entered a busy state and never left before deadline → the spinner case</li>
+        </ul>
+      </div>
+      <div class="tier t3">
+        <div class="hd"><span class="num">TIER 3</span><span class="nm">Completability</span><span class="badge">agent · goals</span></div>
+        <p>Can a competent stranger, without insider knowledge, finish this journey? The only tier where a model appears, and much smaller in volume than the other two.</p>
+      </div>
+    </div>
+
+    <div class="claim">
+      <small>Why this reorders the build</small>
+      Tiers 1 and 2 are the fastest possible first finding, and the only part of the product with no oracle problem. No repo, no sandbox, no correlation, no declarations, no model.
+    </div>
+    <p>Point it at a URL and get a list of unambiguously broken controls in under a minute. That is a stronger front door than the black-box agent, and it produces exactly the finding that lands hardest on a copilot-heavy team: <em>your app looks right, renders right, reviews clean, and this button cannot be pressed.</em></p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The sweep</h2></div>
+    <p>Browser required, agent not. That distinction is the same one running through the whole system: Playwright is the <em>driver</em>; every measurement below is deterministic and rides on top of it.</p>
+
+    <h3>Why static analysis cannot do this</h3>
+    <p>A parser can check whether a <code>&lt;button&gt;</code> has an <code>onClick</code>, whether the handler is an empty arrow, whether it is a <code>&lt;div onClick&gt;</code> instead of a real button, whether it has an accessible name. Useful, and an ESLint a11y plugin already does most of it.</p>
+    <p>But every interesting case is a <strong>layout property</strong>, and layout does not exist until the browser computes it. Where an element sits, how large its hit area is, what is stacked above it — that is cascade plus layout plus paint plus compositing. Knowing it statically means reimplementing a layout engine.</p>
+
+    <h3>Hit-area sampling — the load-bearing technique</h3>
+    <p><code>document.elementFromPoint()</code> works because it returns the element the browser <em>would actually dispatch a click to</em> — the same hit test a real click uses. It cannot disagree with reality.</p>
+    <pre><span class="k">function</span> <span class="g">clickableRatio</span>(el) {
+  <span class="k">const</span> r = el.getBoundingClientRect();
+  <span class="k">const</span> pts = [];
+  <span class="c">// centre, inset corners, edge midpoints — 9 samples</span>
+  <span class="k">for</span> (<span class="k">const</span> fx <span class="k">of</span> [0.12, 0.5, 0.88])
+    <span class="k">for</span> (<span class="k">const</span> fy <span class="k">of</span> [0.12, 0.5, 0.88])
+      pts.push([r.left + r.width*fx, r.top + r.height*fy]);
+
+  <span class="k">let</span> ok = 0, blockers = <span class="k">new</span> Map();
+  <span class="k">for</span> (<span class="k">const</span> [x, y] <span class="k">of</span> pts) {
+    <span class="k">const</span> hit = document.elementFromPoint(x, y);
+    <span class="k">if</span> (hit === el || el.contains(hit)) ok++;
+    <span class="k">else if</span> (hit) blockers.set(hit, (blockers.get(hit) ?? 0) + 1);
+  }
+  <span class="k">return</span> { ratio: ok / pts.length, blockers };
+}</pre>
+    <p>One technique, four bug classes: invisible overlays return the overlay; padding-on-parent with handler-on-child returns the parent; z-index stacking returns the stacked element; modal backdrops at <code>opacity: 0</code> return the backdrop. And it yields a number — <em>68% of this button's visual area is clickable</em> — rather than a judgment.</p>
+
+    <h4>Effective interactivity needs an ancestor walk</h4>
+    <p><code>pointer-events: none</code> on any ancestor kills the child. Same for <code>visibility: hidden</code>, <code>display: none</code>, a zero-size rect, and offscreen position. <code>getComputedStyle</code> plus a parent-chain traversal, not a single-element check.</p>
+
+    <h4>Handler presence via CDP</h4>
+    <p><code>getEventListeners</code> is devtools-only and unavailable to page JavaScript — but the Chrome DevTools Protocol exposes <code>DOMDebugger.getEventListeners</code>. So through the protocol you <em>can</em> ask whether a click listener is bound to an element or anywhere up its chain. An element that looks like a button, renders enabled, and has no listener in its ancestry is a <strong>dead button, detected mechanically</strong>.</p>
+
+    <h4>Disabled versus looks-disabled</h4>
+    <p>Four-way check: the <code>disabled</code> attribute, <code>aria-disabled</code>, CSS that only looks disabled, and CSS that does not look disabled while the attribute is set. The mismatches are the bugs.</p>
+
+    <h3>The finding already being thrown away</h3>
+    <p>Playwright runs actionability checks before every click — attached, visible, stable, receives events, enabled. That "receives events" check <em>is</em> hit testing, already implemented and already running.</p>
+    <p>When it fails it throws <em>"element is intercepted by another element"</em>, and every team treats that as a flaky test to be silenced with <code>force: true</code> or a longer wait.</p>
+    <div class="claim">
+      <small>Reframing, cost ≈ zero</small>
+      That error is a product finding being discarded as test infrastructure noise.
+    </div>
+
+    <div class="note">
+      <span class="tag">The false-positive guard — build in from the start</span>
+      <p>Interception is often transient. A hydration or splash overlay up for 400ms reads as 100% intercepted if you sample once. <strong>Sweep at least twice, spaced, and report only elements intercepted in every sample.</strong> False positives are what get a tool muted, and this is by far the most likely source of them.</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>The z-index bug</h2></div>
+    <p class="lede">The perfect case for the technique, because it is the one where every other signal says correct.</p>
+    <p>Code review passes. Unit tests pass. The snapshot renders right. The screenshot is pixel-perfect. And nothing works — because a non-interactive div sits above the interactive one on the z-axis.</p>
+    <p>This is the design document's premise in its purest form: an implementation that is internally coherent and wrong, where the wrongness lives in a property no artifact derived from the code can express. <strong>Stacking context does not exist in the source. It exists in the browser after layout.</strong></p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 210" role="img" aria-label="Interceptor identification and remedy branch">
+          <rect class="w-fill" x="14" y="30" width="212" height="60" rx="2"/>
+          <text class="w-lbl" x="26" y="52">sample grid</text>
+          <text class="w-sm" x="26" y="72">9 × elementFromPoint</text>
+
+          <path class="w-line" d="M226 60 L272 60"/><polygon points="278,60 270,56 270,64" fill="#16191F"/>
+          <rect class="w-box" x="278" y="30" width="240" height="60" rx="2" stroke="#C2352A" stroke-width="1.7"/>
+          <text class="t-flag" x="290" y="50">INTERCEPTOR IDENTIFIED</text>
+          <text class="w-sm" x="290" y="70">div.modal-backdrop · z-index 40 · opacity 0</text>
+
+          <path class="w-line" d="M398 90 L398 122"/><polygon points="398,128 394,120 402,120" fill="#16191F"/>
+          <text class="w-sm" x="410" y="112">has a click handler in its ancestry?</text>
+
+          <path class="w-line" d="M398 128 L180 128 L180 156"/><polygon points="180,162 176,154 184,154" fill="#16191F"/>
+          <path class="w-line" d="M398 128 L640 128 L640 156"/><polygon points="640,162 636,154 644,154" fill="#16191F"/>
+
+          <rect class="w-box" x="60" y="162" width="240" height="40" rx="2" stroke="#2F6B4F"/>
+          <text class="t-pass" x="72" y="180">NO — decorative</text>
+          <text class="w-sm" x="72" y="196">remedy: pointer-events: none</text>
+
+          <rect class="w-box" x="520" y="162" width="240" height="40" rx="2" stroke="#A8621B"/>
+          <text class="w-sm" x="532" y="180" fill="#A8621B" font-weight="700">YES — real overlay</text>
+          <text class="w-sm" x="532" y="196">bug is state management, not CSS</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 2 — Report the fix, not just the fault.</b> The interceptor comes back named, with its computed <code>z-index</code>, <code>position</code> and dimensions. Whether it holds a click handler distinguishes a decorative overlay wanting <code>pointer-events: none</code> from a modal that failed to unmount. That is the difference between a finding acted on in thirty seconds and one that has to be reproduced first.</figcaption>
+    </figure>
+
+    <p>Note also why this bug survives visual review: a <code>pointer-events: auto</code> overlay at <code>opacity: 0</code> is invisible to a human, invisible to a screenshot diff, and <strong>fully visible to the hit test</strong>. Do not filter interceptor candidates on visibility — the invisible ones are the common case.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Actions behind the UI</h2></div>
+    <p class="lede">What MCP Apps actually provides, what it does not, and why the fix for its one real problem does not fix its structural one.</p>
+
+    <h3>The protocol, accurately</h3>
+    <p>MCP Apps (SEP-1865, stable as of 2026-01-26, extension identifier <code>io.modelcontextprotocol/ui</code>) lets servers deliver interactive HTML that renders inside a host. UI resources use the <code>ui://</code> scheme; tools reference them via <code>_meta.ui.resourceUri</code>; the iframe and host speak JSON-RPC over <code>postMessage</code>.</p>
+    <p>The message flow is asymmetric, and the asymmetry is the security model rather than an oversight:</p>
+    <ul>
+      <li><strong>App → Host:</strong> <code>tools/call</code>, <code>resources/read</code>, <code>ui/open-link</code>, <code>ui/message</code>, <code>ui/request-display-mode</code>, <code>ui/update-model-context</code>, <code>notifications/message</code>.</li>
+      <li><strong>Host → App:</strong> <code>ui/notifications/tool-input</code>, <code>tool-input-partial</code>, <code>tool-result</code>, <code>tool-cancelled</code>, <code>ui/resource-teardown</code>, <code>host-context-changed</code>.</li>
+    </ul>
+    <p>Nothing in the second list synthesises an interaction. No click, no field set, no DOM access — the sandbox prevents the app from reaching the parent window's DOM, and that isolation runs both ways. In the specification's own interactive-phase diagram the <em>user</em> interacts with the view, and the view then calls tools. The agent sits downstream.</p>
+    <p>There is one hook: <code>appCapabilities.tools</code> declares that an app exposes MCP-style tools the host can call, and <code>_meta.ui.visibility</code> controls whether a tool is reachable by <code>"model"</code>, <code>"app"</code>, or both. So an agent <em>can</em> invoke something an app offers — through a declared tool interface, never through the interface a user drives.</p>
+
+    <h3>Two objections, one of which was answered</h3>
+    <div class="arg">
+      <div class="arg-row a"><span class="who">Objection 1 · authorship bias</span><p>If the customer declares the tool surface, their copilot writes it — from the same misunderstanding that produced the implementation. Testing through it is testing through the author's model of their own app. The tautology, one layer out.</p></div>
+      <div class="arg-row b"><span class="who">Answered</span><p>We write the tool surface ourselves, from the profile and the schema rather than from their handler code. No inherited assumptions. <b>Objection withdrawn.</b></p></div>
+      <div class="arg-row a"><span class="who">Objection 2 · layer position</span><p>A tool call has to eventually do something. Call the endpoint and the button is skipped entirely — the intercepted-by-an-invisible-div bug reports green regardless of authorship. Dispatch a click and we are back in the DOM, and the tool bought nothing.</p></div>
+      <div class="arg-row r"><span class="who">Stands</span><p>This is a property of <b>where the layer sits</b>, not of who wrote it. Every bug in tiers 1 and 2 lives in the gap between a user's intent and the handler firing. Any interface that starts at the handler cannot see them.</p><p style="margin-top:9px">Also unresolved: writing tools for their app requires inferring what each control <em>does</em>. <code>structural.json</code> gives routes and schema, not "this button submits the order." That mapping is either a model's inference about their UI, or it is derived from their handler code — and the second is the bias returning through the back door.</p></div>
+    </div>
+
+    <h3>Where declared tools earn their place</h3>
+    <p><strong>Arrival.</strong> A tool that seeds a cart and lands the browser on <code>/checkout</code> in one call is pure win — we author it, no inference about intent is required because we are only constructing state, and it collapses a thirty-step journey into one step. This is the best answer yet to the deep-linking and mid-graph seeding question, which governs suite runtime more than anything else in the design document.</p>
+    <p><strong>Our own surfaces.</strong> Where we control the code there is no oracle problem at all. The findings queue, the report, the escalation, the spec diff. An agent working a triage queue through declared tools rather than a scraped UI is straightforwardly better.</p>
+    <p><strong>The copilot channel.</strong> The escalation is close to the specification's own stated use case — presenting many interdependent options at once instead of a back-and-forth conversation. Rendered inline in the engineer's copilot chat rather than in a separate web queue, it answers an open question from the user-flow document. And <code>ui/update-model-context</code> pushes ratified declarations back into the copilot's context, so the model writing the next feature already knows what <code>add_to_cart</code> is permitted to touch.</p>
+
+    <div class="claim">
+      <small>The rule to carry forward</small>
+      Our tools for arriving. The real interface for asserting. Never let a declared surface become the assertion path on customer code.
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>How the argument went</h2></div>
+    <p>Recorded in sequence, because the path matters more than the conclusion here — two of these positions were abandoned and both looked right at the time.</p>
+    <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14.5px">
+      <thead><tr>
+        <th style="text-align:left;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)">Step</th>
+        <th style="text-align:left;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)">What was claimed, and what happened to it</th>
+      </tr></thead>
+      <tbody>
+        <tr><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;width:32px;color:var(--ink)">1</td><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);line-height:1.5">Can an agent interact with an MCP App directly, rather than through the user? <b>No</b> — the Host→View message set contains no interaction synthesis, by design.</td></tr>
+        <tr><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink)">2</td><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);line-height:1.5">Could the customer's app expose tools instead? Not without instrumenting their code — and their copilot would write it. <b>Later answered</b> by authoring the surface ourselves.</td></tr>
+        <tr><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink)">3</td><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);line-height:1.5">How is a click guaranteed to reach its handler? Browser required, agent not — hit testing, computed style, CDP listener queries. All mechanical.</td></tr>
+        <tr><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink)">4</td><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);line-height:1.5">The z-index case — correct code, unusable interface. Measured by the same sampling technique, with the interceptor named and the remedy derivable.</td></tr>
+        <tr><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink)">5</td><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);line-height:1.5">Proposal: fix the bias by writing the tools ourselves. <b>Accepted</b> for objection 1; objection 2 survives because it is about layer position, not authorship.</td></tr>
+        <tr><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink)">6</td><td style="padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);line-height:1.5">Landing: arrive by tool, assert by interface. Both halves keep the part they are genuinely good at.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Effect on v0.0.01</h2></div>
+    <p>One change, and it is a reordering rather than an addition.</p>
+    <p><strong>The sweep moves above the black-box agent in the build order.</strong> It is a day or two against Playwright and CDP, it needs nothing else in the system to exist — no repo, no sandbox, no graph, no correlation, no model — and it produces findings that are unambiguously bugs regardless of intent.</p>
+    <p>The technical specification's open questions are unaffected. The 30-repo detection scan remains the first thing to run, because it has no dependencies and can invalidate the running-environment section before it is written.</p>
+    <div class="note">
+      <span class="tag">Not in v0.0.01</span>
+      <p>Declared tool surfaces for arrival are a v0.1 concern — they depend on knowing what states are worth arriving at, which depends on the state graph. The MCP copilot channel is later still. Neither changes anything specified for v0.0.01.</p>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>References</h2></div>
+    <h4>MCP Apps</h4>
+    <div class="refs">
+      <div class="ref">
+        <p class="rt">SEP-1865 — MCP Apps: Interactive User Interfaces for MCP</p>
+        <span class="ru">https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx</span>
+        <p class="rd">The normative specification. Status stable, 2026-01-26. Source for the message inventory, the <code>appCapabilities.tools</code> hook, <code>_meta.ui.visibility</code>, the sandbox proxy requirements and the lifecycle diagrams cited in §05.</p>
+      </div>
+      <div class="ref">
+        <p class="rt">MCP Apps overview</p>
+        <span class="ru">https://modelcontextprotocol.io/extensions/apps/overview</span>
+        <p class="rd">Narrative introduction, the security model, use-case framing, and the current client support list.</p>
+      </div>
+      <div class="ref">
+        <p class="rt">ext-apps repository</p>
+        <span class="ru">https://github.com/modelcontextprotocol/ext-apps</span>
+        <p class="rd">SDK, the <code>App</code> class, App Bridge module, and starter templates. The <code>basic-host</code> example is the relevant one for anything host-side.</p>
+      </div>
+      <div class="ref">
+        <p class="rt">API documentation</p>
+        <span class="ru">https://apps.extensions.modelcontextprotocol.io/api/</span>
+        <p class="rd">Generated API reference, including the App Bridge module covering sandboxed iframe rendering, message passing and tool-call proxying.</p>
+      </div>
+      <div class="ref">
+        <p class="rt">MCP-UI</p>
+        <span class="ru">https://mcpui.dev/</span>
+        <p class="rd">The pre-SEP community implementation that established the bidirectional model and informed the specification. Also ships <code>@mcp-ui/client</code> for host-side rendering.</p>
+      </div>
+    </div>
+
+    <h4>Interface-layer detection</h4>
+    <div class="refs">
+      <div class="ref">
+        <p class="rt">Playwright actionability checks</p>
+        <span class="ru">https://playwright.dev/docs/actionability</span>
+        <p class="rd">Attached, visible, stable, receives events, enabled. The "receives events" check is hit testing, and its failure message is the finding currently being discarded as flake.</p>
+      </div>
+      <div class="ref">
+        <p class="rt">Document.elementFromPoint()</p>
+        <span class="ru">https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint</span>
+        <p class="rd">Returns the topmost element at a coordinate — the same hit test a real click uses, which is why it cannot disagree with what the user experiences.</p>
+      </div>
+      <div class="ref">
+        <p class="rt">CDP — DOMDebugger.getEventListeners</p>
+        <span class="ru">https://chromedevtools.github.io/devtools-protocol/tot/DOMDebugger/</span>
+        <p class="rd">Listener enumeration for an element and its ancestors. Unavailable to page JavaScript; available through the protocol, which is what makes dead-handler detection mechanical.</p>
+      </div>
+      <div class="ref">
+        <p class="rt">MutationObserver</p>
+        <span class="ru">https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver</span>
+        <p class="rd">DOM-change capture for the tier-2 deadline window. Paired with CDP network events and a screenshot delta for the no-feedback case.</p>
+      </div>
+    </div>
+
+    <footer>
+      <p>Discussion draft. Companion to the governing design document, the user-flow document, and the v0.0.01 technical specification.<br>
+      Positions abandoned during the discussion are recorded in §06 rather than deleted.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var BUGS=[
+ {t:"invisible overlay",stage:"g-hit",
+  what:"A <b>pointer-events: auto</b> element at opacity 0 sits above the target. Invisible to a human, invisible to a screenshot diff, fully visible to the hit test.",
+  hit:true,
+  how:"Sample grid returns the overlay instead of the target. The interceptor is named, with its computed z-index and position, and whether it holds a click handler tells you whether the remedy is CSS or state management."},
+ {t:"partial hit area",stage:"g-hit",
+  what:"Padding sits on the parent while the handler sits on the child, or a sibling clips part of the target. Some pixels work, most do not — the hardest kind to reproduce by hand.",
+  hit:true,
+  how:"Same sampling, different number. Ratio over the grid gives severity for free: 100% intercepted is dead, 40% is the 'only part of the button works' case."},
+ {t:"no handler bound",stage:"g-dispatch",
+  what:"Renders as a button, looks enabled, has an accessible name — and nothing is listening. Common when a copilot scaffolds markup ahead of behaviour.",
+  hit:true,
+  how:"CDP <b>DOMDebugger.getEventListeners</b> walked up the ancestry. No click listener anywhere in the chain and the element is interactive-looking: dead button, mechanically detected."},
+ {t:"click does nothing",stage:"g-effect",
+  what:"The handler fires and produces no observable result. No DOM change, no request, no navigation, no error — the interaction is swallowed.",
+  hit:true,
+  how:"Observe within a deadline: MutationObserver, CDP network, navigation events, console. All empty means the click did nothing. Universal claim about interfaces, so no oracle needed."},
+ {t:"no visual response",stage:"g-effect",
+  what:"Work is happening but the interface says nothing about it. Users click again, and the second click is where duplicate-submission bugs come from.",
+  hit:true,
+  how:"Network fired but zero pixels changed within ~300ms. Perceptual hash or plain pixel diff against a pre-click screenshot."},
+ {t:"never-ending spinner",stage:"g-effect",
+  what:"A busy state is entered and never left. The interface is honest about starting and silent about finishing.",
+  hit:true,
+  how:"The PENDING versus UNKNOWN distinction one layer down — entered a busy state, did not leave before deadline. Same three-valued logic, finer granularity."},
+ {t:"wrong effect",stage:"g-effect",
+  what:"The click works perfectly and the system does the wrong thing. Add-to-cart decrements inventory. Nothing in the interface layer can see this.",
+  hit:false,
+  how:"Out of scope for the sweep — this is the effects diff, and it needs declarations plus correlation. Listed here to mark the boundary: the sweep proves reachability and response, never correctness."}
+];
+var cur=0,picks=document.getElementById("fzPicks");
+BUGS.forEach(function(b,i){
+  var el=document.createElement("button");
+  el.className="fzb"+(i===0?" on":"");
+  el.innerHTML='<span class="t">'+b.t+'</span>';
+  el.addEventListener("click",function(){cur=i;render();});
+  picks.appendChild(el);
+});
+function render(){
+  var b=BUGS[cur];
+  Array.prototype.forEach.call(picks.children,function(c,i){c.className="fzb"+(i===cur?" on":"");});
+  ["g-intent","g-hit","g-dispatch","g-handler","g-effect"].forEach(function(id){
+    var g=document.getElementById(id);
+    if(g) g.setAttribute("class","fz-seg-g"+(id===b.stage?" live":""));
+  });
+  document.getElementById("fzWhat").innerHTML=b.what;
+  var v=document.getElementById("fzVerdict");
+  v.className="verdict "+(b.hit?"hit":"miss");
+  v.textContent=b.hit?"CAUGHT MECHANICALLY":"OUT OF SCOPE — NEEDS THE EFFECTS DIFF";
+  document.getElementById("fzHow").innerHTML=b.how;
+}
+render();
+
+var links=document.querySelectorAll(".rail a"),secs=document.querySelectorAll("main section");
+if("IntersectionObserver" in window){
+  var no=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        Array.prototype.forEach.call(links,function(l){
+          l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id);
+        });
+      }
+    });
+  },{rootMargin:"-10% 0px -75% 0px"});
+  Array.prototype.forEach.call(secs,function(s){no.observe(s);});
+}
+})();
+</script>
+</body>
+</html>

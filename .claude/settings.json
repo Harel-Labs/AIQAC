@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c ' *)",
+      "Bash(bun --version)",
+      "Bash(docker --version)",
+      "Bash(mkdir -p /Users/deadbytes/Documents/AIQAC/Plans/Tech/Bootstrap && echo created)"
+    ],
+    "additionalDirectories": [
+      "/Users/deadbytes/Documents/AIQAC/Plans/Tech"
+    ]
+  }
+}

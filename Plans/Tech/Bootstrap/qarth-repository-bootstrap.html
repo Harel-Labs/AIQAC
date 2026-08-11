@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QARTH — Repository Bootstrap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --panel-2:#242932;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4; --rule-dark:#3A414C;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:15ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:56ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 74px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:36px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:28px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+.rejected{border-left:3px solid var(--unknown);padding-left:18px;margin:22px 0;max-width:var(--col)}
+.rejected .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--unknown);font-weight:700;display:block;margin-bottom:6px}
+.rejected p{font-size:15.5px;color:var(--ink-2);margin-bottom:0}
+
+figure{margin:32px 0;max-width:none}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+.wf{border:1px solid var(--rule);padding:20px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-box-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-box-dash{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-lbl-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.06em}
+.w-lbl-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-line-dash{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-declared{fill:var(--declared);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-observed{fill:var(--observed);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6}
+pre .s{color:#C99456}
+pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A}
+pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+.tier{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.tier.det{color:var(--pass);font-weight:700}
+.tier.mod{color:var(--observed);font-weight:700}
+.tier.io{color:var(--declared)}
+.tier.pure{color:var(--ink-3)}
+
+.build{max-width:var(--col);margin:22px 0;counter-reset:b;padding:0}
+.build li{list-style:none;counter-increment:b;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid var(--rule);margin:0}
+.build li::before{content:"M" counter(b,decimal-leading-zero);position:absolute;left:0;top:15px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--flag)}
+.build li b{font-family:"Archivo",sans-serif;font-size:15px;display:block;margin-bottom:3px;letter-spacing:-.01em}
+.build li span{font-size:14.5px;color:var(--ink-2);line-height:1.5;display:block}
+.build li .gate{display:block;margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);line-height:1.6;border-left:2px solid var(--observed);padding-left:10px}
+.build li .gate b{display:inline;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--observed);margin-right:6px}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Repository bootstrap · v0.0.01 · internal</p>
+    <h1>Bootstrap</h1>
+    <p class="standfirst">A workspace where the spec's two invariants are enforced by the build rather than remembered by the author. Everything else is scaffolding.</p>
+    <div class="meta-row">
+      <div>Runtime<b>Bun · strict TS · no build step</b></div>
+      <div>Store<b>Disk canonical · PG as index</b></div>
+      <div>Driver<b>Deferred — typed hole</b></div>
+      <div>Revision<b>2026-08-09</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What this bootstraps</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Two spec amendments</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Layout</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Packages</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>The invariants, mechanised</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>The artifact contract</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Conventions</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Milestones &amp; gates</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>Deferred</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>Verification</span></a></li>
+        <li><a href="#s10"><span class="n">10</span><span>Open</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What this bootstraps</h2></div>
+    <p class="lede">The technical spec narrows v0.0.01 to an instrument answering two questions about an arbitrary TypeScript/Node + Postgres repository. This document is the repository that produces those two numbers.</p>
+    <p>Can an arbitrary repository be stood up cold — how often, how long, and what specifically is missing when it fails? And does an existing test suite ever change state? Everything below serves those two, and everything that does not has been cut or deferred.</p>
+    <p>The bootstrap's own goal is narrower still. The spec rests on two disciplines — the evidence wall, and detection staying model-free — that are currently prose. Prose degrades. The point of this workspace shape is that both become build failures.</p>
+
+    <h4>Decisions already locked</h4>
+    <p>Bun workspaces. Strict TypeScript. No build step for internal packages. Postgres as a <strong>rebuildable index over canonical disk artifacts</strong>, which takes the store package off the critical path entirely. Raw model responses kept in <code>runs/NNNN/</code>, parsed results in the canonical artifact. <code>.qarth/runs/</code> gitignored; top-level <code>.qarth/*.json</code> committed. Machine-produced artifacts are canonical JSON; human-authored files are YAML. The driver is deferred. Rust arrives later as <code>crates/</code> plus a single <code>@qarth/native</code> FFI wrapper.</p>
+
+    <div class="claim">
+      <small>Why the top-level artifacts stay committed</small>
+      Rerun with a better prompt and <code>structural.json</code> is byte-identical while <code>profile.json</code> changes. Uncommitted, that property still exists — but nobody ever sees it, and the argument for the evidence wall loses its only demonstration.
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Two spec amendments</h2></div>
+    <p>These change the technical specification, not merely the bootstrap. Both are cheap now and structural later.</p>
+
+    <h3>1 · <code>structural.json</code> must split in two</h3>
+    <p>§02 specifies one deterministic artifact holding schema, routes, queues, deps and env vars <em>and</em> test count, runners and coverage. But profile pass A legitimately depends on detect. So as specified, the evidence wall is breached through a <strong>legal dependency edge, inside a single object</strong> — and no package-graph rule can see it, because the edge that carries the violation is one the design requires.</p>
+    <p>Detect emits <code>structural.json</code> (app evidence) and <code>suite.json</code> (suite evidence) as separate artifacts. Pass A is only ever handed the first. The branded type in §04 has nothing real to brand until this split exists.</p>
+
+    <h3>2 · Generated compose must not be a rung-1 input</h3>
+    <p>§05 writes <code>compose.generated.yml</code> into the target repo as deliberate goodwill; §07 places it in <code>.qarth/</code>. Either way, rung 1 of the resolution ladder is <em>"a compose file exists"</em> — so on run two the ladder detects our own output, boot success rate climbs silently across reruns, and the rung distribution is garbage.</p>
+    <p>Generated compose carries an <code>x-qarth-generated</code> marker; the ladder skips anything bearing it. <code>boot.json</code> records the rung that actually fired, not the rung that was available.</p>
+
+    <div class="tension">
+      <span class="tag">A third, related, deferred by decision</span>
+      <p>The overlay's <code>ports: []</code> removes host bindings to avoid collisions — but then the target's suite cannot reach Postgres from the host, and neither can Stryker. The alternatives are an ephemeral per-run host port with host-side execution, or in-network execution with an image containing their devDependencies.</p>
+      <p>Deferred to M03 by decision. <code>@qarth/sandbox</code> exposes a transport-agnostic connection handle so both stay open until boot reliability has actually been measured. Note also that Compose merges <code>ports</code> as a keyed sequence — verify early that <code>ports: []</code> clears rather than appends, because if it appends the collision problem never left.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Layout</h2></div>
+<pre>qarth/
+  package.json            <span class="c"># workspaces: ["packages/*"]</span>
+  bunfig.toml             <span class="c"># exact = true, linker = "isolated"</span>
+  tsconfig.base.json
+  eslint.config.mjs       <span class="c"># cast ban + layer import rules</span>
+  corpus/repos.yaml       <span class="c"># the survey corpus — SHA-pinned</span>
+  fixtures/               <span class="c"># synthetic targets, not a workspace</span>
+    golden-*/             <span class="c"># known-correct structural + alphabet</span>
+    ground-truth-app/     <span class="c"># writes carry source-tagged correlation ids</span>
+    decorative-suite/     <span class="c"># one decorative, one effectful</span>
+  tools/scan/             <span class="c"># corpus survey runner, not a package</span>
+  crates/                 <span class="c"># empty until Rust earns its place</span>
+  packages/</pre>
+
+    <p><strong><code>corpus/repos.yaml</code> pins commit SHAs.</strong> Unpinned, the M01 distribution and the M03 boot rate are measured against different code and are not comparable — and the dataset, which is the actual deliverable of this version, is unreproducible within months.</p>
+    <p><code>fixtures/</code> are repositories on disk rather than importable libraries, so they sit outside the workspace and a thin <code>@qarth/fixtures</code> exposes their paths and expected values. They are load-bearing, not convenience: without a known-decorative and a known-effectful suite, <em>"our tool is wrong"</em> and <em>"that repo is weird"</em> are indistinguishable on every gate in §07.</p>
+
+    <div class="rejected">
+      <span class="tag">Rejected — scan as a workspace package</span>
+      <p>The survey runner consumes the CLI; it is not a library the CLI consumes. As a workspace peer it invites upstream packages to depend on it, and it conflates a throwaway runner with the corpus definition — which is durable data that four separate gates compare against. The runner is <code>tools/scan</code>; the corpus is <code>corpus/repos.yaml</code>.</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Packages</h2></div>
+    <table class="grid">
+      <thead><tr><th>Package</th><th>Tier</th><th>Produces</th></tr></thead>
+      <tbody>
+        <tr><td>@qarth/core</td><td class="tier pure">pure</td><td>Envelope, canonical JSON writer, <code>openRun()</code>, zod schemas, branded evidence types</td></tr>
+        <tr><td>@qarth/detect</td><td class="tier det">deterministic</td><td><code>structural.json</code>, <code>suite.json</code></td></tr>
+        <tr><td>@qarth/alphabet</td><td class="tier det">deterministic</td><td><code>alphabet.json</code></td></tr>
+        <tr><td>@qarth/model</td><td class="tier mod">gateway</td><td>Prompt registry, versioned prompt hashes</td></tr>
+        <tr><td>@qarth/profile</td><td class="tier mod">model</td><td><code>profile.json</code>, <code>assessment.json</code></td></tr>
+        <tr><td>@qarth/sandbox</td><td class="tier io">i/o</td><td>Compose ladder, overlay, boot, snapshot/restore, HTTP proxy, egress deny</td></tr>
+        <tr><td>@qarth/runner</td><td class="tier io">i/o</td><td>Test-runner adapters; ordered per-test boundary stream</td></tr>
+        <tr><td>@qarth/capture</td><td class="tier io">i/o</td><td>WAL logical-decoding consumer, event envelope</td></tr>
+        <tr><td>@qarth/attribute</td><td class="tier det">deterministic</td><td>Temporal windowing — emits <code>inferred</code> rows only</td></tr>
+        <tr><td>@qarth/states</td><td class="tier mod">model</td><td><code>states.json</code></td></tr>
+        <tr><td>@qarth/mutation</td><td class="tier io">adapter</td><td><code>mutation.json</code></td></tr>
+        <tr><td>@qarth/report</td><td class="tier pure">pure</td><td><code>report.html</code></td></tr>
+        <tr><td>@qarth/driver</td><td class="tier pure">interface</td><td>—</td></tr>
+        <tr><td>@qarth/fixtures</td><td class="tier pure">pure</td><td>Paths and expected values over <code>fixtures/</code></td></tr>
+        <tr><td>@qarth/cli</td><td class="tier io">orchestrator</td><td><code>qarth run</code>, <code>qarth scan</code>, <code>qarth stats</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Three corrections to the obvious decomposition</h3>
+    <p><strong><code>@qarth/runner</code> is a prerequisite, not a detail.</strong> Stage 6 of the spec says "run their test suite with logical decoding capture on." Detect <em>finds</em> the runner; nothing in the pipeline <em>invokes</em> it, enumerates test cases, or emits per-test start and end boundaries. That capability is shared by capture, transitions and mutation — Stryker needs a working test command too — and it is the highest-variance component in the system: vitest, jest and node:test disagree on reporters, hooks, sharding and environment injection.</p>
+    <p><strong><code>@qarth/capture</code> is WAL only.</strong> The HTTP proxy is compose topology and belongs to sandbox. Queue capture leaves v0.0.01 unless a corpus repo forces it. Merged as one package, capture drags Redis into the critical path of a Postgres-only target and fails to install cleanly for the median case.</p>
+    <p><strong><code>@qarth/driver</code> must be imported by someone.</strong> An unreferenced interface package is a comment. The CLI registers a <code>NotImplementedDriver</code> that throws, so <code>goal → trace</code> is type-exercised and browser concepts are provably absent from every other package.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>The invariants, mechanised</h2></div>
+    <p class="lede">Two disciplines carry the whole thesis. Both are currently sentences in a document, and sentences are exactly what erodes.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 250" role="img" aria-label="Detect splits into app and suite evidence; only app evidence reaches pass A">
+          <rect class="w-box-fill" x="20" y="96" width="140" height="46" rx="2"/>
+          <text class="w-lbl" x="32" y="116">@qarth/detect</text>
+          <text class="w-lbl-sm" x="32" y="132">deterministic</text>
+
+          <path class="w-line" d="M160 108 L226 62"/><polygon points="232,58 223,60 227,68" fill="#16191F"/>
+          <path class="w-line" d="M160 130 L226 176"/><polygon points="232,180 223,170 227,178" fill="#16191F"/>
+
+          <rect class="w-box" x="232" y="36" width="160" height="44" rx="2" stroke="#3B4E9B"/>
+          <text class="t-declared" x="244" y="55">structural.json</text>
+          <text class="w-lbl-sm" x="244" y="71">app evidence</text>
+
+          <rect class="w-box" x="232" y="156" width="160" height="44" rx="2" stroke="#A8621B"/>
+          <text class="t-observed" x="244" y="175">suite.json</text>
+          <text class="w-lbl-sm" x="244" y="191">suite evidence</text>
+
+          <line x1="452" y1="20" x2="452" y2="230" stroke="#C2352A" stroke-width="2" stroke-dasharray="5 4"/>
+          <text class="t-flag" x="462" y="30">THE WALL</text>
+
+          <path class="w-line" d="M392 58 L520 58"/><polygon points="526,58 518,54 518,62" fill="#16191F"/>
+          <rect class="w-box-fill" x="526" y="36" width="150" height="44" rx="2"/>
+          <text class="w-lbl" x="538" y="55">profile · pass A</text>
+          <text class="w-lbl-sm" x="538" y="71">app only</text>
+
+          <path class="w-line-dash" d="M392 168 L392 120 L440 120"/>
+          <text class="t-flag" x="400" y="112">✕ never</text>
+
+          <path class="w-line" d="M676 58 L706 58 L706 118 L736 118"/><polygon points="742,118 734,114 734,122" fill="#16191F"/>
+          <path class="w-line" d="M392 178 L736 178 L736 130"/><polygon points="736,124 732,132 740,132" fill="#16191F"/>
+
+          <rect class="w-box-fill" x="742" y="96" width="140" height="44" rx="2"/>
+          <text class="w-lbl" x="754" y="115">pass B</text>
+          <text class="w-lbl-sm" x="754" y="131">suite vs frozen profile</text>
+
+          <text class="w-lbl-sm" x="20" y="228">Pass A's profile is frozen before pass B sees it. Suite evidence crosses the wall only downstream — never upstream.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1 — The wall is directional.</b> Withholding suite evidence from pass A is what stops the suite's blind spots becoming the profile's blind spots. Aggregating both sides downstream is fine and necessary; the constraint governs what flows <em>into</em> pass A.</figcaption>
+    </figure>
+
+    <h3>The evidence wall — four layers, weakest first</h3>
+    <ol class="body-list">
+      <li><strong>Branded types.</strong> <code>AppEvidence</code> and <code>SuiteEvidence</code> branded via a <code>declare</code>d unique symbol, applied exactly once inside a validated zod <code>.transform()</code>. Schema first, type derived — never a hand-authored branded type sitting beside a separate schema, or the two drift.</li>
+      <li><strong>No generic reader.</strong> A <code>readArtifact&lt;T&gt;()</code> lets the caller pick the brand, which is free forgery. Per-artifact non-generic readers only; the generic form stays unexported.</li>
+      <li><strong>Cast ban.</strong> An ESLint rule forbidding <code>as AppEvidence</code> and <code>as unknown as</code> repo-wide. The CLI imports everything, so it can launder evidence with a single cast and no dependency rule will ever see it. <em>The brand is exactly as strong as this rule.</em></li>
+      <li><strong>Negative evidence on the rendered prompt.</strong> A snapshot test asserting the pass-A prompt text contains no token from <code>suite.json</code> — no test path, test name, runner name, coverage number, or <code>describe</code>/<code>it</code> string. This is the gate that actually holds; the rest are cheap first lines.</li>
+    </ol>
+    <p>Consequently <code>@qarth/model</code> exports only <code>run(promptId, input)</code> typed against the prompt registry. A raw <code>complete(prompt: string)</code> is not in the package index, because stringifying is the gateway's job and a <code>string</code> parameter launders every brand at the call site.</p>
+
+    <h3>The package graph is an allowlist</h3>
+    <p>A denylist has a false negative for every package not yet written, and one false positive already: alphabet derives from <em>declared</em> structure, the same source pass A legitimately reads, so it was never the threat. Allowlist, checked in CI by a script over <code>package.json</code> files:</p>
+    <ul>
+      <li><code>detect</code>, <code>alphabet</code> → <code>core</code> only. Neither may reach <code>model</code> — detection output <em>is</em> the dataset, and a model there measures the prompt instead of the world.</li>
+      <li><code>profile</code> → <code>core</code>, <code>model</code>, and the app-evidence reader. Nothing else.</li>
+      <li><code>report</code> → <code>core</code> only. It reads artifacts off disk by schema and recomputes nothing.</li>
+    </ul>
+
+    <h3>The scoring path stays deterministic</h3>
+    <p><code>@qarth/attribute</code> is inference, and the design document's standing rule is that no nondeterministic component sits in a scoring path. So it must not carry the headline number.</p>
+    <div class="claim">
+      <small>Where the decorative verdict actually comes from</small>
+      Capture bounded by the runner's per-test markers — deterministic while the suite is serialized. <code>transitions.json</code> labels provenance <strong>per row</strong>, <code>bounded</code> or <code>inferred</code>, never per file.
+    </div>
+    <p>Per-row labelling is what keeps the count defensible: the headline number is drawn only from bounded rows, and background-job writes remain visible while being honestly marked as guesses.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>The artifact contract</h2></div>
+<pre>{
+  <span class="k">"schema"</span>:     <span class="s">"qarth.dev/structural/1"</span>,   <span class="c">// per-artifact version</span>
+  <span class="k">"producer"</span>:   <span class="s">"@qarth/detect@0.0.1+ts5.9"</span>,
+  <span class="k">"inputs"</span>:     { <span class="k">"hash"</span>: <span class="s">"sha256:…"</span>, <span class="k">"files"</span>: [ <span class="c">/* path + read|stat */</span> ] },
+  <span class="k">"provenance"</span>: <span class="s">"direct"</span>,
+  <span class="k">"body"</span>:       { <span class="c">/* … */</span> }
+}</pre>
+    <p>Run-scoped metadata — timestamps, durations, run id, model latency, token counts — lives <strong>only</strong> in <code>runs/NNNN/manifest.json</code>. The moment any of it enters an artifact, byte-identity dies and every determinism check with it.</p>
+    <p>That is enforced structurally rather than by care: <code>openRun(): RunContext</code> in core is the sole minter of run ids, and <code>writeArtifact()</code> accepts no clock and no run id. There is no parameter through which the violation can arrive.</p>
+
+    <h3>Determinism rules</h3>
+    <p>Byte-identity holds for <strong>deterministic artifacts only</strong> — <code>structural.json</code>, <code>suite.json</code>, <code>alphabet.json</code> — given identical inputs <em>and</em> identical producer version. Model artifacts drift even at temperature zero.</p>
+    <div class="tension">
+      <span class="tag">The failure this prevents</span>
+      <p>A CI gate asserting "artifacts are byte-identical" without splitting deterministic from model artifacts fails on the very first profile run. Somebody then disables it — and the real determinism check goes with it, permanently, having never caught anything.</p>
+    </div>
+    <ul>
+      <li>Sort paths <strong>byte-wise</strong>. Never <code>localeCompare</code> — it is locale-sensitive and is the classic silent breaker of exactly this property.</li>
+      <li>Repo-relative POSIX paths, root defined as the git root. Assert no absolute-path prefix appears in any body and throw — otherwise <code>/Users/…</code> lands in a committed file and usernames leak into a published dataset.</li>
+      <li><code>inputs</code> covers every path <strong>stat-ed or read</strong>, flagged as one or the other. A file whose mere presence flips a boolean is an input even though its contents were never opened.</li>
+      <li>Record git commit SHA and dirty flag alongside <code>inputs</code>. Handles <code>autocrlf</code> and makes corpus results reproducible.</li>
+      <li>Canonical JSON sorts keys and <strong>never</strong> sorts arrays — that would destroy meaningful order. So every array in every schema declares its own sort key.</li>
+      <li>No floats in bodies. Integers with declared units; ratios computed in <code>@qarth/report</code>. Coverage percentages and timings are the exposure.</li>
+      <li><code>provenance</code> is content-derived only: prompt id, prompt hash, model id, params hash, input hash. The SDK response object is right there and will be spread into it by default unless this is stated.</li>
+      <li><code>profile.json.inputs</code> hashes the <strong>app-evidence artifact alone</strong>, not everything detect read. Otherwise the wall leaks through the hash and the model cache becomes suite-sensitive.</li>
+      <li>Reject unknown schema versions outright. Never best-effort parse — disk-as-canonical is only safe if a stale reader fails loudly.</li>
+    </ul>
+    <p>One free win falls out: <code>inputs</code> plus prompt hash is a perfect model cache key. Across thirty repositories and three model stages on BYOK, that is the difference between a cheap iteration loop and an expensive one.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Conventions</h2></div>
+    <h4>TypeScript</h4>
+    <p>A single <code>tsconfig.base.json</code> at maximum strictness: <code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>, <code>noPropertyAccessFromIndexSignature</code>, <code>noImplicitReturns</code>, <code>noImplicitOverride</code>, <code>noFallthroughCasesInSwitch</code>, <code>noUnusedLocals</code>, <code>noUnusedParameters</code>, <code>useUnknownInCatchVariables</code>, <code>allowUnreachableCode: false</code>, <code>verbatimModuleSyntax</code>, <code>erasableSyntaxOnly</code>, <code>isolatedModules</code>, <code>module: ESNext</code>, <code>moduleResolution: bundler</code>, <code>target/lib: ES2023</code>, <code>types: ["bun"]</code>, <code>noEmit: true</code>. Do not set <code>composite</code> — nothing emits, and a composite config that emits nothing is a trap for whoever reads it next.</p>
+
+    <h4>Packages</h4>
+    <p>Kebab-case directories, scoped <code>@qarth/&lt;name&gt;</code>, each <code>private: true</code>, <code>type: module</code>, with <code>main</code>, <code>types</code> and <code>exports</code> all pointing at <code>./src/index.ts</code> and <code>imports: { "#src/*": "./src/*" }</code>. Cross-package dependencies use <code>workspace:*</code>. Per-package tsconfig is three lines extending the base. There is no build step — Bun executes TypeScript directly, and <code>tsc --noEmit</code> is a pure type-check job.</p>
+
+    <h4>Lint</h4>
+    <p>ESLint 9 flat config plus Prettier. Beyond the cast ban: <code>no-explicit-any</code> and <code>no-non-null-assertion</code> as errors, <code>no-restricted-imports</code> banning relative parent traversal so cross-package goes through <code>@qarth/*</code> and intra-package through <code>#src/*</code>, and <code>no-restricted-syntax</code> banning bare <code>process.env</code> outside core.</p>
+
+    <h4>Tests</h4>
+    <p><code>bun test</code>, co-located <code>*.test.ts</code>. Golden-file tests over <code>fixtures/golden-*</code> are the determinism harness itself, not an afterthought bolted on later.</p>
+
+    <h4>Distribution, stated so it is a choice</h4>
+    <p><code>exports</code> pointing at <code>src/index.ts</code> means anyone running <code>qarth</code> needs Bun installed. Correct for an internal instrument; recorded here so it is a decision rather than a surprise at first external use.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Milestones &amp; gates</h2></div>
+    <p class="lede">Ordered by risk-per-day rather than by pipeline stage. Each gate is a number capable of invalidating everything below it.</p>
+    <p>The pipeline's natural order puts the two cheapest spec-reshaping measurements last, behind the two most expensive milestones. Both are pure functions of static structure and neither needs a sandbox, so both move forward.</p>
+
+    <ol class="build">
+      <li>
+        <b>Foundations</b>
+        <span>Workspace, <code>bunfig.toml</code>, tsconfig, ESLint with the cast ban, CI, and <code>@qarth/core</code> — envelope, canonical JSON writer, <code>openRun()</code>, branded evidence types. Plus the layer-allowlist script, the <code>fixtures/golden-*</code> skeleton, and <code>qarth --version</code>.</span>
+        <span class="gate"><b>Gate</b>Golden-file determinism test passes; <code>verify:layers</code> fails on a deliberately planted bad edge.</span>
+      </li>
+      <li>
+        <b>Static survey — the kill gate</b>
+        <span>Detect (both artifacts), alphabet, <code>corpus/repos.yaml</code>, <code>tools/scan</code>. Glob-and-parse only: no install, no execution. Safe on a workstation and genuinely weekend-sized. Alphabet moves here because it is deterministic over declared structure and its tractability question is answerable from the same scan for no extra infrastructure — discovering a four-thousand-element alphabet after sandbox and capture are built on it is the expensive version of the same finding.</span>
+        <span class="gate"><b>Gate</b>(a) Distribution of compose / devcontainer / Dockerfile-only / nothing — and specifically <em>whether the database is locally containerizable at all</em>. (b) Alphabet size distribution. (c) Boot-blocker predictors: env vars required versus <code>.env.example</code> present, package manager and lockfile, <code>engines</code>/<code>.nvmrc</code>. (d) Detect run twice with shuffled directory-read order yields byte-identical output.</span>
+      </li>
+      <li>
+        <b>Model spine</b>
+        <span>The gateway with its prompt registry, then profile passes A and B. Neither needs a running system — both read static evidence, so this is available immediately after M01 and the weak-oracle question stops being discovered last.</span>
+        <span class="gate"><b>Gate</b>Rendered pass-A prompt contains zero suite tokens. A prompt change leaves <code>profile.json.inputs</code> identical while body and prompt hash change. Weak-oracle check: does the profile generate better goals than a generic category list, on five repositories you know cold?</span>
+      </li>
+      <li>
+        <b>Sandbox</b>
+        <span>Resolution ladder, overlay with the <code>x-qarth-generated</code> marker, snapshot-after-migrate and restore-between-runs, <code>.env</code> synthesis from <code>.env.example</code>, egress deny feeding <code>hosts-attempted.json</code>, replication-slot lifecycle with guaranteed drop on crash, timeout and SIGINT, and hard per-stage timeouts. Execution topology is decided here, against data. This is also where untrusted code first runs — disposable VM or CI runner, <code>--ignore-scripts</code> where feasible with breakage recorded as a failure mode, and never the Docker socket mounted into a target container.</span>
+        <span class="gate"><b>Gate</b>Boot success rate and p50/p95 time-to-boot across the M01 corpus, with failures coded against a taxonomy <em>defined before the run</em> — free-text failure modes across thirty repositories do not aggregate, and this enum is the v0.0.02 doctor's data model.</span>
+      </li>
+      <li>
+        <b>Runner + capture — the headline number</b>
+        <span>Runner adapters for vitest, jest and node:test emitting per-test boundaries, and the WAL consumer. The decorative verdict lands here: it needs capture bounded by test markers and nothing at all from <code>states.json</code>, so it must not sit behind the riskiest model stage.</span>
+        <span class="gate"><b>Gate</b>"N tests, M produced a durable write" across the corpus. Every <code>transitions.json</code> row labelled <code>bounded</code> or <code>inferred</code>. Slot lifecycle survives SIGINT and crash without pinning WAL.</span>
+      </li>
+      <li>
+        <b>States + attribute</b>
+        <span>Selection over the fixed alphabet, versioned and diffable, plus temporal windowing that emits <code>inferred</code> rows only.</span>
+        <span class="gate"><b>Gate</b>Mis-attribution rate against <code>fixtures/ground-truth-app</code>, where every write carries a source-tagged correlation id and background-job cadence is known. Measured on an arbitrary repository this gate has no oracle and degrades quietly to "looks fine" — the confident-wrong-answer failure §04 of the spec exists to prevent.</span>
+      </li>
+      <li>
+        <b>Mutation + report</b>
+        <span>The Stryker adapter and the single-file HTML emitter.</span>
+        <span class="gate"><b>Gate</b>Stryker wall-clock on a real suite <em>with the database-reset policy declared</em>. Restore between mutants and wall-clock is dominated by N restores; don't, and mutants run against polluted state. That choice is what decides session-artifact versus nightly-artifact.</span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Deferred</h2></div>
+    <p>The Postgres index, because nothing exists to index until runs do. The driver implementation, by decision. Queue capture, unless a corpus repo forces it. Rust. Effect declarations and the effects diff — everything here is groundwork for them. And correlation proper, with temporal windowing standing in, labelled <code>inferred</code> at row granularity.</p>
+    <div class="tension">
+      <span class="tag">Carried forward from the design document</span>
+      <p>Correlation is build-order item zero there, and it is deferred here. That disagreement is deliberate but should not be forgotten: v0.0.01 answers the second and third most-invalidating unknowns, not the first.</p>
+      <p>Partial repayment is nearly free. Capture is on and execution is serialized at M04, so the temporal-window mis-attribution rate can be measured against the ground-truth fixture at M05 — the first real data on item zero, obtained without building it.</p>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Verification</h2></div>
+    <h4>Per commit</h4>
+    <p><code>typecheck</code> · <code>lint</code> · <code>bun test</code> · <code>verify:layers</code>, the allowlist over package dependencies, which must itself fail on a planted bad edge · <code>verify:determinism</code>, running detect twice with shuffled <code>readdir</code> and byte-comparing — deterministic artifacts only.</p>
+    <h4>The evidence wall</h4>
+    <p>The pass-A prompt snapshot must contain no suite token. Regenerate <code>suite.json</code> with different test names and the snapshot must not move. If it moves, the wall has a hole regardless of what the type system says.</p>
+    <h4>End to end, M04 onward</h4>
+    <p><code>qarth run ./fixtures/decorative-suite</code> reports near-zero durable writes. <code>qarth run ./fixtures/ground-truth-app</code> reports the known-correct transition set. Both are required — with only one, a wrong tool and a weird repository look identical.</p>
+    <h4>Gate aggregation</h4>
+    <p><code>qarth stats</code> reads <code>runs/*/</code> directly and emits each gate's distribution, which is what keeps the Postgres index deferred rather than panic-pulled forward at M01. <code>--only &lt;stage&gt;</code> and <code>--from &lt;artifact&gt;</code> are required by the gates themselves: every one of them re-runs a single stage across a corpus without the others.</p>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Open</h2></div>
+    <table class="grid">
+      <thead><tr><th></th><th>Question</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>Corpus identity.</b> Does the published dataset name repositories or use salted ids? It names other people's code, and the answer changes the schema. Decide before M01.</td></tr>
+        <tr><td>02</td><td><b>Model cost controls.</b> Token budget and <code>--dry-run</code>, on top of the <code>inputs</code>-keyed cache.</td></tr>
+        <tr><td>03</td><td><b>Execution topology.</b> Ephemeral host port versus in-network with a devDeps image. Deliberately deferred to M03 behind a transport-agnostic handle.</td></tr>
+        <tr><td>04</td><td><b>The driver.</b> Deferred by decision. The one question that reshapes §03 of the design document: does the approach produce a replayable deterministic artifact from an exploratory run?</td></tr>
+        <tr><td>05</td><td><b>Second-session design.</b> Open in both source documents and owned by neither. Everything specified here is first-run, and retention lives in the daily loop.</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <p>Bootstrap plan for the v0.0.01 instrument. Companion to the technical specification, the governing design document and the user-flow document.<br>
+      Two amendments in §01 change the specification rather than this plan; they are recorded there as well as here.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+[install]
+# Exact versions only — a range is a silent input change to every artifact hash.
+exact = true
+
+# pnpm-style isolated node_modules. A package that uses a dependency it did not
+# declare breaks immediately rather than in three months, which is the whole
+# point of the layer allowlist in scripts/verify-layers.ts.
+linker = "isolated"
+
+[test]
+root = "."

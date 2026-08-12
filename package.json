@@ -1,0 +1,33 @@
+{
+  "name": "qarth",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,mjs,json,yml,yaml,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,mjs,json,yml,yaml,md}\"",
+    "test": "bun test",
+    "verify:layers": "bun run scripts/verify-layers.ts",
+    "verify:conventions": "bun run scripts/verify-conventions.ts",
+    "verify:determinism": "bun run scripts/verify-determinism.ts",
+    "verify": "bun run typecheck && bun run lint && bun run test && bun run verify:layers && bun run verify:conventions && bun run verify:determinism",
+    "qarth": "bun run packages/cli/src/index.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/bun": "^1.2.24",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0"
+  }
+}

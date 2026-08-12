@@ -1,0 +1,55 @@
+{
+  "body": {
+    "deps": [
+      "pg"
+    ],
+    "queues": [],
+    "routes": [
+      "/api/cart",
+      "/api/checkout"
+    ],
+    "tables": [
+      "carts",
+      "inventory"
+    ]
+  },
+  "inputs": {
+    "files": [
+      {
+        "hash": null,
+        "mode": "stat",
+        "path": ".nvmrc"
+      },
+      {
+        "hash": null,
+        "mode": "stat",
+        "path": "docker-compose.yml"
+      },
+      {
+        "hash": "sha256:f2459c059cdedc6aaad4220c9966422066ed04b21b556540b2d38df0b0ed3026",
+        "mode": "read",
+        "path": "migrations/001_init.sql"
+      },
+      {
+        "hash": "sha256:70d3b56d4c6c04275c4b4496db5ae8ef067ba7e386e706a8eeff9d887453aeb9",
+        "mode": "read",
+        "path": "package.json"
+      },
+      {
+        "hash": "sha256:d646fcf7a971af2040ebe13a00ae7ec795235a7ddc4eafbe675b83bee3a7ecc7",
+        "mode": "read",
+        "path": "src/routes.ts"
+      }
+    ],
+    "git": {
+      "dirty": false,
+      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "hash": "sha256:5029599f8c563ad80be6c8ca4bc49b8b07ed98fefe4e027a7bcb9a4abec7b1d2"
+  },
+  "producer": "@qarth/core@0.0.1+golden",
+  "provenance": {
+    "kind": "direct"
+  },
+  "schema": "qarth.dev/structural/1"
+}

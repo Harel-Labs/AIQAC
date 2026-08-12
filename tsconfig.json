@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@qarth/core": ["packages/core/src/index.ts"],
+      "@qarth/driver": ["packages/driver/src/index.ts"],
+      "@qarth/fixtures": ["packages/fixtures/src/index.ts"],
+      "@qarth/cli": ["packages/cli/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src/**/*.ts", "scripts/**/*.ts", "eslint.config.mjs"],
+  "exclude": ["node_modules", "**/node_modules", "fixtures/**"]
+}

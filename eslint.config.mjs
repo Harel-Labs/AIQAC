@@ -1,0 +1,107 @@
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import prettier from "eslint-config-prettier";
+
+/**
+ * The evidence wall is only as strong as the cast ban.
+ *
+ * `@qarth/cli` imports every package, so it can hand suite evidence to profile
+ * pass A with a single type assertion and no dependency rule will ever see it.
+ * The nominal wrapper classes in @qarth/core make that impossible without an
+ * assertion; these rules make the assertion impossible.
+ */
+const CAST_BAN = [
+  {
+    selector: 'TSAsExpression[typeAnnotation.typeName.name="AppEvidence"]',
+    message:
+      "Evidence may not be cast. AppEvidence is minted only by readAppEvidence() in @qarth/core — see Plans/Tech/Bootstrap §04.",
+  },
+  {
+    selector: 'TSAsExpression[typeAnnotation.typeName.name="SuiteEvidence"]',
+    message:
+      "Evidence may not be cast. SuiteEvidence is minted only by readSuiteEvidence() in @qarth/core — see Plans/Tech/Bootstrap §04.",
+  },
+  {
+    selector: 'TSAsExpression > TSAsExpression[typeAnnotation.type="TSUnknownKeyword"]',
+    message:
+      "`as unknown as T` defeats every nominal type in this repo. Parse and validate instead.",
+  },
+];
+
+const ENV_BAN = {
+  selector: 'MemberExpression[object.name="process"][property.name="env"]',
+  message: "Read configuration through @qarth/core. Bare process.env is untracked input.",
+};
+
+export default tseslint.config(
+  {
+    ignores: ["node_modules/**", "**/node_modules/**", "fixtures/**", "Plans/**", "**/*.d.ts"],
+  },
+
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+
+  {
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
+      // Matches tsc's own convention, which exempts _-prefixed parameters.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { prefer: "type-imports", fixStyle: "inline-type-imports" },
+      ],
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
+      ],
+      eqeqeq: ["error", "always"],
+      curly: ["error", "all"],
+      "no-throw-literal": "error",
+      "no-console": "off",
+
+      // Cross-package imports go through @qarth/*; intra-package through #src/*.
+      // Relative parent traversal makes the package graph unreadable, and the
+      // graph is what verify:layers checks.
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["../**"],
+              message: "Use @qarth/<package> across packages, #src/* within one.",
+            },
+          ],
+        },
+      ],
+
+      "no-restricted-syntax": ["error", ...CAST_BAN, ENV_BAN],
+    },
+  },
+
+  // Core owns configuration access and is the only place evidence is minted.
+  {
+    files: ["packages/core/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...CAST_BAN],
+    },
+  },
+
+  // Build scripts run outside the pipeline and never produce artifacts.
+  {
+    files: ["scripts/**/*.ts", "eslint.config.mjs"],
+    rules: {
+      "no-restricted-syntax": ["error", ...CAST_BAN],
+      "no-restricted-imports": "off",
+    },
+  },
+
+  prettier,
+);

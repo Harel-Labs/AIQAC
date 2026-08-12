@@ -1,0 +1,90 @@
+#!/usr/bin/env bun
+import { QARTH_VERSION, findRepoRoot } from "@qarth/core";
+import { NotImplementedDriver, type Driver } from "@qarth/driver";
+
+/**
+ * The orchestrator.
+ *
+ * Note that this is the one package allowed to import everything, which makes it
+ * the laundering path the package-graph check structurally cannot cover. The
+ * evidence wall holds here through the ESLint cast ban, not through the
+ * dependency allowlist — see Plans/Tech/Bootstrap §04.
+ */
+
+const USAGE = `qarth ${QARTH_VERSION} — runtime testing instrument
+
+USAGE
+  qarth <command> [options]
+
+COMMANDS
+  version            Print the version and exit
+  doctor             Report what this build can and cannot do
+
+  run                (M04) Run the pipeline against a target repository
+  scan <corpus>      (M01) Survey a corpus and emit the distribution
+  stats <corpus>     (M01) Aggregate gate measurements across runs
+
+OPTIONS
+  --only <stage>     Run a single pipeline stage
+  --from <artifact>  Start from an existing artifact
+  -h, --help         Show this message
+`;
+
+/** Registered so `goal -> trace` is type-exercised while the driver is deferred. */
+const driver: Driver = NotImplementedDriver;
+
+async function doctor(): Promise<number> {
+  const root = await findRepoRoot(process.cwd());
+  const lines = [
+    `qarth        ${QARTH_VERSION}`,
+    `bun          ${Bun.version}`,
+    `repo root    ${root === null ? "(not a git checkout)" : root}`,
+    `driver       ${driver.name} — deferred, see Plans/Tech/Bootstrap §08`,
+    "",
+    "MILESTONE     M00 foundations",
+    "available     canonical artifacts, evidence brands, run allocation",
+    "not yet       detect, alphabet, sandbox, runner, capture, mutation, report",
+  ];
+  console.log(lines.join("\n"));
+  return 0;
+}
+
+async function main(argv: readonly string[]): Promise<number> {
+  const [command] = argv;
+
+  switch (command) {
+    case undefined:
+    case "-h":
+    case "--help":
+      console.log(USAGE);
+      return 0;
+
+    case "version":
+    case "--version":
+    case "-v":
+      console.log(QARTH_VERSION);
+      return 0;
+
+    case "doctor":
+      return doctor();
+
+    case "run":
+    case "scan":
+    case "stats":
+      console.error(
+        `qarth ${command}: not implemented at M00. See Plans/Tech/Bootstrap §07 for the milestone order.`,
+      );
+      return 2;
+
+    default:
+      console.error(`qarth: unknown command "${command}"\n`);
+      console.error(USAGE);
+      return 64;
+  }
+}
+
+if (import.meta.main) {
+  process.exitCode = await main(process.argv.slice(2));
+}
+
+export { main };

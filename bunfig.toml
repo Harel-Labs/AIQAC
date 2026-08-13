@@ -8,4 +8,7 @@ exact = true
 linker = "isolated"
 
 [test]
-root = "."
+# Scoped to our own source. Left at "." the runner walks experimental/dataset and
+# executes other people's test suites — which runs `bun install` inside clones
+# that are pinned to a SHA for reproducibility.
+root = "./packages"

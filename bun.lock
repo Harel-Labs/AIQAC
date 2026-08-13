@@ -14,6 +14,15 @@
         "typescript-eslint": "^8.46.0",
       },
     },
+    "packages/alphabet": {
+      "name": "@qarth/alphabet",
+      "version": "0.0.1",
+      "dependencies": {
+        "@qarth/core": "workspace:*",
+        "@qarth/schema": "workspace:*",
+        "zod": "^4.1.12",
+      },
+    },
     "packages/cli": {
       "name": "@qarth/cli",
       "version": "0.0.1",
@@ -21,8 +30,10 @@
         "qarth": "./src/index.ts",
       },
       "dependencies": {
+        "@qarth/alphabet": "workspace:*",
         "@qarth/core": "workspace:*",
         "@qarth/driver": "workspace:*",
+        "@qarth/schema": "workspace:*",
       },
     },
     "packages/core": {
@@ -44,6 +55,14 @@
       "version": "0.0.1",
       "dependencies": {
         "@qarth/core": "workspace:*",
+      },
+    },
+    "packages/schema": {
+      "name": "@qarth/schema",
+      "version": "0.0.1",
+      "dependencies": {
+        "@qarth/core": "workspace:*",
+        "zod": "^4.1.12",
       },
     },
   },
@@ -76,6 +95,8 @@
 
     "@humanwhocodes/retry": ["@humanwhocodes/retry@0.4.3", "", {}, "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ=="],
 
+    "@qarth/alphabet": ["@qarth/alphabet@workspace:packages/alphabet"],
+
     "@qarth/cli": ["@qarth/cli@workspace:packages/cli"],
 
     "@qarth/core": ["@qarth/core@workspace:packages/core"],
@@ -83,6 +104,8 @@
     "@qarth/driver": ["@qarth/driver@workspace:packages/driver"],
 
     "@qarth/fixtures": ["@qarth/fixtures@workspace:packages/fixtures"],
+
+    "@qarth/schema": ["@qarth/schema@workspace:packages/schema"],
 
     "@types/bun": ["@types/bun@1.3.14", "", { "dependencies": { "bun-types": "1.3.14" } }, "sha512-h1hFqFVcvAvD9j9K7ZW7vd82aSA+rTdznZa+5bwvCwqSB1jmmfLcbIWhOLx1/+boy/xmjgCs/OMUL8hRJSmnPw=="],
 

@@ -37,7 +37,8 @@ const ALLOW: Readonly<Record<string, readonly string[]>> = {
 
   // Deterministic tier. Unreachable from any model, by construction.
   "@qarth/detect": ["@qarth/core"],
-  "@qarth/alphabet": ["@qarth/core"],
+  "@qarth/schema": ["@qarth/core"],
+  "@qarth/alphabet": ["@qarth/core", "@qarth/schema"],
   "@qarth/attribute": ["@qarth/core"],
 
   // Model tier.

@@ -1,0 +1,88 @@
+# The experiment corpus.
+#
+# SHAs are pinned. Unpinned, the E1 census and a later boot rate are measured
+# against different code and are not comparable — and the dataset, which is the
+# deliverable of v0.0.01, becomes unreproducible within months.
+#
+# `role` is what a repo is in the corpus FOR. Not every entry is a state-graph
+# target; two are here specifically to be rejected.
+
+version: 1
+
+repos:
+  - name: documenso
+    url: https://github.com/documenso/documenso
+    sha: 617f8cc20
+    stack: { language: typescript, orm: prisma, db: postgres }
+    role: target
+    experiments: [E1, E2, E4]
+    notes: >
+      51 models, 163 migrations, 30 enums, a genuine document/recipient state
+      machine. Not an E3 target: 9 unit tests touch no database and 125
+      Playwright specs all touch it directly, so write density is bimodal and
+      says nothing about the decorative-suite thesis.
+
+  - name: bun
+    url: https://github.com/oven-sh/bun
+    sha: 9a543cc18f
+    stack: { language: mixed, orm: none, db: postgres-as-fixture }
+    role: negative-control
+    experiments: []
+    notes: >
+      The single most valuable negative control available. Every structural
+      signal says valid target — two Postgres services built in
+      test/docker/docker-compose.yml, a shipped Postgres client at
+      src/js/internal/sql/postgres.ts, 2069 test files, TypeScript throughout —
+      and the alphabet is empty by construction, because the database is a
+      fixture for testing its own driver rather than a declared domain model.
+      If detect or profile pass A calls this a target, the structural/semantic
+      split has failed.
+
+  - name: n8n
+    url: https://github.com/n8n-io/n8n
+    sha: cbb5577053
+    stack: { language: typescript, orm: typeorm, db: postgres-or-sqlite }
+    role: target-unreachable
+    experiments: []
+    notes: >
+      A valid target the static path cannot see. 59 @Entity classes, 316 column
+      decorators, 88 relations, 57 Postgres migrations — a real declared domain
+      model, and our only adapter is Prisma. Breaks the static path in four
+      independent ways: declaration by decorator; columns inherited from base
+      classes; migrations written in TypeScript whose SQL is a template literal
+      with ${tablePrefix} interpolated 532 times, so physical table names are not
+      statically knowable; and separate postgresdb/ and sqlite/ migration sets,
+      so there is no single "the schema". The catalog path handles all four for
+      free. This is the strongest argument in the corpus for building it.
+
+  - name: langchain
+    url: https://github.com/langchain-ai/langchain
+    sha: 1a2585ee5f
+    stack: { language: python, orm: none, db: none }
+    role: out-of-boundary
+    experiments: []
+    notes: >
+      2541 Python files, 2 JS/TS files, no SQL and no migrations. Confirms a
+      wrong-stack repo is rejected cheaply. Low information, near-zero cost.
+
+# Not yet cloned. Candidates only — matched on reputation, and the static E1
+# pass is what qualifies them. Do not repeat these descriptions as fact.
+candidates:
+  - name: cal.com
+    slot: E3-thesis
+    why: Prisma + Postgres, booking state machine, substantial mocked vitest suite
+
+  - name: twenty
+    slot: awkward-case
+    why: >
+      NestJS + TypeORM with schema-per-workspace multi-tenancy. The declaration
+      is generated at runtime, which is precisely the case the membership rule
+      was not written for. That is a reason to run it.
+
+  - name: trigger.dev
+    slot: awkward-case
+    why: Prisma + Postgres, queue-driven — would exercise resource elements
+
+  - name: medusa
+    slot: demo
+    why: Commerce, the domain every design document argues from

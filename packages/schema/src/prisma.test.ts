@@ -1,0 +1,122 @@
+import { describe, expect, test } from "bun:test";
+import { parsePrismaSchema } from "#src/prisma.ts";
+
+const SCHEMA = `
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DocumentStatus {
+  DRAFT
+  PENDING
+  COMPLETED
+}
+
+model Document {
+  id         String          @id @default(cuid())
+  status     DocumentStatus  @default(DRAFT)
+  archived   Boolean         @default(false)
+  qty        Int
+  deletedAt  DateTime?
+  ownerId    Int
+  owner      User            @relation(fields: [ownerId], references: [id])
+  teamId     Int?
+  team       Team?           @relation(fields: [teamId], references: [id])
+  recipients Recipient[]
+  @@unique([ownerId, status])
+  @@map("documents")
+}
+
+model User {
+  id        Int        @id
+  email     String     @unique
+  documents Document[]
+}
+
+model Team {
+  id        Int        @id
+  documents Document[]
+}
+
+model Recipient {
+  id         Int      @id
+  documentId Int
+  document   Document @relation(fields: [documentId], references: [id])
+}
+`;
+
+const facts = parsePrismaSchema(SCHEMA, "schema.prisma");
+
+describe("parsePrismaSchema", () => {
+  test("accounts for every line", () => {
+    expect(facts.unparsed).toEqual([]);
+  });
+
+  test("applies @@map, so table names match what the catalog will report", () => {
+    expect(facts.tables.map((t) => t.name)).toEqual(["Recipient", "Team", "User", "documents"]);
+  });
+
+  test("excludes relation-navigation fields, which are not columns", () => {
+    // `owner`, `team`, `recipients`, `documents` are navigation. Counting them
+    // would inflate the census by roughly a quarter.
+    const documentCols = facts.columns.filter((c) => c.table === "documents").map((c) => c.name);
+    expect(documentCols).toEqual([
+      "archived",
+      "deletedAt",
+      "id",
+      "ownerId",
+      "qty",
+      "status",
+      "teamId",
+    ]);
+  });
+
+  test("classifies scalar kinds", () => {
+    const kind = (table: string, name: string): string | undefined =>
+      facts.columns.find((c) => c.table === table && c.name === name)?.kind;
+    expect(kind("documents", "status")).toBe("enum");
+    expect(kind("documents", "archived")).toBe("boolean");
+    expect(kind("documents", "qty")).toBe("numeric");
+    expect(kind("documents", "deletedAt")).toBe("datetime");
+    expect(kind("documents", "id")).toBe("string");
+  });
+
+  test("resolves foreign keys to the mapped target table", () => {
+    const fk = facts.columns.find((c) => c.name === "documentId")?.foreignKey;
+    expect(fk).toEqual({ table: "documents", column: "id" });
+  });
+
+  test("tracks nullability, which is what separates a nullable FK element", () => {
+    const nullable = facts.columns.filter((c) => c.foreignKey !== null && c.nullable);
+    expect(nullable.map((c) => c.name)).toEqual(["teamId"]);
+  });
+
+  test("keeps enum values in declaration order", () => {
+    // Sorting them would destroy the ordering the enum itself declares.
+    expect(facts.enums[0]?.values).toEqual(["DRAFT", "PENDING", "COMPLETED"]);
+  });
+
+  test("collects unique constraints from both @unique and @@unique", () => {
+    expect(facts.constraints.map((c) => c.name).sort()).toEqual([
+      "Document_ownerId_status_unique",
+      "User_email_unique",
+    ]);
+  });
+
+  test("sorts deterministically, independent of declaration order", () => {
+    const reordered = parsePrismaSchema(
+      SCHEMA.split("\n\n").reverse().join("\n\n"),
+      "schema.prisma",
+    );
+    expect(reordered.columns.map((c) => `${c.table}.${c.name}`)).toEqual(
+      facts.columns.map((c) => `${c.table}.${c.name}`),
+    );
+  });
+
+  test("records a line it cannot account for rather than dropping it", () => {
+    const odd = parsePrismaSchema("model A {\n  !!! nonsense\n}\n", "schema.prisma");
+    expect(odd.unparsed).toHaveLength(1);
+    expect(odd.unparsed[0]?.line).toBe(2);
+  });
+});

@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { QARTH_VERSION, findRepoRoot } from "@qarth/core";
 import { NotImplementedDriver, type Driver } from "@qarth/driver";
+import { alphabetCommand } from "#src/commands/alphabet.ts";
 
 /**
  * The orchestrator.
@@ -19,12 +20,14 @@ USAGE
 COMMANDS
   version            Print the version and exit
   doctor             Report what this build can and cannot do
+  alphabet <repo>    Build the alphabet from a repository's declared schema (E1)
 
   run                (M04) Run the pipeline against a target repository
   scan <corpus>      (M01) Survey a corpus and emit the distribution
   stats <corpus>     (M01) Aggregate gate measurements across runs
 
 OPTIONS
+  --out <dir>        Where artifacts are written (default: <repo>/.qarth)
   --only <stage>     Run a single pipeline stage
   --from <artifact>  Start from an existing artifact
   -h, --help         Show this message
@@ -67,6 +70,9 @@ async function main(argv: readonly string[]): Promise<number> {
 
     case "doctor":
       return doctor();
+
+    case "alphabet":
+      return alphabetCommand(argv.slice(1));
 
     case "run":
     case "scan":

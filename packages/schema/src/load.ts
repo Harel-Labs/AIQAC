@@ -91,6 +91,24 @@ export interface LoadResult {
 }
 
 /**
+ * The target is not there at all.
+ *
+ * Distinct from `loadFromRepo` returning null, and the distinction is the whole
+ * point: null means *we scanned and found no schema we can read*, which is a
+ * finding about the repository. A missing path is a finding about the command
+ * line, and reporting it as the former is how a typo becomes a measurement.
+ */
+export class RepoNotFoundError extends Error {
+  readonly path: string;
+
+  constructor(path: string) {
+    super(`no such directory: ${path}`);
+    this.name = "RepoNotFoundError";
+    this.path = path;
+  }
+}
+
+/**
  * Load schema facts from a repository on disk.
  *
  * Returns null when no supported schema is present. That is a legitimate answer,
@@ -101,6 +119,20 @@ export async function loadFromRepo(
   repoRoot: string,
   recorder: InputRecorder,
 ): Promise<LoadResult | null> {
+  // Validate the target before scanning. A directory that does not exist has no
+  // schema for trivially uninteresting reasons, and letting that fall through
+  // to the null path would make a typo indistinguishable from a real result.
+  try {
+    if (!(await stat(repoRoot)).isDirectory()) {
+      throw new RepoNotFoundError(repoRoot);
+    }
+  } catch (error) {
+    if (error instanceof RepoNotFoundError) {
+      throw error;
+    }
+    throw new RepoNotFoundError(repoRoot);
+  }
+
   const candidates = (await findFiles(repoRoot, "schema.prisma")).sort(byteCompare);
   const schemaPath = candidates[0];
   if (schemaPath === undefined) {

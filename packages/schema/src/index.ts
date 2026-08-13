@@ -23,4 +23,4 @@ export { parsePrismaSchema } from "#src/prisma.ts";
 
 export { replayMigrations, withMigrationConstraints, type MigrationFile } from "#src/sql.ts";
 
-export { loadFromRepo, type LoadResult } from "#src/load.ts";
+export { loadFromRepo, RepoNotFoundError, type LoadResult } from "#src/load.ts";

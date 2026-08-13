@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Graph Experiments — Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:900px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px 120px}
+@media(max-width:700px){.wrap{padding:0 20px 80px}}
+
+.masthead{border-bottom:1px solid var(--rule);margin-bottom:44px}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:700px){.masthead-inner{padding:30px 20px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(30px,5vw,52px);line-height:1;letter-spacing:-.025em;margin:0 0 16px}
+.masthead .standfirst{font-size:18px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0;font-style:italic;font-weight:300}
+
+h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:22px;letter-spacing:-.02em;margin:52px 0 8px;border-top:2px solid var(--ink);padding-top:12px}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:15.5px;margin:30px 0 8px}
+p{margin:0 0 16px;max-width:66ch}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px}
+a{color:var(--declared)}
+ul{max-width:66ch;padding-left:20px}
+li{margin-bottom:7px}
+
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+td.f{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink);font-weight:700;white-space:nowrap}
+td.f a{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+td.f a:hover{border-bottom-color:var(--ink)}
+td.d{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-3);white-space:nowrap}
+tr.rev td.f{font-weight:400;padding-left:18px;color:var(--ink-2)}
+tr.rev td.f::before{content:"└ ";color:var(--ink-3)}
+
+.st{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+.st.cur{color:var(--pass)}
+.st.rev{color:var(--observed)}
+.st.new{color:var(--declared)}
+
+.contested{border:1px solid var(--flag);margin:22px 0}
+.contested-hd{background:var(--flag);color:#fff;padding:9px 16px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.contested-bd{padding:6px 16px 14px}
+.contested-bd table{margin:8px 0 0}
+.contested-bd td{font-size:13.5px}
+
+.note{border-left:3px solid var(--observed);background:var(--paper-2);padding:14px 18px;margin:22px 0;max-width:66ch}
+.note p{font-size:15px;line-height:1.55;margin-bottom:9px}
+.note p:last-child{margin-bottom:0}
+
+footer{border-top:2px solid var(--ink);margin-top:56px;padding:22px 0 0;max-width:66ch}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Index · system of record · append-only</p>
+    <h1>State Graph Experiments</h1>
+    <p class="standfirst">Published artifacts are never edited. Corrections arrive as dated reviews, and this index is the only place their existence is recorded.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h2>Artifacts</h2>
+  <table>
+    <thead><tr><th>Document</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="f"><a href="plan_bootstrap.md">plan_bootstrap.md</a></td>
+        <td class="d">2026-08-13</td>
+        <td><span class="st cur">current</span></td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e1-alphabet-results.html">e1-alphabet-results.html</a></td>
+        <td class="d">2026-08-13</td>
+        <td><span class="st rev">reviewed</span> — 2 withdrawn, 3 corrected</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e1-review-01.html">e1-review-01.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td>Round 01 against e1-alphabet-results</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="tier0-verdict-protocol.html">tier0-verdict-protocol.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td><span class="st new">current</span> — protocol, no data yet</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e2-selection-protocol.html">e2-selection-protocol.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td><span class="st new">current</span> — protocol, no model has run</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Owed</h2>
+  <p>Corrections identified but not yet filed. Listed so the gap between knowing
+  and recording stays visible.</p>
+  <table>
+    <thead><tr><th>Artifact</th><th>Because</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="f">e1-review-02</td>
+        <td><b>Review 01's correction was itself incomplete.</b> It fixed the denominator (17.53% → 17.38%) but did not account for the missing fifth element type, which under-counts. With the <code>enum_set</code> decomposition the figure is <b>101/489 = 20.65%</b> — meaning the published 17.53% was <em>too low</em>, not too high. Projected, per <a href="e2-selection-protocol.html#s1">E2 protocol §01</a>; to be filed once measured.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Contested claims</h2>
+  <p>Everything a review has withdrawn or corrected, in one place. <strong>A result cited without checking here is a result cited without its corrections.</strong></p>
+
+  <div class="contested">
+    <div class="contested-hd">Do not reuse</div>
+    <div class="contested-bd">
+      <table>
+        <thead><tr><th>Claim</th><th>Where</th><th>Replaced by</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>E1 = 17.53%</b></td>
+            <td class="d">e1-alphabet-results §00, §02</td>
+            <td><b>17.38%</b> — 85/489. Four list-typed columns were wrongly excluded from the denominator. Zone unchanged. <a href="e1-review-01.html#s1">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>"bun is a correct rejection"</b>, offered as the strongest evidence the membership rule works</td>
+            <td class="d">e1-alphabet-results §04</td>
+            <td>Unsupported. bun, langchain and n8n emit the same string for three different reasons — correct by luck, not by mechanism. Supportable once Tier 0 ships. <a href="e1-review-01.html#s1">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>17.38% as a settled value</b></td>
+            <td class="d">e1-alphabet-results §00</td>
+            <td>A <b>floor</b>. Ceiling 33.9%. Zero of 79 numeric columns entered only because the threshold scan does not exist yet. <a href="e1-review-01.html#s2">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>"zero unparsed lines"</b> licensing the ratio</td>
+            <td class="d">e1-alphabet-results §02</td>
+            <td>True of the Prisma parser, not of the migration replay, which reads only CHECK-shaped statements. <a href="e1-review-01.html#s2">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>n8n breaks the static path four ways</b></td>
+            <td class="d">e1-alphabet-results §05</td>
+            <td>Five. Raw SQL inside TypeScript migrations is invisible to entity scan and type analysis alike. <a href="e1-review-01.html#s2">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>Tractability = column ratio</b></td>
+            <td class="d">e1-alphabet-results §00</td>
+            <td>Tractability is <b>total element count</b> (213). The ratio remains a schema-shape diagnostic. Zones in <a href="tier0-verdict-protocol.html#s5">tier0 §05</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>The convention</h2>
+  <p>Feedback on a published document produces a <strong>new review artifact</strong>. The original is never edited — not to fix a number, and not to add a pointer to its own review.</p>
+
+  <h3>Why</h3>
+  <p>The design documents preserve losing arguments alongside conclusions, because <em>"in six months the conclusions will look arbitrary without them."</em> The same applies to measurements. Editing a results document would erase the fact that a number was published and later corrected — and <strong>corrections that run in the flattering direction are the most important ones to keep visible.</strong> 17.53% was one of those.</p>
+
+  <h3>Rules</h3>
+  <ul>
+    <li><strong>One document per review round</strong>, named <code>&lt;subject&gt;-review-NN.html</code>. A round is a dated snapshot and may cover more than one artifact.</li>
+    <li><strong>Four verdicts per finding</strong> — <code>withdrawn</code> (wrong, do not reuse), <code>corrected</code> (shape holds, value changes), <code>unsupported</code> (may be true, evidence does not establish it), <code>stands</code> (reviewed, unchanged).</li>
+    <li><code>stands</code> is recorded explicitly, so an unmentioned claim is never confused with an unexamined one.</li>
+    <li><strong>This index is append-only</strong> and is the only mechanism by which a review is discoverable.</li>
+  </ul>
+
+  <div class="note">
+    <p><strong>The known cost, accepted rather than overlooked.</strong> A reader who opens <code>e1-alphabet-results.html</code> directly still sees 17.53% with nothing on the page to warn them.</p>
+    <p>That is the price of strict immutability, and the alternative — an additive banner on superseded documents — was considered and declined, because "additive edits only" is a rule that erodes. The index pays the price instead, and every citation is expected to route through it.</p>
+  </div>
+
+  <h2>Companions outside this folder</h2>
+  <table>
+    <tbody>
+      <tr><td class="f"><a href="../../../Overall/state-graph-experimentation-protocol.html">state-graph-experimentation-protocol</a></td><td>The four experiments, their decision zones, and the settled membership rule</td></tr>
+      <tr><td class="f"><a href="../../Bootstrap/qarth-repository-bootstrap.html">qarth-repository-bootstrap</a></td><td>Package layout, artifact contract, milestone order</td></tr>
+      <tr><td class="f"><a href="../../qarth-v0.0.01-technical-spec.html">qarth-v0.0.01-technical-spec</a></td><td>What v0.0.01 is and is not</td></tr>
+      <tr><td class="f">experimental/results/</td><td>Raw run write-ups in the repo, alongside the corpus and the artifacts</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <p>Index of Plans/Tech/experiments/stategraphs. Append-only: entries are added, never rewritten.<br>
+    If a claim here disagrees with the document it points at, the claim here is the current one.</p>
+  </footer>
+
+</div>
+
+</body>
+</html>

@@ -13,7 +13,19 @@
       "Bash(mv packages/driver/README.md /tmp/r.md && printf 'export const x = 1;\\\\nimport { y } from \"#src/other\";\\\\n' > packages/core/src/__probe.ts && echo \"=== with planted violations:\" && bun run verify:conventions 2>&1 | grep -E \"✕|FAILED\"; mv /tmp/r.md packages/driver/README.md && rm -f packages/core/src/__probe.ts && echo && echo \"=== restored:\" && bun run verify:conventions 2>&1 | tail -1)",
       "Bash(git check-ignore *)",
       "Bash(bun test *)",
-      "Bash(python3)"
+      "Bash(python3)",
+      "Bash(ollama --version)",
+      "Bash(ollama list *)",
+      "Bash(curl -s --max-time 3 http://localhost:11434/api/version)",
+      "Bash(curl -s --max-time 5 http://localhost:11434/api/tags)",
+      "Bash(env -u OPENROUTER_API_KEY bun run packages/cli/src/index.ts model list --provider openrouter)",
+      "Bash(bun link *)",
+      "Bash(bun pm *)",
+      "Bash(qarth version *)",
+      "Bash(qarth model *)",
+      "Bash(qarth alphabet *)",
+      "Bash(rm -rf /tmp/runs)",
+      "Bash(rm -rf /tmp/qarth-x /tmp/qarth-n8n)"
     ],
     "additionalDirectories": [
       "/Users/deadbytes/Documents/AIQAC/Plans/Tech",

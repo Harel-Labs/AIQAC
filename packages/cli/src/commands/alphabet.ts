@@ -9,7 +9,7 @@ import {
   type Artifact,
 } from "@qarth/core";
 import { ALPHABET_ARTIFACT, buildAlphabet, type AlphabetBody } from "@qarth/alphabet";
-import { loadFromRepo } from "@qarth/schema";
+import { loadFromRepo, RepoNotFoundError } from "@qarth/schema";
 
 /**
  * `qarth alphabet <repo> [--out <dir>]`
@@ -78,13 +78,23 @@ export async function alphabetCommand(argv: readonly string[]): Promise<number> 
 
   const startedAt = Date.now();
   const recorder = new InputRecorder(options.repo);
-  const loaded = await loadFromRepo(options.repo, recorder);
+
+  let loaded;
+  try {
+    loaded = await loadFromRepo(options.repo, recorder);
+  } catch (error) {
+    if (error instanceof RepoNotFoundError) {
+      console.error(`no such directory: ${error.path}`);
+      console.error("  paths are resolved against the current directory, not the repo root.");
+      console.error("  dataset clones live under experimental/dataset/");
+      return 66;
+    }
+    throw error;
+  }
 
   const run = await openRun(options.out, QARTH_VERSION);
 
   if (loaded === null) {
-    // Not a failure. A library whose database is a fixture for testing its own
-    // driver declares no domain model, so its alphabet is empty by construction.
     run.record({
       stage: "alphabet",
       schema: null,
@@ -93,8 +103,15 @@ export async function alphabetCommand(argv: readonly string[]): Promise<number> 
       outcome: "skipped",
     });
     await run.close();
-    console.log(`no declared schema found in ${options.repo}`);
-    console.log("  alphabet is empty by construction — nothing was declared to model a domain");
+
+    // Say only what was established. This build reads Prisma; finding no
+    // schema.prisma does NOT establish that the repository declares nothing —
+    // n8n has 59 TypeORM entities and lands here. Separating "empty" from
+    // "unreadable" is Tier 0's job, and until it exists this message must not
+    // pretend to have done it.
+    console.log(`no schema this build can read in ${options.repo}`);
+    console.log("  looked for: schema.prisma — Prisma is the only adapter here");
+    console.log("  this does NOT establish that the repository declares nothing");
     return 0;
   }
 

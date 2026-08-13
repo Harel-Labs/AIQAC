@@ -16,9 +16,23 @@ bootstrap this repository implements is
 
 ```
 bun install
-bun run verify      # typecheck, lint, test, layers, determinism
-bun run packages/cli/src/index.ts doctor
+bun link --cwd packages/cli    # puts `qarth` on PATH; undo with `bun unlink`
+bun run verify                 # typecheck, lint, test, layers, conventions, determinism
 ```
+
+`qarth` then works from any directory, including inside a dataset clone:
+
+```
+qarth doctor
+qarth alphabet <repo> --out <dir>          # E1
+qarth model list                           # local Ollama
+qarth model check llama3.2:latest          # round-trip + noise floor
+qarth model list --provider openrouter     # BYOK, needs OPENROUTER_API_KEY
+```
+
+Without the link, every command is `bun run packages/cli/src/index.ts …` from
+the repo root only. The link is a development convenience and is not required by
+CI, which invokes the entrypoint directly.
 
 Built: canonical artifacts, evidence brands, run allocation.
 Not yet: detect, alphabet, sandbox, runner, capture, mutation, report.

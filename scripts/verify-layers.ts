@@ -41,7 +41,8 @@ const ALLOW: Readonly<Record<string, readonly string[]>> = {
   "@qarth/alphabet": ["@qarth/core", "@qarth/schema"],
   "@qarth/attribute": ["@qarth/core"],
 
-  // Model tier.
+  // Model tier. The gateway depends on core only — prompts live with the stage
+  // that owns them, so a stage dependency here would invert the graph.
   "@qarth/model": ["@qarth/core"],
   "@qarth/profile": ["@qarth/core", "@qarth/model"],
   "@qarth/states": ["@qarth/core", "@qarth/model"],

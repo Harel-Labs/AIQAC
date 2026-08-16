@@ -98,6 +98,7 @@ export function replayMigrations(files: readonly MigrationFile[]): SchemaFacts {
       // because it silently lowers the constraint count. Record it.
       if (upper.includes("CHECK") && upper.includes("CONSTRAINT")) {
         unparsed.push({
+          kind: "unreadable",
           source: file.path,
           line: 0,
           text: statement.slice(0, 200),
@@ -118,11 +119,16 @@ export function replayMigrations(files: readonly MigrationFile[]): SchemaFacts {
 }
 
 /** Merge source-parsed facts with constraints recovered from migration SQL. */
-export function withMigrationConstraints(base: SchemaFacts, sql: SchemaFacts): SchemaFacts {
+export function withMigrationConstraints(
+  base: SchemaFacts,
+  sql: SchemaFacts,
+  migrationsRead: number,
+): SchemaFacts {
   const byTableName = (a: Constraint, b: Constraint): number =>
     byteCompare(a.table, b.table) || byteCompare(a.name, b.name);
   return {
     ...base,
+    migrationsRead,
     constraints: [...base.constraints, ...sql.constraints].sort(byTableName),
     unparsed: [...base.unparsed, ...sql.unparsed].sort(
       (a, b) => byteCompare(a.source, b.source) || a.line - b.line,

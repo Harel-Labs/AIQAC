@@ -34,7 +34,7 @@ const base = {
 export const columnarElementSchema = z.strictObject({
   ...base,
   kind: z.literal("columnar"),
-  subkind: z.enum(["enum", "boolean", "nullable_fk", "numeric"]),
+  subkind: z.enum(["enum", "boolean", "nullable_fk", "numeric", "enum_set"]),
   table: z.string().min(1),
   column: z.string().min(1),
   /** NOT sorted: for enums this is declaration order, which carries meaning. */
@@ -87,6 +87,8 @@ export const censusSchema = z.strictObject({
   foreignKeyColumns: z.number().int().nonnegative(),
   nullableForeignKeyColumns: z.number().int().nonnegative(),
   numericColumns: z.number().int().nonnegative(),
+  /** Array columns. Only those over a declared member space yield elements. */
+  listColumns: z.number().int().nonnegative(),
 
   /**
    * A numeric column enters only with a declared boundary. If this is zero while
@@ -96,24 +98,62 @@ export const censusSchema = z.strictObject({
    */
   numericWithDeclaredThreshold: z.number().int().nonnegative(),
 
+  /**
+   * METRIC 1 — a fraction. Columns yielding at least one element, over all
+   * columns. The zones apply to this and to nothing else.
+   *
+   * NOT element count over column count: decomposing one enum array into
+   * sixteen elements changes the numerator's unit and the result stops being a
+   * fraction. That error produced three wrong published values before anyone
+   * noticed the arithmetic had changed shape.
+   */
+  survivingColumns: z.number().int().nonnegative(),
+  survivingColumnRatio: z.number().int().nonnegative(),
+
   columnarElements: z.number().int().nonnegative(),
   relationalElements: z.number().int().nonnegative(),
   invariantElements: z.number().int().nonnegative(),
 
-  /** columnarElements / columns. This is E1. */
-  survivingColumnRatio: z.number().int().nonnegative(),
+  /** METRIC 2 — a count. What the model selects over, and what E2 tests. */
+  totalElements: z.number().int().nonnegative(),
 
+  /** Zero migrations read means CHECK constraints were never looked for. */
+  migrationsRead: z.number().int().nonnegative(),
   checkConstraints: z.number().int().nonnegative(),
   checkConstraintsThatAreThresholds: z.number().int().nonnegative(),
-  unparsedLines: z.number().int().nonnegative(),
+  /** Genuine gaps — things the adapter could not read. */
+  unreadableNotes: z.number().int().nonnegative(),
+  /** Read fine, and worth recording. Not a gap. */
+  observationNotes: z.number().int().nonnegative(),
 });
 export type Census = z.infer<typeof censusSchema>;
 
+export const noteSchema = z.strictObject({
+  kind: z.enum(["unreadable", "observation"]),
+  source: z.string(),
+  line: z.number().int().nonnegative(),
+  text: z.string(),
+  reason: z.string(),
+});
+export type Note = z.infer<typeof noteSchema>;
+
 export const alphabetBodySchema = z.strictObject({
+  /** How completely the source was read. `degraded` means members may be missing. */
+  fidelity: z.enum(["full", "degraded", "blocked"]),
   /** sort key: byte-wise by id. */
   columnar: z.array(columnarElementSchema),
   relational: z.array(relationalElementSchema),
   invariant: z.array(invariantElementSchema),
+  /**
+   * The unexpressible list, carried rather than counted.
+   *
+   * The protocol calls this "the most valuable single output of the whole
+   * exercise". Keeping only a tally inverted that, and establishing what one
+   * tally actually contained required a throwaway script.
+   *
+   * sort key: byte-wise by (source, line).
+   */
+  notes: z.array(noteSchema),
   census: censusSchema,
 });
 export type AlphabetBody = z.infer<typeof alphabetBodySchema>;

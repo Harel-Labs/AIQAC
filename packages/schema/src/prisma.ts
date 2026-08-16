@@ -106,7 +106,13 @@ export function parsePrismaSchema(text: string, source: string): SchemaFacts {
     if (block.kind === "enum") {
       const value = ENUM_VALUE.exec(line)?.[1];
       if (value === undefined) {
-        unparsed.push({ source, line: i + 1, text: line.trim(), reason: "enum value" });
+        unparsed.push({
+          kind: "unreadable",
+          source,
+          line: i + 1,
+          text: line.trim(),
+          reason: "enum value",
+        });
       } else {
         enumValues.push(value);
       }
@@ -138,7 +144,13 @@ export function parsePrismaSchema(text: string, source: string): SchemaFacts {
 
     const field = FIELD.exec(line);
     if (field === null) {
-      unparsed.push({ source, line: i + 1, text: line.trim(), reason: "unrecognised field" });
+      unparsed.push({
+        kind: "unreadable",
+        source,
+        line: i + 1,
+        text: line.trim(),
+        reason: "unrecognised field",
+      });
       continue;
     }
 

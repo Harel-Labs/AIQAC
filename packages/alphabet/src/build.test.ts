@@ -66,6 +66,7 @@ describe("membership", () => {
           text: `ALTER TABLE "Cart" ADD CONSTRAINT "qty_nonneg" CHECK ("qty" >= 0);`,
         },
       ]),
+      1,
     );
     const built = buildAlphabet(withCheck);
     const qty = built.columnar.find((e) => e.id === "col:Cart.qty");
@@ -106,6 +107,7 @@ describe("invariant elements", () => {
             text: `ALTER TABLE "Cart" ADD CONSTRAINT "c" CHECK (${expression});`,
           },
         ]),
+        1,
       ),
     ).invariant;
   }

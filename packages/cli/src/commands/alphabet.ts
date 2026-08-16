@@ -1,5 +1,4 @@
-import { resolve } from "node:path";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import {
   gitStamp,
   InputRecorder,
@@ -8,7 +7,14 @@ import {
   writeArtifact,
   type Artifact,
 } from "@qarth/core";
-import { ALPHABET_ARTIFACT, buildAlphabet, type AlphabetBody } from "@qarth/alphabet";
+import {
+  ALPHABET_ARTIFACT,
+  buildAlphabet,
+  elementCountZone,
+  extractionDiagnostics,
+  survivalZone,
+  type AlphabetBody,
+} from "@qarth/alphabet";
 import { loadFromRepo, RepoNotFoundError } from "@qarth/schema";
 
 /**
@@ -48,25 +54,85 @@ function pct(basisPointsValue: number): string {
   return `${(basisPointsValue / 100).toFixed(2)}%`;
 }
 
+/**
+ * Two metrics, never blended.
+ *
+ * Column survival is a fraction and the E1 zones apply to it. Element count is
+ * a count and the tractability zones apply to that. Dividing elements by
+ * columns produced three wrong published values before the unit change was
+ * noticed, so the two are printed apart and always together.
+ */
 function summarise(body: AlphabetBody): string {
   const c = body.census;
+  const survival = survivalZone(c.survivingColumnRatio);
+  const elements = elementCountZone(c.totalElements);
+  const diagnostics = extractionDiagnostics(c);
+  const fidelityNote =
+    body.fidelity === "full" ? "" : `  ⚠ fidelity ${body.fidelity} — members may be missing`;
   return [
     `  tables ${String(c.tables)}   columns ${String(c.columns)}   enum types ${String(c.enumTypes)}`,
+    ...(fidelityNote === "" ? [] : ["", fidelityNote]),
     "",
     `  enum columns              ${String(c.enumColumns)}`,
     `  boolean columns           ${String(c.booleanColumns)}`,
     `  FK columns                ${String(c.foreignKeyColumns)}  (nullable ${String(c.nullableForeignKeyColumns)})`,
     `  numeric columns           ${String(c.numericColumns)}  (declared threshold ${String(c.numericWithDeclaredThreshold)})`,
-    "",
-    `  columnar elements         ${String(c.columnarElements)}`,
-    `  relational elements       ${String(c.relationalElements)}`,
-    `  invariant elements        ${String(c.invariantElements)}`,
+    `  list columns              ${String(c.listColumns)}`,
     "",
     `  CHECK constraints         ${String(c.checkConstraints)}  (numeric thresholds ${String(c.checkConstraintsThatAreThresholds)})`,
-    `  unparsed lines            ${String(c.unparsedLines)}`,
+    `  notes                     ${String(c.unreadableNotes)} unreadable · ${String(c.observationNotes)} observations`,
     "",
-    `  E1 surviving-column ratio ${pct(c.survivingColumnRatio)}`,
+    `  METRIC 1  column survival ${String(c.survivingColumns)} / ${String(c.columns)} = ${pct(c.survivingColumnRatio)}`,
+    `            ${survival.verdict.toUpperCase().padEnd(4)} — ${survival.label}`,
+    "",
+    `  METRIC 2  total elements  ${String(c.totalElements)}`,
+    `            ${String(c.columnarElements)} columnar · ${String(c.relationalElements)} relational · ${String(c.invariantElements)} invariant`,
+    `            ${elements.verdict.toUpperCase().padEnd(4)} — ${elements.label}`,
+    ...(diagnostics.length === 0
+      ? []
+      : ["", "  DIAGNOSTICS", ...diagnostics.flatMap((d) => wrapDiagnostic(d))]),
   ].join("\n");
+}
+
+function wrapDiagnostic(d: { code: string; message: string }): string[] {
+  const words = d.message.split(" ");
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    if (current.length + word.length > 68) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = current === "" ? word : `${current} ${word}`;
+    }
+  }
+  lines.push(current);
+  return [`  ⚠ ${d.code}`, ...lines.map((l) => `      ${l}`)];
+}
+
+/**
+ * A census must not write into its own input.
+ *
+ * Writing `.qarth/` into a target is correct product behaviour — the design puts
+ * reviewable state in the customer's repository. It is wrong for a corpus clone,
+ * which is a pinned, read-only input to a reproducible measurement: a run that
+ * writes into one has corrupted the thing it was measuring.
+ *
+ * This kept happening by accident, because `--out` defaults to `<repo>/.qarth`
+ * and the corpus is full of repos. Remembering the flag is not a mechanism.
+ */
+const CORPUS_DIR = "dataset";
+
+function corpusViolation(out: string): string | null {
+  if (!out.split(sep).includes(CORPUS_DIR)) {
+    return null;
+  }
+  return (
+    `refusing to write under ${CORPUS_DIR}/: ${out}\n` +
+    `  corpus clones are pinned read-only inputs — a census that writes into one\n` +
+    `  has modified the thing it was measuring.\n` +
+    `  pass --out somewhere outside the corpus.`
+  );
 }
 
 export async function alphabetCommand(argv: readonly string[]): Promise<number> {
@@ -74,6 +140,12 @@ export async function alphabetCommand(argv: readonly string[]): Promise<number> 
   if (options === null) {
     console.error("usage: qarth alphabet <repo> [--out <dir>]");
     return 64;
+  }
+
+  const violation = corpusViolation(options.out);
+  if (violation !== null) {
+    console.error(violation);
+    return 73;
   }
 
   const startedAt = Date.now();
@@ -110,7 +182,7 @@ export async function alphabetCommand(argv: readonly string[]): Promise<number> 
     // "unreadable" is Tier 0's job, and until it exists this message must not
     // pretend to have done it.
     console.log(`no schema this build can read in ${options.repo}`);
-    console.log("  looked for: schema.prisma — Prisma is the only adapter here");
+    console.log("  looked for: *.prisma, and TypeORM @Entity classes");
     console.log("  this does NOT establish that the repository declares nothing");
     return 0;
   }

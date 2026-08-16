@@ -93,7 +93,22 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <tr class="rev">
         <td class="f"><a href="e1-review-01.html">e1-review-01.html</a></td>
         <td class="d">2026-08-14</td>
-        <td>Round 01 against e1-alphabet-results</td>
+        <td>Round 01 against e1-alphabet-results — <span class="st rev">itself corrected</span> by round 02</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e1-review-02.html">e1-review-02.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td>Round 02 — n8n readable, 3 instrument defects — <span class="st rev">itself corrected</span> by round 03</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e1-review-03.html">e1-review-03.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td>Round 03 — the ratio changed units; 20.65% and the redesign alarm withdrawn</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e1-review-04.html">e1-review-04.html</a></td>
+        <td class="d">2026-08-16</td>
+        <td>Round 04 — the Prisma threshold finding, a fifth tier-0 verdict, adapters overfit to n=1</td>
       </tr>
       <tr>
         <td class="f"><a href="tier0-verdict-protocol.html">tier0-verdict-protocol.html</a></td>
@@ -109,14 +124,30 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
   </table>
 
   <h2>Owed</h2>
-  <p>Corrections identified but not yet filed. Listed so the gap between knowing
-  and recording stays visible.</p>
+  <p>Identified but not yet done. Listed so the gap between knowing and acting
+  stays visible.</p>
   <table>
-    <thead><tr><th>Artifact</th><th>Because</th></tr></thead>
+    <thead><tr><th>Owed</th><th>Because</th></tr></thead>
     <tbody>
       <tr>
-        <td class="f">e1-review-02</td>
-        <td><b>Review 01's correction was itself incomplete.</b> It fixed the denominator (17.53% → 17.38%) but did not account for the missing fifth element type, which under-counts. With the <code>enum_set</code> decomposition the figure is <b>101/489 = 20.65%</b> — meaning the published 17.53% was <em>too low</em>, not too high. Projected, per <a href="e2-selection-protocol.html#s1">E2 protocol §01</a>; to be filed once measured.</td>
+        <td class="f"><s>census fix in code</s></td>
+        <td><b>DONE.</b> Built and measured. Note the projected 20.65% never became a measurement — review 03 found it was a category error, and the corrected fraction is <b>17.79%</b> with <b>229</b> elements reported separately. The <code>enum_set</code> type produced exactly 16 elements from 2 columns, as hand-calculated.</td>
+      </tr>
+      <tr>
+        <td class="f">TypeORM relation resolution</td>
+        <td>n8n's alphabet has <b>0 relational elements</b>. For documenso those were 126 of 213 — the structural half the protocol argues matters most in a normalised schema. Until this lands, n8n's ratio is not comparable to anything.</td>
+      </tr>
+      <tr>
+        <td class="f">Tier 0</td>
+        <td>bun and langchain are still rejected <em>by luck rather than by mechanism</em>. The library-versus-fixture distinction has now appeared three times across four repositories; <code>empty</code>-requires-positive-evidence is its general form.</td>
+      </tr>
+      <tr>
+        <td class="f"><s>unexpressible list in the artifact</s></td>
+        <td><code>alphabet.json</code> keeps <code>unparsedLines: 313</code> and discards every entry. The protocol calls that list <b>"the most valuable single output of the whole exercise"</b>. <b>DONE</b> — entries are carried and categorised, and n8n's 313 now reads as 151 unreadable · 162 observations. <a href="e1-review-03.html#s2">review 03</a></td>
+      </tr>
+      <tr>
+        <td class="f"><s>fidelity as an artifact field</s></td>
+        <td><code>full</code> / <code>degraded</code> / <code>blocked</code>. n8n's alphabet is <code>degraded</code> — read without the target's <code>node_modules</code>, so mixin-inherited columns are missing. <b>DONE</b> — n8n reports <code>degraded</code>, documenso <code>full</code>. <a href="e1-review-03.html#s4">review 03</a></td>
       </tr>
     </tbody>
   </table>
@@ -131,9 +162,29 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <thead><tr><th>Claim</th><th>Where</th><th>Replaced by</th></tr></thead>
         <tbody>
           <tr>
-            <td><b>E1 = 17.53%</b></td>
-            <td class="d">e1-alphabet-results §00, §02</td>
-            <td><b>17.38%</b> — 85/489. Four list-typed columns were wrongly excluded from the denominator. Zone unchanged. <a href="e1-review-01.html#s1">review 01</a></td>
+            <td><b>E1 = 17.53%</b> · <b>17.38%</b> · <b>20.65%</b></td>
+            <td class="d">e1-alphabet-results §00·§02, e1-review-01 §01, e1-review-02 §01</td>
+            <td>
+              <b>All three withdrawn.</b> Current: <b>17.79% column survival</b> (87/489) and <b>229 elements</b>, reported as
+              <em>two separate metrics</em>. 20.65% was a category error — the numerator became element count while the
+              denominator stayed column count, so it was no longer a fraction and its zones did not apply.
+              <a href="e1-review-03.html#s0">review 03</a>
+            </td>
+          </tr>
+          <tr>
+            <td><b>+30 numerics → 26.8%, redesign zone</b></td>
+            <td class="d">e1-review-02 §01</td>
+            <td><b>Withdrawn.</b> An artifact of the unit error. Recomputed as a survival fraction it is <b>23.93% — mid-zone</b>. The headroom is unchanged from review 01. <a href="e1-review-03.html#s0">review 03</a></td>
+          </tr>
+          <tr>
+            <td><b>n8n: 313 unparsed</b></td>
+            <td class="d">e1-review-02 §02</td>
+            <td><b>Withdrawn.</b> 151 relations (unparsed) + 162 nullability disagreements (parsed and recorded). Real figure is <b>151</b>. <a href="e1-review-03.html#s2">review 03</a></td>
+          </tr>
+          <tr>
+            <td><b>n8n is a false negative</b></td>
+            <td class="d">e1-alphabet-results §04, §05</td>
+            <td>Now readable: <b>8.77%</b>, measured — but <b>columnar-only</b>, relational elements are 0, so it is <em>not</em> comparable to a Prisma ratio. <a href="e1-review-02.html#s2">review 02</a></td>
           </tr>
           <tr>
             <td><b>"bun is a correct rejection"</b>, offered as the strongest evidence the membership rule works</td>
@@ -164,6 +215,21 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       </table>
     </div>
   </div>
+
+  <h2>Current measurements</h2>
+  <p>Two comparable points. <strong>Both are Prisma</strong>, so the survival ratio
+  may be measuring Prisma schemas rather than schemas — a cluster, not a
+  distribution. See <a href="e1-review-04.html#s1">review 04 §01</a>.</p>
+  <table>
+    <thead><tr><th>Repo</th><th>survival</th><th>elements</th><th>CHECK</th><th>numeric thresholds</th></tr></thead>
+    <tbody>
+      <tr><td class="f">documenso</td><td>17.79% mid</td><td>229 good</td><td>2</td><td><b>0</b></td></tr>
+      <tr><td class="f">formbricks</td><td>15.50% mid</td><td>243 good</td><td><b>0</b></td><td><b>0</b></td></tr>
+      <tr><td class="f">n8n</td><td colspan="4">8.77% — columnar-only, <b>not comparable</b>; <code>flat-alphabet</code> fires</td></tr>
+      <tr><td class="f">dub</td><td colspan="4">disqualified — MySQL, and no migration history to read</td></tr>
+      <tr><td class="f">bun · langchain</td><td colspan="4">correctly rejected, by luck rather than mechanism</td></tr>
+    </tbody>
+  </table>
 
   <h2>The convention</h2>
   <p>Feedback on a published document produces a <strong>new review artifact</strong>. The original is never edited — not to fix a number, and not to add a pointer to its own review.</p>

@@ -71,6 +71,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@qarth/core": "workspace:*",
+        "typescript": "^5.9.3",
         "zod": "^4.1.12",
       },
     },

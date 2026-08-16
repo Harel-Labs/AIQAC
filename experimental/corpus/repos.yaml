@@ -38,6 +38,38 @@ repos:
       If detect or profile pass A calls this a target, the structural/semantic
       split has failed.
 
+  - name: formbricks
+    url: https://github.com/formbricks/formbricks
+    sha: ace2c9b
+    stack: { language: typescript, orm: prisma, db: postgres }
+    role: target
+    experiments: [E1]
+    notes: >
+      The second Prisma data point, chosen to be a different domain from
+      documenso — surveys, responses, quotas — because the question is whether
+      the survival ratio is a property of schemas or of one schema. 53 models,
+      484 columns, 164 migrations, and it broke three assumptions the Prisma
+      path had absorbed from documenso: the schema is split across main.prisma
+      and workflows.prisma with no schema.prisma at all, and the migration
+      directory is `migration/` one level up rather than `migrations/` beside
+      the schema. Discovery was fitted to the first target's layout and this is
+      what found that out.
+
+  - name: dub
+    url: https://github.com/dubinc/dub
+    sha: e2831ad
+    stack: { language: typescript, orm: prisma, db: mysql }
+    role: out-of-boundary
+    experiments: []
+    notes: >
+      Disqualified on verification, before it was run. MySQL rather than
+      Postgres, so outside the v0.0.01 stack boundary; and `relationMode =
+      "prisma"` with zero SQL migrations, because the PlanetScale workflow uses
+      `db push` instead. That second reason is the sharper one — a repository
+      with no migrations cannot answer the CHECK-constraint question at all, so
+      it could not have served the purpose it was picked for. Kept as a record
+      of a disqualification reason that is not obvious from the language or ORM.
+
   - name: n8n
     url: https://github.com/n8n-io/n8n
     sha: cbb5577053

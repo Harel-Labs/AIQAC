@@ -52,10 +52,37 @@ function buildColumnar(facts: SchemaFacts): ColumnarElement[] {
 
   const out: ColumnarElement[] = [];
   for (const column of facts.columns) {
+    const id = `col:${column.table}.${column.name}`;
+
+    // An array column over a DECLARED member space decomposes into one
+    // membership predicate per member — "is this user an admin" is the useful
+    // question, and it is membership of one member rather than a valuation over
+    // a set. `String[]` has no declared members, so it yields nothing: the
+    // membership rule producing the right exclusion without being told about
+    // arrays.
+    //
+    // Order and multiplicity are discarded, and that is a choice rather than a
+    // fact. Harmless for a role set; wrong for a priority list where position
+    // IS the state. Recorded here so it is a declared property of the element
+    // type and not a silent property of the implementation.
     if (column.isList) {
+      const members = column.enumRef === null ? [] : (enumValues.get(column.enumRef) ?? []);
+      for (const member of members) {
+        out.push({
+          id: `${id}[${member}]`,
+          source: column.source,
+          table: column.table,
+          column: column.name,
+          kind: "columnar",
+          subkind: "enum_set",
+          values: ["absent", "present"],
+          thresholdProvenance: "none",
+          thresholdRef: null,
+        });
+      }
       continue;
     }
-    const id = `col:${column.table}.${column.name}`;
+
     const common = { id, source: column.source, table: column.table, column: column.name } as const;
 
     if (column.kind === "enum" && column.enumRef !== null) {
@@ -191,27 +218,45 @@ export function buildAlphabet(facts: SchemaFacts): AlphabetBody {
   const relational = buildRelational(facts);
   const invariant = buildInvariant(facts);
 
-  const scalar = facts.columns.filter((c) => !c.isList);
+  // Every column counts in the denominator, arrays included — they are real
+  // columns in the catalog. Only the numerator is selective.
+  const all = facts.columns;
   const checks = facts.constraints.filter((c) => c.kind === "check");
+
+  // METRIC 1: distinct COLUMNS represented, not elements produced. One enum
+  // array yielding sixteen elements still survives as one column.
+  const survivingColumns = new Set(columnar.map((e) => `${e.table}.${e.column}`)).size;
+
+  const notes = [...facts.unparsed].sort(
+    (a, b) => byteCompare(a.source, b.source) || a.line - b.line,
+  );
 
   const census: Census = {
     tables: facts.tables.length,
-    columns: scalar.length,
+    columns: all.length,
     enumTypes: facts.enums.length,
-    enumColumns: count(scalar, (c) => c.kind === "enum"),
-    booleanColumns: count(scalar, (c) => c.kind === "boolean"),
-    foreignKeyColumns: count(scalar, (c) => c.foreignKey !== null),
-    nullableForeignKeyColumns: count(scalar, (c) => c.foreignKey !== null && c.nullable),
-    numericColumns: count(scalar, (c) => c.kind === "numeric"),
+    enumColumns: count(all, (c) => c.kind === "enum" && !c.isList),
+    booleanColumns: count(all, (c) => c.kind === "boolean"),
+    foreignKeyColumns: count(all, (c) => c.foreignKey !== null),
+    nullableForeignKeyColumns: count(all, (c) => c.foreignKey !== null && c.nullable),
+    numericColumns: count(all, (c) => c.kind === "numeric"),
+    listColumns: count(all, (c) => c.isList),
     numericWithDeclaredThreshold: columnar.filter((e) => e.subkind === "numeric").length,
+
+    survivingColumns,
+    survivingColumnRatio: basisPoints(survivingColumns, all.length),
+
     columnarElements: columnar.length,
     relationalElements: relational.length,
     invariantElements: invariant.length,
-    survivingColumnRatio: basisPoints(columnar.length, scalar.length),
+    totalElements: columnar.length + relational.length + invariant.length,
+
+    migrationsRead: facts.migrationsRead,
     checkConstraints: checks.length,
     checkConstraintsThatAreThresholds: checks.filter((c) => numericThreshold(c) !== null).length,
-    unparsedLines: facts.unparsed.length,
+    unreadableNotes: notes.filter((n) => n.kind === "unreadable").length,
+    observationNotes: notes.filter((n) => n.kind === "observation").length,
   };
 
-  return { columnar, relational, invariant, census };
+  return { fidelity: facts.fidelity, columnar, relational, invariant, notes, census };
 }

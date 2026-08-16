@@ -1,9 +1,11 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { byteCompare, toRepoRelative, type InputRecorder } from "@qarth/core";
-import { type SchemaFacts } from "#src/facts.ts";
+import { emptyFacts, type Fidelity, type SchemaFacts } from "#src/facts.ts";
 import { parsePrismaSchema } from "#src/prisma.ts";
 import { replayMigrations, withMigrationConstraints, type MigrationFile } from "#src/sql.ts";
+import { extractTypeOrm } from "#src/typeorm.ts";
+import { findEntityFiles } from "#src/typeorm-program.ts";
 
 /**
  * Discovery — finding the schema on disk.
@@ -31,7 +33,15 @@ const SKIP_DIRS = new Set([
 
 const MAX_DEPTH = 5;
 
-async function findFiles(root: string, name: string, depth = 0): Promise<string[]> {
+/**
+ * Every `.prisma` file, not a file called `schema.prisma`.
+ *
+ * Prisma supports a split schema — Formbricks declares 53 models across
+ * `main.prisma` and `workflows.prisma`, and there is no `schema.prisma` at all.
+ * Matching on the filename made the whole repository invisible, which is the
+ * discovery path having been fitted to the first target's layout.
+ */
+async function findPrismaSchemas(root: string, depth = 0): Promise<string[]> {
   if (depth > MAX_DEPTH) {
     return [];
   }
@@ -47,12 +57,58 @@ async function findFiles(root: string, name: string, depth = 0): Promise<string[
       if (SKIP_DIRS.has(entry.name)) {
         continue;
       }
-      found.push(...(await findFiles(join(root, entry.name), name, depth + 1)));
-    } else if (entry.name === name) {
+      found.push(...(await findPrismaSchemas(join(root, entry.name), depth + 1)));
+    } else if (entry.name.endsWith(".prisma")) {
       found.push(join(root, entry.name));
     }
   }
   return found;
+}
+
+/**
+ * The migration directory, which is not reliably named or placed.
+ *
+ * documenso: `packages/prisma/migrations/` beside the schema.
+ * Formbricks: `packages/database/migration/` — singular, and one level up from
+ * `packages/database/schema/`.
+ */
+async function findMigrationsDir(schemaDir: string): Promise<string | null> {
+  const candidates = [
+    join(schemaDir, "migrations"),
+    join(schemaDir, "migration"),
+    join(schemaDir, "..", "migrations"),
+    join(schemaDir, "..", "migration"),
+  ];
+  for (const candidate of candidates) {
+    try {
+      if ((await stat(candidate)).isDirectory()) {
+        return candidate;
+      }
+    } catch {
+      /* not this one */
+    }
+  }
+  return null;
+}
+
+/** Fold several parsed schema files into one fact set. */
+function mergeFacts(parts: readonly SchemaFacts[]): SchemaFacts {
+  const base = parts[0];
+  if (base === undefined) {
+    return emptyFacts("prisma");
+  }
+  const byTableName = (a: { table: string; name: string }, b: { table: string; name: string }) =>
+    byteCompare(a.table, b.table) || byteCompare(a.name, b.name);
+  return {
+    ...base,
+    tables: parts.flatMap((p) => p.tables).sort((a, b) => byteCompare(a.name, b.name)),
+    columns: parts.flatMap((p) => p.columns).sort(byTableName),
+    enums: parts.flatMap((p) => p.enums).sort((a, b) => byteCompare(a.name, b.name)),
+    constraints: parts.flatMap((p) => p.constraints).sort(byTableName),
+    unparsed: parts
+      .flatMap((p) => p.unparsed)
+      .sort((a, b) => byteCompare(a.source, b.source) || a.line - b.line),
+  };
 }
 
 async function readMigrations(
@@ -88,6 +144,49 @@ export interface LoadResult {
   /** Repo-relative path of the schema that produced these facts. */
   readonly schemaPath: string;
   readonly migrationCount: number;
+}
+
+/**
+ * TypeORM: entities are found by content, not by filename convention, because
+ * no convention is reliable across repositories.
+ *
+ * Fidelity depends on the target's dependencies being installed. Without them
+ * the checker cannot resolve imported base classes, and mixin-inherited columns
+ * degrade — a real cost of the static path, and the reason `unparsed` carries
+ * the count rather than the caller assuming completeness.
+ */
+async function loadTypeOrm(repoRoot: string, recorder: InputRecorder): Promise<LoadResult | null> {
+  const files = await findEntityFiles(repoRoot);
+  if (files.length === 0) {
+    return null;
+  }
+  for (const file of files) {
+    recorder.recordRead(file, await readFile(file, "utf8"));
+  }
+
+  // Without the target's dependencies the checker cannot resolve imported base
+  // classes, so inherited members go missing — silently, unless it is recorded.
+  // n8n's createdAt and updatedAt vanish for exactly this reason.
+  const modulesDir = join(repoRoot, "node_modules");
+  let fidelity: Fidelity = "degraded";
+  try {
+    if ((await stat(modulesDir)).isDirectory()) {
+      fidelity = "full";
+    }
+  } catch {
+    recorder.recordStat(modulesDir);
+  }
+
+  const { facts, entityCount } = extractTypeOrm(files, repoRoot, fidelity);
+  if (entityCount === 0) {
+    return null;
+  }
+  const first = files[0];
+  return {
+    facts,
+    schemaPath: first === undefined ? "" : toRepoRelative(repoRoot, first),
+    migrationCount: 0,
+  };
 }
 
 /**
@@ -133,32 +232,33 @@ export async function loadFromRepo(
     throw new RepoNotFoundError(repoRoot);
   }
 
-  const candidates = (await findFiles(repoRoot, "schema.prisma")).sort(byteCompare);
-  const schemaPath = candidates[0];
-  if (schemaPath === undefined) {
-    return null;
-  }
-  for (const extra of candidates) {
-    recorder.recordStat(extra);
+  const schemas = (await findPrismaSchemas(repoRoot)).sort(byteCompare);
+  const primary = schemas[0];
+  if (primary === undefined) {
+    return loadTypeOrm(repoRoot, recorder);
   }
 
-  const text = await readFile(schemaPath, "utf8");
-  recorder.recordRead(schemaPath, text);
-  const relative = toRepoRelative(repoRoot, schemaPath);
-  const base = parsePrismaSchema(text, relative);
-
-  const migrationsDir = join(schemaPath, "..", "migrations");
-  let migrations: MigrationFile[] = [];
-  try {
-    if ((await stat(migrationsDir)).isDirectory()) {
-      migrations = await readMigrations(migrationsDir, repoRoot, recorder);
-    }
-  } catch {
-    recorder.recordStat(migrationsDir);
+  // Every schema file contributes. A split schema is one schema.
+  const parts: SchemaFacts[] = [];
+  for (const path of schemas) {
+    const text = await readFile(path, "utf8");
+    recorder.recordRead(path, text);
+    parts.push(parsePrismaSchema(text, toRepoRelative(repoRoot, path)));
   }
+  const base = mergeFacts(parts);
+
+  const migrationsDir = await findMigrationsDir(join(primary, ".."));
+  const migrations: MigrationFile[] =
+    migrationsDir === null ? [] : await readMigrations(migrationsDir, repoRoot, recorder);
 
   const facts =
-    migrations.length > 0 ? withMigrationConstraints(base, replayMigrations(migrations)) : base;
+    migrations.length > 0
+      ? withMigrationConstraints(base, replayMigrations(migrations), migrations.length)
+      : base;
 
-  return { facts, schemaPath: relative, migrationCount: migrations.length };
+  return {
+    facts,
+    schemaPath: toRepoRelative(repoRoot, primary),
+    migrationCount: migrations.length,
+  };
 }

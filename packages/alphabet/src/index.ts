@@ -17,3 +17,12 @@ export {
 } from "#src/elements.ts";
 
 export { buildAlphabet } from "#src/build.ts";
+
+export {
+  elementCountZone,
+  extractionDiagnostics,
+  survivalZone,
+  type Diagnostic,
+  type Verdict,
+  type ZoneReading,
+} from "#src/zones.ts";

@@ -25,11 +25,25 @@
       "Bash(qarth model *)",
       "Bash(qarth alphabet *)",
       "Bash(rm -rf /tmp/runs)",
-      "Bash(rm -rf /tmp/qarth-x /tmp/qarth-n8n)"
+      "Bash(rm -rf /tmp/qarth-x /tmp/qarth-n8n)",
+      "Bash(time qarth alphabet experimental/dataset/n8n --out /tmp/qarth-n8n)",
+      "Bash(rm -rf /tmp/qarth-n8n)",
+      "Bash(rm -rf /tmp/qa-d /tmp/qa-n)",
+      "Bash(rm -rf /tmp/qa-d /tmp/qa-n; echo \"════ documenso ════\"; qarth alphabet experimental/dataset/documenso --out /tmp/qa-d 2>&1 | sed -n '10,40p')",
+      "Bash(rm -rf /tmp/qa-d /tmp/qa-n; echo \"════ documenso \\(163 migrations read\\) ════\"; qarth alphabet experimental/dataset/documenso --out /tmp/qa-d 2>&1 | sed -n '/DIAGNOSTICS/,/wrote/p'; echo \"════ n8n \\(0 migrations read\\) ════\"; qarth alphabet experimental/dataset/n8n --out /tmp/qa-n 2>&1 | sed -n '/DIAGNOSTICS/,/wrote/p')",
+      "Bash(git -C experimental/dataset/n8n status --short)",
+      "Bash(git -C experimental/dataset/n8n rev-parse --short HEAD)",
+      "Bash(timeout 300 git clone --depth 1 --quiet https://github.com/dubinc/dub experimental/dataset/dub)",
+      "Bash(git clone *)",
+      "Bash(echo \"clone exit=$?\")",
+      "Bash(bc)",
+      "Bash(rm -rf /tmp/qa-f)"
     ],
     "additionalDirectories": [
       "/Users/deadbytes/Documents/AIQAC/Plans/Tech",
-      "/tmp"
+      "/tmp",
+      "/private/tmp/qa-d",
+      "/private/tmp/qa-n"
     ]
   }
 }

@@ -10,8 +10,10 @@ import {
 import {
   ALPHABET_ARTIFACT,
   buildAlphabet,
+  displayLineCount,
   elementCountZone,
   extractionDiagnostics,
+  groupForDisplay,
   survivalZone,
   type AlphabetBody,
 } from "@qarth/alphabet";
@@ -65,7 +67,11 @@ function pct(basisPointsValue: number): string {
 function summarise(body: AlphabetBody): string {
   const c = body.census;
   const survival = survivalZone(c.survivingColumnRatio);
-  const elements = elementCountZone(c.totalElements);
+  // The zone reads the INDEPENDENT count: a vocabulary padded with coarsenings
+  // is longer, not harder to select over.
+  const elements = elementCountZone(c.independentElements);
+  const groups = groupForDisplay(body);
+  const derived = c.totalElements - c.independentElements;
   const diagnostics = extractionDiagnostics(c);
   const fidelityNote =
     body.fidelity === "full" ? "" : `  ⚠ fidelity ${body.fidelity} — members may be missing`;
@@ -85,8 +91,9 @@ function summarise(body: AlphabetBody): string {
     `  METRIC 1  column survival ${String(c.survivingColumns)} / ${String(c.columns)} = ${pct(c.survivingColumnRatio)}`,
     `            ${survival.verdict.toUpperCase().padEnd(4)} — ${survival.label}`,
     "",
-    `  METRIC 2  total elements  ${String(c.totalElements)}`,
+    `  METRIC 2  independent     ${String(c.independentElements)} of ${String(c.totalElements)} elements  (${String(derived)} derived)`,
     `            ${String(c.columnarElements)} columnar · ${String(c.relationalElements)} relational · ${String(c.invariantElements)} invariant`,
+    `            ${String(displayLineCount(groups))} display lines across ${String(groups.length)} tables`,
     `            ${elements.verdict.toUpperCase().padEnd(4)} — ${elements.label}`,
     ...(diagnostics.length === 0
       ? []

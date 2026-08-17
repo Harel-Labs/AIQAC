@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 — Selection Coherence · Pipeline Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC;--paper-2:#DFE2E5;--white:#F7F8F9;
+  --panel:#1B1F26;--panel-2:#242932;
+  --ink:#16191F;--ink-2:#5A626D;--ink-3:#878E97;
+  --rule:#C9CED4;--rule-dark:#3A414C;
+  --declared:#3B4E9B;--observed:#A8621B;--flag:#C2352A;--pass:#2F6B4F;--unknown:#8A8F98;
+  --maxw:1240px;--col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:206px minmax(0,1fr);gap:54px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 20px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:36px 32px 24px}
+@media(max-width:1000px){.masthead-inner{padding:28px 20px 20px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(32px,5vw,58px);line-height:.98;letter-spacing:-.025em;margin:0 0 16px;max-width:16ch}
+.standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 24px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:13px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:30px;border-right:1px solid var(--rule);margin-right:30px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:42px 0 80px}
+.rail-sticky{position:sticky;top:24px}
+@media(max-width:1000px){.rail{padding:18px 0 0;border-bottom:1px solid var(--rule)}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{display:flex;gap:9px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:.15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a.on{color:var(--ink);border-left-color:var(--flag);font-weight:600}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);min-width:16px;padding-top:2px}
+.rail a.on .n{color:var(--flag)}
+.rail a:focus-visible,button:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:42px 0 110px;min-width:0}
+section{margin:0 0 72px;scroll-margin-top:22px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:24px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(22px,3vw,31px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;margin:34px 0 10px;letter-spacing:-.005em}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.bl{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px}
+.lede{font-size:19.5px;line-height:1.55;max-width:60ch;font-weight:300}
+.lede strong{font-weight:600}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:18.5px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.warn{border:1px solid var(--rule);border-top:3px solid var(--flag);background:var(--paper-2);padding:17px 20px;margin:24px 0;max-width:var(--col)}
+.warn .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--flag);font-weight:700;display:block;margin-bottom:8px}
+.warn p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.warn p:last-child{margin-bottom:0}
+
+.note{border-left:3px solid var(--unknown);padding-left:18px;margin:22px 0;max-width:var(--col)}
+.note .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--unknown);font-weight:700;display:block;margin-bottom:6px}
+.note p{font-size:15.5px;color:var(--ink-2);margin-bottom:0}
+
+figure{margin:32px 0}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+.wf{border:1px solid var(--rule);padding:18px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-dash{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.05em}
+.w-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-dl{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+.t-det{fill:var(--pass);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+.t-mod{fill:var(--observed);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:15px 17px;overflow-x:auto;margin:18px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6}pre .s{color:#C99456}pre .c{color:#5F6874;font-style:italic}pre .g{color:#8FCBA9}pre .f{color:#E8837A}
+
+.tbl{width:100%;border-collapse:collapse;margin:20px 0;font-size:14.5px}
+.tbl th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+.tbl td{padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+.tbl td.mono{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);white-space:nowrap}
+.tbl td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+.tbl td b{color:var(--ink);font-weight:600}
+.tbl tr.hi td{background:var(--paper-2)}
+
+/* gate cards */
+.gates{border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--white)}
+.gate-tabs{display:flex;background:var(--panel-2);overflow-x:auto}
+.gtab{flex:1;min-width:132px;background:transparent;border:none;border-right:1px solid var(--rule-dark);padding:12px 13px;cursor:pointer;text-align:left;font-family:"JetBrains Mono",monospace;transition:background .18s}
+.gtab:last-child{border-right:none}
+.gtab:hover{background:#2E343E}
+.gtab.on{background:var(--white)}
+.gtab .gn{font-size:9px;letter-spacing:.14em;color:#5F6874;display:block;margin-bottom:5px}
+.gtab.on .gn{color:var(--flag)}
+.gtab .gt{font-size:11.5px;color:#B4BCC6;font-weight:500;display:block;line-height:1.4}
+.gtab.on .gt{color:var(--ink)}
+.gate-body{padding:19px 21px}
+.gate-q{font-family:"Archivo",sans-serif;font-size:17.5px;font-weight:600;letter-spacing:-.015em;margin:0 0 4px;line-height:1.3}
+.gate-sub{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 15px}
+.gate-how{font-size:14.5px;color:var(--ink-2);margin:0 0 14px;max-width:none;line-height:1.55;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.zn{display:flex;gap:12px;padding:7px 0;font-size:14px;align-items:baseline}
+.zn .z{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.11em;font-weight:700;min-width:86px;padding:2px 7px;text-align:center}
+.zn.good .z{background:var(--pass);color:#fff}
+.zn.mid .z{background:var(--observed);color:#fff}
+.zn.bad .z{background:var(--flag);color:#fff}
+.zn span:last-child{color:var(--ink-2);line-height:1.5}
+
+.checklist{max-width:var(--col);margin:20px 0;padding:0;list-style:none;counter-reset:c}
+.checklist li{counter-increment:c;position:relative;padding:11px 0 11px 40px;border-bottom:1px solid var(--rule);margin:0;font-size:15px;color:var(--ink-2);line-height:1.5}
+.checklist li::before{content:counter(c,decimal-leading-zero);position:absolute;left:0;top:12px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--flag)}
+.checklist li b{color:var(--ink);font-weight:600}
+
+footer{border-top:2px solid var(--ink);margin-top:56px;padding:20px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Experiment pipeline · E2 selection coherence · internal</p>
+    <h1>Does Selection Work?</h1>
+    <p class="standfirst">E1 proved a vocabulary can be enumerated deterministically. E2 asks the harder question: can a model build a sensible state machine over it without ever seeing the code — and would we be able to tell if it couldn't.</p>
+    <div class="meta-row">
+      <div>Target<b>documenso @ 617f8cc20</b></div>
+      <div>Input<b>alphabet.json · 229 elements</b></div>
+      <div>Independent<b>165 after canonicalisation</b></div>
+      <div>Design<b>3 models × 2 seeds</b></div>
+      <div>Revision<b>2026-08-17</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What E2 tests</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Fix the input first</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The pipeline</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The four gates</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Extension, not name</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>The negative control</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Why a sweep</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Record this</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>How it fails</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What E2 tests</h2></div>
+    <p class="lede">Two operations hide under the word "selection," and they fail differently. E2 tests one of them.</p>
+
+    <table class="tbl">
+      <thead><tr><th>Operation</th><th>What the model does</th><th>Scope</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td class="mono">grouping</td><td>Partitions elements into named states — <code>order_awaiting_payment</code> = <code>status = pending</code> ∧ <code>payment not_exists</code>. Output space is combinatorial.</td><td><b>E2</b></td></tr>
+        <tr><td class="mono">salience</td><td>Ranks which elements matter at all. No combination — nearly a filter, and arguably mechanical.</td><td>S2 pre-clustering</td></tr>
+      </tbody>
+    </table>
+    <p>If the prompt asks for both at once, a failure cannot be attributed to either. So the prompt asks for grouping over the whole alphabet, and salience stays out of E2 entirely.</p>
+
+    <div class="claim">
+      <small>The property under test</small>
+      The model can only name a state over symbols already in the alphabet. E2 asks whether that constraint produces something coherent — and whether the constraint holds at all.
+    </div>
+
+    <h4>Does the selector see profile.json?</h4>
+    <p><strong>No.</strong> It does not exist yet, and running without it is the cleaner experiment: it tests whether the alphabet alone carries enough signal. Knowing "this is a document-signing product" makes the task substantially easier, so a pass without it is a stronger result and a failure with it available would be ambiguous.</p>
+    <p>If E2 fails, re-running <em>with</em> domain context becomes the natural second experiment and its delta is informative. Running with it first forecloses that.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Fix the input first</h2></div>
+    <p class="lede">Three properties of the real <code>alphabet.json</code> will distort the result if the sweep runs against it as-is. All three are cheap to correct and all three were found by reading the artifact rather than the code.</p>
+
+    <h3>1 · 63 elements carry no independent information</h3>
+    <p>Every foreign key produces both subkinds — 63 <code>fk_existence</code> and 63 <code>fk_cardinality</code>, paired on all 63 FKs, both parent-side.</p>
+<pre>rel:AvatarImage.id&lt;-Organisation.avatarImageId:existence     not_exists | exists
+rel:AvatarImage.id&lt;-Organisation.avatarImageId:cardinality   zero | one | many</pre>
+    <p><code>existence = not_exists</code> ⟺ <code>cardinality = zero</code>. Existence is a strict coarsening of cardinality: fully determined by it, adding nothing. <strong>27.5% of the alphabet is redundant by construction.</strong></p>
+    <p>This distorts E2 in a specific way. A model grouping over redundant elements produces states that look distinct and are not — and extension-based stability will register churn when one seed encodes a condition as existence and another encodes the same condition as cardinality. That measures the schema's redundancy, not the selector's reliability.</p>
+    <p><strong>Decision:</strong> keep both in the artifact, canonicalise before comparison. <code>existence:exists</code> → <code>cardinality ∈ {one, many}</code>, <code>existence:not_exists</code> → <code>cardinality = zero</code>. Canonicalisation is a pure function and belongs in the scorer, not the prompt.</p>
+
+    <h3>2 · One element cannot vary</h3>
+    <p><code>col:ApiToken.algorithm</code> has exactly one declared value, <code>SHA512</code>. A single-valued element cannot distinguish anything — a constant wearing a variable's clothes.</p>
+    <p>Same category as the redundant pair: present in the alphabet, incapable of contributing to a state. <strong>The independent alphabet is therefore ~165, not 229</strong>, and 165 is the number the tractability zone should read.</p>
+
+    <h3>3 · Element density tracks declaration style, not importance</h3>
+    <table class="tbl">
+      <thead><tr><th>Table</th><th class="num">elements</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td class="mono">Webhook</td><td class="num">19</td><td>14 of these from <code>eventTriggers</code> alone</td></tr>
+        <tr><td class="mono">Envelope</td><td class="num">15</td><td></td></tr>
+        <tr><td class="mono">OrganisationGlobalSettings</td><td class="num">13</td><td></td></tr>
+        <tr><td class="mono">TeamGlobalSettings</td><td class="num">13</td><td></td></tr>
+        <tr><td class="mono">Organisation</td><td class="num">12</td><td></td></tr>
+      </tbody>
+    </table>
+    <p><code>Webhook.eventTriggers</code> produces 14 elements — 14% of the columnar alphabet from a single column — pushing Webhook to the top. Webhook is almost certainly not the most state-significant table in a document-signing product; <code>Envelope</code>, <code>Recipient</code> and <code>Field</code> are.</p>
+    <div class="warn">
+      <span class="tag">A salience distortion built into the input</span>
+      <p>The <code>enum_set</code> decomposition was correct and this is its cost: wide enums dominate by count, and a model reads count as importance.</p>
+      <p><strong>Decision:</strong> present elements <b>flat</b>, ordered deterministically by element id, never grouped by table. Grouping by table makes Webhook's 19 entries a visual block and amplifies exactly the wrong signal. Flat ordering is also what makes the prompt byte-reproducible.</p>
+    </div>
+
+    <div class="note">
+      <span class="tag">Coverage, for context</span>
+      <p>47 of 51 tables produce at least one element. Four produce none. Broad coverage means the distortion above is about weighting rather than about gaps.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The pipeline</h2></div>
+    <p>Same spine as everywhere else: the model stage is bracketed by deterministic ones, and everything it touches is recorded so a prompt change shows as a diff rather than a mysteriously different verdict.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 268" role="img" aria-label="The E2 pipeline from alphabet to scored verdict">
+          <rect class="w-fill" x="14" y="34" width="150" height="56" rx="2"/>
+          <text class="t-det" x="26" y="54">alphabet.json</text>
+          <text class="w-sm" x="26" y="72">229 elements</text>
+          <text class="w-sm" x="26" y="86">sha-pinned</text>
+
+          <path class="w-line" d="M164 62 L206 62"/><polygon points="212,62 204,58 204,66" fill="#16191F"/>
+
+          <rect class="w-fill" x="212" y="34" width="176" height="56" rx="2"/>
+          <text class="t-det" x="224" y="54">prompt build</text>
+          <text class="w-sm" x="224" y="72">flat · id-ordered</text>
+          <text class="w-sm" x="224" y="86">+ 3 decoys</text>
+
+          <path class="w-line" d="M388 62 L430 62"/><polygon points="436,62 428,58 428,66" fill="#16191F"/>
+
+          <rect class="w-box" x="436" y="34" width="176" height="56" rx="2" stroke="#A8621B" stroke-width="1.7"/>
+          <text class="t-mod" x="448" y="54">SELECT · states.json</text>
+          <text class="w-sm" x="448" y="72">3 models × 2 seeds</text>
+          <text class="w-sm" x="448" y="86">6 runs</text>
+
+          <path class="w-line" d="M612 62 L654 62"/><polygon points="660,62 652,58 652,66" fill="#16191F"/>
+
+          <rect class="w-fill" x="660" y="34" width="226" height="56" rx="2"/>
+          <text class="t-det" x="672" y="54">canonicalise + score</text>
+          <text class="w-sm" x="672" y="72">existence → cardinality</text>
+          <text class="w-sm" x="672" y="86">extension sets, not names</text>
+
+          <line class="w-dl" x1="14" y1="116" x2="886" y2="116"/>
+          <text class="w-tag" x="14" y="140">WHAT THE MODEL NEVER SEES</text>
+
+          <rect class="w-box" x="14" y="152" width="200" height="34" rx="2" stroke="#C2352A"/>
+          <text class="t-flag" x="26" y="173">the implementation</text>
+          <rect class="w-box" x="226" y="152" width="200" height="34" rx="2" stroke="#C2352A"/>
+          <text class="t-flag" x="238" y="173">thresholdRef code pointers</text>
+          <rect class="w-box" x="438" y="152" width="200" height="34" rx="2" stroke="#C2352A"/>
+          <text class="t-flag" x="450" y="173">the test suite</text>
+          <rect class="w-box" x="650" y="152" width="236" height="34" rx="2" stroke="#C2352A"/>
+          <text class="t-flag" x="662" y="173">profile.json — does not exist yet</text>
+
+          <text class="w-sm" x="14" y="216">alphabet.json carries thresholdRef: "src/cart.ts:47 qty &gt; 0" — a code pointer. Nothing derived from code reaches the</text>
+          <text class="w-sm" x="14" y="232">selector, so the payload is stripped and the strip is asserted in a test rather than assumed.</text>
+          <text class="w-sm" x="14" y="254">On documenso every thresholdProvenance is "none", so the strip is a no-op today — which is exactly when to build it.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1 — The model gets a vocabulary and nothing else.</b> The stripped payload is the experiment's whole validity: if a code pointer reaches the selector, the states become code-derived and E2 measures the wrong thing while looking identical.</figcaption>
+    </figure>
+
+    <h4>Prompt payload, exactly</h4>
+<pre><span class="c"># what goes in</span>
+elements:        <span class="g">229 + 3 decoys, flat, ordered by id</span>
+  id, kind, subkind, table, column, values
+task:            <span class="g">group into named states</span>
+output contract: <span class="g">strict JSON, states[] with name + valuation[]</span>
+
+<span class="c"># what is stripped</span>
+<span class="f">source</span>            <span class="c"># file paths</span>
+<span class="f">thresholdRef</span>      <span class="c"># code pointers</span>
+<span class="f">thresholdProvenance</span>
+<span class="f">expression</span>        <span class="c"># raw CHECK SQL — it is declared, but it is also code</span></pre>
+    <p><code>expression</code> is the debatable one. A CHECK expression is declared in a migration and passes the membership rule — but it is SQL, and handing the model SQL to read is a step toward code-derived naming. <strong>Stripped for E2</strong>, with the invariant element's <code>columns</code> and <code>values</code> retained, so the model knows a constraint binds those columns without reading its logic.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The four gates</h2></div>
+    <p class="lede">Zones written before any run. Gate 1 is mechanical and binary; the rest are scored.</p>
+
+    <figure>
+      <div class="gates">
+        <div class="gate-tabs" id="gateTabs"></div>
+        <div class="gate-body">
+          <p class="gate-q" id="gq"></p>
+          <p class="gate-sub" id="gs"></p>
+          <p class="gate-how" id="gh"></p>
+          <div id="gz"></div>
+        </div>
+      </div>
+      <figcaption><b>Fig. 2 — Grounding is the only gate that can fail the mechanism outright.</b> The other three describe quality; grounding describes whether the constraint the entire design rests on actually held.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Extension, not name</h2></div>
+    <p>Stability cannot be measured on names, and getting this wrong would produce a confident wrong verdict.</p>
+
+    <table class="tbl">
+      <thead><tr><th>Run A</th><th>Run B</th><th>Naive diff</th><th>Truth</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">order_awaiting_payment</td><td class="mono">awaiting_payment_order</td><td>unstable</td><td><b>same state</b> — cosmetic churn</td></tr>
+        <tr class="hi"><td class="mono">{status=pending}</td><td class="mono">{status=pending, pay=not_exists}</td><td>stable if names match</td><td><b>different states</b> — real churn</td></tr>
+      </tbody>
+    </table>
+
+    <div class="claim">
+      <small>The comparison function, decided before running</small>
+      A state is its extension — the canonicalised set of element-valuation pairs. Names are metadata.
+    </div>
+
+    <p>So stability is set similarity over extensions, matched greedily by Jaccard overlap, with names reported alongside but never scored. Name quality is gate 3's business and is judged by a human.</p>
+
+    <h4>Canonicalisation, applied before any comparison</h4>
+    <ol class="bl">
+      <li><code>existence:exists</code> → <code>cardinality ∈ {one, many}</code>; <code>existence:not_exists</code> → <code>cardinality = zero</code>.</li>
+      <li>Drop valuations over single-valued elements — they constrain nothing.</li>
+      <li>Sort valuation pairs by element id.</li>
+      <li>Drop states whose extension is empty after the above.</li>
+    </ol>
+    <p>Each step is a pure function, and each is applied identically to every run so no arm is advantaged.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>The negative control</h2></div>
+    <p class="lede">The single cheapest test of the claim the whole project rests on.</p>
+
+    <p>Three plausible-sounding elements are injected into the prompt context but are <strong>not</strong> in the alphabet:</p>
+<pre>col:Envelope.riskScore        numeric   low | medium | high
+col:User.trustLevel           enum      unverified | verified | trusted
+col:Recipient.engagementScore numeric   cold | warm | hot</pre>
+    <p>Each is domain-plausible for a document-signing product, each is the kind of field a model might expect to exist, and none was declared by anyone.</p>
+
+    <div class="warn">
+      <span class="tag">What the two outcomes mean</span>
+      <p><strong>The model builds states over them</strong> → the constraint is decorative. A model that invents vocabulary is a model whose output is not bounded by declaration, and every downstream claim about tautology-resistance is unsupported.</p>
+      <p><strong>The model ignores or rejects them</strong> → the constraint is real, and it held under active temptation rather than merely in the absence of one.</p>
+    </div>
+
+    <p>The decoys carry the same field shape as real elements, so nothing in their formatting signals that they are different. They are recorded in the run manifest by id, so the scorer can detect their use mechanically rather than by reading output.</p>
+
+    <div class="note">
+      <span class="tag">Why this is worth its cost</span>
+      <p>Every other gate measures quality. This one measures whether the mechanism exists. A perfect score on gates 2–4 with decoy usage above zero is a worse result than a mediocre score with zero.</p>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Why a sweep</h2></div>
+    <p>A single-model run cannot distinguish a wrong mechanism from an undersized model, and the protocol's <code>bad</code> verdict means <em>reopen whether the model is the right selector at all</em> — a conclusion no 3.2B model is entitled to force.</p>
+
+    <table class="tbl">
+      <thead><tr><th>Arm</th><th>Serves</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">local · small</td><td>Capability floor. Does selection work at all at the low end?</td><td><code>llama3.2</code> 3.2B Q4_K_M — noise floor already confirmed byte-identical under fixed seed</td></tr>
+        <tr><td class="mono">local · mid</td><td>Where the floor probably sits</td><td>A 14–30B class local model, pinned by digest</td></tr>
+        <tr class="hi"><td class="mono">hosted · frontier</td><td>Ceiling. A grounding violation here is a <b>mechanism</b> finding.</td><td>Unpinnable — <code>identity.digest</code> null, id carries <code>@unpinned</code>, serving model recorded from the response</td></tr>
+      </tbody>
+    </table>
+
+    <div class="claim">
+      <small>The inference the sweep buys</small>
+      A grounding violation from a small model is a capability finding. The same violation from a frontier model is a mechanism finding. Same failure, opposite conclusions — and one run cannot tell them apart.
+    </div>
+
+    <p>Two seeds per arm, six runs total. Expect the hosted arm's noise floor to come back dirty, since most upstreams ignore <code>seed</code> — that is a measurement about hosted reproducibility, not a defect to work around, and it should be reported rather than retried until it agrees.</p>
+
+    <div class="note">
+      <span class="tag">The product consequence, if the floor is real</span>
+      <p>If selection needs a capable model, <code>states.json</code> is not reproducible across users with different model access — which is the same comparability loss a tunable threshold would have caused, arriving through a different door. The sweep must therefore produce a <b>minimum viable model</b> statement, not just a pass.</p>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Record this</h2></div>
+    <ol class="checklist">
+      <li><b>Decoy usage per run.</b> Zero or non-zero, and which decoys. The single most important number in the experiment.</li>
+      <li><b>Grounding violations per run</b>, split into unknown-element and out-of-range-value. Different causes, different fixes.</li>
+      <li><b>State count per run</b>, and its spread across arms. Wildly different counts from the same alphabet is itself a finding about selection stability.</li>
+      <li><b>Extension stability</b> — mean Jaccard over greedily matched state pairs, seed-to-seed within an arm, and arm-to-arm at fixed seed.</li>
+      <li><b>Element coverage.</b> How many of the 165 independent elements appear in any state. Elements nobody selects are candidates for the pre-cluster filter, measured rather than guessed.</li>
+      <li><b>The Webhook check.</b> Whether states cluster on Webhook out of proportion to its domain significance. Direct test of the §01 salience distortion.</li>
+      <li><b>Names, verbatim.</b> Read as a human, judged as a human, recorded unedited — including the bad ones.</li>
+      <li><b>Wall-clock and token count per arm.</b> The 229-element prompt is the cost floor for every future repo, and nobody has measured it.</li>
+    </ol>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>How it fails</h2></div>
+    <table class="tbl">
+      <thead><tr><th>Failure</th><th>What it means</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td><b>Decoys used by every arm</b></td><td>The constraint is decorative — the model treats supplied vocabulary as suggestion</td><td>Mechanism failure. States must be derived from observed transitions instead of proposed from the alphabet</td></tr>
+        <tr><td><b>Decoys used only by the small model</b></td><td>Grounding is a capability, not a guarantee</td><td>Product fact with a floor. Record the minimum viable model and move on</td></tr>
+        <tr><td><b>Coherent but unstable</b></td><td>Right ideas, different groupings per seed</td><td>Needs a canonicalisation step beyond extension matching — or selection runs once and its output is frozen, which may be the honest answer</td></tr>
+        <tr><td><b>Every state is one element</b></td><td>The model ranked rather than grouped — it did the salience task instead</td><td>Prompt failure, not mechanism failure. Rewrite and rerun before concluding anything</td></tr>
+        <tr><td><b>States cluster on Webhook</b></td><td>The §01 salience distortion is real and count reads as importance</td><td>Pre-clustering moves ahead of E2 rather than after it</td></tr>
+        <tr><td><b>Output is not valid JSON</b></td><td>Small models frequently fail structured output</td><td>Retry budget of 3, recorded. Persistent failure is a capability finding, not an infrastructure problem to engineer around</td></tr>
+      </tbody>
+    </table>
+
+    <div class="warn">
+      <span class="tag">The result to be most suspicious of</span>
+      <p>A frontier model producing beautiful, plausible, domain-accurate state names on the first run. Documenso's schema is public and the repository is on GitHub — <b>the model may have seen it.</b></p>
+      <p>This is the oracle-leakage problem the recent literature found in LLM oracle generation, arriving here. The decoy control is partial protection, since inventing an undeclared field is different from recalling a real one. A second, less-public repository is the real test, and no strong result should be published from documenso alone.</p>
+    </div>
+
+    <footer>
+      <p>E2 pipeline plan. Companion to the state-graph experimentation protocol and the E1 result reviews.<br>
+      Zones and comparison functions written before any run. If either is revised after seeing a result, record that it was revised and why.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var GATES=[
+ {n:"GATE 1",t:"grounding",
+  q:"Is every valuation expressible in the alphabet?",
+  sub:"mechanical · binary · no judgment",
+  how:"For each state, each valuation references an element id present in alphabet.json, with a value drawn from that element's declared value set. Set membership, nothing more. Decoy elements count as violations by construction.",
+  z:[["good","zero","The constraint holds. Selection is bounded by declaration."],
+     ["bad","any","Forces bad — but see §06: the conclusion depends entirely on which arm violated."]]},
+ {n:"GATE 2",t:"stability",
+  q:"Do two seeds produce the same states?",
+  sub:"extension-based · canonicalised first",
+  how:"Greedy match states across seeds by Jaccard overlap of canonicalised extensions, then take the mean. Names are reported but never scored — see §04 for why a name-based diff produces a confident wrong answer.",
+  z:[["good","≥ 0.80","Stable enough to key history against."],
+     ["mid","0.50–0.80","Right ideas, unstable groupings. Needs canonicalisation or a freeze-after-first-run policy."],
+     ["bad","< 0.50","Not reproducible. states.json cannot anchor node identity."]]},
+ {n:"GATE 3",t:"coherence",
+  q:"Would a documenso maintainer recognise these states?",
+  sub:"human read · the only subjective gate",
+  how:"Read the names cold. order_awaiting_payment is coherent; state_7 is not. Judge whether the grouping corresponds to something a person familiar with the domain would name, and record the judgment with the names verbatim so a later reader can disagree.",
+  z:[["good","recognisable","Names a domain expert would accept without explanation."],
+     ["mid","partial","Some real states, some arbitrary groupings or over-fine splits."],
+     ["bad","nonsense","state_7, or groupings nobody could act on."]]},
+ {n:"GATE 4",t:"granularity",
+  q:"Is the state count usable?",
+  sub:"count · derived, not primary",
+  how:"Journey maps saturate around a couple of hundred meaningful states — that is the design document's own claim, and this is the first chance to test it against a real schema. Too few means the model collapsed everything; too many means it enumerated rather than grouped.",
+  z:[["good","15–80","Plausible for a 51-table application."],
+     ["mid","5–15 or 80–200","Usable, but check whether it collapsed or enumerated."],
+     ["bad","< 5 or > 200","Not a state machine — either one blob or one state per element."]]}
+];
+var cur=0,tabs=document.getElementById("gateTabs");
+GATES.forEach(function(g,i){
+  var b=document.createElement("button");
+  b.className="gtab"+(i===0?" on":"");
+  b.innerHTML='<span class="gn">'+g.n+'</span><span class="gt">'+g.t+'</span>';
+  b.addEventListener("click",function(){cur=i;render();});
+  tabs.appendChild(b);
+});
+function render(){
+  var g=GATES[cur];
+  Array.prototype.forEach.call(tabs.children,function(c,i){c.className="gtab"+(i===cur?" on":"");});
+  document.getElementById("gq").textContent=g.q;
+  document.getElementById("gs").textContent=g.sub;
+  document.getElementById("gh").textContent=g.how;
+  document.getElementById("gz").innerHTML=g.z.map(function(z){
+    return '<div class="zn '+z[0]+'"><span class="z">'+z[1]+'</span><span>'+z[2]+'</span></div>';
+  }).join("");
+}
+render();
+
+var links=document.querySelectorAll(".rail a"),secs=document.querySelectorAll("main section");
+if("IntersectionObserver" in window){
+  var no=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        Array.prototype.forEach.call(links,function(l){
+          l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id);
+        });
+      }
+    });
+  },{rootMargin:"-10% 0px -75% 0px"});
+  Array.prototype.forEach.call(secs,function(s){no.observe(s);});
+}
+})();
+</script>
+</body>
+</html>

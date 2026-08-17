@@ -21,6 +21,7 @@ function census(overrides: Partial<Census> = {}): Census {
     relationalElements: 20,
     invariantElements: 1,
     totalElements: 31,
+    independentElements: 31,
     checkConstraints: 0,
     checkConstraintsThatAreThresholds: 0,
     unreadableNotes: 0,
@@ -59,6 +60,7 @@ describe("extractionDiagnostics", () => {
         relationalElements: 0,
         invariantElements: 0,
         totalElements: 58,
+        independentElements: 58,
       }),
     );
     expect(found.map((d) => d.code)).toContain("flat-alphabet");
@@ -73,6 +75,7 @@ describe("extractionDiagnostics", () => {
         relationalElements: 126,
         invariantElements: 2,
         totalElements: 229,
+        independentElements: 165,
       }),
     );
     expect(found.map((d) => d.code)).not.toContain("flat-alphabet");
@@ -111,6 +114,7 @@ describe("extractionDiagnostics", () => {
         relationalElements: 0,
         invariantElements: 0,
         totalElements: 0,
+        independentElements: 0,
       }),
     );
     expect(found.map((d) => d.code)).not.toContain("flat-alphabet");

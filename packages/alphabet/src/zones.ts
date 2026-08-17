@@ -27,7 +27,14 @@ export function survivalZone(basisPoints: number): ZoneReading {
   return { verdict: "bad", label: "redesign — type filtering is not the reduction mechanism" };
 }
 
-/** METRIC 2 — a count. Is selection tractable? */
+/**
+ * METRIC 2 — a count. Is selection tractable?
+ *
+ * Read against INDEPENDENT elements, not total. A vocabulary padded with
+ * coarsenings is longer, not harder: documenso is 229 elements of which 63 are
+ * determined by another 63 and one cannot vary at all, so the number that
+ * governs tractability is 165.
+ */
 export function elementCountZone(total: number): ZoneReading {
   if (total < 400) {
     return { verdict: "good", label: "whole vocabulary fits one pass; selection is a naming task" };
@@ -59,7 +66,7 @@ export interface Diagnostic {
 export function extractionDiagnostics(census: Census): Diagnostic[] {
   const out: Diagnostic[] = [];
 
-  if (census.totalElements > 0 && census.totalElements === census.survivingColumns) {
+  if (census.independentElements > 0 && census.independentElements === census.survivingColumns) {
     out.push({
       code: "flat-alphabet",
       message:

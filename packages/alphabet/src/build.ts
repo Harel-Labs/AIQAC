@@ -1,9 +1,7 @@
 import { byteCompare } from "@qarth/core";
-import type { Column, Constraint, SchemaFacts } from "@qarth/schema";
+import type { Constraint, SchemaFacts, Unparsed } from "@qarth/schema";
 import {
-  basisPoints,
   type AlphabetBody,
-  type Census,
   type ColumnarElement,
   type InvariantElement,
   type RelationalElement,
@@ -37,7 +35,18 @@ function numericThreshold(constraint: Constraint): { column: string; ref: string
   return { column, ref: `${constraint.source} ${constraint.name}: ${m[0]}` };
 }
 
-function buildColumnar(facts: SchemaFacts): ColumnarElement[] {
+/**
+ * An element that cannot vary is not in a state alphabet.
+ *
+ * documenso declares `ApiToken.algorithm` as an enum with exactly one member,
+ * SHA512. It passes the membership rule — a human wrote it in a migration — and
+ * it still distinguishes nothing. A symbol with one value carries zero bits.
+ *
+ * Excluded rather than dropped silently: the note records that it was seen.
+ */
+const MIN_VALUES = 2;
+
+function buildColumnar(facts: SchemaFacts, notes: Unparsed[]): ColumnarElement[] {
   const enumValues = new Map(facts.enums.map((e) => [e.name, e.values]));
   const thresholds = new Map<string, string>();
   for (const constraint of facts.constraints) {
@@ -76,6 +85,7 @@ function buildColumnar(facts: SchemaFacts): ColumnarElement[] {
           kind: "columnar",
           subkind: "enum_set",
           values: ["absent", "present"],
+          derivedFrom: null,
           thresholdProvenance: "none",
           thresholdRef: null,
         });
@@ -83,7 +93,13 @@ function buildColumnar(facts: SchemaFacts): ColumnarElement[] {
       continue;
     }
 
-    const common = { id, source: column.source, table: column.table, column: column.name } as const;
+    const common = {
+      id,
+      source: column.source,
+      table: column.table,
+      column: column.name,
+      derivedFrom: null,
+    } as const;
 
     if (column.kind === "enum" && column.enumRef !== null) {
       out.push({
@@ -136,7 +152,21 @@ function buildColumnar(facts: SchemaFacts): ColumnarElement[] {
       });
     }
   }
-  return out.sort((a, b) => byteCompare(a.id, b.id));
+  const varying: ColumnarElement[] = [];
+  for (const element of out) {
+    if (element.values.length >= MIN_VALUES) {
+      varying.push(element);
+      continue;
+    }
+    notes.push({
+      kind: "observation",
+      source: element.source,
+      line: 0,
+      text: element.id,
+      reason: `single declared value (${element.values.join(",")}) — cannot vary, so not an element`,
+    });
+  }
+  return varying.sort((a, b) => byteCompare(a.id, b.id));
 }
 
 /**
@@ -166,19 +196,24 @@ function buildRelational(facts: SchemaFacts): RelationalElement[] {
       parentTable: fk.table,
       parentColumn: fk.column,
     } as const;
+    const cardinalityId = `rel:${arc}:cardinality`;
     out.push({
       ...common,
       id: `rel:${arc}:existence`,
       kind: "relational",
       subkind: "fk_existence",
       values: ["not_exists", "exists"],
+      // existence == (cardinality != zero). Kept because it is the predicate a
+      // state usually names, marked because it adds nothing to the vocabulary.
+      derivedFrom: cardinalityId,
     });
     out.push({
       ...common,
-      id: `rel:${arc}:cardinality`,
+      id: cardinalityId,
       kind: "relational",
       subkind: "fk_cardinality",
       values: ["zero", "one", "many"],
+      derivedFrom: null,
     });
   }
   return out.sort((a, b) => byteCompare(a.id, b.id));
@@ -193,6 +228,7 @@ function buildInvariant(facts: SchemaFacts): InvariantElement[] {
     out.push({
       id: `inv:${constraint.table}.${constraint.name}`,
       source: constraint.source,
+      derivedFrom: null,
       kind: "invariant",
       subkind:
         constraint.kind === "partial_unique"
@@ -209,54 +245,21 @@ function buildInvariant(facts: SchemaFacts): InvariantElement[] {
   return out.sort((a, b) => byteCompare(a.id, b.id));
 }
 
-function count(columns: readonly Column[], predicate: (c: Column) => boolean): number {
-  return columns.filter(predicate).length;
-}
+import { computeCensus, orderNotes } from "#src/census.ts";
 
 export function buildAlphabet(facts: SchemaFacts): AlphabetBody {
-  const columnar = buildColumnar(facts);
+  const generated: Unparsed[] = [];
+  const columnar = buildColumnar(facts, generated);
   const relational = buildRelational(facts);
   const invariant = buildInvariant(facts);
+  const notes = orderNotes(facts.unparsed, generated);
 
-  // Every column counts in the denominator, arrays included — they are real
-  // columns in the catalog. Only the numerator is selective.
-  const all = facts.columns;
-  const checks = facts.constraints.filter((c) => c.kind === "check");
-
-  // METRIC 1: distinct COLUMNS represented, not elements produced. One enum
-  // array yielding sixteen elements still survives as one column.
-  const survivingColumns = new Set(columnar.map((e) => `${e.table}.${e.column}`)).size;
-
-  const notes = [...facts.unparsed].sort(
-    (a, b) => byteCompare(a.source, b.source) || a.line - b.line,
-  );
-
-  const census: Census = {
-    tables: facts.tables.length,
-    columns: all.length,
-    enumTypes: facts.enums.length,
-    enumColumns: count(all, (c) => c.kind === "enum" && !c.isList),
-    booleanColumns: count(all, (c) => c.kind === "boolean"),
-    foreignKeyColumns: count(all, (c) => c.foreignKey !== null),
-    nullableForeignKeyColumns: count(all, (c) => c.foreignKey !== null && c.nullable),
-    numericColumns: count(all, (c) => c.kind === "numeric"),
-    listColumns: count(all, (c) => c.isList),
-    numericWithDeclaredThreshold: columnar.filter((e) => e.subkind === "numeric").length,
-
-    survivingColumns,
-    survivingColumnRatio: basisPoints(survivingColumns, all.length),
-
-    columnarElements: columnar.length,
-    relationalElements: relational.length,
-    invariantElements: invariant.length,
-    totalElements: columnar.length + relational.length + invariant.length,
-
-    migrationsRead: facts.migrationsRead,
-    checkConstraints: checks.length,
-    checkConstraintsThatAreThresholds: checks.filter((c) => numericThreshold(c) !== null).length,
-    unreadableNotes: notes.filter((n) => n.kind === "unreadable").length,
-    observationNotes: notes.filter((n) => n.kind === "observation").length,
+  return {
+    fidelity: facts.fidelity,
+    columnar,
+    relational,
+    invariant,
+    notes,
+    census: computeCensus({ facts, columnar, relational, invariant, notes }),
   };
-
-  return { fidelity: facts.fidelity, columnar, relational, invariant, notes, census };
 }

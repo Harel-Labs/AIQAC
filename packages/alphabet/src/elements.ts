@@ -29,6 +29,18 @@ const base = {
   /** Stable within a schema version. Byte-wise sortable. */
   id: z.string().min(1),
   source: z.string().min(1),
+  /**
+   * Set when this element is a strict function of another — a coarsening that
+   * carries no independent information.
+   *
+   * `fk_existence` is `cardinality != zero`, so 63 of documenso's 229 elements
+   * are determined by another 63. Keeping them is right: `exists` is what a
+   * state usually wants to be named with. But two seeds encoding the same state
+   * as `existence=exists` and `cardinality=many` are agreeing, and a comparison
+   * that cannot see that measures the schema's encoding freedom rather than the
+   * selector. The comparator expands derived elements before diffing.
+   */
+  derivedFrom: z.string().nullable(),
 };
 
 export const columnarElementSchema = z.strictObject({
@@ -116,6 +128,13 @@ export const censusSchema = z.strictObject({
 
   /** METRIC 2 — a count. What the model selects over, and what E2 tests. */
   totalElements: z.number().int().nonnegative(),
+  /**
+   * Elements carrying information no other element already carries.
+   *
+   * The tractability zone reads THIS, not totalElements: a vocabulary padded
+   * with coarsenings is not harder to select over, it is only longer.
+   */
+  independentElements: z.number().int().nonnegative(),
 
   /** Zero migrations read means CHECK constraints were never looked for. */
   migrationsRead: z.number().int().nonnegative(),

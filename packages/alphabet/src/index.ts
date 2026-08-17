@@ -19,6 +19,13 @@ export {
 export { buildAlphabet } from "#src/build.ts";
 
 export {
+  displayLineCount,
+  groupForDisplay,
+  type DisplayGroup,
+  type DisplayLine,
+} from "#src/presentation.ts";
+
+export {
   elementCountZone,
   extractionDiagnostics,
   survivalZone,

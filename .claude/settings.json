@@ -38,7 +38,8 @@
       "Bash(echo \"clone exit=$?\")",
       "Bash(bc)",
       "Bash(rm -rf /tmp/qa-f)",
-      "Bash(rm -rf /tmp/qa-d && qarth alphabet experimental/dataset/documenso --out /tmp/qa-d 2>&1 | sed -n '/METRIC 1/,$p')"
+      "Bash(rm -rf /tmp/qa-d && qarth alphabet experimental/dataset/documenso --out /tmp/qa-d 2>&1 | sed -n '/METRIC 1/,$p')",
+      "Bash(qarth boot *)"
     ],
     "additionalDirectories": [
       "/Users/deadbytes/Documents/AIQAC/Plans/Tech",

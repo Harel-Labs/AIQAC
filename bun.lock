@@ -34,6 +34,7 @@
         "@qarth/core": "workspace:*",
         "@qarth/driver": "workspace:*",
         "@qarth/model": "workspace:*",
+        "@qarth/sandbox": "workspace:*",
         "@qarth/schema": "workspace:*",
       },
     },
@@ -60,6 +61,14 @@
     },
     "packages/model": {
       "name": "@qarth/model",
+      "version": "0.0.1",
+      "dependencies": {
+        "@qarth/core": "workspace:*",
+        "zod": "^4.1.12",
+      },
+    },
+    "packages/sandbox": {
+      "name": "@qarth/sandbox",
       "version": "0.0.1",
       "dependencies": {
         "@qarth/core": "workspace:*",
@@ -116,6 +125,8 @@
     "@qarth/fixtures": ["@qarth/fixtures@workspace:packages/fixtures"],
 
     "@qarth/model": ["@qarth/model@workspace:packages/model"],
+
+    "@qarth/sandbox": ["@qarth/sandbox@workspace:packages/sandbox"],
 
     "@qarth/schema": ["@qarth/schema@workspace:packages/schema"],
 

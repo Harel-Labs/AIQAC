@@ -2,6 +2,7 @@
 import { QARTH_VERSION, findRepoRoot } from "@qarth/core";
 import { NotImplementedDriver, type Driver } from "@qarth/driver";
 import { alphabetCommand } from "#src/commands/alphabet.ts";
+import { bootCommand } from "#src/commands/boot.ts";
 import { modelCommand } from "#src/commands/model.ts";
 
 /**
@@ -23,6 +24,7 @@ COMMANDS
   doctor             Report what this build can and cannot do
   alphabet <repo>    Build the alphabet from a repository's declared schema (E1)
   model [list|check] Inspect the local Ollama backend and measure its noise floor
+  boot <repo>        Boot the target database with logical decoding (E4 prep)
 
   run                (M04) Run the pipeline against a target repository
   scan <corpus>      (M01) Survey a corpus and emit the distribution
@@ -78,6 +80,9 @@ async function main(argv: readonly string[]): Promise<number> {
 
     case "model":
       return modelCommand(argv.slice(1));
+
+    case "boot":
+      return bootCommand(argv.slice(1));
 
     case "run":
     case "scan":

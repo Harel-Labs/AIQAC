@@ -22,6 +22,7 @@
     "@qarth/core": "workspace:*",
     "@qarth/driver": "workspace:*",
     "@qarth/model": "workspace:*",
+    "@qarth/sandbox": "workspace:*",
     "@qarth/schema": "workspace:*"
   }
 }

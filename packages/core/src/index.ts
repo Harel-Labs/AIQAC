@@ -28,7 +28,16 @@ export {
 
 export { MissingConfigError, readEnv, requireEnv } from "#src/config.ts";
 
-export { findRepoRoot, gitStamp, gitStampSchema, type GitStamp } from "#src/git.ts";
+export {
+  findRepoRoot,
+  gitSnapshot,
+  gitStamp,
+  gitStampSchema,
+  type GitSnapshot,
+  type GitStamp,
+} from "#src/git.ts";
+
+export { corpusViolation } from "#src/guard.ts";
 
 export {
   InputRecorder,

@@ -5,13 +5,24 @@ something to read. Overlay only — the target's compose is never edited.
 
 ## What it owns
 
-| Module         | Owns                                                  |
-| -------------- | ----------------------------------------------------- |
-| `outcome.ts`   | The boot failure taxonomy, written before any boot    |
-| `workspace.ts` | A disposable copy of the target                       |
-| `compose.ts`   | The resolution ladder, and finding the database in it |
-| `overlay.ts`   | The overlay, and the `!override` that makes it work   |
-| `boot.ts`      | Up, health, teardown                                  |
+| Module           | Owns                                                     |
+| ---------------- | --------------------------------------------------------- |
+| `outcome.ts`     | The boot failure taxonomy, written before any boot         |
+| `workspace.ts`   | A disposable copy of the target                            |
+| `compose.ts`     | The resolution ladder, and finding the database in it      |
+| `overlay.ts`     | The overlay, and the `!override` that makes it work        |
+| `env.ts`         | `.env` synthesis from the target's own examples            |
+| `diagnostics.ts` | Reading `stderr`, and classifying an `up` failure          |
+| `docker.ts`      | The `docker compose` calls themselves — up, health, port    |
+| `guard.ts`       | The corpus-mutation guard — see below                      |
+| `boot.ts`        | The stage pipeline: sequencing, teardown, the taxonomy      |
+
+Every module above has unit tests except the parts of `boot.ts` that shell out
+to `docker compose up`/`exec` — those need a running daemon and stay
+integration-only, exercised by `qarth boot` itself rather than the unit suite.
+The guard's wiring into `boot()` is covered without docker: a failure that
+never reaches `up` (no compose file found) still runs the full pipeline and
+lets `boot.test.ts` assert the guard fired.
 
 ## `!override` is load-bearing, and was verified rather than assumed
 
@@ -37,6 +48,16 @@ to a reproducible census. A run that writes into one has modified the thing it
 was measuring, which happened three times before the CLI started refusing it.
 So the workspace is a copy, and a crashed run can leave it dirty without
 consequence.
+
+The copy is trusted but not merely trusted: `boot()` snapshots the origin
+before `createWorkspace` runs and re-reads it once the pipeline is done —
+whether it succeeded or threw — via `guard.ts`. Any drift reports
+`corpus-mutated` and overrides whatever the pipeline itself concluded, on the
+theory that a mutated corpus makes every other field in the artifact suspect.
+It compares raw `git status --porcelain` text rather than a collapsed `dirty`
+boolean specifically so a transient git failure (a concurrent `gc`, a held
+`index.lock`) can't be mistaken for an actual mutation and poison the dataset
+with a false positive.
 
 **Never read our own output as an input.** Generated compose carries an
 `x-qarth-generated` marker and rung 1 skips anything bearing it. Without that,

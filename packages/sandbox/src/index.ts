@@ -19,6 +19,8 @@ export {
   resolveCompose,
   type ComposeResolution,
 } from "#src/compose.ts";
+export { classifyUpFailure, stderrOf } from "#src/diagnostics.ts";
+export { checkCorpusGuard, corpusMutated } from "#src/guard.ts";
 export { referencedEnvFiles, synthesiseEnv, type EnvSynthesis } from "#src/env.ts";
 export { renderOverlay, writeOverlay, type OverlayOptions } from "#src/overlay.ts";
 export { createWorkspace, type Workspace } from "#src/workspace.ts";

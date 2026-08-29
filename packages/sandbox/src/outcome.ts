@@ -15,6 +15,16 @@ import { z } from "zod";
  */
 
 export const bootStageSchema = z.enum([
+  /**
+   * A snapshot of the origin is taken before `workspace` runs; this stage
+   * re-reads it once the pipeline is done — whether it succeeded or failed —
+   * and fails if the origin moved. `createWorkspace` is the only stage that
+   * ever touches `options.repo` (to copy it), so this closes the whole window
+   * a boot had to mutate the corpus, on every exit path, not only the
+   * successful one. The workspace-isolation invariant, mechanised rather than
+   * trusted.
+   */
+  "guard",
   /** Copy the pinned clone into a disposable workspace. */
   "workspace",
   /** Find or generate a compose file. */
@@ -32,6 +42,15 @@ export type BootStage = z.infer<typeof bootStageSchema>;
 
 export const bootOutcomeSchema = z.enum([
   "ready",
+
+  // guard
+  /**
+   * The origin clone's git status changed during the boot. Not a boot failure
+   * mode — an instrument-safety violation. It overrides whatever the other
+   * stages reported, because a mutated corpus makes every other field in the
+   * artifact suspect.
+   */
+  "corpus-mutated",
 
   // resolve
   /** No rung produced a compose file. */

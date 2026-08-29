@@ -36,6 +36,30 @@ export async function findRepoRoot(cwd: string): Promise<string | null> {
   return capture(["rev-parse", "--show-toplevel"], cwd);
 }
 
+export interface GitSnapshot {
+  readonly sha: string | null;
+  /**
+   * Raw `git status --porcelain` output, or null if the command could not be
+   * read — a real git failure, not the same thing as "clean".
+   */
+  readonly status: string | null;
+}
+
+/**
+ * Like `gitStamp`, but keeps the raw status text instead of collapsing it to
+ * a `dirty` boolean.
+ *
+ * `gitStamp` treats "the command failed" the same as "there are changes" —
+ * correct for provenance, where unknown must never be reported as clean. A
+ * caller that needs to tell an actual mutation apart from a transient git
+ * error (a concurrent `gc`, a held `index.lock`) needs the distinction back.
+ */
+export async function gitSnapshot(cwd: string): Promise<GitSnapshot> {
+  const sha = await capture(["rev-parse", "HEAD"], cwd);
+  const status = await capture(["status", "--porcelain"], cwd);
+  return { sha, status };
+}
+
 async function capture(args: readonly string[], cwd: string): Promise<string | null> {
   try {
     const { stdout } = await run("git", [...args], { cwd, encoding: "utf8" });

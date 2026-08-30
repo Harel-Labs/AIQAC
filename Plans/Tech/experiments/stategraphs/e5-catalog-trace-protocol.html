@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E5 — Catalog and Trace Alphabet Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --panel-2:#242932;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4; --rule-dark:#3A414C;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:16ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+.zone{display:flex;gap:14px;align-items:baseline;max-width:var(--col);border-left:3px solid var(--rule);padding:10px 0 10px 16px;margin:0 0 4px}
+.zone .z{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;min-width:118px;letter-spacing:.05em}
+.zone span:last-child{font-size:14.5px;color:var(--ink-2);line-height:1.45}
+.zone.good{border-left-color:var(--pass)} .zone.good .z{color:var(--pass)}
+.zone.mid{border-left-color:var(--observed)} .zone.mid .z{color:var(--observed)}
+.zone.bad{border-left-color:var(--flag)} .zone.bad .z{color:var(--flag)}
+
+figure{margin:32px 0;max-width:none}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+.wf{border:1px solid var(--rule);padding:20px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-box-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-box-dash{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-lbl-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.06em}
+.w-lbl-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-line-dash{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+.t-declared{fill:var(--declared);font-size:10px;font-weight:700;letter-spacing:.05em}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.proj{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--observed);font-weight:700}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Protocol · E5 · written before data · internal</p>
+    <h1>What the database says, and what it does</h1>
+    <p class="standfirst">Three phases between a booted sandbox and a state set. Two of them may enlarge the alphabet and one of them may never touch it, and the line between them is the membership rule arriving one layer down.</p>
+    <div class="meta-row">
+      <div>Status<b>Protocol — no phase has run</b></div>
+      <div>Subject<b>documenso · formbricks · n8n</b></div>
+      <div>Depends on<b>S3 boot+catalog · S4 decoding</b></div>
+      <div>Date<b>2026-08-30</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What E5 is</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The sandbox writes now</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Phase A — migrate</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Phase B — catalog</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Phase C — trace</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What E2 consumes</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Artifacts</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Record this</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>How it fails</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>Order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What E5 is, and the one thing it must not become</h2></div>
+    <p class="lede">E1 measured what the source declares. E5 measures what the migrated database declares, and then what a running database does with it. Three phases, three gates, one hard rule between them.</p>
+
+    <table class="grid">
+      <thead><tr><th>Phase</th><th>Reads</th><th>May add elements?</th><th>Gate</th></tr></thead>
+      <tbody>
+        <tr><td>A — migrate</td><td>the target's own install and migration commands</td><td><b>no</b></td><td>install/migrate success rate, coded against the taxonomy</td></tr>
+        <tr class="hi"><td>B — catalog</td><td><code>information_schema</code>, <code>pg_constraint</code>, <code>pg_enum</code>, <code>pg_index</code></td><td><b>yes</b></td><td>static-vs-catalog diff, both directions</td></tr>
+        <tr><td>C — trace</td><td>decoded WAL during a bounded driver run</td><td><b>no</b></td><td>liveness · unexpressible · confirmation</td></tr>
+      </tbody>
+    </table>
+
+    <div class="claim">
+      <small>The rule that makes E5 legitimate</small>
+      Phase B may add elements because the catalog is a declaration — a human wrote a migration and the database is its authoritative record. Phase C may not, because a value observed at runtime was declared by nobody.
+    </div>
+
+    <p>This is the membership rule applied one layer down. Breaking it would make the alphabet suite-derived, which is the tautology the whole design exists to avoid, arriving through a door nobody was watching.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 880 345" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three phases feeding artifacts, split by the membership rule boundary">
+          <text class="w-lbl-tag" x="30" y="20">READS</text>
+          <text class="w-lbl-sm" x="30" y="36">install · migrate</text>
+          <text class="w-lbl-sm" x="255" y="36">system catalogs</text>
+          <text class="w-lbl-sm" x="480" y="36">decoded WAL</text>
+
+          <rect class="w-box-fill" x="30" y="48" width="190" height="56"/>
+          <text class="w-lbl" x="44" y="72">Phase A — migrate</text>
+          <text class="w-lbl-sm" x="44" y="90">no elements</text>
+
+          <rect class="w-box-fill" x="255" y="48" width="190" height="56"/>
+          <text class="w-lbl" x="269" y="72">Phase B — catalog</text>
+          <text class="t-declared" x="269" y="90">MAY ADD ELEMENTS</text>
+
+          <rect class="w-box-fill" x="480" y="48" width="190" height="56"/>
+          <text class="w-lbl" x="494" y="72">Phase C — trace</text>
+          <text class="t-flag" x="494" y="90">MAY NOT</text>
+
+          <rect class="w-box-dash" x="715" y="48" width="135" height="56"/>
+          <text class="w-lbl" x="729" y="72">E2 selection</text>
+          <text class="w-lbl-sm" x="729" y="90">states.json</text>
+
+          <path class="w-line" d="M220 76 H249"/><path class="w-line" d="M243 71 l7 5 -7 5"/>
+          <path class="w-line" d="M445 76 H474"/><path class="w-line" d="M468 71 l7 5 -7 5"/>
+          <path class="w-line-dash" d="M670 76 H709"/>
+
+          <path class="w-line-dash" d="M460 128 V330"/>
+          <text class="t-declared" x="466" y="124">MEMBERSHIP RULE</text>
+
+          <path class="w-line" d="M125 104 V168"/>
+          <path class="w-line" d="M350 104 V168"/>
+          <path class="w-line-dash" d="M575 104 V168"/>
+
+          <rect class="w-box" x="30" y="172" width="185" height="30"/>
+          <text class="w-lbl-sm" x="42" y="191">migrate.json</text>
+          <rect class="w-box" x="240" y="172" width="185" height="30"/>
+          <text class="w-lbl-sm" x="252" y="191">catalog.json</text>
+          <rect class="w-box" x="30" y="212" width="185" height="30"/>
+          <text class="w-lbl-sm" x="42" y="231">binding.json</text>
+          <rect class="w-box-fill" x="240" y="212" width="185" height="30"/>
+          <text class="w-lbl-sm" x="252" y="231">alphabet.catalog.json</text>
+
+          <rect class="w-box" x="490" y="172" width="170" height="30"/>
+          <text class="w-lbl-sm" x="502" y="191">liveness.json</text>
+          <rect class="w-box" x="675" y="172" width="175" height="30"/>
+          <text class="w-lbl-sm" x="687" y="191">unexpressible.json</text>
+          <rect class="w-box" x="490" y="212" width="170" height="30"/>
+          <text class="w-lbl-sm" x="502" y="231">distributions.json</text>
+
+          <path class="w-line" d="M332 242 V268 H790 V104"/>
+          <path class="w-line" d="M785 110 l5 -7 5 7"/>
+
+          <text class="t-pass" x="30" y="300">ENTERS THE ALPHABET</text>
+          <text class="w-lbl-sm" x="30" y="317">the catalog is a declaration — a</text>
+          <text class="w-lbl-sm" x="30" y="331">human wrote the migration</text>
+
+          <text class="t-flag" x="490" y="300">NEVER ENTERS</text>
+          <text class="w-lbl-sm" x="490" y="317">a value observed at runtime was</text>
+          <text class="w-lbl-sm" x="490" y="331">declared by nobody</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1 — The boundary is vertical, not sequential.</b> Phase C runs last and produces three artifacts that are load-bearing for the design, and none of them is allowed to reach <code>alphabet.json</code>. Its outputs confirm, filter and accuse; they never enlarge.</figcaption>
+    </figure>
+
+    <h3>What Phase C is for instead</h3>
+    <p>Runtime observation has three legitimate jobs, and none of them is expansion.</p>
+    <ol class="body-list">
+      <li><b>Confirmation</b> — a numeric threshold hypothesised from code is confirmed or contradicted by the values actually written.</li>
+      <li><b>Liveness</b> — which declared elements ever change valuation. This is the write-frequency pre-cluster filter, and it is a <b>second-pass</b> filter only.</li>
+      <li><b>Unexpressible</b> — decoded writes no element can describe. The protocol calls this the most valuable single output of the whole exercise. It is a <em>list</em>, not an alphabet.</li>
+    </ol>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Prerequisite: the sandbox writes now</h2></div>
+    <p>Every prior stage was read-only against pinned clones. Phase A installs dependencies, generates <code>.env</code> files, and mutates a database. Review 04 caught a census writing into the corpus it was measuring three times, by luck, and the exit-73 guard only covers <code>--out</code>.</p>
+
+    <h4>Required before Phase A runs</h4>
+    <ul>
+      <li>Corpus clones stay pinned and read-only. Phase A operates on a <b>scratch worktree</b> — <code>git worktree add</code> from the pinned SHA, or a copy under <code>experimental/scratch/</code> — never on <code>dataset/</code>.</li>
+      <li>The exit-73 refusal extends from <code>--out</code> to <em>any</em> write path resolving under <code>dataset/</code>, including <code>node_modules</code>, <code>.env</code> and generated compose.</li>
+      <li><code>git status --porcelain</code> on the pinned clone is asserted empty <b>after every phase</b>, by the harness, not by the operator remembering to look.</li>
+    </ul>
+
+    <div class="claim">
+      <small>The general form, third instance</small>
+      A measurement that can modify its own input is not reproducible, and the failure is silent by default.
+    </div>
+
+    <div class="tension">
+      <span class="tag">A second-order hazard — fidelity moves</span>
+      <p>n8n's static alphabet is <code>readable/degraded</code> precisely because the clone has no <code>node_modules</code>. Phase A installs them. That <b>changes the static result</b> — mixin-inherited columns like <code>createdAt</code> and <code>updatedAt</code> will start resolving.</p>
+      <p>This is good, but it means the static baseline must be re-run <em>after</em> install and <em>before</em> the catalog diff, or Phase B conflates two independent causes: elements the catalog found, and elements the static path found once it could see its dependencies.</p>
+      <p>Record both static runs. The degraded-to-full delta is its own finding, and it answers review 03's fidelity axis with a number rather than an axis.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Phase A — migrate</h2></div>
+    <p class="lede">The sandbox currently boots an empty schema: a connection handle and nothing more. Phase A puts a schema in it by running the target's own commands.</p>
+
+    <h3>Method</h3>
+    <ol class="body-list">
+      <li>Boot via the existing compose ladder and overlay. This already works — documenso 6.5s, formbricks 2.7s, both with <code>wal_level</code> verified against the server rather than asserted.</li>
+      <li>Detect and run the target's install command. Node version from <code>engines</code> or <code>.nvmrc</code>. Record every failure verbatim with <code>error.stderr</code> attached, not just the command line.</li>
+      <li>Detect and run the target's migration command — <code>prisma migrate deploy</code>, <code>typeorm migration:run</code>, or a package script.</li>
+      <li><b>Verify by query, never by exit code.</b></li>
+    </ol>
+
+    <div class="claim">
+      <small>The logicalDecoding lesson, generalised</small>
+      A migration that half-applies exits 0 and looks identical to one that worked — right up until the catalog alphabet comes back short and the adapter gets blamed.
+    </div>
+
+    <p>The CLI once printed <code>wal_level=logical</code> because that is what the overlay <em>asked for</em>, not because anything checked. The same shape is available here, and it is worse, because a short alphabet is a plausible number rather than an obviously wrong one.</p>
+
+    <h4>Verification query set — recorded in migrate.json</h4>
+    <table class="grid">
+      <thead><tr><th>Check</th><th>Assertion</th></tr></thead>
+      <tbody>
+        <tr><td>table count</td><td><code>count(pg_tables where schemaname='public')</code> ≥ static model count</td></tr>
+        <tr><td>enum count</td><td><code>count(distinct enumtypid from pg_enum)</code> ≥ static enum-type count</td></tr>
+        <tr><td>ledger</td><td>the target's own migration table row count equals migration files on disk</td></tr>
+        <tr><td>non-empty</td><td>at least one table has non-zero <code>reltuples</code> after seed, or seed is recorded as skipped</td></tr>
+      </tbody>
+    </table>
+    <p>A shortfall on any of these is a <b>failed migrate</b>, not a smaller alphabet.</p>
+
+    <h3>Taxonomy</h3>
+    <p>Reuse the existing boot taxonomy and extend it. Every non-success run codes to exactly one value:</p>
+<pre><span class="f">install-lockfile-drift</span> · <span class="f">install-native-module</span> · <span class="f">install-private-registry</span>
+<span class="f">install-node-version</span> · <span class="f">migrate-command-not-found</span> · <span class="f">migrate-failed</span>
+<span class="f">migrate-partial</span> · <span class="f">seed-failed</span> · <span class="f">env-missing</span> · <span class="f">timeout</span></pre>
+    <p>An uncoded failure is a defect in the taxonomy, recorded as one.</p>
+
+    <h3>Zones — written before data</h3>
+    <p>Install and migrate success rate across the corpus, reusing <code>corpus/repos.yaml</code> at 15–20 repositories.</p>
+    <div class="zone good"><span class="z">≥ 70%</span><span>Boot-from-source is viable. The cost model in the technical specification holds as written.</span></div>
+    <div class="zone mid"><span class="z">40 – 70%</span><span>Viable with a doctor. The taxonomy distribution becomes the product surface rather than an implementation detail.</span></div>
+    <div class="zone bad"><span class="z">&lt; 40%</span><span>"Can an arbitrary repository be stood up cold" is answered <b>no</b>. The catalog is not a scaling path, and the static path's cheapness becomes load-bearing in a way review 03 already warned it could not carry.</span></div>
+
+    <p>Wall-clock per phase per repository is recorded regardless. Review 03 established that install is most of booting; this is the measurement that puts a number on it.</p>
+
+    <div class="tension">
+      <span class="tag">Positive control — must be able to fail</span>
+      <p>Take a known-good target, corrupt one migration file in the scratch worktree, and confirm the run codes <code>migrate-failed</code> with the offending statement attached.</p>
+      <p>A gate that has never fired has not been tested. Same rule <code>verify:layers --self-test</code> already lives under.</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Phase B — the catalog alphabet</h2></div>
+
+    <h3>What the catalog can hold that source cannot</h3>
+    <p>Enumerated in advance, so the diff is read against a prediction rather than a hope.</p>
+    <table class="grid">
+      <thead><tr><th>Source</th><th>Element type</th><th>Why static misses it</th></tr></thead>
+      <tbody>
+        <tr><td>pg_constraint CHECK</td><td>invariant, numeric threshold</td><td>Prisma's schema language cannot express CHECK at all</td></tr>
+        <tr><td>partial unique index</td><td>invariant</td><td>declared in raw SQL, or via a filtered index</td></tr>
+        <tr class="hi"><td>pg_constraint FK</td><td>relational</td><td>TypeORM's foreign-key column is frequently implicit — <b>this is n8n's missing half</b></td></tr>
+        <tr><td>pg_enum members</td><td>columnar</td><td><code>ALTER TYPE … ADD VALUE</code> in raw SQL never touches the schema file</td></tr>
+        <tr><td>attnotnull</td><td>columnar</td><td>nullability drift introduced by raw SQL</td></tr>
+        <tr><td>physical names</td><td>binding only</td><td><code>@@map</code>, <code>${tablePrefix}</code>, dialect selection</td></tr>
+      </tbody>
+    </table>
+
+    <p>Expected yield differs sharply by target, and saying so in advance is what makes the result mean anything.</p>
+    <ul>
+      <li><b>documenso and formbricks</b> — near zero. Review 04 established there are no numeric CHECKs in Prisma-land, structurally, and <code>@qarth/schema</code>'s CHECK replay already reads the two exclusive-arc invariants. <b>A near-zero diff is the good result here.</b> It is a positive control on the Prisma adapter, not a discovery.</li>
+      <li><b>n8n</b> — this is where the yield is. <code>pg_constraint</code> holds every foreign key regardless of how TypeORM declared it, which is the 151 unresolved relations and the structural half of the alphabet the protocol argues matters most.</li>
+    </ul>
+
+    <h3>The binding join</h3>
+    <p>The catalog knows physical names. Elements are keyed on <b>logical</b> identity — <code>col:Document.status</code>, never <code>col:documents.status</code> — or two deployments of one product produce disjoint alphabets and history cannot be keyed across them.</p>
+    <p><code>binding.json</code> is therefore a first-class artifact rather than a lookup detail:</p>
+<pre><span class="k">binding</span>:
+  - <span class="k">logical</span>:  col:Document.status
+    <span class="k">physical</span>: public.documents.status
+    <span class="k">via</span>:      prisma-@@map
+    <span class="k">state</span>:    <span class="g">bound</span>
+  - <span class="k">logical</span>:  col:WorkflowEntity.active
+    <span class="k">physical</span>: public.n8n_workflow_entity.active
+    <span class="k">via</span>:      prefix-normalisation
+    <span class="k">prefix</span>:   <span class="s">"n8n_"</span>
+    <span class="k">state</span>:    <span class="g">bound</span>
+  - <span class="k">logical</span>:  col:Envelope.legacyFlag
+    <span class="k">physical</span>: null
+    <span class="k">state</span>:    <span class="f">unbound-static</span>      <span class="c"># declared, absent from the migrated DB</span>
+  - <span class="k">logical</span>:  null
+    <span class="k">physical</span>: public.audit_log.action
+    <span class="k">state</span>:    unbound-catalog     <span class="c"># exists, nothing declared it in source</span></pre>
+
+    <div class="claim">
+      <small>The two unbound states are not symmetric</small>
+      <code>unbound-catalog</code> is the expected finding and is what the catalog buys. <code>unbound-static</code> is an alarm.
+    </div>
+
+    <p>On a clean migrate, an element the source declared that does not exist in the database means either the static adapter read something that is not real, or Phase A's verification missed a partial migration. Investigate before reading anything else in the run. The two counts are reported separately and are never summed into one "diff" number — the same discipline as review 03's two-metric split, which exists because conflating a fraction with a count produced three wrong published values.</p>
+
+    <h3>Zones — written before data</h3>
+    <h4>Prisma targets · unbound-catalog element count</h4>
+    <div class="zone good"><span class="z">≤ 5</span><span>Adapter faithful. Catalog is a confirmation path, and E1's distribution can be trusted without a boot.</span></div>
+    <div class="zone mid"><span class="z">6 – 25</span><span>The adapter is missing a <em>category</em>. Name it, fix it, re-run. An instrument finding, not a design finding.</span></div>
+    <div class="zone bad"><span class="z">&gt; 25</span><span>Static is not the cheap path it was advertised as. Every comparable alphabet needs a boot, boot needs install, and the cost model changes rather than being refined.</span></div>
+
+    <h4>Any target · unbound-static count</h4>
+    <div class="zone good"><span class="z">0</span><span>Expected.</span></div>
+    <div class="zone bad"><span class="z">≥ 1</span><span>Halt and diagnose. No other number from the run is quotable until this is explained.</span></div>
+
+    <h4>n8n · binding rate — catalog FKs bound to a logical identity ÷ total catalog FKs</h4>
+    <div class="zone good"><span class="z">≥ 0.90</span><span>The binding layer works. Relational count should land near <b>2 × FK count</b>, matching documenso's formula, and n8n becomes comparable to a Prisma ratio for the first time.</span></div>
+    <div class="zone mid"><span class="z">0.60 – 0.90</span><span>Partial. Report the unbound residue by cause — prefix, dialect, vendored-ORM leakage — rather than as one number.</span></div>
+    <div class="zone bad"><span class="z">&lt; 0.60</span><span>The join failed. The catalog produces per-installation alphabets, which is the comparability loss Tier 0 §06 predicted, arriving.</span></div>
+
+    <div class="tension">
+      <span class="tag">Positive control — must be able to fail</span>
+      <p>Plant a raw-SQL <code>CHECK (qty_available &gt;= 0)</code> in a scratch migration on documenso. The catalog must surface it as a numeric threshold element; the static path must not see it.</p>
+      <p>If the diff has never returned a non-zero number, it has not been tested — and the near-zero Prisma result is then indistinguishable from a broken comparator.</p>
+      <p>This control doubles as a fixture for Phase C, since it is the only numeric threshold this project has ever had.</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Phase C — trace, and what it may conclude</h2></div>
+
+    <h3>Phase C's positive control is E4</h3>
+    <p>Before any measurement: attach the slot, write a known row through <code>psql</code>, and assert its before/after image arrives with the correct XID. Check transaction boundaries under the ORM's pooling, and confirm the slot does not accumulate WAL when the consumer lags.</p>
+    <p>That is E4's entire gate — clean, partial or unreliable — and it must pass before any other number in this phase is quotable. If it returns <b>unreliable</b>, §03 of the experimentation protocol is invalid as written, and the fallback is per-stack instrumentation, which breaks the stack-agnostic claim.</p>
+
+    <h3>Attribution is not required for Phase C</h3>
+    <p>Worth stating plainly, because it removes a dependency people will assume exists. Phase C's three outputs are liveness, unexpressible and threshold confirmation. None of them requires knowing <em>which test</em> caused a write — only that a write occurred and what it changed.</p>
+    <div class="claim">
+      <small>What this buys</small>
+      Phase C runs with <code>provenance: inferred</code> throughout and is still valid. <code>pg_logical_emit_message</code> and per-test boundaries belong to E3, which is a different experiment with a different gate.
+    </div>
+
+    <h3>The driver</h3>
+    <p>Ordered cheapest first, and deliberately <em>not</em> their full suite.</p>
+    <ol class="body-list">
+      <li><b>Migration replay itself.</b> Free — Phase A already wrote to the database under a slot. Gives DDL and seed writes at zero extra cost.</li>
+      <li><b>Direct route probing</b> from <code>structural.json</code>, with payload shapes from zod schemas where available. Wide coverage in minutes, no browser, no model.</li>
+      <li><b>Their integration suite</b>, only if 1 and 2 leave liveness implausibly low.</li>
+    </ol>
+    <p>Using their suite as the <em>primary</em> driver is what makes liveness suite-derived, so it comes last and is labelled when used.</p>
+
+    <h3>Output 1 — liveness</h3>
+    <p>Fraction of <b>independent</b> elements whose valuation changes at least once. For documenso that denominator is 165, not 229.</p>
+    <div class="zone good"><span class="z">&lt; 20%</span><span>Most of the vocabulary is inert. Pre-clustering has an easy mechanical target, and the reachability filter can be checked against this.</span></div>
+    <div class="zone mid"><span class="z">20 – 60%</span><span>Expected.</span></div>
+    <div class="zone bad"><span class="z">&gt; 60%</span><span>Suspicious. Check that fixture and seed writes are not being counted as driver effects — the failure mode the protocol flags as easy to get wrong in a way that flatters the tool.</span></div>
+
+    <div class="tension">
+      <span class="tag">Ordering constraint — load-bearing</span>
+      <p>Liveness may not filter the alphabet that E2 consumes. E2a runs against the static alphabet, pinned by content hash.</p>
+      <p>Applying a liveness filter first makes the vocabulary driver-derived, and E2's result would then be measuring the driver.</p>
+    </div>
+
+    <h3>Output 2 — the unexpressible list</h3>
+    <p>Every decoded write whose target object no element can describe, <b>carried and categorised</b>, never counted and discarded. Review 03 already caught this exact inversion once, when <code>unparsedLines: 313</code> kept the count and dropped the entries.</p>
+    <p>Categories, fixed in advance: <code>no-element-for-column</code>, <code>no-element-for-table</code>, <code>undeclared-runtime-state</code>, <code>numeric-without-boundary</code>, <code>binding-unresolved</code>.</p>
+    <h4>Fraction of decoded writes landing on the list</h4>
+    <div class="zone good"><span class="z">&lt; 10%</span><span>The membership rule is well calibrated.</span></div>
+    <div class="zone mid"><span class="z">10 – 40%</span><span>Conservative but usable. Expected, given every numeric column currently yields zero elements.</span></div>
+    <div class="zone bad"><span class="z">&gt; 40%</span><span>The rule is too conservative and real state lives outside declaration. The parked question arriving with evidence — and the escape hatch gets designed <em>from the actual list</em>, not from first principles.</span></div>
+    <p>Predicted dominant category: <code>numeric-without-boundary</code>. documenso has 79 numeric columns producing zero elements. If they turn out to be written constantly, that is the strongest possible argument that the code-scan path is not deferrable.</p>
+
+    <h3>Output 3 — threshold confirmation, and its hard limit</h3>
+    <div class="claim">
+      <small>The line that must not be crossed</small>
+      An observed value distribution may confirm or contradict a hypothesised boundary. It may never propose one.
+    </div>
+    <p>A boundary derived from observed data was declared by nobody, has no information source the code does not, and fails the tautology test outright. Admitting one would make the alphabet runtime-derived, which is worse than the code-derived path review 04 already flagged as weaker than declaration.</p>
+    <p>What Phase C may record instead is a per-column <b>observed value distribution</b>, tagged <code>observed-distribution</code>, sitting on the candidate list beside the unexpressible entries. It is evidence a future code scan can be checked against. It enters no element, and the artifact schema must make that <em>unrepresentable</em> rather than merely discouraged — the same discipline as the evidence wall, where generation lives behind a module-private table rather than behind a convention.</p>
+    <p>Since the code scan does not exist, the honest expected outcome is <b>zero thresholds confirmed, zero contradicted, and a distribution list</b>. Recording that in advance stops it reading as a disappointment later.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>What E2 consumes, decided now</h2></div>
+    <p>E2's input has to be frozen before Phase B lands, or three seeds get compared against a moving vocabulary and the stability number measures the vocabulary.</p>
+    <div class="claim">
+      <small>Decided</small>
+      E2a runs on the static alphabet, unchanged, in parallel with E5. Its input is pinned by content hash and recorded in the run manifest.
+    </div>
+    <p>The catalog alphabet then becomes <b>E2c</b> — a delta experiment with the same comparator, asking whether a more faithful vocabulary changes selection. That is a free second finding with the same structure as the existing E2a/E2b split, and it is only available if E2a is not delayed waiting for the catalog.</p>
+    <p>For n8n specifically, E2 should not run at all until Phase B closes the relational gap. A selection experiment over a columnar-only alphabet tests grouping over 42% of a vocabulary and is not comparable to documenso's run.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Artifacts on disk</h2></div>
+<pre>.qarth/
+  alphabet.static.json          <span class="c"># exists — degraded and full runs, both kept</span>
+  migrate.json                  <span class="c"># A: timings, taxonomy code, verification queries</span>
+  catalog.json                  <span class="c"># B: raw catalog facts, deterministic</span>
+  binding.json                  <span class="c"># B: logical ↔ physical, both unbound states</span>
+  alphabet.catalog.json         <span class="c"># B: the enriched vocabulary</span>
+  alphabet.diff.json            <span class="c"># B: the gate</span>
+  runs/NNNN/
+    trace.raw.jsonl             <span class="c"># C: decoded stream, gitignored</span>
+    liveness.json               <span class="c"># C</span>
+    unexpressible.json          <span class="c"># C — committed, it is the deliverable</span>
+    distributions.json          <span class="c"># C — candidate list, enters no element</span></pre>
+    <p><code>catalog.json</code>, <code>binding.json</code> and both alphabets are deterministic tier: byte-identical under shuffled read order, canonical JSON, no clock, no absolute paths. <code>trace.raw.jsonl</code> is not, and carries a run id.</p>
+    <p><code>unexpressible.json</code> is committed to <code>results/</code> alongside the write-up, because it is the one output the protocol names as most valuable and the one most likely to be regenerated and lost otherwise.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Record this</h2></div>
+    <p>Whatever happens, these come back. The failures are more informative than the totals.</p>
+    <ol class="body-list">
+      <li><b>Install and migrate success rate</b>, coded against the taxonomy, per repo, with wall-clock per phase. This is the "arbitrary repo stood up cold" number.</li>
+      <li><b>The degraded → full static delta</b> on n8n. How many elements appeared purely because <code>node_modules</code> existed.</li>
+      <li><b>unbound-catalog and unbound-static counts, separately</b>, per repo and per element type. Never summed.</li>
+      <li><b>n8n binding rate</b>, with the unbound residue split by cause.</li>
+      <li><b>Relational elements recovered on n8n</b>, read against documenso's 126 of 229.</li>
+      <li><b>E4 verdict</b> — clean, partial or unreliable, with the positive control's XID trace attached.</li>
+      <li><b>Liveness fraction</b> over independent elements, and which driver produced it.</li>
+      <li><b>The unexpressible list, in full</b>, categorised. Not the count.</li>
+      <li><b>Observed value distributions</b> for numeric columns, on the candidate list.</li>
+      <li><b>Every defect found in our own instrument</b>, because an instrument's defects are findings about the measurements it produced.</li>
+    </ol>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>How it fails</h2></div>
+    <p>Named in advance, because a predicted failure is a result and an unpredicted one is a scramble.</p>
+    <table class="grid">
+      <thead><tr><th>Failure</th><th>What it means</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td>migrate 0, catalog short</td><td>A partial migration exited clean</td><td>Phase A verification is doing its job. Code <code>migrate-partial</code>, do not read the alphabet</td></tr>
+        <tr class="hi"><td>unbound-static &gt; 0</td><td>Static adapter read something that is not real</td><td>Halt. Nothing else in the run is quotable</td></tr>
+        <tr><td>Prisma diff &gt; 25</td><td>Static is not the cheap path</td><td>The cost model changes. Every comparable alphabet needs a boot</td></tr>
+        <tr><td>diff exactly 0 including the planted CHECK</td><td>The comparator itself is broken</td><td>Instrument defect, not a finding. Fix before believing the near-zero result</td></tr>
+        <tr><td>n8n binding &lt; 0.60</td><td>Physical identity is not recoverable</td><td>Per-installation alphabets. The comparability loss Tier 0 §06 predicted</td></tr>
+        <tr><td>E4 unreliable</td><td>Free capture does not hold under the ORM</td><td>§03 of the protocol is invalid as written. The fallback breaks the stack-agnostic claim</td></tr>
+        <tr><td>liveness &gt; 60%</td><td>Probably fixtures counted as driver effects</td><td>Exclude seed and migration writes, re-run before celebrating</td></tr>
+        <tr><td>unexpressible &gt; 40%</td><td>The membership rule is too conservative</td><td>Design the escape hatch from the list, not from principle</td></tr>
+        <tr><td>a threshold proposed from observed data</td><td>The runtime tautology</td><td>Reject. The schema must make it unrepresentable</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">The result to be most suspicious of</span>
+      <p>A clean migrate across the whole corpus, a zero Prisma diff, a 0.95 n8n binding rate and a tidy unexpressible list.</p>
+      <p>E1 did not flatter the design across four rounds of review. There is no reason to expect E5 will be kinder, and a reason to worry if it is.</p>
+      <p>The response to that outcome is the third non-Prisma target — raw SQL migrations, or Drizzle — not a write-up.</p>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Order</h2></div>
+    <p>Each step gates the next. Stop and report if a gate lands outside its zone.</p>
+    <table class="grid">
+      <thead><tr><th>#</th><th>Step</th><th>Why here</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Scratch-worktree isolation and the extended exit-73 guard</td><td>Nothing runs until the corpus cannot be written into</td></tr>
+        <tr><td>02</td><td>Sandbox unit tests</td><td>837 lines, zero tests, and every remaining stage inherits its correctness</td></tr>
+        <tr><td>03</td><td>Phase A — documenso, formbricks, n8n, then the wider corpus</td><td>The gate that decides whether the catalog is a scaling path</td></tr>
+        <tr><td>04</td><td>Static re-run on n8n, post-install</td><td>The degraded → full delta, before any catalog diff can be attributed</td></tr>
+        <tr class="hi"><td>05</td><td>Phase B — documenso (control) → formbricks (second adapter) → n8n (yield)</td><td>Control first, so the near-zero result means something when it arrives</td></tr>
+        <tr><td>06</td><td>E4 positive control, then Phase C on documenso</td><td>Nothing in C is quotable until the known write round-trips</td></tr>
+        <tr><td>07</td><td>E2a, in parallel throughout, on the pinned static alphabet</td><td>Independent of the observed arm; delaying it costs the delta experiment</td></tr>
+        <tr><td>08</td><td>E2c, once the catalog alphabet is stable</td><td>Does a more faithful vocabulary change selection?</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <p>E5 protocol. Companion to the state-graph experimentation protocol, the E2 selection pipeline plan, and the v0.0.01 technical specification.</p>
+      <p>Zones and gates written before any phase has run. If one is revised after seeing a result, record that it was revised and why. Numbers quoted from prior rounds route through <a href="index.html">index.html</a>, which carries the contested claims.</p>
+    </footer>
+
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

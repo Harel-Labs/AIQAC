@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qarth — Implementation Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:15ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 74px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+figure{margin:32px 0;max-width:none}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+.wf{border:1px solid var(--rule);padding:20px;background:var(--paper-2)}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-built{fill:#fff;stroke:var(--pass);stroke-width:1.8}
+.w-partial{fill:#fff;stroke:var(--observed);stroke-width:1.8;stroke-dasharray:6 3}
+.w-todo{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 4}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:600}
+.w-sm{fill:var(--ink-2);font-size:9px;letter-spacing:.05em}
+.w-line{stroke:var(--ink-2);stroke-width:1.3;fill:none}
+.w-line-todo{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-pass{fill:var(--pass);font-size:9px;font-weight:700;letter-spacing:.1em}
+.t-obs{fill:var(--observed);font-size:9px;font-weight:700;letter-spacing:.1em}
+.t-todo{fill:var(--ink-3);font-size:9px;font-weight:700;letter-spacing:.1em}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.st{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.st.on{color:var(--pass)} .st.part{color:var(--observed)} .st.off{color:var(--ink-3)}
+
+.step{max-width:var(--col);margin:22px 0;counter-reset:st;padding:0}
+.step li{list-style:none;counter-increment:st;position:relative;padding:14px 0 14px 44px;border-bottom:1px solid var(--rule);margin:0}
+.step li::before{content:counter(st,decimal-leading-zero);position:absolute;left:0;top:15px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--flag)}
+.step li b{font-family:"Archivo",sans-serif;font-size:15px;display:block;margin-bottom:3px;letter-spacing:-.01em}
+.step li span{font-size:14.5px;color:var(--ink-2);line-height:1.5;display:block}
+.step li .gate{display:block;margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);line-height:1.6;border-left:2px solid var(--observed);padding-left:10px}
+.step li .gate b{display:inline;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--observed);margin-right:6px}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Implementation status · v0.0.01 · internal</p>
+    <h1>Half the alphabet, none of the graph</h1>
+    <p class="standfirst">Eight packages, 5,089 lines, 121 tests. Two repositories have measured vocabularies and two databases boot with logical decoding on. Nothing yet observes a transition.</p>
+    <div class="meta-row">
+      <div>Packages<b>8 of 15 planned</b></div>
+      <div>Corpus<b>6 repos · 2 comparable</b></div>
+      <div>Experiments<b>E1 run · E2 E3 E4 not</b></div>
+      <div>Revision<b>2026-08-18</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>Where the build is</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>What exists</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Measured</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The sandbox</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Not built</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>The path ahead</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Risks carried</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>Where the build is</h2></div>
+    <p class="lede">The deterministic half of the pipeline works and has produced numbers. The observed half does not exist, and the two experiments that decide whether either is worth continuing have not run.</p>
+
+    <p>v0.0.01 exists to answer two questions: can an arbitrary repository be stood up cold, and does its test suite ever change state. The first now has a partial answer — two targets boot in under seven seconds. The second has none, because nothing yet watches a database while a suite runs.</p>
+
+    <div class="claim">
+      <small>The honest summary</small>
+      A state graph is states plus transitions. There are vocabularies to build states from, and no capability whatsoever to observe a transition.
+    </div>
+
+    <p>What has been produced instead is a working instrument for the declarative half, a corpus that pushes back, and nine artifacts recording what it found — including four rounds of review in which three of four published values for the headline ratio were withdrawn.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>What exists</h2></div>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 330" role="img" aria-label="The pipeline, with built and unbuilt stages marked">
+          <text class="t-pass" x="20" y="16">SOLID — BUILT AND RUN</text>
+          <text class="t-obs" x="220" y="16">DASHED AMBER — PARTIAL</text>
+          <text class="t-todo" x="440" y="16">DASHED GREY — NOT BUILT</text>
+
+          <!-- declarative arm -->
+          <rect class="w-built" x="20" y="40" width="130" height="46" rx="2"/>
+          <text class="w-lbl" x="32" y="60">schema</text>
+          <text class="w-sm" x="32" y="76">prisma · typeorm</text>
+
+          <path class="w-line" d="M150 63 L186 63"/><polygon points="192,63 184,59 184,67" fill="#5A626D"/>
+
+          <rect class="w-built" x="192" y="40" width="130" height="46" rx="2"/>
+          <text class="w-lbl" x="204" y="60">alphabet</text>
+          <text class="w-sm" x="204" y="76">165 · 160 elements</text>
+
+          <path class="w-line-todo" d="M322 63 L358 63"/><polygon points="364,63 356,59 356,67" fill="#878E97"/>
+
+          <rect class="w-todo" x="364" y="40" width="130" height="46" rx="2"/>
+          <text class="w-lbl" x="376" y="60" fill="#878E97">states</text>
+          <text class="w-sm" x="376" y="76">E2 — model selects</text>
+
+          <path class="w-line-todo" d="M494 63 L560 63"/><polygon points="566,63 558,59 558,67" fill="#878E97"/>
+
+          <rect class="w-todo" x="566" y="40" width="150" height="46" rx="2"/>
+          <text class="w-lbl" x="578" y="60" fill="#878E97">hypothesised</text>
+          <text class="w-sm" x="578" y="76">static reachability</text>
+
+          <!-- observed arm -->
+          <rect class="w-built" x="20" y="150" width="130" height="46" rx="2"/>
+          <text class="w-lbl" x="32" y="170">sandbox</text>
+          <text class="w-sm" x="32" y="186">boot · wal_level</text>
+
+          <path class="w-line-todo" d="M150 173 L186 173"/><polygon points="192,173 184,169 184,177" fill="#878E97"/>
+
+          <rect class="w-todo" x="192" y="150" width="130" height="46" rx="2"/>
+          <text class="w-lbl" x="204" y="170" fill="#878E97">install · migrate</text>
+          <text class="w-sm" x="204" y="186">schema into the db</text>
+
+          <path class="w-line-todo" d="M322 173 L358 173"/><polygon points="364,173 356,169 356,177" fill="#878E97"/>
+
+          <rect class="w-todo" x="364" y="150" width="130" height="46" rx="2"/>
+          <text class="w-lbl" x="376" y="170" fill="#878E97">runner</text>
+          <text class="w-sm" x="376" y="186">per-test bounds</text>
+
+          <path class="w-line-todo" d="M494 173 L560 173"/><polygon points="566,173 558,169 558,177" fill="#878E97"/>
+
+          <rect class="w-todo" x="566" y="150" width="150" height="46" rx="2"/>
+          <text class="w-lbl" x="578" y="170" fill="#878E97">capture</text>
+          <text class="w-sm" x="578" y="186">WAL decode → observed</text>
+
+          <!-- the diff -->
+          <path class="w-line-todo" d="M716 63 L780 63 L780 150"/>
+          <path class="w-line-todo" d="M716 173 L780 173"/>
+          <rect class="w-todo" x="740" y="230" width="140" height="46" rx="2"/>
+          <text class="w-lbl" x="752" y="250" fill="#878E97">the diff</text>
+          <text class="w-sm" x="752" y="266">the deliverable</text>
+          <path class="w-line-todo" d="M780 196 L780 230"/><polygon points="780,236 776,228 784,228" fill="#878E97"/>
+
+          <!-- support -->
+          <rect class="w-built" x="20" y="256" width="130" height="42" rx="2"/>
+          <text class="w-lbl" x="32" y="274">core</text>
+          <text class="w-sm" x="32" y="289">artifacts · evidence</text>
+
+          <rect class="w-partial" x="164" y="256" width="130" height="42" rx="2"/>
+          <text class="w-lbl" x="176" y="274">model</text>
+          <text class="w-sm" x="176" y="289">ollama · openrouter</text>
+
+          <rect class="w-todo" x="308" y="256" width="130" height="42" rx="2"/>
+          <text class="w-lbl" x="320" y="274" fill="#878E97">detect</text>
+          <text class="w-sm" x="320" y="289">tier 0 verdicts</text>
+
+          <text class="w-sm" x="20" y="320">Two arms, one built end to end and one not started. The diff between them is what the product sells.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1 — The declarative arm runs; the observed arm has a boot and nothing after it.</b> `model` is amber because it works against two providers and the only installed model is too small to interpret an E2 failure from.</figcaption>
+    </figure>
+
+    <table class="grid">
+      <thead><tr><th>Package</th><th class="num">lines</th><th>Owns</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>@qarth/core</td><td class="num">777</td><td>canonical JSON, artifact envelope, evidence brands, <code>openRun()</code></td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/schema</td><td class="num">1414</td><td>SchemaFacts IR, Prisma adapter, TypeORM via compiler API, CHECK replay</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/alphabet</td><td class="num">811</td><td>four element types, two metrics, zones, diagnostics</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/sandbox</td><td class="num">837</td><td>workspace, compose ladder, overlay, boot, taxonomy</td><td><span class="st part">no tests</span></td></tr>
+        <tr><td>@qarth/model</td><td class="num">631</td><td>Ollama + OpenRouter, prompt registry, <code>run(promptId, input)</code></td><td><span class="st part">unexercised</span></td></tr>
+        <tr><td>@qarth/cli</td><td class="num">514</td><td><code>alphabet</code> · <code>boot</code> · <code>model</code> · <code>doctor</code></td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/driver</td><td class="num">70</td><td>interface only, deliberately</td><td><span class="st off">typed hole</span></td></tr>
+        <tr><td>@qarth/fixtures</td><td class="num">35</td><td>paths and expected values</td><td><span class="st off">stub</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>The invariants, made mechanical</h3>
+    <p>The two disciplines the whole design rests on are build failures rather than prose:</p>
+    <ul>
+      <li><strong>The evidence wall.</strong> Nominal wrapper classes with private constructors, no generic artifact reader, an ESLint cast ban on <code>as AppEvidence</code> repo-wide, and <code>@qarth/model</code> exporting no <code>complete(prompt: string)</code> — generation lives behind a module-private table reachable only through a registered prompt.</li>
+      <li><strong>Detection stays model-free.</strong> <code>verify:layers</code> is an allowlist, so a package with no entry fails. It caught its own entry being deleted by a patch script during this build.</li>
+      <li><strong>Reproducibility.</strong> Canonical JSON with byte-wise key sorting, no floats, no absolute paths; <code>writeArtifact()</code> accepts no clock and no run id; models pinned by digest; a corpus pinned by SHA; and the CLI refuses to write under <code>dataset/</code>.</li>
+    </ul>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Measured</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Repo</th><th class="num">survival</th><th class="num">independent</th><th class="num">migrations</th><th class="num">CHECK</th><th class="num">thresholds</th></tr></thead>
+      <tbody>
+        <tr><td>documenso</td><td class="num">17.59% mid</td><td class="num">165 good</td><td class="num">163</td><td class="num">2</td><td class="num"><b>0</b></td></tr>
+        <tr><td>formbricks</td><td class="num">15.50% mid</td><td class="num">160 good</td><td class="num">164</td><td class="num"><b>0</b></td><td class="num"><b>0</b></td></tr>
+        <tr><td>n8n</td><td class="num" colspan="5">columnar-only, <code>flat-alphabet</code> fires — not comparable</td></tr>
+        <tr><td>bun · langchain</td><td class="num" colspan="5">rejected, by luck rather than by mechanism</td></tr>
+        <tr><td>dub</td><td class="num" colspan="5">disqualified — MySQL, and no migration history to read</td></tr>
+      </tbody>
+    </table>
+
+    <h3>The result worth keeping</h3>
+    <p>Two independent Prisma applications, 327 migrations, <strong>zero numeric CHECK constraints</strong>. The absence is structural rather than cultural: Prisma's schema language cannot express CHECK, so declaring one means hand-writing raw SQL — deliberately escaping the tool you chose.</p>
+
+    <div class="claim">
+      <small>Bounded to what the evidence reaches</small>
+      In ORM-first TypeScript codebases, numeric thresholds are systematically undeclared.
+    </div>
+
+    <p>Its consequence is architectural: <code>derived-from-code</code> is not a fallback for numeric state, it is the <em>only</em> route on every target this product will have — and its output is a hypothesis to be confirmed by observation, never an oracle.</p>
+
+    <h4>Two metrics, never blended</h4>
+    <p>Column survival is a fraction and its zones apply to it. Element count is a count and the tractability zones apply to that, read against the <strong>independent</strong> figure — documenso's 228 elements include 63 determined by another 63, so 165 is what governs. Conflating the two produced three wrong published values before the unit change was noticed.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The sandbox</h2></div>
+    <p class="lede">Both Prisma targets boot with logical decoding measured rather than asserted, and building it corrected four things the technical specification got wrong.</p>
+
+<pre>documenso    ready   <span class="s">postgres:15</span>              127.0.0.1:55000   <span class="g">6.5s</span>
+formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:55001   <span class="g">2.7s</span></pre>
+
+    <table class="grid">
+      <thead><tr><th></th><th>The spec said</th><th>What running it showed</th></tr></thead>
+      <tbody>
+        <tr><td>ports</td><td><code>ports: []</code> clears their binding</td><td><b>Ports append.</b> Both survive the merge, and <code>[]</code> clears nothing. Needs <code>!override</code>.</td></tr>
+        <tr><td>volumes</td><td>—</td><td>Their named volume blocks the data mount; needs <code>volumes: !reset []</code>.</td></tr>
+        <tr><td>tmpfs</td><td>mount at <code>/var/lib/postgresql/data</code></td><td><b>Version-dependent.</b> pg15 keeps PGDATA there; pg18 refuses a mount at the data directory. Deleting tmpfs entirely is simpler and needs no path.</td></tr>
+        <tr><td>.env</td><td>deferred</td><td>Not optional. formbricks' compose names a file it does not ship, and every compose command fails until it exists.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">The one that would have shipped a lie</span>
+      <p><code>logicalDecoding: true</code> was hardcoded. The CLI printed <code>wal_level=logical</code> because that is what the overlay <em>asked for</em>, not because anything checked.</p>
+      <p>It now runs <code>SHOW wal_level</code> against the server and fails with <code>wal-level-wrong</code> if the request did not take. Capture's entire story rests on that one setting, and it was an assertion nobody had verified.</p>
+    </div>
+
+    <h4>Two diagnostics that paid for themselves immediately</h4>
+    <p><code>execFile</code> errors carry only the command line; the cause is on <code>error.stderr</code>. And compose emits <code>level=warning</code> lines <em>before</em> the real error, so "first non-empty line" reported the warning and hid the fault. Combined with failing fast on non-transient errors, a 184-second timeout became a 1.9-second diagnosis with container logs attached.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Not built</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Missing</th><th>Blocks</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>install · migrate</td><td><b>E4.</b> The sandbox boots an <em>empty</em> schema — enough for a connection handle, not enough to decode a write. Also raises TypeORM fidelity from <code>degraded</code> to <code>full</code>.</td></tr>
+        <tr class="hi"><td>@qarth/capture</td><td><b>Every observed transition.</b> No WAL consumer exists.</td></tr>
+        <tr><td>@qarth/runner</td><td>Per-test boundaries, and therefore the decorative verdict.</td></tr>
+        <tr><td>@qarth/states</td><td><b>E2.</b> Selection, grounding, the seed comparator.</td></tr>
+        <tr><td>@qarth/detect</td><td>Tier 0 verdicts. bun and langchain stay correct-by-luck until it ships.</td></tr>
+        <tr><td>@qarth/attribute</td><td>Which action caused a write.</td></tr>
+        <tr><td>@qarth/profile</td><td>E2b, and the assessment pass.</td></tr>
+        <tr><td>mutation · report · store</td><td>E3's score, the deliverable HTML, run history.</td></tr>
+        <tr><td>TypeORM relations</td><td>n8n has <b>0</b> relational elements against documenso's 126.</td></tr>
+        <tr><td>sandbox tests</td><td>837 lines, zero unit tests. Exercised end-to-end against two targets and nothing more.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>The path ahead</h2></div>
+    <p class="lede">Ordered by what invalidates what. Two gates decide whether the rest is worth building, and neither has been attempted.</p>
+
+    <ol class="step">
+      <li>
+        <b>install · migrate stages</b>
+        <span>The sandbox boots an empty database. Running the target's own install and migration commands puts a schema in it, and is the same install that raises static-analysis fidelity. Expect this to be the least reliable stage in the system — lockfile drift, native modules, private registries, node-version pins.</span>
+        <span class="gate"><b>Gate</b>Install and migrate success rate across the corpus, coded against the taxonomy. This is the real "can an arbitrary repo be stood up cold" number.</span>
+      </li>
+      <li>
+        <b>E4 — decoding through Prisma</b>
+        <span>Attach a replication slot, make a known write, read its before/after image back. Check transaction boundaries under the ORM's pooling and confirm the slot does not accumulate WAL when the consumer lags.</span>
+        <span class="gate"><b>Gate</b>Clean · partial · unreliable. If unreliable, §03 of the protocol is invalid as written and the fallback is per-stack instrumentation, which breaks the stack-agnostic claim and changes the cost model.</span>
+      </li>
+      <li>
+        <b>E2 — selection coherence</b>
+        <span>Independent of the observed arm and buildable in parallel. Needs <code>@qarth/states</code> and a model large enough that a failure means something.</span>
+        <span class="gate"><b>Gate</b>Agreement ≥ 0.70 across seeds, zero grounding violations. A failure reopens whether the model should select states at all, or whether states should be derived from observed transitions instead — which inverts the pipeline.</span>
+      </li>
+      <li>
+        <b>@qarth/runner + @qarth/capture</b>
+        <span>Per-test boundaries via <code>pg_logical_emit_message</code>, and the WAL consumer that turns decoded writes into transitions. Only worth building once E4 says decoding works.</span>
+        <span class="gate"><b>Gate</b>"N tests, M produced a durable write" — the decorative-suite thesis, measured for the first time.</span>
+      </li>
+      <li>
+        <b>The diff</b>
+        <span>Hypothesised transitions against observed ones. Three arms: hypothesised and never produced, observed and never hypothesised, and tests that produced nothing at all.</span>
+        <span class="gate"><b>Gate</b>This is the deliverable. Everything above exists to make it possible.</span>
+      </li>
+    </ol>
+
+    <h4>Owed alongside, cheap</h4>
+    <p>Tier 0 verdicts; TypeORM relation resolution; role-based fixture detection; a non-Prisma third target; sandbox unit tests.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Risks carried</h2></div>
+
+    <table class="grid">
+      <thead><tr><th></th><th>Risk</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>Two comparable points, both Prisma.</b> The survival ratio may be measuring Prisma schemas rather than schemas. A third target with a different declaration mechanism — raw SQL migrations, or Drizzle — is what would separate them.</td></tr>
+        <tr><td>02</td><td><b>Adapters overfit to n=1.</b> The Prisma path silently assumed documenso's filename, directory and single-file layout, and a 53-model repository came back unreadable. The TypeORM adapter is fitted to n8n alone and is presumed to be in the same state.</td></tr>
+        <tr><td>03</td><td><b>The only local model is 3.2B.</b> Too small for an E2 failure to distinguish a wrong mechanism from an undersized model. E2 must run as a sweep and produce a minimum-viable-model statement.</td></tr>
+        <tr><td>04</td><td><b>Install is most of booting.</b> The static path was advertised as needing no boot; it needs an install, which shares every failure mode with one. That narrows the gap between the cheap path and the expensive one.</td></tr>
+        <tr><td>05</td><td><b>The sandbox has no unit tests.</b> Its correctness rests on two end-to-end runs against two targets, and every remaining stage inherits the same hazard against the same corpus.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">The pattern that keeps recurring</span>
+      <p>Four separate times now, a tool has failed to distinguish <em>there is nothing there</em> from <em>I could not see it</em>: bun's lucky rejection, n8n's silent false negative, a typo reported as a finding, and a threshold diagnostic firing on a repository whose migrations were never parsed.</p>
+      <p>It is the same mistake at four scales, and the general fix is the one Tier 0 encodes — a negative verdict must rest on positive evidence.</p>
+    </div>
+
+    <footer>
+      <p>Implementation status as of 2026-08-18. 8 packages, 5,089 lines of source, 121 tests, verify green.<br>
+      Measurements route through Plans/Tech/experiments/stategraphs/index.html, which carries the contested claims. Three of four published values for E1's headline ratio were withdrawn; all remain visible.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

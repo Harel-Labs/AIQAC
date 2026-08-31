@@ -1,9 +1,10 @@
 import { gitSnapshot } from "@qarth/core";
 import { resolveCompose, type ComposeResolution } from "#src/compose.ts";
-import { classifyUpFailure, stderrOf } from "#src/diagnostics.ts";
-import { assignedPort, compose, readWalLevel, waitForPostgres } from "#src/docker.ts";
+import { classifyUpFailure, redactPaths, stderrOf } from "#src/diagnostics.ts";
+import { assignedPort, compose, containerIdFor, readWalLevel, waitForPostgres } from "#src/docker.ts";
 import { synthesiseEnv } from "#src/env.ts";
 import { checkCorpusGuard } from "#src/guard.ts";
+import { DEFAULT_NODE_IMAGE, runInstall, runMigrate, runVerify, type VerifyInput } from "#src/migrate.ts";
 import { writeOverlay } from "#src/overlay.ts";
 import { readFile } from "node:fs/promises";
 import { BootError, type BootBody, type BootOutcome, type StageResult } from "#src/outcome.ts";
@@ -21,6 +22,13 @@ export interface BootOptions {
   readonly repo: string;
   readonly timeoutMs?: number;
   readonly healthTimeoutMs?: number;
+  /** Phase A. Absent or null skips the stage entirely — existing callers are unaffected. */
+  readonly install?: string | null;
+  readonly migrate?: string | null;
+  /** The image install/migrate run in. Defaults to a plain node image if absent. */
+  readonly nodeImage?: string | null;
+  /** Absent or null skips verification. Only meaningful once `migrate` ran. */
+  readonly verify?: VerifyInput | null;
 }
 
 export interface BootedSandbox {
@@ -126,7 +134,7 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
             .split("\n")
             .filter((l) => l.trim() !== "" && !l.includes("level=warning"))
             .pop() ?? message;
-        throw new BootError("up", classifyUpFailure(message), first.slice(0, 300));
+        throw new BootError("up", classifyUpFailure(message), redactPaths(first).slice(0, 300));
       }
     });
 
@@ -142,6 +150,26 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
       }
       return { port: await assignedPort(files, resolution.service), walLevel };
     });
+
+    const installCommand = options.install ?? null;
+    const migrateCommand = options.migrate ?? null;
+    const verifyInput = options.verify ?? null;
+
+    if (installCommand !== null) {
+      const dbContainer = await containerIdFor(files, resolution.service);
+      const image = options.nodeImage ?? DEFAULT_NODE_IMAGE;
+      const runOptions = { workspace: ws.path, image, networkContainer: dbContainer, timeoutMs };
+
+      await stage("install", () => runInstall({ ...runOptions, command: installCommand }));
+
+      if (migrateCommand !== null) {
+        await stage("migrate", () => runMigrate({ ...runOptions, command: migrateCommand }));
+
+        if (verifyInput !== null) {
+          await stage("verify", () => runVerify(files, resolution.service, verifyInput));
+        }
+      }
+    }
 
     ready = { ws, resolution, overlayPath, health };
     outcome = "ready";

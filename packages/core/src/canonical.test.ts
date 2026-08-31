@@ -73,6 +73,18 @@ describe("canonicalize", () => {
 
     test("absolute Windows paths", () => {
       expect(() => canonicalize({ file: "C:\\src\\app.ts" })).toThrow(CanonicalError);
+      expect(() => canonicalize({ file: "D:/src/app.ts" })).toThrow(CanonicalError);
+    });
+
+    test("a Windows drive letter preceded by a word character is not a path", () => {
+      // The Windows-path check matched on the "s:" inside "http**s**://" —
+      // any artifact carrying a real command's raw output (a registry URL, a
+      // changelog link) hit this immediately, on the first body that ever
+      // stored one.
+      expect(() => canonicalize({ note: "see https://example.com/docs" })).not.toThrow();
+      expect(() =>
+        canonicalize({ note: "npm notice Changelog: https://github.com/npm/cli/releases" }),
+      ).not.toThrow();
     });
 
     test("the configured repo root, wherever it lives", () => {

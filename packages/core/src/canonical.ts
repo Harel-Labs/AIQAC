@@ -65,7 +65,14 @@ const ABSOLUTE_PATH_MARKERS = [
   "/usr/local/",
 ];
 
-const WINDOWS_PATH = /[A-Za-z]:[\\/]/;
+/**
+ * A word boundary before the drive letter, not just any single letter before
+ * a colon-slash — without it, `https://` matches on the `s:` in `http`s`://`,
+ * which is the single most common string in anything that captures real
+ * command output (a registry URL, a changelog link). The first artifact body
+ * to carry raw stderr instead of a hand-written string hit this immediately.
+ */
+const WINDOWS_PATH = /\b[A-Za-z]:[\\/]/;
 
 export interface CanonicalOptions {
   /**

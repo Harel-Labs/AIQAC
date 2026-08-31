@@ -37,6 +37,12 @@ export const bootStageSchema = z.enum([
   "up",
   /** Wait for the database to accept connections. */
   "health",
+  /** Run the target's own install command, containerised. Phase A. */
+  "install",
+  /** Run the target's own migration command, containerised. Phase A. */
+  "migrate",
+  /** Verify by query, never by exit code. Phase A. */
+  "verify",
 ]);
 export type BootStage = z.infer<typeof bootStageSchema>;
 
@@ -76,6 +82,31 @@ export const bootOutcomeSchema = z.enum([
   "env-missing",
   /** The server came up without the setting the overlay asked for. */
   "wal-level-wrong",
+
+  // install
+  /** The lockfile does not match what's installable — drift, not a corpus fact about the schema. */
+  "install-lockfile-drift",
+  /** A native addon failed to build inside the container. */
+  "install-native-module",
+  /** A registry needing auth this instrument does not have. */
+  "install-private-registry",
+  /** The declared node version is not what the container image provides. */
+  "install-node-version",
+  /** A registry hiccup — retried once, still failed. Not the corpus's fault. */
+  "registry-transient",
+
+  // migrate
+  /** Neither arm proposed a migrate command that resolved. */
+  "migrate-command-not-found",
+  /** The migrate command ran and exited non-zero. */
+  "migrate-failed",
+  /**
+   * Exited 0 and the verify stage's queries came back short. The lesson this
+   * whole taxonomy generalises from: a migration that half-applies exits 0
+   * and looks identical to one that worked.
+   */
+  "migrate-partial",
+  "seed-failed",
 
   // any stage
   "timeout",
@@ -120,6 +151,24 @@ export const bootBodySchema = z.strictObject({
 export type BootBody = z.infer<typeof bootBodySchema>;
 
 export const BOOT_ARTIFACT = "qarth.dev/boot/1";
+
+export const MIGRATE_ARTIFACT = "qarth.dev/migrate/1";
+
+/**
+ * `migrate.json`'s body — the boot result plus which commands produced it.
+ *
+ * Deterministic tier for this round: only the deterministic arm runs, so the
+ * artifact is byte-identical for a fixed repo and fixed resolved commands.
+ * Once the model arm exists, a run that used it moves to run tier — see
+ * `@qarth/detect`'s README for why that boundary sits at the CLI, not here.
+ */
+export const migrateBodySchema = z.strictObject({
+  install: z.string().nullable(),
+  migrate: z.string().nullable(),
+  nodeImage: z.string().min(1),
+  boot: bootBodySchema,
+});
+export type MigrateBody = z.infer<typeof migrateBodySchema>;
 
 export class BootError extends Error {
   readonly outcome: BootOutcome;

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E5 — Review 02</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+.finding.stands{border-left-color:var(--pass)} .finding.stands .v{background:var(--pass)}
+.finding.unsupported{border-left-color:var(--unknown)} .finding.unsupported .v{background:var(--unknown)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 02 · subject: e5-phase-a-migrate-protocol · internal</p>
+    <h1>Five bugs, two real findings, and one it correctly refused to hide</h1>
+    <p class="standfirst">The deterministic arm and the pipeline stages it needs now exist and ran against real targets. Every failure below is either a defect this round found and fixed, or a fact about the corpus the instrument was built to surface — never blended, per the protocol's own rule.</p>
+    <div class="meta-row">
+      <div>Round<b>02</b></div>
+      <div>Covers<b>Phase A §12 step 03, partial 01/02/04</b></div>
+      <div>New<b>5 defects · 2 corpus findings · 1 conflict</b></div>
+      <div>Date<b>2026-08-30</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What this round covers</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>A conflict, formally recorded</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The predicted defect, avoided</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Five defects, found by running it</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Two corpus findings, not defects</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What's owed</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Verify-by-query is unsupported</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>What changes</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What this round covers, and what it does not</h2></div>
+    <p class="lede">The protocol's Order table (§12) lists seven steps. This round closes step 03 in full and step 04 partially. It does not touch the model arm, the declared arm, or the wide sweep — and the shakedown itself (step 05) is incomplete.</p>
+
+    <table class="grid">
+      <thead><tr><th>§12 step</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Deterministic arm — <b>built</b></td></tr>
+        <tr><td>02</td><td>Grounding gate — <b>built</b>, and self-checked against the deterministic arm's own output</td></tr>
+        <tr class="hi"><td>03</td><td>Install/migrate/verify as pipeline stages, inside the guard — <b>built</b></td></tr>
+        <tr><td>04</td><td>Four positive controls — <b>one</b> of four (grounding). See §05.</td></tr>
+        <tr><td>05</td><td>Shakedown — <b>2 of 3</b> repos attempted (documenso, formbricks). n8n not run.</td></tr>
+        <tr><td>06</td><td>Wide sweep — not started</td></tr>
+        <tr><td>07</td><td>Declared arm — not started</td></tr>
+      </tbody>
+    </table>
+
+    <p>Neither shakedown repo reached a <code>ready</code> outcome. That is recorded plainly in §04 rather than smoothed over — the protocol's own zones (§07) explicitly do not apply below three repositories, and two repositories neither of which finished is not a rate, it is two data points.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>A conflict, formally recorded</h2></div>
+    <p class="lede">Found during planning, before any code — and not yet written down anywhere in <code>Plans/</code> until now.</p>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">New</span><span class="where">scripts/verify-layers.ts · one of CLAUDE.md's two invariants</span>
+        <span class="ttl">The protocol's "model arm" cannot live in <code>@qarth/detect</code>, ever</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>verify-layers.ts</code> already reserves <code>"@qarth/detect": ["@qarth/core"]</code>, commented <em>"Deterministic tier. Unreachable from any model, by construction."</em> — mechanically enforced, self-tested. The protocol's model arm proposes install/migrate commands the same way the deterministic arm does, and reports <code>model − detected</code> as the headline number: comparing a model's output against ground truth is exactly the shape "the scan measures the prompt instead of the world" describes.</p>
+        <p>This round does not touch the model arm, so the conflict is not yet load-bearing. It is recorded now because the alternative — discovering it while mid-build on the model arm, or worse, routing around it by naming a package something other than <code>detect</code> — is exactly the failure CLAUDE.md's rules of exploration warn about.</p>
+      </div>
+    </div>
+
+    <div class="claim">
+      <small>Recommendation, not yet acted on</small>
+      When the model arm is built, its model-calling code belongs in <code>@qarth/cli</code> — the one package the allowlist already permits to reach anything — calling <code>@qarth/detect</code>'s grounding gate to validate its own proposals. <code>@qarth/detect</code> stays core-only by construction, not by discipline.
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The predicted defect, avoided</h2></div>
+
+    <div class="finding stands">
+      <div class="finding-hd">
+        <span class="v">Stands</span><span class="where">e5-phase-a-migrate-protocol §02</span>
+        <span class="ttl">"The same defect is available again" — it wasn't, because it was built in from the start</span>
+      </div>
+      <div class="finding-bd">
+        <p>§02 names the exact regression review 01 found and fixed once already — a guard that only checks the success path — and predicts it reappears by default if install/migrate land as a wrapper around <code>boot()</code> rather than stages inside it. They were built as three new stages between <code>health</code> and the existing unconditional guard check, sharing the same try-block review 01's fix already covers.</p>
+        <p>Confirmed live: on both real runs (documenso failing at <code>install</code>, formbricks failing at <code>migrate</code>), the <code>guard</code> stage still ran and reported clean, because a failure anywhere in the pipeline reaches the same unconditional check regardless of which stage threw.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Five defects, each found by actually running it</h2></div>
+    <p class="lede">None of these were visible from reading the code. All five surfaced from two real runs against documenso and formbricks, in the order they were hit.</p>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">migrate.ts · caught before the first run</span>
+        <span class="ttl">A semver range interpolated directly into a Docker image tag</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>engines.node</code> is conventionally a range (<code>&gt;=22.0.0</code>), not a tag. <code>node:${nodeVersion}-bookworm</code> would have produced <code>node:&gt;=22.0.0-bookworm</code>, which docker can never resolve. Caught in code review before the first boot; fixed by extracting a usable major version.</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">classifyInstallFailure · documenso, live</span>
+        <span class="ttl">A benign warning shadowed the real fatal error</span>
+      </div>
+      <div class="finding-bd">
+        <p>documenso's real <code>npm ci</code> output opens with <code>npm warn EBADENGINE Unsupported engine</code> — non-fatal, npm ci does not exit on it alone — followed by the actual cause: <code>npm error ... Missing: typescript@5.9.3 from lock file</code>. The classifier scanned the whole blob and matched the warning's "unsupported engine" before ever reaching the real error, coding a genuine lockfile-drift failure as <code>install-node-version</code>.</p>
+        <p>Fixed by dropping <code>npm warn</code> lines before classifying, and broadening the lockfile pattern to match npm's real phrasing ("lock file", "not in sync") rather than the single word "lockfile" it never uses. A regression test carries the captured output verbatim.</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">docker.ts · formbricks, live</span>
+        <span class="ttl">A plain node image has no pnpm or yarn</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>pnpm install --frozen-lockfile</code> against <code>node:20-bookworm</code> failed with <code>sh: pnpm: not found</code> — a bare node image ships npm only. Fixed with <code>corepack enable</code> before every containerised command, which shims <code>pnpm</code>/<code>yarn</code> to the version the target's own <code>packageManager</code> field names.</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">nodeImageFor · formbricks, live</span>
+        <span class="ttl">A multi-clause range needs its highest floor, not its first number</span>
+      </div>
+      <div class="finding-bd">
+        <p>formbricks declares <code>&gt;=20.19.0 &lt;21 || &gt;=22.12.0 &lt;23 || &gt;=24.0.0 &lt;25</code> — three OR'd clauses — while its own <code>packageManager</code> pins a pnpm release that refuses to run below Node 22.13. Taking the first number (20) is syntactically inside the range and still produced <code>ERR_UNKNOWN_BUILTIN_MODULE: node:sqlite</code> from pnpm itself. Fixed to take the highest declared <code>&gt;=</code> floor across all clauses (24).</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">@qarth/core canonicalize() · formbricks, live</span>
+        <span class="ttl">The artifact-hygiene guard crashed on the first URL it ever saw</span>
+      </div>
+      <div class="finding-bd">
+        <p>The Windows-path check, <code>/[A-Za-z]:[\\/]/</code>, matches the <code>s:</code> inside <code>http<b>s:</b>//</code>. Every prior artifact body was hand-written and never carried a URL; the first body to store raw command stderr — corepack's own download notice — hit this immediately, and <code>writeArtifact</code> would have crashed the whole command instead of reporting a coded failure.</p>
+        <p>Fixed in two places: the regex now requires a word boundary before the drive letter (<code>\b[A-Za-z]:[\\/]</code>), and sandbox gained <code>redactPaths()</code> so a genuine absolute path in command output — <code>/root/.npm/_logs/...</code>, which the guard is <em>correctly</em> supposed to reject — degrades to <code>&lt;path&gt;</code> in the stored <code>detail</code> instead of throwing. Both fixes carry tests built from the exact captured strings that triggered them.</p>
+      </div>
+    </div>
+
+    <div class="tension">
+      <span class="tag">Why five, and why this is the expected count, not an alarm</span>
+      <p>Every one of these is a "first real input of this shape" bug: the first semver range, the first real npm failure output, the first pnpm-based image, the first multi-clause engines field, the first artifact body carrying raw stderr. Review 04 of E1 already named this pattern — <em>"an adapter had learned the first sample's layout, not the contract"</em> — and it generalises past schema adapters to command classifiers and artifact guards. The response is the same one review 04 drew: treat anything validated against a single target as unvalidated, not working, until a second target disagrees with it.</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Two corpus findings, deliberately left as findings</h2></div>
+    <p class="lede">Once the five defects above were fixed, both repositories still failed — for reasons that are facts about the corpus, not about the instrument. Per the protocol's own rule, a corpus-side code is never patched into passing.</p>
+
+    <table class="grid">
+      <thead><tr><th>Repo</th><th>Stage reached</th><th>Outcome</th><th>Real cause</th></tr></thead>
+      <tbody>
+        <tr><td>documenso</td><td>install</td><td><code>install-lockfile-drift</code></td><td>its own <code>package-lock.json</code> is out of sync with <code>package.json</code> — missing <code>typescript@5.9.3</code></td></tr>
+        <tr><td>formbricks</td><td>migrate</td><td><code>migrate-failed</code></td><td><code>db:migrate:deploy</code> requires <code>@formbricks/database</code> already built — <code>dist/scripts/apply-migrations.js</code> does not exist without a prior build step</td></tr>
+      </tbody>
+    </table>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">New</span><span class="where">formbricks · a case for the model arm, not against it</span>
+        <span class="ttl">A build-before-migrate dependency is exactly the kind of thing broader context might catch</span>
+      </div>
+      <div class="finding-bd">
+        <p>The deterministic arm has no way to know <code>db:migrate:deploy</code> needs a prior build without either hardcoding formbricks' own layout (the tautology this project exists to avoid one layer up) or being handed enough context to infer it. Recording this now gives the eventual model-arm delta a concrete, real target to be measured against, rather than an abstract "does it help" question.</p>
+      </div>
+    </div>
+
+    <p>Confirmed via direct manual reproduction inside the same container image and network configuration <code>boot()</code> uses, with full untruncated output — not inferred from the 300-character <code>detail</code> field alone.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>What's owed</h2></div>
+    <p>Identified but not yet done, so the gap between the protocol and this round stays visible rather than implied by silence.</p>
+
+    <table class="grid">
+      <thead><tr><th>Owed</th><th>Because</th></tr></thead>
+      <tbody>
+        <tr><td>Hard-fail and partial controls</td><td>§08 calls for a <em>deliberately</em> corrupted migration file and a fault planted at migration N of M. Both real runs failed for organic reasons instead — accurate, but not the same as the planned control having fired and been caught.</td></tr>
+        <tr><td>Per-stage timeout budgets</td><td>§09 specifies install 900s / migrate 300s as a first guess. This round's <code>install</code>/<code>migrate</code>/<code>verify</code> all share <code>boot()</code>'s single <code>timeoutMs</code> — no asymmetry exists yet.</td></tr>
+        <tr><td>Workspace reuse mode</td><td>§09 decides cold-by-default with an explicit keyed reuse mode for development, refused when <code>migrate.json</code> is being written. Only cold exists; the decision is unimplemented, not violated.</td></tr>
+        <tr><td>n8n in the shakedown</td><td>§12 step 05 names three repos. n8n is TypeORM, and <code>ledgerFor()</code> only resolves the migration-ledger check for <code>origin === "prisma"</code> — its verify stage would silently skip that one check, untested against a real TypeORM ledger table.</td></tr>
+        <tr><td>pnpm store placement</td><td>§09 flags cross-filesystem hardlink fallback as a hazard. formbricks' install succeeded in 136.9s without checking whether pnpm logged a fallback to copying — plausible given the bind-mounted workspace, not measured.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Verify-by-query is unsupported — not wrong, not yet established</h2></div>
+
+    <div class="finding unsupported">
+      <div class="finding-hd">
+        <span class="v">Unsupported</span><span class="where">migrate.ts · checkCounts / runVerify</span>
+        <span class="ttl">The claim "verify catches a partial migration" has unit tests, not a live confirmation</span>
+      </div>
+      <div class="finding-bd">
+        <p>Neither shakedown repo reached the <code>verify</code> stage with a completed migration behind it — documenso failed at <code>install</code>, formbricks at <code>migrate</code>. <code>checkCounts</code>'s comparison logic is unit-tested against synthetic counts, including the exact partial-migration shape §08 describes, but the wiring through a real <code>psql</code> query against a real post-migration database has not run once.</p>
+        <p>This is the same distinction §00 draws for the whole round: a unit test is evidence about the mechanism, not about the world. Recorded as <code>unsupported</code> rather than <code>stands</code>, because the difference is exactly what that verdict exists to preserve.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>What changes</h2></div>
+    <table class="grid">
+      <thead><tr><th></th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>The detect/model conflict is now written down.</b> Not acted on — the model arm isn't built — but no longer only inferable from a plan file that stops existing once the round ships.</td></tr>
+        <tr><td>02</td><td><b>Five real defects fixed</b>, all in code this round itself introduced or newly exercised, each with a regression test built from captured real output.</td></tr>
+        <tr><td>03</td><td><b>Two corpus findings recorded, not patched.</b> documenso's lockfile drift and formbricks' build-before-migrate dependency stand as facts about the corpus.</td></tr>
+        <tr><td>04</td><td><b>"Verify by query" downgraded from an implemented claim to an unsupported one</b> until a real run reaches it.</td></tr>
+        <tr><td>05</td><td><b>The shakedown is not closed.</b> n8n has not run, and the two repos that did run did not reach <code>ready</code> — §12 step 05 stays open.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Stands</h4>
+    <p>The corpus-safety guard from review 01, re-confirmed under substantially heavier load — multiple boots, installs and migrate attempts across two targets — with <code>git status --porcelain</code> on both origins empty throughout. The pipeline-placement fix from §02. The protocol's own zones, correctly not invoked at n=2.</p>
+
+    <footer>
+      <p>Review 02. Subject unedited. E5 Phase A's status remains "Phase A has not run" in the sense the protocol means it — no repository has reached <code>ready</code>.<br>
+      Next: either close the shakedown (n8n, and a genuine attempt at documenso/formbricks past their current failures) or begin the model arm with §01 above resolved first.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

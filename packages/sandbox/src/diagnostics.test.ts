@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { classifyUpFailure, stderrOf } from "#src/diagnostics.ts";
+import { classifyUpFailure, redactPaths, stderrOf } from "#src/diagnostics.ts";
 
 describe("stderrOf", () => {
   test("prefers a non-empty stderr field", () => {
@@ -35,5 +35,28 @@ describe("classifyUpFailure", () => {
 
   test("anything else falls through to the generic up-failed", () => {
     expect(classifyUpFailure("some other docker error")).toBe("up-failed");
+  });
+});
+
+describe("redactPaths", () => {
+  test("strips a real npm log path, captured verbatim from a failed install", () => {
+    // Left unredacted, this exact line crashes `qarth migrate` via
+    // @qarth/core's absolute-path guard instead of reporting a coded
+    // failure — found on the first real install failure this stage ever hit.
+    const line = "npm error A complete log of this run can be found in: /root/.npm/_logs/2026-08-30T06_07_21_937Z-debug-0.log";
+    expect(redactPaths(line)).toBe("npm error A complete log of this run can be found in: <path>");
+  });
+
+  test("strips every marker the artifact guard rejects", () => {
+    expect(redactPaths("/Users/x/a")).toBe("<path>");
+    expect(redactPaths("/home/x/a")).toBe("<path>");
+    expect(redactPaths("/private/tmp/x")).toBe("<path>");
+    expect(redactPaths("/var/folders/ab/x")).toBe("<path>");
+    expect(redactPaths("/tmp/x")).toBe("<path>");
+  });
+
+  test("leaves everything else untouched, including URLs", () => {
+    const text = "see https://registry.npmjs.org/pnpm/-/pnpm-11.7.0.tgz";
+    expect(redactPaths(text)).toBe(text);
   });
 });

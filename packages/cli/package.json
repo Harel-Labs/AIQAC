@@ -20,6 +20,7 @@
   "dependencies": {
     "@qarth/alphabet": "workspace:*",
     "@qarth/core": "workspace:*",
+    "@qarth/detect": "workspace:*",
     "@qarth/driver": "workspace:*",
     "@qarth/model": "workspace:*",
     "@qarth/sandbox": "workspace:*",

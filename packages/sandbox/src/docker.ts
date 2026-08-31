@@ -19,6 +19,72 @@ export async function compose(
   return stdout;
 }
 
+/** The running container id for a compose service — needed to share its network namespace. */
+export async function containerIdFor(files: readonly string[], service: string): Promise<string> {
+  const out = await compose(files, ["ps", "-q", service], 30_000);
+  const id = out.trim().split("\n")[0];
+  if (id === undefined || id === "") {
+    throw new Error(`no running container for service ${service}`);
+  }
+  return id;
+}
+
+/**
+ * A plain `node:X-bookworm` image ships `npm` only — `pnpm`/`yarn` are not
+ * there, and formbricks' own `pnpm install --frozen-lockfile` fails with
+ * `sh: pnpm: not found` before it ever touches the corpus, on the first real
+ * run of this stage. `corepack enable` is the standard fix: it shims
+ * `pnpm`/`yarn` to install and run whatever version the target's own
+ * `packageManager` field names. `; true` so an image with no corepack at all
+ * (pre-16.9, or a from-scratch image) degrades to "command not found" from
+ * the real install line instead of dying silently on this one.
+ */
+function withCorepack(command: string): string {
+  return `corepack enable >/dev/null 2>&1; ${command}`;
+}
+
+/**
+ * Run a command against the workspace, containerised.
+ *
+ * Install and migrate execute arbitrary code from the target — postinstall
+ * hooks, migration scripts — regardless of which arm proposed the top-level
+ * command string, so `createWorkspace()`'s copy-on-write isolation is not
+ * enough on its own; this is the rest of the machine's protection.
+ *
+ * `--network container:<id>` shares the database container's network
+ * namespace rather than joining its compose network by name — compose's
+ * network-naming is a guess (`<project>_default`, sanitised, sometimes
+ * overridden); sharing the namespace means `localhost:5432` always reaches
+ * the database, unconditionally, on every platform.
+ */
+export async function runInWorkspace(
+  workspace: string,
+  image: string,
+  command: string,
+  networkContainer: string,
+  timeoutMs: number,
+): Promise<string> {
+  const { stdout } = await run(
+    "docker",
+    [
+      "run",
+      "--rm",
+      "--network",
+      `container:${networkContainer}`,
+      "-v",
+      `${workspace}:/workspace`,
+      "-w",
+      "/workspace",
+      image,
+      "sh",
+      "-c",
+      withCorepack(command),
+    ],
+    { timeout: timeoutMs, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
+  );
+  return stdout;
+}
+
 /** What the container said before it stopped saying anything. */
 async function serviceLogs(files: readonly string[], service: string): Promise<string> {
   const out = await compose(

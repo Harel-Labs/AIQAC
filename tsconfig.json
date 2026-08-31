@@ -4,6 +4,7 @@
     "baseUrl": ".",
     "paths": {
       "@qarth/core": ["packages/core/src/index.ts"],
+      "@qarth/detect": ["packages/detect/src/index.ts"],
       "@qarth/schema": ["packages/schema/src/index.ts"],
       "@qarth/alphabet": ["packages/alphabet/src/index.ts"],
       "@qarth/model": ["packages/model/src/index.ts"],

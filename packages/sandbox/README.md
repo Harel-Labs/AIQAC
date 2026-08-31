@@ -12,17 +12,47 @@ something to read. Overlay only — the target's compose is never edited.
 | `compose.ts`     | The resolution ladder, and finding the database in it      |
 | `overlay.ts`     | The overlay, and the `!override` that makes it work        |
 | `env.ts`         | `.env` synthesis from the target's own examples            |
-| `diagnostics.ts` | Reading `stderr`, and classifying an `up` failure          |
-| `docker.ts`      | The `docker compose` calls themselves — up, health, port    |
+| `diagnostics.ts` | Reading `stderr`, classifying an `up` failure, redacting paths |
+| `docker.ts`      | The `docker` calls themselves — compose, and `run` for install/migrate |
 | `guard.ts`       | The corpus-mutation guard — see below                      |
+| `migrate.ts`     | Phase A: install/migrate/verify — see below                |
 | `boot.ts`        | The stage pipeline: sequencing, teardown, the taxonomy      |
 
-Every module above has unit tests except the parts of `boot.ts` that shell out
-to `docker compose up`/`exec` — those need a running daemon and stay
-integration-only, exercised by `qarth boot` itself rather than the unit suite.
-The guard's wiring into `boot()` is covered without docker: a failure that
-never reaches `up` (no compose file found) still runs the full pipeline and
-lets `boot.test.ts` assert the guard fired.
+Every module above has unit tests except the parts of `boot.ts`/`docker.ts`
+that shell out to `docker compose`/`docker run` — those need a running daemon
+and stay integration-only, exercised by `qarth boot`/`qarth migrate`
+themselves rather than the unit suite. The guard's wiring into `boot()` is
+covered without docker: a failure that never reaches `up` (no compose file
+found) still runs the full pipeline and lets `boot.test.ts` assert the guard
+fired. `migrate.ts`'s query comparisons (`checkCounts`) are unit-tested against
+synthetic counts; the live `psql` wiring is not yet confirmed against a real
+completed migration — see `e5-review-02.html`.
+
+## Phase A: install, migrate, verify — three more stages inside the guard
+
+`boot()` optionally takes `install`/`migrate` command strings and a `verify`
+input (expected table/enum counts, and a migration-ledger table to check row
+counts against files on disk). When present, they run as three more stages
+between `health` and `guard` — inside the same try block, not wrapping it, so
+the guard's unconditional post-pipeline check covers them for free. `@qarth/detect`
+resolves what those commands should be; this package only executes them.
+
+Install and migrate run **containerised** — `docker run` sharing the database
+container's network namespace (`--network container:<id>`, so `localhost`
+always reaches the database regardless of compose's network-naming), with the
+workspace bind-mounted. `node_modules` written by install persists into
+migrate because both share the same host directory. Every command runs behind
+`corepack enable` first — a plain `node:X-bookworm` image ships npm only, and
+formbricks' own `pnpm install` fails with `pnpm: not found` without it.
+
+Two lessons paid for in real corpus failures, not anticipated in advance:
+raw command stderr routinely contains absolute paths and URLs, both of which
+can crash `writeArtifact` outright (a Windows-path check matching `https://`'s
+own `s:`, and a legitimate container-internal path like `/root/.npm/_logs/...`
+tripping the artifact-hygiene guard by design) — `redactPaths()` degrades the
+latter to `<path>` before it becomes a stored `detail`, and a classifier must
+drop `npm warn` lines before pattern-matching or a benign engine warning
+shadows the real fatal error underneath it.
 
 ## `!override` is load-bearing, and was verified rather than assumed
 

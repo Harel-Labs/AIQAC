@@ -1,7 +1,6 @@
 export {
   ALPHABET_ARTIFACT,
   alphabetBodySchema,
-  basisPoints,
   censusSchema,
   columnarElementSchema,
   invariantElementSchema,

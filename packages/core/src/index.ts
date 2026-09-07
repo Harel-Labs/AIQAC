@@ -1,6 +1,7 @@
 export const QARTH_VERSION = "0.0.01";
 
 export {
+  basisPoints,
   byteCompare,
   canonicalize,
   CanonicalError,

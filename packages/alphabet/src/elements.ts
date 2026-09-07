@@ -179,14 +179,3 @@ export type AlphabetBody = z.infer<typeof alphabetBodySchema>;
 
 export const ALPHABET_ARTIFACT = "qarth.dev/alphabet/1";
 
-/**
- * Ratios are stored as basis points, because artifact bodies carry no floats —
- * `0.1 + 0.2` renders differently across engines and byte-identity dies with it.
- * Rendering back to a percentage is @qarth/report's job.
- */
-export function basisPoints(numerator: number, denominator: number): number {
-  if (denominator === 0) {
-    return 0;
-  }
-  return Math.round((numerator / denominator) * 10000);
-}

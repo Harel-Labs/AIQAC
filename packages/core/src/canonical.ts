@@ -198,3 +198,17 @@ function serialize(value: unknown, depth: number, path: string, opts: CanonicalO
 export function canonicalize(value: unknown, opts: CanonicalOptions = {}): string {
   return `${serialize(value, 0, "", opts)}\n`;
 }
+
+/**
+ * Ratios as basis points: 1779 is 17.79%.
+ *
+ * Lives here rather than in a consumer because it exists to serve this file's
+ * no-floats rule — `0.1 + 0.2` renders differently across engines and
+ * byte-identity dies with it. Rendering back to a percentage is the report's job.
+ */
+export function basisPoints(numerator: number, denominator: number): number {
+  if (denominator === 0) {
+    return 0;
+  }
+  return Math.round((numerator / denominator) * 10000);
+}

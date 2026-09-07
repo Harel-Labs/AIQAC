@@ -1,7 +1,6 @@
-import { byteCompare } from "@qarth/core";
+import { basisPoints, byteCompare } from "@qarth/core";
 import type { Column, Constraint, SchemaFacts, Unparsed } from "@qarth/schema";
 import {
-  basisPoints,
   type Census,
   type ColumnarElement,
   type InvariantElement,

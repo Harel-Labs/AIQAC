@@ -24,6 +24,7 @@
     "@qarth/driver": "workspace:*",
     "@qarth/model": "workspace:*",
     "@qarth/sandbox": "workspace:*",
-    "@qarth/schema": "workspace:*"
+    "@qarth/schema": "workspace:*",
+    "@qarth/states": "workspace:*"
   }
 }

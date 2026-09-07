@@ -5,6 +5,7 @@ import { alphabetCommand } from "#src/commands/alphabet.ts";
 import { bootCommand } from "#src/commands/boot.ts";
 import { migrateCommand } from "#src/commands/migrate.ts";
 import { modelCommand } from "#src/commands/model.ts";
+import { statesCommand } from "#src/commands/states.ts";
 
 /**
  * The orchestrator.
@@ -27,6 +28,7 @@ COMMANDS
   model [list|check] Inspect the local Ollama backend and measure its noise floor
   boot <repo>        Boot the target database with logical decoding (E4 prep)
   migrate <repo>     Install and migrate the target, verified by query (E5 Phase A)
+  states <sub>       Render E2a's selection prompt, or ingest a reply (render|ingest)
 
   run                (M04) Run the pipeline against a target repository
   scan <corpus>      (M01) Survey a corpus and emit the distribution
@@ -89,9 +91,11 @@ async function main(argv: readonly string[]): Promise<number> {
     case "migrate":
       return migrateCommand(argv.slice(1));
 
+    case "states":
+      return statesCommand(argv.slice(1), process.cwd());
+
     case "run":
     case "scan":
-    case "stats":
       console.error(
         `qarth ${command}: not implemented at M00. See Plans/Tech/Bootstrap §07 for the milestone order.`,
       );

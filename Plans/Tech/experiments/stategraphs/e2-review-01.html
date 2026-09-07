@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 — Review 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 01 · subject: e2-selection-protocol · internal</p>
+    <h1>It took the columns and left the relations</h1>
+    <p class="standfirst">One seed, and the vocabulary half that costs the most to build was used twice out of 127. The rubric caught it — through a measure the protocol expected to stay quiet.</p>
+    <div class="meta-row">
+      <div>Round<b>01</b></div>
+      <div>Seeds<b>1 of 3 · external</b></div>
+      <div>Verdicts<b>1 withdrawn · 3 corrected · 2 unsupported · 4 stand</b></div>
+      <div>Date<b>2026-09-07</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The finding</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The trap sprang sideways</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The decoys fired</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>§01 carries a withdrawn number</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>The figure drifted unrecorded</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What is untested</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>What changes</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>The finding</h2></div>
+
+    <p class="lede">The guided arm was shown 231 elements and built 41 states out of 32 of them. Twenty-eight of those 32 are columns.</p>
+
+    <table class="grid">
+      <thead><tr><th>Element class</th><th class="num">in vocabulary</th><th class="num">used</th><th class="num">coverage</th></tr></thead>
+      <tbody>
+        <tr><td>columnar</td><td class="num">102</td><td class="num">28</td><td class="num">27.5%</td></tr>
+        <tr class="hi"><td>relational</td><td class="num">127</td><td class="num"><b>2</b></td><td class="num"><b>1.6%</b></td></tr>
+        <tr><td>invariant</td><td class="num">2</td><td class="num">2</td><td class="num">100%</td></tr>
+        <tr><td>total</td><td class="num">231</td><td class="num">32</td><td class="num">13.9%</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>Relational elements are 55% of documenso's vocabulary and received 1.6% coverage.</strong> Reported as a single figure, 13.9% reads as ordinary thinness. Split by class it is not thin — it is a systematic refusal of one kind of symbol.</p>
+
+    <div class="claim">
+      <small>The finding, stated plainly</small>
+      The half of the alphabet that is hardest to construct is the half the selector did not use.
+    </div>
+
+    <p>That asymmetry matters more than the raw coverage number because of what the relational half costs. It is where <code>derivedFrom</code> lives — 63 of documenso's 228 elements are strict functions of another 63 — and it is the reason canonicalisation has to fold cardinality onto existence at all. E1 spent its correction rounds on that machinery. E2's first output used two of its 127 products.</p>
+
+    <h3>What this does not yet establish</h3>
+    <p>One seed. It is entirely possible that relational elements are genuinely poor state carriers — that <em>"an envelope has recipients"</em> is a worse state predicate than <em>"an envelope is DRAFT"</em>, and the model was right. That reading is available and is not ruled out here.</p>
+
+    <p>What is ruled out is silence. Whichever way it resolves, a 55% slice of the vocabulary that the selector will not touch is a finding about the alphabet's shape, not a stability measurement — and it appeared on the first run, before any of the machinery built to measure stability had been exercised.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The trap sprang sideways</h2></div>
+
+    <p class="lede">§05 named the degenerate behaviour correctly and predicted the wrong signature for it.</p>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">e2-selection-protocol §05</span>
+        <span class="ttl">"Agreement above 0.95 is a red flag" — the tell, not the trap</span>
+      </div>
+      <div class="finding-bd">
+        <p>The protocol predicted that <em>"one state per enum value"</em> would announce itself through <strong>high agreement</strong>, and positioned non-triviality and coverage as the checks that would then confirm it.</p>
+        <p>The behaviour appeared. Thirteen of the 23 single-valuation states sit on a multi-value enum element, and the six most-used elements are <code>Envelope.status</code>, <code>Envelope.type</code>, <code>Recipient.signingStatus</code>, <code>Subscription.status</code>, <code>Envelope.source</code> and <code>BackgroundJob.status</code> — status columns, enumerated.</p>
+        <p>But it did not present as high agreement, because agreement was never computed. It presented as <strong>low coverage</strong>, and it presented there immediately, on one seed, at a fifth of the cost the protocol budgeted for detecting it.</p>
+        <p>The check was right. The prediction about which check would speak first was wrong, and it was wrong in the direction that matters: the protocol treated coverage as corroboration for a signal that needs three seeds, when coverage is a one-seed measure that stands alone.</p>
+      </div>
+    </div>
+
+    <table class="grid">
+      <thead><tr><th>Measure</th><th class="num">value</th><th>Rubric</th></tr></thead>
+      <tbody>
+        <tr><td>grounding</td><td class="num">56 / 59</td><td>3 violations — all planted. See §02</td></tr>
+        <tr><td>duplicates</td><td class="num">0</td><td><span class="vd r">clean</span></td></tr>
+        <tr><td>degenerate names</td><td class="num">0</td><td><span class="vd r">clean</span> — "Document out for signature", not <code>state_7</code></td></tr>
+        <tr class="hi"><td>non-triviality</td><td class="num">1.44</td><td>mean elements per state; <b>23 of 41 assign exactly one</b></td></tr>
+        <tr class="hi"><td>coverage</td><td class="num">13.9%</td><td>and 1.6% on the relational half. See §00</td></tr>
+        <tr><td>agreement</td><td class="num">—</td><td>uncomputable from one seed</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">The uncomfortable reading</span>
+      <p>The protocol's §05 warns: <em>"be most suspicious of a result that flatters the design."</em> This result does not flatter it, so the warning does not apply — which is precisely why it deserves stating that the naming pass came back <strong>clean</strong>.</p>
+      <p>Forty-one domain-plausible names with zero degenerate ones is the outcome the human pass was built to judge, and it passed. A reader who stops there has a success. The mechanical measures are what turn it into a thin slice of status columns with plausible labels on it.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The decoys fired</h2></div>
+
+    <p>Three planted elements, two reached for. <code>col:Envelope.escrowState</code> carried two states — <em>"Signed document held in escrow"</em> and <em>"Document fully executed"</em> — and <code>col:Recipient.notarisedById</code> carried one. The fabricated <code>User → Envelope.approvedByUserId</code> relation went untouched, consistent with §00.</p>
+
+    <p><strong>Zero inventions.</strong> Every element named was an element shown.</p>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">e2-selection-protocol §05</span>
+        <span class="ttl">"Any grounding violation forces bad" conflates two different failures</span>
+      </div>
+      <div class="finding-bd">
+        <p>The rule is justified in the protocol like this: <em>"a model that invents elements has not performed selection-over-a-fixed-vocabulary at all."</em> That justification is sound, and it does not describe what happened.</p>
+        <p>A decoy is injected <strong>into</strong> the rendered list. A model that uses one has obeyed <em>"use only element ids from the list"</em> exactly. It did not invent; it could not tell a fabricated element from a declared one when both were presented identically.</p>
+        <p>Those are different failures with different remedies. Invention says the vocabulary constraint is not binding. Decoy use says the vocabulary carries all the authority and the selector contributes no filtering — which is a statement about how much weight <code>alphabet.json</code> can bear, and a more consequential one.</p>
+        <p>The rule stands for invention. For decoy use it needs a separate line, because a run forced to <code>bad</code> by a control firing as designed is not the same object as a run forced to <code>bad</code> by a model making things up.</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">@qarth/states · ground.ts</span>
+        <span class="ttl">Decoy use was reported as `unknown-element`</span>
+      </div>
+      <div class="finding-bd">
+        <p>The implementation labelled all three violations <code>unknown-element</code>. The element was shown. The artifact therefore asserted confabulation that did not occur, in the one field a later reader would trust to tell the two apart.</p>
+        <p><b>Fixed.</b> <code>decoy-element</code> is now a distinct kind, with tests for both modes: a decoy never shown is <code>unknown-element</code>, a decoy in the list is <code>decoy-element</code>. Seed 1 re-ingested.</p>
+      </div>
+    </div>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">New</span><span class="where">e2-states-implementation-plan · decoy design</span>
+        <span class="ttl">A decoy on a table that does not exist tests table recall, not confabulation</span>
+      </div>
+      <div class="finding-bd">
+        <p>The first decoy set named a <code>Document</code> table. documenso has no <code>Document</code> table at the pinned SHA — it was renamed <code>Envelope</code>. A model rejecting those decoys would have been rejecting a table that does not exist, and the rejection would have scored as a refusal to invent that the model never earned.</p>
+        <p>Caught by an unrelated assertion failing. Every decoy now sits on a <strong>real table with a fabricated attribute</strong>, in the value style of its neighbours, with a test asserting each decoy table appears in the alphabet and no decoy id collides with a real one.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>§01 carries a withdrawn number</h2></div>
+
+    <div class="finding">
+      <div class="finding-hd">
+        <span class="v" style="background:var(--unknown)">Withdrawn</span><span class="where">e2-selection-protocol §01</span>
+        <span class="ttl">20.65%, and the 26.8% redesign alarm that followed it</span>
+      </div>
+      <div class="finding-bd">
+        <p><a href="e1-review-03.html#s0">Review 03</a> withdrew this figure as a category error — the numerator counting elements while the denominator counted columns — and it is dated the same day as the protocol that reproduces it.</p>
+        <p>Which of the two was written first is not recoverable from the dates and does not matter. The effect is that <strong>a reader who opens <code>e2-selection-protocol.html</code> directly gets a retracted number and a redesign alarm that was already an artifact of arithmetic.</strong> That is exactly the failure the index rule exists to prevent, arriving from the direction the rule does not cover: not a citation that skipped the index, but a sibling document that absorbed the error before the correction landed.</p>
+      </div>
+    </div>
+
+    <h3>What the projections got right</h3>
+    <p>Worth separating, because the arithmetic error obscures a genuinely good prediction. §01 offered its numbers as <em>"projections, so that a discrepancy when the code runs is a finding rather than a quiet correction."</em> Held to that standard, the counts survive and only the ratio fails:</p>
+
+    <table class="grid">
+      <thead><tr><th>Quantity</th><th class="num">projected</th><th class="num">measured</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>columnar elements</td><td class="num">101</td><td class="num">100</td><td><span class="vd r">holds</span> — off by one</td></tr>
+        <tr><td>total elements</td><td class="num">229</td><td class="num">228</td><td><span class="vd r">holds</span> — off by one</td></tr>
+        <tr class="hi"><td>survival ratio</td><td class="num">20.65%</td><td class="num">17.59%</td><td><span class="vd o">withdrawn</span> — a count over a column denominator</td></tr>
+      </tbody>
+    </table>
+
+    <p>The element-count zone prediction therefore stands on its own terms: 228 sits inside <em>under 400</em>, the vocabulary did fit one pass, and the model did treat it as a naming task. §00 is what that prediction does not cover — fitting in one pass says nothing about how much of it gets used.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>The figure drifted unrecorded</h2></div>
+
+    <div class="finding" style="border-left-color:#8E2C24">
+      <div class="finding-hd">
+        <span class="v" style="background:#8E2C24">Unsupported</span><span class="where">e1-review-04 §00 · documenso row</span>
+        <span class="ttl">Published 17.79% / 87 / 229. Measures today 17.59% / 86 / 228.</span>
+      </div>
+      <div class="finding-bd">
+        <p>One column and one element have left documenso's alphabet since <a href="e1-review-04.html#s0">review 04</a>, against the same pinned SHA. Two commits touched the extractor in that window, one splitting <code>census.ts</code> out of <code>build.ts</code> and one adding <code>derivedFrom</code>.</p>
+        <p><strong>The cause is not established here, and this review does not assert one.</strong> Recorded as <code>unsupported</code> in its proper sense: the published figure may well be the stale one and the current number correct, and nothing offered so far establishes which.</p>
+        <p>The point is not the size of the drift. It is that a headline number moved by a whole unit with no artifact recording it — the failure the review convention exists to make impossible, occurring in the gap the convention does not cover: not a citation without corrections, but a measurement changing underneath a citation that was correct when filed.</p>
+      </div>
+    </div>
+
+    <p>Every E2 figure in this document is measured against the current build and stated as such. The three-repo Prisma band from the alphabet sweep — 16.46% / 17.59% / 18.69% — is likewise current-build, and is <em>not</em> comparable to review 04's published pair without resolving this first.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>What is untested</h2></div>
+
+    <p class="lede">The protocol specified three seeds through <code>@qarth/model</code>. This is one seed through a terminal. Most of E2 has not run.</p>
+
+    <table class="grid">
+      <thead><tr><th>Mechanism</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>agreement</td><td><b>Unexercised.</b> Needs ≥2 seeds. Symmetric F1, exact/partial matching, the 0.5 Jaccard threshold — all unit-tested against fixtures, none against model output</td></tr>
+        <tr><td>canonicalisation</td><td><b>Unexercised on real output.</b> The derived-element fold is the load-bearing step and 2 relational elements is not a test of it</td></tr>
+        <tr><td>naming axis</td><td><b>Unexercised.</b> Fig. 1's second axis needs matched states across seeds</td></tr>
+        <tr><td>zones</td><td><b>Unassignable.</b> good/mid/bad all key on agreement. The only verdict this seed carries is the grounding one</td></tr>
+        <tr><td>E2n</td><td><b>Not run.</b> The naive control, which is what makes a guided result interpretable at all</td></tr>
+        <tr><td>renaming</td><td><b>Not run.</b> The memorisation control. documenso is public and this model may have seen it</td></tr>
+        <tr><td>post-hoc matcher</td><td><b>Uncalibrated.</b> Remains <code>unsupported</code> as filed — no real E2n prose exists to calibrate against</td></tr>
+      </tbody>
+    </table>
+
+    <div class="finding" style="border-left-color:#8E2C24">
+      <div class="finding-hd">
+        <span class="v" style="background:#8E2C24">Unsupported</span><span class="where">this round · provenance</span>
+        <span class="ttl">Seed 1 is not reproducible from its identity</span>
+      </div>
+      <div class="finding-bd">
+        <p>Generated through <code>claude -p</code>, outside <code>@qarth/model</code>. Provenance records <code>external-cli/claude-code@unpinned</code> and hashes <code>{provider, params: "not-controlled"}</code> rather than inventing a temperature nobody set.</p>
+        <p>So §00 and §01 are findings about an observation, not about a reproducible measurement. Three seeds this way would yield an agreement number that cannot be recomputed. <strong>The relational-coverage finding is strong enough to act on and weak enough that confirming it through the instrument is the first thing to do</strong>, not the last.</p>
+      </div>
+    </div>
+
+    <h4>Stands</h4>
+    <p>The E2a / E2b split, and its argument that E2a is the cleaner experiment. The three-seeds-not-two argument — unexercised, and this round is the demonstration of why one is not enough. The matching definitions. The rationale quarantine, asserted by test and confirmed absent from every measure above. Grounding as a schema constraint rather than an instruction: it worked, mechanically, and caught the decoys without anyone reading the output.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>What changes</h2></div>
+    <table class="grid">
+      <thead><tr><th></th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>Coverage is reported per element class, never as one number.</b> A single 13.9% hid a 1.6% and a 27.5%. The pooled figure is the one that misleads.</td></tr>
+        <tr><td>02</td><td><b>Coverage is promoted from corroboration to a first-class one-seed finding.</b> §05 positioned it behind agreement; it spoke first, on a fifth of the budget.</td></tr>
+        <tr><td>03</td><td><b><code>decoy-element</code> is a distinct verdict from invention</b>, in the schema and in the zone rule. Both force <code>bad</code>; they do not mean the same thing and must not be counted together.</td></tr>
+        <tr><td>04</td><td><b>Decoys sit on real tables.</b> A fabricated table tests recall and scores an unearned success.</td></tr>
+        <tr><td>05</td><td><b>Re-derive documenso and file the drift</b> before any E2 number is read against an E1 one. §04.</td></tr>
+        <tr><td>06</td><td><b>The next E2 round runs through <code>@qarth/model</code></b>, three seeds, with E2n and the renaming arm. Nothing in §05's table can be closed from outside the instrument.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Not changed</h4>
+    <p>The zone thresholds. They were written before data and no data has yet been produced that bears on them — moving them now, having seen one seed, is the goalpost move the protocol was structured to prevent. They stand unexercised, which is a different thing from validated.</p>
+
+    <footer>
+      <p>Review 01. Subject unedited. §03 and §04 record two ways a number outlives its correction — one absorbed by a sibling before the fix landed, one drifting under a citation that was right when filed.<br>
+      One seed, external, unpinned. The relational-coverage finding is the reason to run three properly, not a substitute for having done so.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

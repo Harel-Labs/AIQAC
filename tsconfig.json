@@ -9,6 +9,7 @@
       "@qarth/alphabet": ["packages/alphabet/src/index.ts"],
       "@qarth/model": ["packages/model/src/index.ts"],
       "@qarth/sandbox": ["packages/sandbox/src/index.ts"],
+      "@qarth/states": ["packages/states/src/index.ts"],
       "@qarth/driver": ["packages/driver/src/index.ts"],
       "@qarth/fixtures": ["packages/fixtures/src/index.ts"],
       "@qarth/cli": ["packages/cli/src/index.ts"]

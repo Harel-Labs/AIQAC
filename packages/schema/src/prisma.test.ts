@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parsePrismaSchema } from "#src/prisma.ts";
+import { collectPrismaNames, parsePrismaSchema } from "#src/prisma.ts";
 
 const SCHEMA = `
 datasource db {
@@ -118,5 +118,58 @@ describe("parsePrismaSchema", () => {
     const odd = parsePrismaSchema("model A {\n  !!! nonsense\n}\n", "schema.prisma");
     expect(odd.unparsed).toHaveLength(1);
     expect(odd.unparsed[0]?.line).toBe(2);
+  });
+});
+
+describe("split schemas", () => {
+  const LINK = `model Link {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  status    LinkKind
+}`;
+  const USER = `model User {
+  id    String @id
+  links Link[]
+}
+
+enum LinkKind {
+  ACTIVE
+  ARCHIVED
+}`;
+
+  // dub declares 191 relations across 30 files; a per-file parse resolved 28.
+  // documenso is one file and resolved 64 of 64, so the parser looked correct.
+  test("a relation whose target lives in another file still resolves", () => {
+    const perFile = parsePrismaSchema(LINK, "link.prisma");
+    expect(perFile.columns.filter((c) => c.foreignKey !== null)).toHaveLength(0);
+
+    const scope = {
+      enumNames: new Set([...collectPrismaNames(LINK).enumNames, ...collectPrismaNames(USER).enumNames]),
+      modelNames: new Set([
+        ...collectPrismaNames(LINK).modelNames,
+        ...collectPrismaNames(USER).modelNames,
+      ]),
+    };
+    const scoped = parsePrismaSchema(LINK, "link.prisma", scope);
+    const fk = scoped.columns.filter((c) => c.foreignKey !== null);
+    expect(fk).toHaveLength(1);
+    expect(fk[0]?.name).toBe("userId");
+  });
+
+  test("an enum declared in another file is classified as an enum", () => {
+    const perFile = parsePrismaSchema(LINK, "link.prisma");
+    expect(perFile.columns.find((c) => c.name === "status")?.kind).not.toBe("enum");
+
+    const scope = {
+      enumNames: collectPrismaNames(USER).enumNames,
+      modelNames: new Set([
+        ...collectPrismaNames(LINK).modelNames,
+        ...collectPrismaNames(USER).modelNames,
+      ]),
+    };
+    expect(
+      parsePrismaSchema(LINK, "link.prisma", scope).columns.find((c) => c.name === "status")?.kind,
+    ).toBe("enum");
   });
 });

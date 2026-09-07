@@ -44,15 +44,23 @@ function listArgs(attr: string): Map<string, string[]> {
   return out;
 }
 
-/** Parse one schema.prisma. `source` is the repo-relative path, for provenance. */
-export function parsePrismaSchema(text: string, source: string): SchemaFacts {
-  const lines = text.split("\n");
+/** The model and enum names declared in a chunk of schema text. */
+export interface PrismaNames {
+  readonly enumNames: ReadonlySet<string>;
+  readonly modelNames: ReadonlySet<string>;
+}
 
-  // First pass: names only. Classifying a field needs to know whether its type
-  // is an enum or a model, and either may be declared after its first use.
+/**
+ * Names only, so a caller can union them across files before parsing any.
+ *
+ * Classifying a field needs to know whether its type is an enum or a model, and
+ * either may be declared after its first use — or, in a split schema, in a
+ * different file entirely.
+ */
+export function collectPrismaNames(text: string): PrismaNames {
   const enumNames = new Set<string>();
   const modelNames = new Set<string>();
-  for (const line of lines) {
+  for (const line of text.split("\n")) {
     const open = BLOCK_OPEN.exec(line);
     const kind = open?.[1];
     const name = open?.[2];
@@ -65,6 +73,25 @@ export function parsePrismaSchema(text: string, source: string): SchemaFacts {
       modelNames.add(name);
     }
   }
+  return { enumNames, modelNames };
+}
+
+/**
+ * Parse one schema.prisma. `source` is the repo-relative path, for provenance.
+ *
+ * `scope` is the union of names across every file of a split schema. Without it
+ * a relation whose target model lives in another file is silently dropped — dub
+ * declares 191 relations across 30 files and a per-file parse resolved 28, while
+ * single-file documenso resolved 64 of 64 and looked like proof the parser
+ * worked. Partial extraction is the failure mode `flat-alphabet` cannot see,
+ * because a partial result is not flat.
+ */
+export function parsePrismaSchema(text: string, source: string, scope?: PrismaNames): SchemaFacts {
+  const lines = text.split("\n");
+
+  const local = collectPrismaNames(text);
+  const enumNames = scope?.enumNames ?? local.enumNames;
+  const modelNames = scope?.modelNames ?? local.modelNames;
 
   const tableAlias = new Map<string, string>();
   const columnAlias = new Map<string, string>();

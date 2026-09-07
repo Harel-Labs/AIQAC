@@ -2,7 +2,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { byteCompare, toRepoRelative, type InputRecorder } from "@qarth/core";
 import { emptyFacts, type Fidelity, type SchemaFacts } from "#src/facts.ts";
-import { parsePrismaSchema } from "#src/prisma.ts";
+import { collectPrismaNames, parsePrismaSchema } from "#src/prisma.ts";
 import { replayMigrations, withMigrationConstraints, type MigrationFile } from "#src/sql.ts";
 import { extractTypeOrm } from "#src/typeorm.ts";
 import { findEntityFiles } from "#src/typeorm-program.ts";
@@ -238,13 +238,31 @@ export async function loadFromRepo(
     return loadTypeOrm(repoRoot, recorder);
   }
 
-  // Every schema file contributes. A split schema is one schema.
-  const parts: SchemaFacts[] = [];
+  // Every schema file contributes. A split schema is one schema — which means
+  // names must be unioned BEFORE any file is parsed, or every cross-file
+  // relation resolves against a model table that has not heard of its target.
+  const texts: { path: string; text: string }[] = [];
   for (const path of schemas) {
     const text = await readFile(path, "utf8");
     recorder.recordRead(path, text);
-    parts.push(parsePrismaSchema(text, toRepoRelative(repoRoot, path)));
+    texts.push({ path, text });
   }
+  const enumNames = new Set<string>();
+  const modelNames = new Set<string>();
+  for (const { text } of texts) {
+    const names = collectPrismaNames(text);
+    for (const name of names.enumNames) {
+      enumNames.add(name);
+    }
+    for (const name of names.modelNames) {
+      modelNames.add(name);
+    }
+  }
+  const scope = { enumNames, modelNames };
+
+  const parts: SchemaFacts[] = texts.map(({ path, text }) =>
+    parsePrismaSchema(text, toRepoRelative(repoRoot, path), scope),
+  );
   const base = mergeFacts(parts);
 
   const migrationsDir = await findMigrationsDir(join(primary, ".."));

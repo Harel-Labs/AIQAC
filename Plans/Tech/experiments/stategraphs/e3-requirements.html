@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Requirements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+.st{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.st.on{color:var(--pass)} .st.part{color:var(--observed)} .st.off{color:var(--ink-3)}
+.step{max-width:var(--col);margin:22px 0;padding:0}
+.step li{list-style:none;position:relative;padding:16px 0;border-bottom:1px solid var(--rule);margin:0}
+.step li b{display:block;font-family:"Archivo",sans-serif;font-size:15.5px;margin-bottom:6px}
+.step li span{display:block;font-size:15px;line-height:1.55;color:var(--ink-2);margin-bottom:8px;max-width:none}
+.step li span.gate{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink-2);background:var(--paper-2);padding:9px 13px;line-height:1.6;margin-bottom:0}
+.step li span.gate b{display:inline;font-family:inherit;font-size:inherit;color:var(--flag);margin-right:9px;letter-spacing:.08em}
+.req{border:1px solid var(--rule);border-left-width:3px;border-left-color:var(--declared);background:var(--paper-2);margin:20px 0;max-width:var(--col)}
+.req-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--rule)}
+.req-hd .id{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff;background:var(--declared)}
+.req-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex:1 1 100%}
+.req-bd{padding:14px 18px}
+.req-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.req-bd p:last-child{margin-bottom:0}
+.req.hard{border-left-color:var(--flag)} .req.hard .id{background:var(--flag)}
+.req.soft{border-left-color:var(--observed)} .req.soft .id{background:var(--observed)}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Requirements · E3 · written before data · internal</p>
+    <h1>The flattering result is the low one</h1>
+    <p class="standfirst">E3 is the product thesis, and its headline number is the one a broken instrument produces for free. What has to be true before a bloat percentage may be quoted at all.</p>
+    <div class="meta-row">
+      <div>Status<b>Requirements — nothing built</b></div>
+      <div>Blocks on<b>edges · capture · attribute · runner</b></div>
+      <div>Zones<b>written before data</b></div>
+      <div>Date<b>2026-09-08</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What E3 asks</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The failure to design against</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Three numbers, not one</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Requirements</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Attribution</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Zones</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Target selection</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>How it fails</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What E3 asks</h2></div>
+
+    <p class="lede">Of the tests that exist, how many move the system across a state boundary — and how many run, pass, and change nothing that the state graph can see?</p>
+
+    <p>The experimentation protocol is explicit about where this sits: <em>"E1 and E2 gate the design; <strong>E3 is the product thesis</strong>; E4 is the one that needs everything else working."</em> E1 asked whether a vocabulary is constructible. E2 asked whether states can be selected over it. E3 asks the question the product is actually sold on.</p>
+
+    <div class="claim">
+      <small>The thesis, stated so it can lose</small>
+      Most tests in a mature suite pass without changing any declared state, and a suite that never crosses a boundary is decorative regardless of how green it is.
+    </div>
+
+    <p>Note the direction of the protocol's own reopen clause: <em>"E3 comes back <strong>high</strong> → the decorative-suite thesis. If existing suites do change state, the headline pitch weakens."</em> High write density falsifies the pitch. <strong>Low write density confirms it.</strong></p>
+
+    <p>Which puts E3 in a position none of the other experiments occupy. E1 could embarrass us with a large number; E2 could embarrass us with an incoherent one. E3's embarrassing outcome is a <em>high</em> number, and every instrument defect available to us pushes the number <em>down</em>.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The failure to design against</h2></div>
+
+    <p class="lede">A bloat verdict is "this test crossed no boundary." That is only sound if the graph holds the boundaries that matter.</p>
+
+    <p>E2's first output used <strong>2 of 127 relational elements</strong> — 1.6% of the half of the vocabulary that encodes relationship structure. Trace what that does to E3 on a documenso-shaped repository:</p>
+
+<pre><span class="c">// a test that attaches two recipients to an envelope</span>
+WAL         <span class="g">INSERT recipient (envelope_id=…) ×2</span>   <span class="c">← observed</span>
+attribute   <span class="g">→ test "sends a document for signing"</span>  <span class="c">← attributed</span>
+boundary?   <span class="f">rel:Envelope.id&lt;-Recipient.envelopeId  zero → many</span>
+graph       <span class="f">element not modelled</span>
+verdict     <span class="f">BLOAT</span>                               <span class="c">← wrong, and silently</span></pre>
+
+    <p>The test crossed a real boundary. The graph did not contain it. The classifier reports bloat, and nothing anywhere in the pipeline is surprised.</p>
+
+    <div class="claim">
+      <small>Why this is the central requirement and not a caveat</small>
+      State-graph under-coverage does not weaken E3's claim conservatively. It manufactures it.
+    </div>
+
+    <p>The bias is <strong>systematic rather than random</strong>. It does not scatter tests either side of the line; it specifically over-flags tests that construct relationships — which, in any application with a domain worth modelling, is most of the meaningful work a test does before it asserts anything.</p>
+
+    <div class="tension">
+      <span class="tag">Compare the asymmetry the design already reasoned about</span>
+      <p>The governing design argues that static over-approximation is <em>"wrong in the safe direction, which makes the diff stronger: 14 routes can reach an inventory write, 3 did."</em> That reasoning is correct and it does not transfer.</p>
+      <p>Over-approximating the <em>hypothesised</em> set inflates a denominator we are trying to shrink, which is conservative. Under-covering the <em>state graph</em> inflates the bloat percentage, which is the headline. One direction costs us credibility if we are wrong; the other hands us a number we want.</p>
+    </div>
+
+    <p>This is the recurring failure of this project arriving at the deliverable. Six times now a tool has failed to distinguish <em>there is nothing there</em> from <em>I could not see it</em> — bun's lucky rejection, n8n's silent false negative, dub's 28-of-191 relations, <code>verify:layers</code> passing a forbidden import. In every previous case the symptom was a visible gap. Here the symptom is a good number.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Three numbers, not one</h2></div>
+
+    <p>The experimentation protocol §05 already specifies the shape, and it is worth quoting rather than paraphrasing: <em>"Write density. Tests run, tests producing at least one decoded write, tests producing a valuation change. <strong>Three numbers, not one.</strong>"</em></p>
+
+    <table class="grid">
+      <thead><tr><th></th><th>Number</th><th>What a low value means</th></tr></thead>
+      <tbody>
+        <tr><td>N</td><td>tests that ran</td><td>the suite did not execute — an infrastructure result, not a finding</td></tr>
+        <tr><td>M</td><td>produced ≥1 decoded write</td><td><b>mocked</b>. The test never reached the database at all</td></tr>
+        <tr><td>K</td><td>produced a valuation change</td><td><b>wrote, but crossed no modelled boundary</b> — and this is the ambiguous one</td></tr>
+      </tbody>
+    </table>
+
+    <p>The separation carries the whole experiment. <strong>N − M is a fact about the suite.</strong> A test that emits no WAL record did not touch Postgres; there is no interpretation in which the state graph's completeness affects that count. It is the cleanest measurement E3 produces and it should be reported first.</p>
+
+    <p><strong>M − K is where §01 lives.</strong> A test that wrote to the database but changed no modelled valuation is either genuinely inconsequential or exercising a boundary the graph does not hold, and <em>the number alone cannot tell you which</em>.</p>
+
+    <div class="claim">
+      <small>The reporting rule that follows</small>
+      M − K may never be published as a bloat figure without the unexpressible list beside it. The two are one result.
+    </div>
+
+    <h3>The fourth number the protocol already named</h3>
+    <p>§05 also asks for <em>"the unexpressible list — observed writes that no alphabet element can describe,"</em> and calls it <em>"the most valuable single output of the whole exercise."</em> Written before any of this, and it turns out to be the exact instrument §01 needs.</p>
+
+    <p>Every write in M − K falls into one of two buckets: a column the alphabet <em>has</em> and whose value did not cross a declared boundary, or a column the alphabet <em>lacks</em>. The first is real bloat. The second is instrument blindness. Partitioning M − K on that distinction is what converts a suspicious number into a defensible one.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Requirements</h2></div>
+
+    <p class="lede">R1 through R4 are hard: E3 does not run without them. R5 through R8 are conditions on <em>quoting</em> the result, which is a different and equally binding thing.</p>
+
+    <div class="req hard">
+      <div class="req-hd"><span class="id">R1</span><span class="ttl">An edge type exists, and distinguishes observed from hypothesised</span></div>
+      <div class="req-bd">
+        <p><code>states.json</code> carries nodes only. There is no transition representation anywhere in the codebase or in any plan artifact, and E3 has nothing to write its results into.</p>
+        <p>The schema must express: a from-valuation, a to-valuation, the effects the edge carries (<code>DB_WRITE</code>, <code>DB_COMMIT</code>), and its provenance. An edge derived from static reachability and an edge decoded from the WAL are different claims and a schema that conflates them destroys the diff that is the product.</p>
+        <p>A transaction boundary is <strong>one</strong> edge, not twelve. The design is explicit that logical decoding hands this over for free because the database already grouped the writes.</p>
+      </div>
+    </div>
+
+    <div class="req hard">
+      <div class="req-hd"><span class="id">R2</span><span class="ttl">Per-test boundaries are markers in the WAL, not timestamps</span></div>
+      <div class="req-bd">
+        <p><code>pg_logical_emit_message</code> before and after each test, carrying the test id. Attribution then reads boundaries out of the same ordered stream as the writes.</p>
+        <p>Wall-clock correlation is the obvious alternative and it is not acceptable: it makes attribution a heuristic, which forces every downstream number into <code>inferred</code> provenance. See §04.</p>
+      </div>
+    </div>
+
+    <div class="req hard">
+      <div class="req-hd"><span class="id">R3</span><span class="ttl">The suite runs against a migrated database, verified by query</span></div>
+      <div class="req-bd">
+        <p>E5 Phase A supplies this and its discipline transfers unchanged: verification is a query against the live catalog, not an exit code. A suite running against an empty schema produces zero writes and a perfect bloat score.</p>
+        <p><strong>This is the single cheapest way to manufacture the flattering result</strong>, and it fails silently — every test errors, the harness reports failures, and the write count is legitimately zero.</p>
+      </div>
+    </div>
+
+    <div class="req hard">
+      <div class="req-hd"><span class="id">R4</span><span class="ttl">The unexpressible list is produced in the same run</span></div>
+      <div class="req-bd">
+        <p>Not a follow-up analysis. Every decoded write whose table and column cannot be located in <code>alphabet.json</code> is recorded, with the count of tests whose classification depended on it.</p>
+        <p>A separate pass would let the bloat number be quoted before the list exists, which is precisely the failure mode. They ship together or E3 has not run.</p>
+      </div>
+    </div>
+
+    <div class="req soft">
+      <div class="req-hd"><span class="id">R5</span><span class="ttl">A coverage gate, declared before the run</span></div>
+      <div class="req-bd">
+        <p>Per element class, as <a href="e2-review-01.html#s0">E2 review 01</a> requires — a pooled figure hid a 1.6% inside a 13.9%. If relational coverage is below a threshold fixed in advance, the bloat percentage is <strong>not reported as a finding</strong>; the run reports coverage and stops.</p>
+        <p>The threshold is a judgment call and it must be made now, before any bloat number exists to argue backwards from. That is the same discipline E2's zones were written under, applied to the experiment most able to reward abandoning it.</p>
+      </div>
+    </div>
+
+    <div class="req soft">
+      <div class="req-hd"><span class="id">R6</span><span class="ttl">Writes are classified against the graph, never against the alphabet</span></div>
+      <div class="req-bd">
+        <p>A tempting shortcut: score a write as boundary-crossing if it touches <em>any</em> alphabet element. That inflates the crossing count, deflates bloat, and looks conservative.</p>
+        <p>It is not conservative — it is a different experiment. The claim is about <em>state boundaries</em>, which are properties of the selected state set. An alphabet element nobody built a state from is not a boundary. Both figures are worth reporting; only one of them is E3.</p>
+      </div>
+    </div>
+
+    <div class="req soft">
+      <div class="req-hd"><span class="id">R7</span><span class="ttl">Setup and teardown writes are excluded, and the exclusion is declared</span></div>
+      <div class="req-bd">
+        <p>Fixture construction crosses boundaries constantly and means nothing about the assertion. A test whose only valuation change happened in <code>beforeEach</code> is bloat under any honest reading.</p>
+        <p>The marker protocol in R2 must therefore emit distinct spans for setup, body and teardown. Deciding this after seeing the number is a goalpost move; the rule is that <strong>only writes inside the body span count</strong>.</p>
+      </div>
+    </div>
+
+    <div class="req soft">
+      <div class="req-hd"><span class="id">R8</span><span class="ttl">The suite is run unmodified</span></div>
+      <div class="req-bd">
+        <p>No skipping, no reordering, no disabling flaky tests. A suite altered to run cleanly is a suite whose write density has been altered by the alteration, in an unknown direction.</p>
+        <p>Tests that fail are reported as a fourth number and remain in the denominator. A failing test that wrote is still a test that crossed a boundary.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Attribution</h2></div>
+
+    <p class="lede">The provenance kind that attribution earns decides whether E3's number may be a headline at all. The rule already exists in <code>@qarth/core</code> and was written for exactly this.</p>
+
+    <table class="grid">
+      <thead><tr><th>Kind</th><th>Means</th><th>For E3</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>bounded</td><td>bounded by a deterministic marker — a write inside one test's span</td><td><b>required.</b> Serial execution, R2's markers</td></tr>
+        <tr><td>inferred</td><td>attributed by a heuristic</td><td><b>"never counts toward a headline number"</b> — the existing rule, applied</td></tr>
+        <tr><td>direct</td><td>observed with no inference</td><td>not available; attribution is always an interval claim</td></tr>
+      </tbody>
+    </table>
+
+    <p><code>provenance.ts</code> already says of <code>inferred</code>: <em>"Attributed by a heuristic. Never counts toward a headline number."</em> That line was written before E3 was designed, and it settles the parallelism question without a new argument.</p>
+
+    <div class="claim">
+      <small>The consequence, stated plainly</small>
+      A parallel test run yields <code>inferred</code> attribution, and an <code>inferred</code> bloat percentage is not publishable. E3 runs serially or it produces a diagnostic rather than a result.</div>
+
+    <p>Serial execution is slower and that cost is accepted here rather than negotiated later. Interleaved transactions from concurrent workers cannot be assigned to a test by any mechanism available in the WAL stream, and a heuristic that assigns them anyway would produce a number indistinguishable from a real one.</p>
+
+    <h3>What still cannot be attributed</h3>
+    <p>Recorded now so it is not discovered as a surprise: background jobs, connection-pool reuse across test boundaries, and anything a queue consumer writes after the test's span closes. Each is a real write with no honest owner. They belong in a fifth bucket — <strong>observed, unattributable</strong> — and never silently in either N − M or M − K.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Zones</h2></div>
+
+    <p class="lede">Written before data, by people who do not know what the suite will do. Revising one after the fact is permitted; revising one silently is not.</p>
+
+    <table class="grid">
+      <thead><tr><th>Zone</th><th>Criteria</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td>decorative</td><td>K / N &lt; 0.20</td><td>The thesis holds. Fewer than one test in five changes declared state</td></tr>
+        <tr><td>mixed</td><td>K / N 0.20 – 0.50</td><td>Real coverage exists alongside real bloat. The pitch narrows to the diff</td></tr>
+        <tr><td>substantive</td><td>K / N &gt; 0.50</td><td><b>The thesis is falsified.</b> Suites do change state; the differentiator moves to the effects diff, which is v0.1 work</td></tr>
+        <tr class="hi"><td>uninterpretable</td><td>coverage gate unmet, or attribution <code>inferred</code>, or M / N &lt; 0.05</td><td><b>No zone is assigned.</b> The run reports its own blindness</td></tr>
+      </tbody>
+    </table>
+
+    <p>The fourth row is the one that matters and it has no analogue in E1 or E2. Those experiments could return a bad result; E3 can return a result that looks excellent because the instrument saw nothing. <code>uninterpretable</code> exists so that outcome has somewhere to go other than <code>decorative</code>.</p>
+
+    <div class="tension">
+      <span class="tag">The result to be most suspicious of</span>
+      <p><strong>K / N below 0.05 is a red flag, not a triumph.</strong> A suite in which one test in twenty touches declared state is possible, and it is also exactly what R3 failing silently produces, what an empty schema produces, and what a state graph covering 1.6% of the relational half produces.</p>
+      <p>The protocol's standing warning is unchanged and lands harder here than anywhere else: <em>be most suspicious of a result that flatters the design.</em> E1 did not flatter it. E2 did not flatter it. E3 is the first experiment in this project structurally capable of doing so.</p>
+    </div>
+
+    <p><b>M / N is reported before K / N, always.</b> Mockedness is a cleaner and less contestable finding than bloat, it does not depend on the state graph at all, and it is the number that survives if the coverage gate fails.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Target selection</h2></div>
+
+    <p>documenso is <strong>disqualified</strong>, and <code>repos.yaml</code> already records why: <em>"9 unit tests touch no database and 125 Playwright specs all touch it directly, so write density is bimodal and says nothing about the decorative-suite thesis."</em></p>
+
+    <p>That disqualification generalises into the requirement. A suite split cleanly between pure unit tests and full end-to-end tests will return M / N ≈ 0.93 or ≈ 0.07 depending only on which half is larger, and neither figure is about bloat.</p>
+
+    <table class="grid">
+      <thead><tr><th>Requirement</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>substantial mocked integration suite</td><td>The middle of the distribution is where the thesis lives. A bimodal suite measures its own composition</td></tr>
+        <tr><td>Postgres + a migration history</td><td>Declaration lives in migrations, and E5 Phase A needs one to verify against</td></tr>
+        <tr><td>domain with real state</td><td><em>"A CRUD blog has no interesting state machine and will produce a flattering, meaningless result"</em></td></tr>
+        <tr><td>≥200 tests</td><td>Below that, one fixture-heavy file moves the percentage more than the thesis does</td></tr>
+        <tr class="hi"><td>relational coverage above the R5 gate</td><td>Checked <b>before</b> the suite is run, not after. It is cheap and it is the gate most likely to stop the experiment</td></tr>
+      </tbody>
+    </table>
+
+    <p>cal.com is the pencilled candidate — <em>"Prisma + Postgres, booking state machine, substantial mocked vitest suite"</em> — and it should be verified against R5 before it is cloned, not after. The corpus has already produced two adapters overfitted to a single repository; a third target admitted on reputation would be the same mistake a third time.</p>
+
+    <p>The awkward second target should have a queue-driven or event-sourced write path, because that is where R4's unexpressible list is expected to be longest and therefore most informative.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>How it fails</h2></div>
+
+    <p class="lede">Named in advance, because a predicted failure is a result and an unpredicted one is a scramble.</p>
+
+    <table class="grid">
+      <thead><tr><th>Failure</th><th>What it means</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>K/N very low, unexpressible list long</td><td>The graph is blind, not the suite decorative</td><td><b>Report coverage, withhold the bloat figure.</b> This is the failure R4 and R5 exist to catch</td></tr>
+        <tr><td>K/N very low, unexpressible list empty</td><td>The thesis holds and the instrument saw the writes</td><td>The strongest available result. Publish with M/N beside it</td></tr>
+        <tr><td>M/N near zero</td><td>The suite is mocked to the point of not reaching Postgres</td><td>A finding in its own right, and a cleaner one than bloat. Report it and stop</td></tr>
+        <tr><td>K/N high</td><td>Suites do change state; the thesis is falsified</td><td>Per the protocol: the pitch weakens and the differentiator moves to the effects diff. Sequencing changes, the design does not</td></tr>
+        <tr><td>suite will not run</td><td>An E5 result, not an E3 one</td><td>Do not report a write density. A suite that did not execute has no density</td></tr>
+        <tr><td>attribution lands <code>inferred</code></td><td>Markers failed, or the run was parallel</td><td><code>uninterpretable</code>. Fix the harness rather than the threshold</td></tr>
+      </tbody>
+    </table>
+
+    <div class="claim">
+      <small>The one-line version</small>
+      Every instrument defect available to E3 pushes the number toward the answer we want. The requirements above are almost entirely about making that impossible to do by accident.
+    </div>
+
+    <footer>
+      <p>E3 requirements. Written before any capture, attribution or edge representation exists — deliberately, so the zones and the coverage gate are fixed by people who do not yet know what the suite will do.<br>
+      Blocks on: an edge type · <code>@qarth/capture</code> · <code>@qarth/attribute</code> · <code>@qarth/runner</code>. Depends on E4 for decoding reliability and on E5 Phase A for a migrated target.<br>
+      Zones may be revised. A revision must be recorded as one, with its reason, per the experimentation protocol's closing rule.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

@@ -114,13 +114,13 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
 <header class="masthead">
   <div class="masthead-inner">
     <p class="eyebrow">Implementation status · v0.0.01 · internal</p>
-    <h1>Half the alphabet, none of the graph</h1>
-    <p class="standfirst">Eight packages, 5,089 lines, 121 tests. Two repositories have measured vocabularies and two databases boot with logical decoding on. Nothing yet observes a transition.</p>
+    <h1>All the nodes, none of the edges</h1>
+    <p class="standfirst">Ten packages, 7,493 lines, 278 tests. Five repositories have measured vocabularies, two databases boot with logical decoding on, and a model has proposed states over one of them. Nothing yet observes a transition, and there is no representation for one.</p>
     <div class="meta-row">
-      <div>Packages<b>8 of 15 planned</b></div>
-      <div>Corpus<b>6 repos · 2 comparable</b></div>
-      <div>Experiments<b>E1 run · E2 E3 E4 not</b></div>
-      <div>Revision<b>2026-08-18</b></div>
+      <div>Packages<b>10 of 15 planned</b></div>
+      <div>Corpus<b>7 repos · 2 comparable</b></div>
+      <div>Experiments<b>E1 · E2 partial · E5-A · E3 E4 not</b></div>
+      <div>Revision<b>2026-09-08</b></div>
     </div>
   </div>
 </header>
@@ -146,16 +146,23 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
   <!-- 00 -->
   <section id="s0">
     <div class="sec-head"><span class="sec-num">00</span><h2>Where the build is</h2></div>
-    <p class="lede">The deterministic half of the pipeline works and has produced numbers. The observed half does not exist, and the two experiments that decide whether either is worth continuing have not run.</p>
+    <p class="lede">The deterministic half of the pipeline works and has produced numbers. A model now proposes states over them. The observed half does not exist, and neither does the representation it would write into.</p>
 
-    <p>v0.0.01 exists to answer two questions: can an arbitrary repository be stood up cold, and does its test suite ever change state. The first now has a partial answer — two targets boot in under seven seconds. The second has none, because nothing yet watches a database while a suite runs.</p>
+    <p>v0.0.01 exists to answer two questions: can an arbitrary repository be stood up cold, and does its test suite ever change state. The first has a partial answer — two targets boot in under seven seconds and migrate under verification. The second has none, because nothing yet watches a database while a suite runs.</p>
 
     <div class="claim">
-      <small>The honest summary</small>
-      A state graph is states plus transitions. There are vocabularies to build states from, and no capability whatsoever to observe a transition.
+      <small>The honest summary, revised</small>
+      A state graph is states plus transitions. E2 produced states. There is no edge type in any schema, in any package, or in any plan artifact.
     </div>
 
-    <p>What has been produced instead is a working instrument for the declarative half, a corpus that pushes back, and nine artifacts recording what it found — including four rounds of review in which three of four published values for the headline ratio were withdrawn.</p>
+    <p>That is the sentence that changed since the last revision, and it changed by less than it looks. The previous one read <em>"there are vocabularies to build states from, and no capability whatsoever to observe a transition."</em> Half of that is now closed: 41 states exist for documenso. The other half did not move at all, and building the first half made it clearer how much the second one carries.</p>
+
+    <p>What has been produced is a working instrument for the declarative half, a corpus that pushes back, and thirteen artifacts recording what it found — including five rounds of review in which three of four published values for the headline ratio were withdrawn, and a fourth is currently unexplained.</p>
+
+    <div class="tension">
+      <span class="tag">Read §06 before quoting §02</span>
+      <p>Two numbers in this document have moved since they were published elsewhere. Formbricks' survival ratio changed because of an extractor fix, and documenso's changed for a reason nobody has established. Both are recorded in §06 rather than silently replaced here.</p>
+    </div>
   </section>
 
   <!-- 01 -->
@@ -245,12 +252,14 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
     <table class="grid">
       <thead><tr><th>Package</th><th class="num">lines</th><th>Owns</th><th>State</th></tr></thead>
       <tbody>
-        <tr><td>@qarth/core</td><td class="num">777</td><td>canonical JSON, artifact envelope, evidence brands, <code>openRun()</code></td><td><span class="st on">solid</span></td></tr>
-        <tr><td>@qarth/schema</td><td class="num">1414</td><td>SchemaFacts IR, Prisma adapter, TypeORM via compiler API, CHECK replay</td><td><span class="st on">solid</span></td></tr>
-        <tr><td>@qarth/alphabet</td><td class="num">811</td><td>four element types, two metrics, zones, diagnostics</td><td><span class="st on">solid</span></td></tr>
-        <tr><td>@qarth/sandbox</td><td class="num">837</td><td>workspace, compose ladder, overlay, boot, taxonomy</td><td><span class="st part">no tests</span></td></tr>
+        <tr><td>@qarth/core</td><td class="num">861</td><td>canonical JSON, artifact envelope, evidence brands, <code>openRun()</code>, <code>basisPoints()</code></td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/schema</td><td class="num">1459</td><td>SchemaFacts IR, Prisma adapter (split-schema aware), TypeORM via compiler API, CHECK replay</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/alphabet</td><td class="num">798</td><td>four element types, two metrics, zones, diagnostics</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/sandbox</td><td class="num">1333</td><td>workspace, compose ladder, overlay, boot, install/migrate/verify, taxonomy</td><td><span class="st on">solid</span></td></tr>
         <tr><td>@qarth/model</td><td class="num">631</td><td>Ollama + OpenRouter, prompt registry, <code>run(promptId, input)</code></td><td><span class="st part">unexercised</span></td></tr>
-        <tr><td>@qarth/cli</td><td class="num">514</td><td><code>alphabet</code> · <code>boot</code> · <code>model</code> · <code>doctor</code></td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/states</td><td class="num">924</td><td>E2a + E2n prompts, grounding, canonicalisation, comparator, decoys, renaming</td><td><span class="st part">1 seed, external</span></td></tr>
+        <tr><td>@qarth/detect</td><td class="num">322</td><td>tier-0 verdicts, model-free by allowlist</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/cli</td><td class="num">1060</td><td><code>alphabet</code> · <code>boot</code> · <code>migrate</code> · <code>model</code> · <code>states render|ingest</code> · <code>doctor</code></td><td><span class="st on">solid</span></td></tr>
         <tr><td>@qarth/driver</td><td class="num">70</td><td>interface only, deliberately</td><td><span class="st off">typed hole</span></td></tr>
         <tr><td>@qarth/fixtures</td><td class="num">35</td><td>paths and expected values</td><td><span class="st off">stub</span></td></tr>
       </tbody>
@@ -273,12 +282,21 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <thead><tr><th>Repo</th><th class="num">survival</th><th class="num">independent</th><th class="num">migrations</th><th class="num">CHECK</th><th class="num">thresholds</th></tr></thead>
       <tbody>
         <tr><td>documenso</td><td class="num">17.59% mid</td><td class="num">165 good</td><td class="num">163</td><td class="num">2</td><td class="num"><b>0</b></td></tr>
-        <tr><td>formbricks</td><td class="num">15.50% mid</td><td class="num">160 good</td><td class="num">164</td><td class="num"><b>0</b></td><td class="num"><b>0</b></td></tr>
-        <tr><td>n8n</td><td class="num" colspan="5">columnar-only, <code>flat-alphabet</code> fires — not comparable</td></tr>
+        <tr><td>formbricks</td><td class="num">16.46% mid</td><td class="num">167 good</td><td class="num">164</td><td class="num"><b>0</b></td><td class="num"><b>0</b></td></tr>
+        <tr><td>dub</td><td class="num">18.69% mid</td><td class="num">345 good</td><td class="num">0</td><td class="num">0</td><td class="num">—</td></tr>
+        <tr><td>n8n</td><td class="num" colspan="5">8.77% · 58 elements — columnar-only, <code>flat-alphabet</code> fires. Not comparable</td></tr>
+        <tr><td>twenty</td><td class="num" colspan="5">12.01% · 116 elements — columnar-only, same limitation. Not in <code>repos.yaml</code></td></tr>
         <tr><td>bun · langchain</td><td class="num" colspan="5">rejected, by luck rather than by mechanism</td></tr>
-        <tr><td>dub</td><td class="num" colspan="5">disqualified — MySQL, and no migration history to read</td></tr>
       </tbody>
     </table>
+
+    <div class="tension">
+      <span class="tag">Two rows moved · see §06</span>
+      <p><b>formbricks 15.50% → 16.46%</b>, and 160 → 167 independent elements. Cause established: the Prisma parser resolved <code>modelNames</code> per file, so relations pointing into a second schema file were dropped. formbricks splits across two; dub splits across thirty and lost 163 of 191 relations. documenso is a single file and is unaffected, which is exactly why the bug survived — the first target could not exhibit it.</p>
+      <p><b>dub is measured but still out of boundary.</b> MySQL with <code>relationMode = "prisma"</code>, so its foreign keys are client-side fictions with no database constraint behind them, and it has no migration history to answer the CHECK question. Included as a Prisma data point, not a Postgres one.</p>
+    </div>
+
+    <p>Read as Prisma schemas rather than as Postgres targets, the three band at <b>16.46% · 17.59% · 18.69%</b> — which is evidence the survival ratio is a property of Prisma schemas. It is not yet evidence about schemas in general, and the two TypeORM rows cannot speak to it while their relational half is unextractable by construction.</p>
 
     <h3>The result worth keeping</h3>
     <p>Two independent Prisma applications, 327 migrations, <strong>zero numeric CHECK constraints</strong>. The absence is structural rather than cultural: Prisma's schema language cannot express CHECK, so declaring one means hand-writing raw SQL — deliberately escaping the tool you chose.</p>
@@ -329,16 +347,15 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
     <table class="grid">
       <thead><tr><th>Missing</th><th>Blocks</th></tr></thead>
       <tbody>
-        <tr class="hi"><td>install · migrate</td><td><b>E4.</b> The sandbox boots an <em>empty</em> schema — enough for a connection handle, not enough to decode a write. Also raises TypeORM fidelity from <code>degraded</code> to <code>full</code>.</td></tr>
+        <tr class="hi"><td>an edge type</td><td><b>E3, and the state graph itself.</b> <code>states.json</code> carries nodes only. There is no transition representation in any schema, any package, or any plan artifact — the largest gap in the design, and the only one with no document behind it.</td></tr>
         <tr class="hi"><td>@qarth/capture</td><td><b>Every observed transition.</b> No WAL consumer exists.</td></tr>
         <tr><td>@qarth/runner</td><td>Per-test boundaries, and therefore the decorative verdict.</td></tr>
-        <tr><td>@qarth/states</td><td><b>E2.</b> Selection, grounding, the seed comparator.</td></tr>
-        <tr><td>@qarth/detect</td><td>Tier 0 verdicts. bun and langchain stay correct-by-luck until it ships.</td></tr>
-        <tr><td>@qarth/attribute</td><td>Which action caused a write.</td></tr>
+        <tr><td>@qarth/attribute</td><td>Which action caused a write. Its provenance kind decides whether E3's number is quotable — see §06.</td></tr>
         <tr><td>@qarth/profile</td><td>E2b, and the assessment pass.</td></tr>
         <tr><td>mutation · report · store</td><td>E3's score, the deliverable HTML, run history.</td></tr>
-        <tr><td>TypeORM relations</td><td>n8n has <b>0</b> relational elements against documenso's 126.</td></tr>
-        <tr><td>sandbox tests</td><td>837 lines, zero unit tests. Exercised end-to-end against two targets and nothing more.</td></tr>
+        <tr><td>TypeORM relations</td><td>n8n and twenty both have <b>0</b> relational elements against documenso's 126. Deliberate — the extractor will not guess an implicit FK column — but <code>@JoinColumn({ name })</code> is <em>declared</em> and could be resolved without touching the membership rule.</td></tr>
+        <tr><td>E2 round 2</td><td>Three seeds through <code>@qarth/model</code>, plus E2n and the renaming control. Everything E2 measures about <em>stability</em> is still unexercised.</td></tr>
+        
       </tbody>
     </table>
   </section>
@@ -346,13 +363,13 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
   <!-- 05 -->
   <section id="s5">
     <div class="sec-head"><span class="sec-num">05</span><h2>The path ahead</h2></div>
-    <p class="lede">Ordered by what invalidates what. Two gates decide whether the rest is worth building, and neither has been attempted.</p>
+    <p class="lede">Ordered by what invalidates what. E2 has now been attempted and returned a finding rather than a verdict; the rest is unchanged.</p>
 
     <ol class="step">
       <li>
-        <b>install · migrate stages</b>
-        <span>The sandbox boots an empty database. Running the target's own install and migration commands puts a schema in it, and is the same install that raises static-analysis fidelity. Expect this to be the least reliable stage in the system — lockfile drift, native modules, private registries, node-version pins.</span>
-        <span class="gate"><b>Gate</b>Install and migrate success rate across the corpus, coded against the taxonomy. This is the real "can an arbitrary repo be stood up cold" number.</span>
+        <b>install · migrate stages <span class="st on">done — E5 Phase A</span></b>
+        <span>Built with a deterministic arm, a grounding gate, and verification by query rather than by exit code. It remains the least reliable stage in the system, and the corpus-wide success rate is still the real "can an arbitrary repo be stood up cold" number.</span>
+        <span class="gate"><b>Gate</b>Corpus-wide install/migrate success rate, coded against the taxonomy. <b>Still owed</b> — the stage exists, the distribution does not.</span>
       </li>
       <li>
         <b>E4 — decoding through Prisma</b>
@@ -360,14 +377,19 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
         <span class="gate"><b>Gate</b>Clean · partial · unreliable. If unreliable, §03 of the protocol is invalid as written and the fallback is per-stack instrumentation, which breaks the stack-agnostic claim and changes the cost model.</span>
       </li>
       <li>
-        <b>E2 — selection coherence</b>
+        <b>E2 — selection coherence <span class="st part">round 1 run</span></b>
         <span>Independent of the observed arm and buildable in parallel. Needs <code>@qarth/states</code> and a model large enough that a failure means something.</span>
-        <span class="gate"><b>Gate</b>Agreement ≥ 0.70 across seeds, zero grounding violations. A failure reopens whether the model should select states at all, or whether states should be derived from observed transitions instead — which inverts the pipeline.</span>
+        <span class="gate"><b>Gate</b> — <b>unmet, not failed.</b> Agreement needs ≥2 seeds and one was run, externally, unpinned. Grounding took 3 decoy-element violations. The zone thresholds stand unexercised, which is different from validated.</span>
+      </li>
+      <li>
+        <b>An edge representation</b>
+        <span><b>Newly first in this list, and it has no plan artifact.</b> A transition between valuations, with its observation contract stated: which effects an edge carries, how a transaction boundary becomes one edge rather than twelve, and what it means for an edge to be hypothesised rather than observed. Everything below writes into this type.</span>
+        <span class="gate"><b>Gate</b>A schema that can express an observed transition and a hypothesised one without conflating them.</span>
       </li>
       <li>
         <b>@qarth/runner + @qarth/capture</b>
         <span>Per-test boundaries via <code>pg_logical_emit_message</code>, and the WAL consumer that turns decoded writes into transitions. Only worth building once E4 says decoding works.</span>
-        <span class="gate"><b>Gate</b>"N tests, M produced a durable write" — the decorative-suite thesis, measured for the first time.</span>
+        <span class="gate"><b>Gate</b>"N tests, M produced a durable write, K produced a valuation change" — three numbers, not one. The decorative-suite thesis, measured for the first time. Requirements in <a href="experiments/stategraphs/e3-requirements.html">E3 requirements</a>.</span>
       </li>
       <li>
         <b>The diff</b>
@@ -377,7 +399,7 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
     </ol>
 
     <h4>Owed alongside, cheap</h4>
-    <p>Tier 0 verdicts; TypeORM relation resolution; role-based fixture detection; a non-Prisma third target; sandbox unit tests.</p>
+    <p>TypeORM relation resolution via <code>@JoinColumn({ name })</code>; role-based fixture detection; a non-Prisma third target; <code>twenty</code> added to <code>repos.yaml</code>; documenso re-derived and its drift filed.</p>
   </section>
 
   <!-- 06 -->
@@ -388,22 +410,26 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
       <thead><tr><th></th><th>Risk</th></tr></thead>
       <tbody>
         <tr><td>01</td><td><b>Two comparable points, both Prisma.</b> The survival ratio may be measuring Prisma schemas rather than schemas. A third target with a different declaration mechanism — raw SQL migrations, or Drizzle — is what would separate them.</td></tr>
-        <tr><td>02</td><td><b>Adapters overfit to n=1.</b> The Prisma path silently assumed documenso's filename, directory and single-file layout, and a 53-model repository came back unreadable. The TypeORM adapter is fitted to n8n alone and is presumed to be in the same state.</td></tr>
+        <tr><td>02</td><td><b>Adapters overfit to n=1, and it happened twice.</b> The Prisma path assumed documenso's filename and directory, and a 53-model repository came back unreadable. It then assumed documenso's <em>single-file layout</em>, and dub silently resolved 28 of 191 relations while looking healthy. Both were invisible until a repo with a different shape arrived.</td></tr>
+        <tr class="hi"><td>06</td><td><b>A partial extraction is not flat, so <code>flat-alphabet</code> cannot see it.</b> The diagnostic catches an extractor producing nothing. It does not catch one producing a quarter, which is the more likely failure and the one that reads as a healthy number.</td></tr>
+        <tr class="hi"><td>07</td><td><b>State-graph under-coverage inflates E3 in the flattering direction.</b> A bloat verdict means "this test crossed no boundary", which is sound only if the graph holds the boundaries that matter. E2 used 2 of 127 relational elements — so a test attaching a recipient crosses <code>rel:Envelope.id&lt;-Recipient.envelopeId:cardinality</code>, finds no modelled boundary, and scores as bloat. The bias is systematic, and it manufactures the product's headline claim.</td></tr>
+        <tr><td>08</td><td><b>A published figure drifted with nothing recording it.</b> documenso measured 17.79% / 87 / 229 in review 04 and measures 17.59% / 86 / 228 today at the same SHA. Cause not established. Every number in §02 is current-build and none should be read against a review-04 figure until this resolves.</td></tr>
         <tr><td>03</td><td><b>The only local model is 3.2B.</b> Too small for an E2 failure to distinguish a wrong mechanism from an undersized model. E2 must run as a sweep and produce a minimum-viable-model statement.</td></tr>
         <tr><td>04</td><td><b>Install is most of booting.</b> The static path was advertised as needing no boot; it needs an install, which shares every failure mode with one. That narrows the gap between the cheap path and the expensive one.</td></tr>
-        <tr><td>05</td><td><b>The sandbox has no unit tests.</b> Its correctness rests on two end-to-end runs against two targets, and every remaining stage inherits the same hazard against the same corpus.</td></tr>
+        <tr><td>05</td><td><b>Seed 1 of E2 is not reproducible from its identity.</b> Generated through a terminal outside <code>@qarth/model</code>, recorded <code>external-cli/claude-code@unpinned</code>. It is an observation, not a measurement.</td></tr>
       </tbody>
     </table>
 
     <div class="tension">
       <span class="tag">The pattern that keeps recurring</span>
-      <p>Four separate times now, a tool has failed to distinguish <em>there is nothing there</em> from <em>I could not see it</em>: bun's lucky rejection, n8n's silent false negative, a typo reported as a finding, and a threshold diagnostic firing on a repository whose migrations were never parsed.</p>
-      <p>It is the same mistake at four scales, and the general fix is the one Tier 0 encodes — a negative verdict must rest on positive evidence.</p>
+      <p>Six separate times now, a tool has failed to distinguish <em>there is nothing there</em> from <em>I could not see it</em>: bun's lucky rejection, n8n's silent false negative, a typo reported as a finding, a threshold diagnostic firing on a repository whose migrations were never parsed, dub's 28-of-191 relations reading as an 8.58% survival ratio, and <code>verify:layers</code> passing a forbidden import for as long as it has existed.</p>
+      <p>It is the same mistake at six scales, and the general fix is the one Tier 0 encodes — a negative verdict must rest on positive evidence. <b>Risk 07 is that mistake arriving at the deliverable itself</b>, where it would not produce a visible gap but a flattering number.</p>
     </div>
 
     <footer>
-      <p>Implementation status as of 2026-08-18. 8 packages, 5,089 lines of source, 121 tests, verify green.<br>
-      Measurements route through Plans/Tech/experiments/stategraphs/index.html, which carries the contested claims. Three of four published values for E1's headline ratio were withdrawn; all remain visible.</p>
+      <p>Implementation status as of 2026-09-08. 10 packages, 7,493 lines of source, 278 tests, verify green.<br>
+      Measurements route through Plans/Tech/experiments/stategraphs/index.html, which carries the contested claims. Three of four published values for E1's headline ratio were withdrawn, a fourth has drifted unexplained, and all remain visible.<br>
+      This document is a status page and is revised in place. Where a measurement moved, the move and its cause are recorded rather than the old value replaced — §02 and risk 08.</p>
     </footer>
   </section>
 

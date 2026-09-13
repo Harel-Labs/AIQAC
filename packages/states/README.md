@@ -58,5 +58,13 @@ extensions; naming stability is a separate axis and a separate finding.
 provenance, so `verify:determinism` excludes it. That exclusion is asserted by a
 test rather than assumed.
 
+**It must not accept a state that spans tables.** Every valuation in a state is
+about one table; a related table enters only through a `rel:` element anchored
+on it (`cross-table-state` in `ground.ts`). The valuation language has no
+quantifier over child rows, so `Envelope.status=REJECTED` +
+`Recipient.signingStatus=REJECTED` cannot say which recipient — and a `rel:`
+join does not say it either. Selection prompt v2 states the rule; seed 1
+answered v1 and is a pilot, not a seed comparable with v2 output.
+
 **It must not run a sweep.** Driving seeds, writing artifacts and opening runs
 belongs to the CLI. This package is pure.

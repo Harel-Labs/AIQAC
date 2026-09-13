@@ -13,6 +13,8 @@ export {
   type Valuation,
 } from "#src/schema.ts";
 
+export { anchorTableOf } from "#src/anchor.ts";
+
 export {
   groundStates,
   groundingPasses,

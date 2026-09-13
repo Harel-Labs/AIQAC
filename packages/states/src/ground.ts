@@ -1,3 +1,5 @@
+import { byteCompare } from "@qarth/core";
+import { anchorTableOf } from "#src/anchor.ts";
 import type { ElementView, StatesBody } from "#src/schema.ts";
 
 /**
@@ -31,12 +33,30 @@ export const VIOLATION_KINDS = [
    * the artifact claim confabulation that did not happen.
    */
   "decoy-element",
+  /**
+   * A state whose valuations are about more than one table.
+   *
+   * `col:Envelope.status=REJECTED` + `col:Recipient.signingStatus=REJECTED`
+   * never says which recipient, or whether any one suffices. The valuation
+   * language has no quantifier over child rows, so the state is unevaluable
+   * rather than merely vague — and adding a `rel:` join does not fix it:
+   * `existence=exists` says some recipient exists, not that the REJECTED one is
+   * it. The expressible form keeps every valuation on one table and reaches a
+   * child table only through `rel:` elements anchored on that table, which is
+   * why `col:Field.inserted` + `rel:Field.id<-Signature.fieldId:existence` is
+   * legal. Seed 1 carried three of these.
+   *
+   * State-level: each valuation is individually grounded, and `grounded` still
+   * counts them.
+   */
+  "cross-table-state",
 ] as const;
 export type ViolationKind = (typeof VIOLATION_KINDS)[number];
 
 export interface Violation {
   readonly kind: ViolationKind;
   readonly stateName: string;
+  /** For `cross-table-state`, the tables involved, byte-sorted and `|`-joined. */
   readonly element: string;
   readonly value: string;
   /** True when the element id was one of the planted decoys. */
@@ -71,6 +91,17 @@ export function groundStates(
   let total = 0;
 
   for (const state of states.states) {
+    // Only real, non-decoy elements count toward a state's tables: a decoy is
+    // already a violation, and counting its table too would report one mistake
+    // twice.
+    const anchors = new Set<string>();
+    const noteAnchor = (elementId: string): void => {
+      const anchor = anchorTableOf(elementId);
+      if (anchor !== null) {
+        anchors.add(anchor);
+      }
+    };
+
     for (const valuation of state.valuations) {
       total += 1;
       const values = legal.get(valuation.element);
@@ -92,6 +123,8 @@ export function groundStates(
       if (!values.has(valuation.value)) {
         if (isDecoy) {
           used.add(valuation.element);
+        } else {
+          noteAnchor(valuation.element);
         }
         violations.push({
           kind: "out-of-range-value",
@@ -115,7 +148,18 @@ export function groundStates(
         });
         continue;
       }
+      noteAnchor(valuation.element);
       grounded += 1;
+    }
+
+    if (anchors.size > 1) {
+      violations.push({
+        kind: "cross-table-state",
+        stateName: state.name,
+        element: [...anchors].sort(byteCompare).join("|"),
+        value: "",
+        decoy: false,
+      });
     }
   }
 

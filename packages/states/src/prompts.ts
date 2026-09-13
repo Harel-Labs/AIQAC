@@ -45,6 +45,7 @@ const SELECTION_TEMPLATE = [
   "- Use only element ids from the list. Do not invent one.",
   "- Use only values listed for that element.",
   "- Every state must assign at least one element.",
+  "- Every col: element in one state names the same table. Describe a related table only through a rel: element anchored on that table.",
   "- Name states as a domain expert would; do not number them.",
   "",
   'Return JSON: {"states":[{"name":"...","rationale":"...","valuations":[{"element":"...","value":"..."}]}]}',
@@ -61,10 +62,15 @@ function renderElements(elements: readonly ElementView[]): string {
  * `expression` never reach the model. They are provenance for us, and each one
  * is a hint about which elements we consider important — a payload that leaks
  * our own weighting measures the hint rather than the selector.
+ *
+ * Version 2 adds the single-table rule. Seed 1 answered version 1 and produced
+ * three states the grounding gate now rejects; the rule is stated up front
+ * rather than only enforced afterwards, which changes the prompt hash and makes
+ * seed 1 a v1 pilot rather than a seed comparable with anything v2 produces.
  */
 export const SELECTION_PROMPT: PromptDefinition<SelectionInput, unknown> = definePrompt({
   id: "states.select",
-  version: 1,
+  version: 2,
   template: SELECTION_TEMPLATE,
   render: (input: SelectionInput): string => {
     const body = `${SELECTION_TEMPLATE}\n\nELEMENTS\n${renderElements(input.elements)}`;

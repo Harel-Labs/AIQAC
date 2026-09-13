@@ -115,12 +115,12 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
   <div class="masthead-inner">
     <p class="eyebrow">Implementation status · v0.0.01 · internal</p>
     <h1>All the nodes, none of the edges</h1>
-    <p class="standfirst">Ten packages, 7,493 lines, 278 tests. Five repositories have measured vocabularies, two databases boot with logical decoding on, and a model has proposed states over one of them. Nothing yet observes a transition, and there is no representation for one.</p>
+    <p class="standfirst">Eleven packages, 8,583 lines, 344 tests. Five repositories have measured vocabularies, two databases boot with logical decoding on, a model has proposed states over one of them, and capture can turn a decoded row change into an element-level transition. Nothing yet decodes a real one.</p>
     <div class="meta-row">
-      <div>Packages<b>10 of 15 planned</b></div>
+      <div>Packages<b>11 of 15 planned</b></div>
       <div>Corpus<b>7 repos · 2 comparable</b></div>
-      <div>Experiments<b>E1 · E2 partial · E5-A · E3 E4 not</b></div>
-      <div>Revision<b>2026-09-08</b></div>
+      <div>Experiments<b>E1 · E2 partial · E5-A · R1 · E3 E4 not</b></div>
+      <div>Revision<b>2026-09-13</b></div>
     </div>
   </div>
 </header>
@@ -152,7 +152,7 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
 
     <div class="claim">
       <small>The honest summary, revised</small>
-      A state graph is states plus transitions. E2 produced states. There is no edge type in any schema, in any package, or in any plan artifact.
+      A state graph is states plus transitions. E2 produced states; R1 defines the observed transition, and capture can compute one from a row change. Nothing yet decodes a real write, and nothing proposes a hypothesised one.
     </div>
 
     <p>That is the sentence that changed since the last revision, and it changed by less than it looks. The previous one read <em>"there are vocabularies to build states from, and no capability whatsoever to observe a transition."</em> Half of that is now closed: 41 states exist for documenso. The other half did not move at all, and building the first half made it clearer how much the second one carries.</p>
@@ -255,9 +255,10 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <tr><td>@qarth/core</td><td class="num">861</td><td>canonical JSON, artifact envelope, evidence brands, <code>openRun()</code>, <code>basisPoints()</code></td><td><span class="st on">solid</span></td></tr>
         <tr><td>@qarth/schema</td><td class="num">1459</td><td>SchemaFacts IR, Prisma adapter (split-schema aware), TypeORM via compiler API, CHECK replay</td><td><span class="st on">solid</span></td></tr>
         <tr><td>@qarth/alphabet</td><td class="num">798</td><td>four element types, two metrics, zones, diagnostics</td><td><span class="st on">solid</span></td></tr>
-        <tr><td>@qarth/sandbox</td><td class="num">1333</td><td>workspace, compose ladder, overlay, boot, install/migrate/verify, taxonomy</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/sandbox</td><td class="num">1439</td><td>workspace, compose ladder, overlay, boot, install/migrate/verify, replica identity, taxonomy</td><td><span class="st on">solid</span></td></tr>
         <tr><td>@qarth/model</td><td class="num">631</td><td>Ollama + OpenRouter, prompt registry, <code>run(promptId, input)</code></td><td><span class="st part">unexercised</span></td></tr>
-        <tr><td>@qarth/states</td><td class="num">924</td><td>E2a + E2n prompts, grounding, canonicalisation, comparator, decoys, renaming</td><td><span class="st part">1 seed, external</span></td></tr>
+        <tr><td>@qarth/states</td><td class="num">996</td><td>E2a + E2n prompts (selection v2), grounding incl. single-table rule, canonicalisation, comparator, decoys, renaming</td><td><span class="st part">1 seed, v1 pilot</span></td></tr>
+        <tr><td>@qarth/capture</td><td class="num">912</td><td><code>transitions.json</code>, columnar and invariant readings, relational counts, per-transaction derivation, unexpressible list — no decoder, no slot</td><td><span class="st part">pure, pre-E4</span></td></tr>
         <tr><td>@qarth/detect</td><td class="num">322</td><td>tier-0 verdicts, model-free by allowlist</td><td><span class="st on">solid</span></td></tr>
         <tr><td>@qarth/cli</td><td class="num">1060</td><td><code>alphabet</code> · <code>boot</code> · <code>migrate</code> · <code>model</code> · <code>states render|ingest</code> · <code>doctor</code></td><td><span class="st on">solid</span></td></tr>
         <tr><td>@qarth/driver</td><td class="num">70</td><td>interface only, deliberately</td><td><span class="st off">typed hole</span></td></tr>
@@ -347,8 +348,8 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
     <table class="grid">
       <thead><tr><th>Missing</th><th>Blocks</th></tr></thead>
       <tbody>
-        <tr class="hi"><td>an edge type</td><td><b>E3, and the state graph itself.</b> <code>states.json</code> carries nodes only. There is no transition representation in any schema, any package, or any plan artifact — the largest gap in the design, and the only one with no document behind it.</td></tr>
-        <tr class="hi"><td>@qarth/capture</td><td><b>Every observed transition.</b> No WAL consumer exists.</td></tr>
+        <tr class="hi"><td>hypothesised arm + diff</td><td><b>The deliverable.</b> The observed transition exists (<a href="experiments/stategraphs/r1-edge-representation-plan.html">R1</a>); nothing emits a hypothesised edge, and no package in the bootstrap table owns the pairing. Arms 1–3 of the diff cannot be populated.</td></tr>
+        <tr class="hi"><td>capture runtime</td><td><b>Every observed transition.</b> The evaluators exist; the decoder adapter, replication slot, baseline counts and runner markers do not, and wait on E4.</td></tr>
         <tr><td>@qarth/runner</td><td>Per-test boundaries, and therefore the decorative verdict.</td></tr>
         <tr><td>@qarth/attribute</td><td>Which action caused a write. Its provenance kind decides whether E3's number is quotable — see §06.</td></tr>
         <tr><td>@qarth/profile</td><td>E2b, and the assessment pass.</td></tr>
@@ -382,9 +383,9 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
         <span class="gate"><b>Gate</b> — <b>unmet, not failed.</b> Agreement needs ≥2 seeds and one was run, externally, unpinned. Grounding took 3 decoy-element violations. The zone thresholds stand unexercised, which is different from validated.</span>
       </li>
       <li>
-        <b>An edge representation</b>
-        <span><b>Newly first in this list, and it has no plan artifact.</b> A transition between valuations, with its observation contract stated: which effects an edge carries, how a transaction boundary becomes one edge rather than twelve, and what it means for an edge to be hypothesised rather than observed. Everything below writes into this type.</span>
-        <span class="gate"><b>Gate</b>A schema that can express an observed transition and a hypothesised one without conflating them.</span>
+        <b>An edge representation <span class="st on">R1 — observed side built</span></b>
+        <span>Revised against the technical specification before publication: observed transitions are element-level and states are projected at diff time, because capture runs before states and v0.0.01 has no node ids. Schema and pure evaluators are in <code>@qarth/capture</code>; the sandbox now sets and verifies <code>REPLICA IDENTITY FULL</code>, without which no before-image is decoded. The hypothesised side has no producer.</span>
+        <span class="gate"><b>Gate</b>Met for the observed side. Open for the hypothesised side and the diff's owner (R1 O1).</span>
       </li>
       <li>
         <b>@qarth/runner + @qarth/capture</b>
@@ -399,7 +400,7 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
     </ol>
 
     <h4>Owed alongside, cheap</h4>
-    <p>TypeORM relation resolution via <code>@JoinColumn({ name })</code>; role-based fixture detection; a non-Prisma third target; <code>twenty</code> added to <code>repos.yaml</code>; documenso re-derived and its drift filed.</p>
+    <p>TypeORM relation resolution via <code>@JoinColumn({ name })</code>; role-based fixture detection; a non-Prisma third target; <code>twenty</code> added to <code>repos.yaml</code>; documenso re-derived and its drift filed; a review of the experimentation protocol's "every write arrives with before and after values", which is false under the default replica identity.</p>
   </section>
 
   <!-- 06 -->
@@ -414,6 +415,8 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
         <tr class="hi"><td>06</td><td><b>A partial extraction is not flat, so <code>flat-alphabet</code> cannot see it.</b> The diagnostic catches an extractor producing nothing. It does not catch one producing a quarter, which is the more likely failure and the one that reads as a healthy number.</td></tr>
         <tr class="hi"><td>07</td><td><b>State-graph under-coverage inflates E3 in the flattering direction.</b> A bloat verdict means "this test crossed no boundary", which is sound only if the graph holds the boundaries that matter. E2 used 2 of 127 relational elements — so a test attaching a recipient crosses <code>rel:Envelope.id&lt;-Recipient.envelopeId:cardinality</code>, finds no modelled boundary, and scores as bloat. The bias is systematic, and it manufactures the product's headline claim.</td></tr>
         <tr><td>08</td><td><b>A published figure drifted with nothing recording it.</b> documenso measured 17.79% / 87 / 229 in review 04 and measures 17.59% / 86 / 228 today at the same SHA. Cause not established. Every number in §02 is current-build and none should be read against a review-04 figure until this resolves.</td></tr>
+        <tr class="hi"><td>09</td><td><b>Capture's evaluators were built before E4, by decision.</b> Against the milestone order. They take a decoder-agnostic <code>RowChange</code> with fixtures from real <code>test_decoding</code> output, but nothing has decoded a write through an ORM. If E4 comes back unreliable the evaluators survive and their input does not.</td></tr>
+        <tr><td>10</td><td><b>Replica identity is verified on PG 14 only.</b> The stage's SQL ran through its real <code>sh -c</code> path on a throwaway cluster. Against documenso's <code>postgres:15</code> and formbricks' pg18 image it has not run — Docker was down.</td></tr>
         <tr><td>03</td><td><b>The only local model is 3.2B.</b> Too small for an E2 failure to distinguish a wrong mechanism from an undersized model. E2 must run as a sweep and produce a minimum-viable-model statement.</td></tr>
         <tr><td>04</td><td><b>Install is most of booting.</b> The static path was advertised as needing no boot; it needs an install, which shares every failure mode with one. That narrows the gap between the cheap path and the expensive one.</td></tr>
         <tr><td>05</td><td><b>Seed 1 of E2 is not reproducible from its identity.</b> Generated through a terminal outside <code>@qarth/model</code>, recorded <code>external-cli/claude-code@unpinned</code>. It is an observation, not a measurement.</td></tr>
@@ -427,7 +430,7 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
     </div>
 
     <footer>
-      <p>Implementation status as of 2026-09-08. 10 packages, 7,493 lines of source, 278 tests, verify green.<br>
+      <p>Implementation status as of 2026-09-13. 11 packages, 8,583 lines of source, 344 tests, verify green.<br>
       Measurements route through Plans/Tech/experiments/stategraphs/index.html, which carries the contested claims. Three of four published values for E1's headline ratio were withdrawn, a fourth has drifted unexplained, and all remain visible.<br>
       This document is a status page and is revised in place. Where a measurement moved, the move and its cause are recorded rather than the old value replaced — §02 and risk 08.</p>
     </footer>

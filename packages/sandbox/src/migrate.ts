@@ -1,4 +1,4 @@
-import { compose, runInWorkspace } from "#src/docker.ts";
+import { psqlText, runInWorkspace } from "#src/docker.ts";
 import { redactPaths, stderrOf } from "#src/diagnostics.ts";
 import { BootError, type BootOutcome } from "#src/outcome.ts";
 
@@ -183,12 +183,7 @@ export function checkCounts(actual: VerifyCounts, input: VerifyInput): readonly 
 }
 
 async function psql(files: readonly string[], service: string, sql: string): Promise<number> {
-  const out = await compose(
-    files,
-    ["exec", "-T", service, "sh", "-c", `psql -U "$POSTGRES_USER" -tAc "${sql}"`],
-    30_000,
-  );
-  const value = Number.parseInt(out.trim(), 10);
+  const value = Number.parseInt(await psqlText(files, service, sql), 10);
   return Number.isFinite(value) ? value : -1;
 }
 

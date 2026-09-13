@@ -5,6 +5,7 @@ import { assignedPort, compose, containerIdFor, readWalLevel, waitForPostgres } 
 import { synthesiseEnv } from "#src/env.ts";
 import { checkCorpusGuard } from "#src/guard.ts";
 import { DEFAULT_NODE_IMAGE, runInstall, runMigrate, runVerify, type VerifyInput } from "#src/migrate.ts";
+import { runReplicaIdentity } from "#src/replica.ts";
 import { writeOverlay } from "#src/overlay.ts";
 import { readFile } from "node:fs/promises";
 import { BootError, type BootBody, type BootOutcome, type StageResult } from "#src/outcome.ts";
@@ -168,6 +169,10 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
         if (verifyInput !== null) {
           await stage("verify", () => runVerify(files, resolution.service, verifyInput));
         }
+
+        // Tables exist only once migrate has run. Measured, not asserted —
+        // the same treatment as wal_level, and for the same reason.
+        await stage("replica-identity", () => runReplicaIdentity(files, resolution.service));
       }
     }
 

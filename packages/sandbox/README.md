@@ -16,6 +16,7 @@ something to read. Overlay only — the target's compose is never edited.
 | `docker.ts`      | The `docker` calls themselves — compose, and `run` for install/migrate |
 | `guard.ts`       | The corpus-mutation guard — see below                      |
 | `migrate.ts`     | Phase A: install/migrate/verify — see below                |
+| `replica.ts`     | REPLICA IDENTITY FULL, set after migrate and verified by query — see below |
 | `boot.ts`        | The stage pipeline: sequencing, teardown, the taxonomy      |
 
 Every module above has unit tests except the parts of `boot.ts`/`docker.ts`
@@ -100,6 +101,21 @@ The corpus already disagrees: documenso runs `postgres:15`, formbricks runs
 `pgvector/pgvector:pg18`. An overlay that assumed a base image would have worked
 on the first target and failed on the second — the same overfitting that made
 the Prisma adapter blind until a second repository arrived.
+
+## Replica identity is set, then measured
+
+Logical decoding sends a before-image only for tables whose replica identity is
+`FULL`. Under the default an UPDATE decodes with just its new row and a DELETE
+with just its key — measured on PG 14 with `test_decoding` — so capture could not
+tell "unchanged" from "unseen". After `migrate` (and `verify`, when present) the
+`replica-identity` stage sets `FULL` on every ordinary table in `public`, then
+counts the ones that still are not. Anything but zero is `replica-identity-wrong`,
+and an unreadable count is not zero.
+
+The SQL travels through `sh -c`, so `assertShellSafeSql` refuses `$`, `"`,
+backticks and backslashes: a dollar-quoted DO block would otherwise reach psql
+with the shell's PID spliced into it. Known limit: tables a test suite creates at
+runtime are not covered, so capture has to re-check when it starts.
 
 ## What it must not do
 

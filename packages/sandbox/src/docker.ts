@@ -165,6 +165,35 @@ export async function readWalLevel(files: readonly string[], service: string): P
   return out.trim();
 }
 
+/**
+ * SQL reaches psql through `sh -c "psql -tAc \"…\""`, so the shell reads it
+ * first. `$` expands — `$$` is the shell's PID, which turns a dollar-quoted DO
+ * block into a number — `"` ends the argument, a backtick runs a command, and
+ * `\` escapes. None of that raises an error; the SQL simply arrives different.
+ * Refusing the characters is cheaper than quoting them correctly forever.
+ */
+const SHELL_UNSAFE = /[$"`\\]/;
+
+export function assertShellSafeSql(sql: string): void {
+  const hit = SHELL_UNSAFE.exec(sql);
+  if (hit !== null) {
+    throw new Error(
+      `refusing to pass SQL through sh -c: ${JSON.stringify(hit[0])} is read by the shell before psql sees it`,
+    );
+  }
+}
+
+/** One statement, as the container's own POSTGRES_USER. Trimmed stdout. */
+export async function psqlText(files: readonly string[], service: string, sql: string): Promise<string> {
+  assertShellSafeSql(sql);
+  const out = await compose(
+    files,
+    ["exec", "-T", service, "sh", "-c", `psql -U "$POSTGRES_USER" -tAc "${sql}"`],
+    30_000,
+  );
+  return out.trim();
+}
+
 /** `docker compose port` reports what the daemon actually assigned. */
 export async function assignedPort(files: readonly string[], service: string): Promise<number> {
   const out = await compose(files, ["port", service, "5432"], 30_000);

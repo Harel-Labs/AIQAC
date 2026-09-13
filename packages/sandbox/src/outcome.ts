@@ -43,6 +43,12 @@ export const bootStageSchema = z.enum([
   "migrate",
   /** Verify by query, never by exit code. Phase A. */
   "verify",
+  /**
+   * Set every public table to REPLICA IDENTITY FULL, then count the ones that
+   * still are not. Without it logical decoding sends no before-image, and
+   * capture cannot tell "unchanged" from "unseen". E4 prep.
+   */
+  "replica-identity",
 ]);
 export type BootStage = z.infer<typeof bootStageSchema>;
 
@@ -107,6 +113,14 @@ export const bootOutcomeSchema = z.enum([
    */
   "migrate-partial",
   "seed-failed",
+
+  // replica-identity
+  /**
+   * A public table still lacks REPLICA IDENTITY FULL after it was set, or the
+   * count could not be read. Capture would decode its updates and deletes with
+   * no before-image.
+   */
+  "replica-identity-wrong",
 
   // any stage
   "timeout",

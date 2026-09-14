@@ -2,7 +2,9 @@ export { parseArrayLiteral, readColumnar, type Reading } from "#src/columnar.ts"
 
 export { deriveTransitions, MixedTransactionError } from "#src/derive.ts";
 
-export { readInvariant } from "#src/invariant.ts";
+export { isTwoColumnExclusiveArc, readInvariant } from "#src/invariant.ts";
+
+export { InstanceMirror, UnseededInstanceError, type BaselineRow } from "#src/mirror.ts";
 
 export {
   BaselineMismatchError,
@@ -28,20 +30,21 @@ export {
 
 export {
   attributionSchema,
-  compareDeltas,
   compareOutOfVocabulary,
+  compareValuations,
   compareWrites,
-  deltaSchema,
+  deltasOf,
   outOfVocabularySchema,
   spanSchema,
   TRANSITIONS_ARTIFACT,
   transitionSchema,
   transitionsBodySchema,
+  valuationSchema,
   withAttribution,
   writeSchema,
   type Attribution,
-  type Delta,
   type DerivedTransition,
+  type ElementValuation,
   type OutOfVocabulary,
   type Span,
   type Transition,

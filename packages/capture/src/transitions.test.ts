@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  deltasOf,
   transitionSchema,
   transitionsBodySchema,
   withAttribution,
@@ -10,7 +11,10 @@ const DERIVED: DerivedTransition = {
   txId: "tx1",
   anchorTable: "Envelope",
   instanceKey: '[["id","e1"]]',
-  deltas: [{ element: "col:Envelope.status", before: "DRAFT", after: "PENDING" }],
+  valuations: [
+    { element: "col:Envelope.status", before: "DRAFT", after: "PENDING" },
+    { element: "rel:Envelope.id<-Recipient.envelopeId:cardinality", before: "one", after: "one" },
+  ],
   writes: [{ table: "Envelope", column: "status", verb: "update" }],
   outOfVocabulary: [],
 };
@@ -35,17 +39,9 @@ describe("transitionSchema", () => {
     ).toThrow();
   });
 
-  test("unsorted deltas do not parse", () => {
+  test("unsorted valuations do not parse", () => {
     const [transition] = withAttribution(
-      [
-        {
-          ...DERIVED,
-          deltas: [
-            { element: "rel:Envelope.id<-Recipient.envelopeId:cardinality", before: "one", after: "many" },
-            { element: "col:Envelope.status", before: "DRAFT", after: "PENDING" },
-          ],
-        },
-      ],
+      [{ ...DERIVED, valuations: [...DERIVED.valuations].reverse() }],
       BOUNDED,
       "body",
     );
@@ -61,6 +57,16 @@ describe("transitionSchema", () => {
   test("an unknown field does not parse", () => {
     const [transition] = withAttribution([DERIVED], BOUNDED, "body");
     expect(() => transitionSchema.parse({ ...transition, node: "Draft document" })).toThrow();
+  });
+});
+
+describe("deltasOf", () => {
+  test("keeps only the elements whose value moved", () => {
+    expect(deltasOf(DERIVED)).toEqual([{ element: "col:Envelope.status", before: "DRAFT", after: "PENDING" }]);
+  });
+
+  test("a row appearing is a delta on every element it carries", () => {
+    expect(deltasOf({ valuations: [{ element: "col:Envelope.status", before: null, after: "DRAFT" }] })).toHaveLength(1);
   });
 });
 

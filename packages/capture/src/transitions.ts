@@ -2,25 +2,38 @@ import { byteCompare } from "@qarth/core";
 import { z } from "zod";
 
 /**
- * `transitions.json` — what changed, on which instance, in which transaction.
+ * `transitions.json` — what each touched instance looked like before and after
+ * one transaction.
  *
  * Element-level, not node-level. The technical specification's observed arm
  * diffs resource valuations before and after, and capture (stage 04) runs
  * upstream of states (stage 05). So a transition never names a state: which
  * states were entered or exited is a projection over `states.json`, computed at
- * diff time by canonical extension. There are no node ids to key on either —
- * "no ratification in v0.0.01".
+ * diff time. There are no node ids to key on either — "no ratification in
+ * v0.0.01".
+ *
+ * Still version 1 after `deltas` became `valuations`: no transitions artifact
+ * had been written when the shape changed, so there was nothing a reader could
+ * misparse.
  */
 
 export const TRANSITIONS_ARTIFACT = "qarth.dev/transitions/1";
 
-export const deltaSchema = z.strictObject({
+/**
+ * One element on one instance, before and after.
+ *
+ * Every evaluable element anchored on the instance is present, unchanged ones
+ * included. A state is a predicate over several elements, and deciding whether
+ * an instance entered one needs the elements that did not move as much as the
+ * one that did. `deltasOf` recovers what changed.
+ */
+export const valuationSchema = z.strictObject({
   element: z.string().min(1),
   /** Null when the row did not exist on that side of the transaction. */
   before: z.string().nullable(),
   after: z.string().nullable(),
 });
-export type Delta = z.infer<typeof deltaSchema>;
+export type ElementValuation = z.infer<typeof valuationSchema>;
 
 export const writeSchema = z.strictObject({
   table: z.string().min(1),
@@ -51,7 +64,7 @@ export type Attribution = z.infer<typeof attributionSchema>;
 export const spanSchema = z.enum(["setup", "body", "teardown"]);
 export type Span = z.infer<typeof spanSchema>;
 
-export function compareDeltas(a: Delta, b: Delta): number {
+export function compareValuations(a: ElementValuation, b: ElementValuation): number {
   return byteCompare(a.element, b.element);
 }
 
@@ -81,7 +94,7 @@ export const transitionSchema = z
     anchorTable: z.string().min(1),
     instanceKey: z.string().min(1),
     /** sort key: element, byte-wise. */
-    deltas: z.array(deltaSchema),
+    valuations: z.array(valuationSchema),
     /** sort key: table, then column, then verb, byte-wise. */
     writes: z.array(writeSchema),
     /** sort key: element, then raw (null as empty), byte-wise. */
@@ -90,8 +103,8 @@ export const transitionSchema = z
     span: spanSchema,
   })
   .superRefine((transition, ctx) => {
-    if (!strictlySorted(transition.deltas, compareDeltas)) {
-      ctx.addIssue({ code: "custom", message: "deltas must be unique and sorted byte-wise by element" });
+    if (!strictlySorted(transition.valuations, compareValuations)) {
+      ctx.addIssue({ code: "custom", message: "valuations must be unique and sorted byte-wise by element" });
     }
     if (!strictlySorted(transition.writes, compareWrites)) {
       ctx.addIssue({ code: "custom", message: "writes must be unique and sorted by table, column, verb" });
@@ -113,6 +126,11 @@ export type TransitionsBody = z.infer<typeof transitionsBodySchema>;
 
 /** What `derive.ts` produces before a runner marker says which test it belongs to. */
 export type DerivedTransition = Omit<Transition, "attribution" | "span">;
+
+/** The elements whose value moved. Everything a state projection does not need. */
+export function deltasOf(transition: { readonly valuations: readonly ElementValuation[] }): ElementValuation[] {
+  return transition.valuations.filter((valuation) => valuation.before !== valuation.after);
+}
 
 export function withAttribution(
   derived: readonly DerivedTransition[],

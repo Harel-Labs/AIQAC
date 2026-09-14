@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bootstrap — Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:900px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px 120px}
+@media(max-width:700px){.wrap{padding:0 20px 80px}}
+
+.masthead{border-bottom:1px solid var(--rule);margin-bottom:44px}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:700px){.masthead-inner{padding:30px 20px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(30px,5vw,52px);line-height:1;letter-spacing:-.025em;margin:0 0 16px}
+.masthead .standfirst{font-size:18px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0;font-style:italic;font-weight:300}
+
+h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:22px;letter-spacing:-.02em;margin:52px 0 8px;border-top:2px solid var(--ink);padding-top:12px}
+p{margin:0 0 16px;max-width:66ch}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px}
+a{color:var(--declared)}
+
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+td.f{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink);font-weight:700;white-space:nowrap}
+td.f a{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+td.f a:hover{border-bottom-color:var(--ink)}
+td.d{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-3);white-space:nowrap}
+tr.rev td.f{font-weight:400;padding-left:18px;color:var(--ink-2)}
+tr.rev td.f::before{content:"└ ";color:var(--ink-3)}
+
+.st{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+.st.rev{color:var(--observed)}
+
+footer{border-top:2px solid var(--ink);margin-top:56px;padding:22px 0 0;max-width:66ch}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Index · system of record · append-only</p>
+    <h1>Bootstrap</h1>
+    <p class="standfirst">The plan for this repository. Published artifacts are never edited; corrections arrive as dated reviews, and this index is where their existence is recorded.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h2>Artifacts</h2>
+  <table>
+    <thead><tr><th>Document</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="f"><a href="qarth-repository-bootstrap.html">qarth-repository-bootstrap.html</a></td>
+        <td class="d">2026-08-09</td>
+        <td><span class="st rev">reviewed</span> — package table, milestone placement and the spec's artifact list corrected in review 01</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="qarth-repository-bootstrap-review-01.html">qarth-repository-bootstrap-review-01.html</a></td>
+        <td class="d">2026-09-13</td>
+        <td>Round 01 — <b>the deliverable had no owner.</b> <code>@qarth/graph</code> assigned the diff (deterministic, core + capture); density and verdicts at M04, projection and arms at M05; <code>graph.json</code> added. Found on the way: transitions carried only changed elements, so no state could be projected — fixed. Routes are declared and never populated. 0 withdrawn · 3 corrected · 1 unsupported · 3 stand</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Related</h2>
+  <table>
+    <thead><tr><th>Document</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td class="f"><a href="../qarth-v0.0.01-technical-spec.html">qarth-v0.0.01-technical-spec</a></td><td>What v0.0.01 is; its §03 names the diff as the deliverable</td></tr>
+      <tr><td class="f"><a href="../experiments/stategraphs/r1-edge-representation-plan.html">r1-edge-representation-plan</a></td><td>The transition type, and the open item review 01 resolves</td></tr>
+      <tr><td class="f"><a href="../experiments/stategraphs/index.html">stategraphs index</a></td><td>Experiments, reviews and requirements</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <p>Append-only. A row is added when a document is published; no row is ever edited or removed.<br>
+    Citing the bootstrap plan means routing through this index, or the citation arrives without its corrections.</p>
+  </footer>
+
+</div>
+
+</body>
+</html>

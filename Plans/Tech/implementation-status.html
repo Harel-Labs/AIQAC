@@ -374,9 +374,9 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
         <span class="gate"><b>Gate</b>Corpus-wide install/migrate success rate, coded against the taxonomy. <b>Still owed</b> — the stage exists, the distribution does not.</span>
       </li>
       <li>
-        <b>E4 — decoding through Prisma</b>
-        <span>Attach a replication slot, make a known write, read its before/after image back. Check transaction boundaries under the ORM's pooling and confirm the slot does not accumulate WAL when the consumer lags.</span>
-        <span class="gate"><b>Gate</b>Clean · partial · unreliable. If unreliable, §03 of the protocol is invalid as written and the fallback is per-stack instrumentation, which breaks the stack-agnostic claim and changes the cost model.</span>
+        <b>E4 — decoding through the ORM <span class="st part">protocol written</span></b>
+        <span>Decoupled from E5, since no target has reached <code>ready</code>: each target's own migration SQL applied directly, its pinned ORM client generated from its schema, twelve known writes and a concurrency run driven through it, read back through <code>test_decoding</code>. documenso on Prisma 6's engine pool, formbricks on Prisma 7 over <code>pg</code>; TypeORM out of round 1. <a href="experiments/stategraphs/e4-decoding-protocol.html">E4 protocol</a></span>
+        <span class="gate"><b>Gate</b>Clean · partial · unreliable, per target, defined before data. If unreliable, §03 of the protocol is invalid as written and the fallback is per-stack instrumentation, which breaks the stack-agnostic claim and changes the cost model.</span>
       </li>
       <li>
         <b>E2 — selection coherence <span class="st part">round 1 run</span></b>

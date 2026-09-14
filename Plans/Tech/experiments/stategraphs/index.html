@@ -170,6 +170,11 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <td class="d">2026-09-13</td>
         <td>R1 · O1 resolved, in the bootstrap folder. <b>@qarth/graph owns the diff</b> — deterministic, core + capture; density and verdicts at M04, projection and arms at M05; <code>graph.json</code> added. Found on the way: transitions carried only changed elements, so no state could be projected — fixed with full valuations and an instance mirror. Hypotheses are schema candidates until routes exist</td>
       </tr>
+      <tr>
+        <td class="f"><a href="e4-decoding-protocol.html">e4-decoding-protocol.html</a></td>
+        <td class="d">2026-09-14</td>
+        <td>E4 — protocol, written before data. <b>Decoupled from E5</b>: no target has reached <code>ready</code>, so each target's own migration SQL is applied and writes go through its pinned ORM (Prisma 6 engine pool; Prisma 7 over <code>pg</code>), read back through <code>test_decoding</code>. Twelve known writes, a concurrency check, consumer lag, slot drop on SIGINT. Zones per target; the mid zone's "boundaries blur" is revised before data — decoding does not split transactions, attribution is what blurs. TypeORM out of round 1</td>
+      </tr>
     </tbody>
   </table>
 

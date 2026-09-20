@@ -11,8 +11,8 @@ import type { z } from "zod";
  * byte through the pipe.
  *
  * `-d` names the database the entrypoint created. Connecting as `-U user` alone
- * picks a database named after the user, which documenso happens to have and
- * formbricks does not.
+ * picks a database named after the user, which both current targets happen to
+ * have — a coincidence of their compose files, not a rule to rely on.
  */
 
 // The official image defaults an unset POSTGRES_USER to `postgres`; so does this.

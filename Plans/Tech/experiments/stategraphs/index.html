@@ -175,6 +175,11 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <td class="d">2026-09-14</td>
         <td>E4 — protocol, written before data. <b>Decoupled from E5</b>: no target has reached <code>ready</code>, so each target's own migration SQL is applied and writes go through its pinned ORM (Prisma 6 engine pool; Prisma 7 over <code>pg</code>), read back through <code>test_decoding</code>. Twelve known writes, a concurrency check, consumer lag, slot drop on SIGINT. Zones per target; the mid zone's "boundaries blur" is revised before data — decoding does not split transactions, attribution is what blurs. TypeORM out of round 1</td>
       </tr>
+      <tr class="rev">
+        <td class="f"><a href="e4-review-01.html">e4-review-01.html</a></td>
+        <td class="d">2026-09-20</td>
+        <td>Round 01 — the build round, <b>before any target ran</b>. All six §12 steps exist; the probes have never executed, so nothing here is an E4 result. <b>§09's before-image check was a tautology</b>: <code>test_decoding</code> omits NULL columns from a prior row, the decoder refills them under FULL, and "carries every column" was then true by construction — replaced by equality against the baseline or the stream's own earlier after-image. Transport corrected to SQL on stdin into the database container. §10 left two of <code>clean</code>'s own conditions — retention falling, slot dropped on SIGINT — in no zone; either failing now assigns none. 0 withdrawn · 3 corrected · 1 unsupported · 5 stand</td>
+      </tr>
     </tbody>
   </table>
 
@@ -231,6 +236,14 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <tr>
         <td class="f">slot-creation baselines</td>
         <td>Capture needs two, taken while nothing writes: child counts per parent, and every anchor row for the instance mirror. Neither exists; both arrive with E4's slot lifecycle.</td>
+      </tr>
+      <tr>
+        <td class="f">an E4 run</td>
+        <td>Every step is built and none has run: no probe has installed a pinned ORM, generated a client, or written a row, and no <code>e4.json</code> exists. Until one does, the zones are a function nobody has evaluated. <a href="e4-review-01.html#s6">e4 review 01 §06</a></td>
+      </tr>
+      <tr>
+        <td class="f">E4 for TypeORM</td>
+        <td>Out of round 1 by decision — n8n interpolates <code>${tablePrefix}</code> into TypeScript migrations and twenty builds its schema at runtime, so neither fits a setup that applies SQL without building the app. The protocol's own question names TypeORM, so it stays open.</td>
       </tr>
     </tbody>
   </table>

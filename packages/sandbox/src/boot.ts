@@ -5,6 +5,7 @@ import { assignedPort, compose, containerIdFor, readWalLevel, waitForPostgres } 
 import { synthesiseEnv } from "#src/env.ts";
 import { checkCorpusGuard } from "#src/guard.ts";
 import { DEFAULT_NODE_IMAGE, runInstall, runMigrate, runVerify, type VerifyInput } from "#src/migrate.ts";
+import { onInterrupt } from "#src/interrupt.ts";
 import { runReplicaIdentity } from "#src/replica.ts";
 import { writeOverlay } from "#src/overlay.ts";
 import { readFile } from "node:fs/promises";
@@ -36,6 +37,10 @@ export interface BootedSandbox {
   readonly body: BootBody;
   /** Transport-agnostic by design: callers never learn how it is served. */
   readonly connection: { host: string; port: number } | null;
+  /** Absolute compose files, overlay included — what further `docker compose` calls need. Empty unless ready. */
+  readonly files: readonly string[];
+  /** The disposable copy. Null unless ready. */
+  readonly workspace: string | null;
   down(): Promise<void>;
 }
 
@@ -57,6 +62,7 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
       return;
     }
     torn = true;
+    release();
     if (files.length > 0) {
       // `-v` drops the volumes, which is what actually releases a slot's WAL.
       await compose(files, ["down", "-v", "--remove-orphans"], 120_000).catch(() => undefined);
@@ -64,11 +70,9 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
     await workspace?.dispose().catch(() => undefined);
   };
 
-  const onSignal = (): void => {
-    void teardown().finally(() => process.exit(130));
-  };
-  process.once("SIGINT", onSignal);
-  process.once("SIGTERM", onSignal);
+  // On the shared stack rather than its own handler: anything opened inside the
+  // database afterwards — a replication slot — must close before `down -v`.
+  const release = onInterrupt("compose down", teardown);
 
   const stage = async <T>(name: StageResult["stage"], fn: () => Promise<T>): Promise<T> => {
     const at = Date.now();
@@ -215,6 +219,8 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
         totalMs: Date.now() - startedAll,
       },
       connection: { host: "127.0.0.1", port: health.port },
+      files: [...resolution.files, overlayPath],
+      workspace: ws.path,
       down: teardown,
     };
   }
@@ -232,6 +238,8 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
       totalMs: Date.now() - startedAll,
     },
     connection: null,
+    files: [],
+    workspace: null,
     down: async (): Promise<void> => undefined,
   };
 }

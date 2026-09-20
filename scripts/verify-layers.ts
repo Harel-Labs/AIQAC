@@ -43,6 +43,10 @@ const ALLOW: Readonly<Record<string, readonly string[]>> = {
   // The diff — the deliverable, and a scoring path, so it never reaches a
   // model. It reads capture's transitions; states arrive as a structural view.
   "@qarth/graph": ["@qarth/core", "@qarth/capture"],
+  // E4's evaluation: decoded changes against what a probe says it wrote, and
+  // the zone. The verdict on decoding is a scoring path, so it never reaches a
+  // model. It reads capture's decoder; the probe itself runs in a container.
+  "@qarth/e4": ["@qarth/core", "@qarth/capture"],
 
   // Model tier. The gateway depends on core only — prompts live with the stage
   // that owns them, so a stage dependency here would invert the graph.

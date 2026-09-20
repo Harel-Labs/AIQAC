@@ -19,9 +19,11 @@
   },
   "dependencies": {
     "@qarth/alphabet": "workspace:*",
+    "@qarth/capture": "workspace:*",
     "@qarth/core": "workspace:*",
     "@qarth/detect": "workspace:*",
     "@qarth/driver": "workspace:*",
+    "@qarth/e4": "workspace:*",
     "@qarth/model": "workspace:*",
     "@qarth/sandbox": "workspace:*",
     "@qarth/schema": "workspace:*",

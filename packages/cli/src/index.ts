@@ -3,6 +3,7 @@ import { QARTH_VERSION, findRepoRoot } from "@qarth/core";
 import { NotImplementedDriver, type Driver } from "@qarth/driver";
 import { alphabetCommand } from "#src/commands/alphabet.ts";
 import { bootCommand } from "#src/commands/boot.ts";
+import { e4Command } from "#src/commands/e4.ts";
 import { migrateCommand } from "#src/commands/migrate.ts";
 import { modelCommand } from "#src/commands/model.ts";
 import { statesCommand } from "#src/commands/states.ts";
@@ -29,6 +30,7 @@ COMMANDS
   boot <repo>        Boot the target database with logical decoding (E4 prep)
   migrate <repo>     Install and migrate the target, verified by query (E5 Phase A)
   states <sub>       Render E2a's selection prompt, or ingest a reply (render|ingest)
+  e4 <repo>          Does logical decoding survive the ORM? Writes e4.json (E4 protocol)
 
   run                (M04) Run the pipeline against a target repository
   scan <corpus>      (M01) Survey a corpus and emit the distribution
@@ -93,6 +95,9 @@ async function main(argv: readonly string[]): Promise<number> {
 
     case "states":
       return statesCommand(argv.slice(1), process.cwd());
+
+    case "e4":
+      return e4Command(argv.slice(1));
 
     case "run":
     case "scan":

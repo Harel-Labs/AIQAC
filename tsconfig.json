@@ -12,6 +12,7 @@
       "@qarth/states": ["packages/states/src/index.ts"],
       "@qarth/capture": ["packages/capture/src/index.ts"],
       "@qarth/graph": ["packages/graph/src/index.ts"],
+      "@qarth/e4": ["packages/e4/src/index.ts"],
       "@qarth/driver": ["packages/driver/src/index.ts"],
       "@qarth/fixtures": ["packages/fixtures/src/index.ts"],
       "@qarth/cli": ["packages/cli/src/index.ts"]

@@ -63,7 +63,10 @@ export async function runInWorkspace(
   command: string,
   networkContainer: string,
   timeoutMs: number,
+  env: Readonly<Record<string, string>> = {},
 ): Promise<string> {
+  // `-e KEY=value` as an argument vector: a password never passes through a shell.
+  const envArgs = Object.entries(env).flatMap(([key, value]) => ["-e", `${key}=${value}`]);
   const { stdout } = await run(
     "docker",
     [
@@ -71,6 +74,7 @@ export async function runInWorkspace(
       "--rm",
       "--network",
       `container:${networkContainer}`,
+      ...envArgs,
       "-v",
       `${workspace}:/workspace`,
       "-w",
@@ -80,9 +84,45 @@ export async function runInWorkspace(
       "-c",
       withCorepack(command),
     ],
-    { timeout: timeoutMs, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
+    { timeout: timeoutMs, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
   );
   return stdout;
+}
+
+export interface DatabaseCredentials {
+  readonly user: string;
+  readonly password: string;
+  readonly database: string;
+}
+
+/**
+ * The credentials the target's own compose gave its database container.
+ *
+ * A client on the shared network namespace connects over TCP, where the image's
+ * `pg_hba.conf` asks for a password. These are the target's development values,
+ * read from the container rather than re-derived from compose interpolation.
+ */
+export async function readDatabaseCredentials(
+  files: readonly string[],
+  service: string,
+): Promise<DatabaseCredentials> {
+  const out = await compose(
+    files,
+    [
+      "exec",
+      "-T",
+      service,
+      "sh",
+      "-c",
+      'U="${POSTGRES_USER:-postgres}"; printf "%s\\n%s\\n%s\\n" "$U" "$POSTGRES_PASSWORD" "${POSTGRES_DB:-$U}"',
+    ],
+    30_000,
+  );
+  const [user = "", password = "", database = ""] = out.split("\n");
+  if (user === "" || database === "") {
+    throw new Error(`database container ${service} does not declare POSTGRES_USER`);
+  }
+  return { user, password, database };
 }
 
 /** What the container said before it stopped saying anything. */

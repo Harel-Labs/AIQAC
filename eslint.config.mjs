@@ -112,5 +112,18 @@ export default tseslint.config(
     },
   },
 
+  // E4's probes run in a node container against a target's generated client,
+  // not in this workspace. The connection string reaches them through the
+  // environment, which is the container's input, not the pipeline's.
+  {
+    files: ["packages/e4/probe/**/*.mjs"],
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", URL: "readonly" },
+    },
+    rules: {
+      "no-restricted-syntax": ["error", ...CAST_BAN],
+    },
+  },
+
   prettier,
 );

@@ -1,5 +1,29 @@
 export { parseArrayLiteral, readColumnar, type Reading } from "#src/columnar.ts";
 
+export {
+  decodeTransaction,
+  DecodingFramingError,
+  frameTransactions,
+  UnsupportedDecodingError,
+  type DecodedTransaction,
+  type DecodingCatalog,
+  type DecodingTable,
+  type FramedLine,
+  type FramedTransaction,
+  type SlotRow,
+  type ToastNote,
+} from "#src/decoded.ts";
+
+export {
+  DecodingParseError,
+  parseTestDecodingLine,
+  type ChangeLine,
+  type DecodedColumn,
+  type DecodedLine,
+  type DecodedValue,
+  type QualifiedTable,
+} from "#src/test-decoding.ts";
+
 export { deriveTransitions, MixedTransactionError } from "#src/derive.ts";
 
 export { isTwoColumnExclusiveArc, readInvariant } from "#src/invariant.ts";

@@ -21,7 +21,18 @@ const BLOCK_CLOSE = /^\s*\}\s*$/;
 const FIELD = /^\s*(\w+)\s+(\w+)(\[\])?(\?)?\s*(.*)$/;
 const BLOCK_ATTR = /^\s*@@(\w+)\s*\((.*)\)\s*$/;
 const ENUM_VALUE = /^\s*(\w+)\s*(@.*)?$/;
-const MAP_ATTR = /@map\("([^"]+)"\)/;
+/**
+ * Prisma accepts both `@map("x")` and `@map(name: "x")`, and they mean the same
+ * thing. Only the first was matched. formbricks writes the second 85 times and
+ * the first never, so every mapped column kept its Prisma field name — and E4's
+ * baseline query asked the database for `feedbackSourceId`, a column that does
+ * not exist, on the first run that ever compared the two.
+ *
+ * The lookbehind keeps `@@map` out: a block attribute contains this one as a
+ * substring.
+ */
+const MAP_ATTR = /(?<!@)@map\(\s*(?:name\s*:\s*)?"([^"]+)"\)/;
+const MAP_BODY = /^\s*(?:name\s*:\s*)?"([^"]+)"\s*$/;
 const RELATION_ATTR = /@relation\(([^)]*)\)/;
 const LIST_ARG = /(\w+)\s*:\s*\[([^\]]*)\]/g;
 
@@ -151,7 +162,7 @@ export function parsePrismaSchema(text: string, source: string, scope?: PrismaNa
       const attrName = blockAttr[1] ?? "";
       const body = blockAttr[2] ?? "";
       if (attrName === "map") {
-        tableAlias.set(block.name, body.replace(/^"|"$/g, ""));
+        tableAlias.set(block.name, MAP_BODY.exec(body)?.[1] ?? body.replace(/^"|"$/g, ""));
       } else if (attrName === "unique") {
         const cols = body
           .replace(/^\[|\].*$/g, "")

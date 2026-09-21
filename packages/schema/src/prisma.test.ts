@@ -173,3 +173,44 @@ enum LinkKind {
     ).toBe("enum");
   });
 });
+
+describe("@map, in both spellings Prisma accepts", () => {
+  const MAPPED = `
+model FeedbackSourceFormbricksMapping {
+  id               String  @id @default(cuid())
+  feedbackSourceId String  @map(name: "feedback_source_id")
+  workspaceId      String  @map("workspace_id")
+  enabled          Boolean @default(false)
+  workspace        Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@map(name: "feedback_source_formbricks_mapping")
+}
+
+model Workspace {
+  id String @id
+}
+`;
+
+  // formbricks writes @map(name: "x") 85 times and @map("x") never. Matching
+  // only the second left every mapped column under its Prisma field name, and
+  // E4's baseline asked the database for a column that does not exist.
+  const facts = parsePrismaSchema(MAPPED, "schema/main.prisma");
+  const columnsOf = (table: string): string[] =>
+    facts.columns.filter((c) => c.table === table).map((c) => c.name);
+
+  test("the table takes its @@map name in the name: form", () => {
+    expect(facts.tables.map((t) => t.name)).toContain("feedback_source_formbricks_mapping");
+  });
+
+  test("both column spellings resolve to the physical name", () => {
+    const columns = columnsOf("feedback_source_formbricks_mapping");
+    expect(columns).toContain("feedback_source_id");
+    expect(columns).toContain("workspace_id");
+    expect(columns).not.toContain("feedbackSourceId");
+  });
+
+  test("the relation's foreign key is carried on the physical column", () => {
+    const fk = facts.columns.find((c) => c.name === "workspace_id");
+    expect(fk?.foreignKey).toEqual({ table: "Workspace", column: "id" });
+  });
+});

@@ -17,6 +17,9 @@ import { emptyFacts, type Constraint, type SchemaFacts, type Unparsed } from "#s
 
 const ADD_CHECK = /ALTER\s+TABLE\s+(\S+)\s+ADD\s+CONSTRAINT\s+(\S+)\s+CHECK\s*\((.*)\)\s*$/is;
 const DROP_CONSTRAINT = /ALTER\s+TABLE\s+(\S+)\s+DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?(\S+)/is;
+const ALTER_TABLE = /^ALTER\s+TABLE\s+(?:ONLY\s+)?(\S+)/is;
+const DROP_COLUMN = /DROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?("[^"]+"|\w+)/gi;
+const DROP_TABLE = /^DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?(\S+)/is;
 const QUOTED_IDENT = /"([^"]+)"/g;
 
 export interface MigrationFile {
@@ -91,6 +94,37 @@ export function replayMigrations(files: readonly MigrationFile[]): SchemaFacts {
         const table = foldIdentifier(drop[1] ?? "");
         const name = foldIdentifier(drop[2] ?? "");
         live.delete(`${table}.${name}`);
+        continue;
+      }
+
+      // A CHECK goes with the column it constrains. Postgres drops a dependent
+      // constraint along with the column, so watching DROP CONSTRAINT alone
+      // keeps constraints the database does not have: documenso drops
+      // "documentId" from Recipient and Field in one migration, and both of its
+      // CHECKs survived into the alphabet naming a column that is gone. Capture
+      // found it by refusing to read the absent column as NULL, on E4's first run.
+      const alter = ALTER_TABLE.exec(statement);
+      if (alter !== null) {
+        const table = foldIdentifier(alter[1] ?? "");
+        const dropped = [...statement.matchAll(DROP_COLUMN)].map((m) => foldIdentifier(m[1] ?? ""));
+        if (dropped.length > 0) {
+          for (const [key, constraint] of [...live]) {
+            if (constraint.table === table && constraint.columns.some((c) => dropped.includes(c))) {
+              live.delete(key);
+            }
+          }
+          continue;
+        }
+      }
+
+      const droppedTable = DROP_TABLE.exec(statement);
+      if (droppedTable !== null) {
+        const table = foldIdentifier(droppedTable[1] ?? "");
+        for (const [key, constraint] of [...live]) {
+          if (constraint.table === table) {
+            live.delete(key);
+          }
+        }
         continue;
       }
 

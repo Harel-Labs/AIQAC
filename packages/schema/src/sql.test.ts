@@ -102,3 +102,50 @@ describe("replayMigrations", () => {
     expect(facts.unparsed[0]?.reason).toContain("unrecognised statement shape");
   });
 });
+
+describe("a constraint dies with its column", () => {
+  const ADDED = {
+    path: "migrations/0001_add/migration.sql",
+    text: `ALTER TABLE "Recipient" ADD CONSTRAINT "Recipient_templateId_documentId_check" CHECK (
+      ("templateId" IS NULL AND "documentId" IS NOT NULL) OR
+      ("templateId" IS NOT NULL AND "documentId" IS NULL)
+    );`,
+  };
+
+  test("DROP COLUMN takes the CHECK with it, as Postgres does", () => {
+    // documenso drops "documentId" from Recipient and Field in one migration.
+    // Watching DROP CONSTRAINT alone kept both CHECKs in the alphabet, naming a
+    // column the database no longer had — found by capture on E4's first run.
+    const facts = replayMigrations([
+      ADDED,
+      {
+        path: "migrations/0002_envelopes/migration.sql",
+        text: `ALTER TABLE "Recipient" DROP COLUMN "documentId",
+        DROP COLUMN "templateId",
+        ALTER COLUMN "envelopeId" SET NOT NULL;`,
+      },
+    ]);
+    expect(facts.constraints).toHaveLength(0);
+  });
+
+  test("dropping a column the CHECK does not name leaves it alone", () => {
+    const facts = replayMigrations([
+      ADDED,
+      { path: "migrations/0002_other/migration.sql", text: `ALTER TABLE "Recipient" DROP COLUMN "note";` },
+    ]);
+    expect(facts.constraints).toHaveLength(1);
+  });
+
+  test("a drop on another table leaves it alone", () => {
+    const facts = replayMigrations([
+      ADDED,
+      { path: "migrations/0002_field/migration.sql", text: `ALTER TABLE "Field" DROP COLUMN "documentId";` },
+    ]);
+    expect(facts.constraints).toHaveLength(1);
+  });
+
+  test("DROP TABLE takes every constraint on it", () => {
+    const facts = replayMigrations([ADDED, { path: "migrations/0002_gone/migration.sql", text: `DROP TABLE "Recipient";` }]);
+    expect(facts.constraints).toHaveLength(0);
+  });
+});

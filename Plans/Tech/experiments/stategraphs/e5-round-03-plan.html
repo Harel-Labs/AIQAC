@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E5 — Round 03 Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Plan · E5 round 03 · written before work · internal</p>
+    <h1>Nothing has stood up cold yet, and one reason may be ours</h1>
+    <p class="standfirst">E4 is answered, so every observed measurement now waits on E5. These are the eleven things its next round has to address, ordered by what each one would invalidate — including a corpus finding from review 02 that may have been filed on the wrong side of the line.</p>
+    <div class="meta-row">
+      <div>Status<b>plan — nothing run</b></div>
+      <div>Covers<b>Phase A · B · C</b></div>
+      <div>Depends on<b>E4 clean · e4 review 02</b></div>
+      <div>Date<b>2026-09-21</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>Where E5 stands</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>documenso's install</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>formbricks' build step</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Infrastructure is not the corpus</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Verify identity, not count</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Phase B can start</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Three missing controls</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>n8n, and TypeORM</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>The model arm</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>Failures overwrite results</span></a></li>
+        <li><a href="#s10"><span class="n">10</span><span>Still owed</span></a></li>
+        <li><a href="#s11"><span class="n">11</span><span>Before the sweep</span></a></li>
+        <li><a href="#s12"><span class="n">12</span><span>Phase C waits</span></a></li>
+        <li><a href="#s13"><span class="n">13</span><span>Order and exit</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>Where E5 stands</h2></div>
+
+    <p class="lede">E5 has three phases and one of them has run. Phase A — can a repository be stood up by its own commands — has never reached <code>ready</code> on any target. Phases B and C have not started.</p>
+
+    <table class="grid">
+      <thead><tr><th>Phase</th><th>Question</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>A · migrate</td><td>Do the target's own install and migrate commands stand it up cold?</td><td>§12 steps 01–03 built; <b>1 of 4 controls</b>; shakedown <b>2 of 3 attempted, 0 ready</b>; sweep and declared arm not started — <a href="e5-review-02.html">e5 review 02</a></td></tr>
+        <tr><td>B · catalog</td><td>What does the migrated database declare that the source does not, and the reverse?</td><td>not started</td></tr>
+        <tr class="hi"><td>C · trace</td><td>Liveness, unexpressible writes, threshold confirmation, from decoded WAL during a bounded run</td><td>not started — its decoding dependency is now <b>met</b> (<a href="e4-review-02.html">e4 review 02</a>)</td></tr>
+      </tbody>
+    </table>
+
+    <p>E4 changed three things for E5. It built a reader of a migrated catalog, a migration applier gated by a census, and a slot lifecycle — all of which E5 can use. It established that logical decoding hands back ORM writes intact, which is Phase C's precondition. And it showed, twice, that <strong>a count can agree while the names are wrong</strong> — which is a statement about Phase A's verification, and the reason pointer 04 exists.</p>
+
+    <p>Everything observed downstream — the runner, E3, the diff — now waits on E5 rather than on E4. That makes this round's ordering matter more than the last one's.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>documenso's install</h2></div>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">pointer 01</span><span class="where">e5 review 02 §04 · classifyInstallFailure</span><span class="ttl">The "lockfile drift" may be an npm version we did not honour</span></div>
+      <div class="finding-bd">
+        <p>Review 02 filed documenso's install failure as corpus-side: <em>"its own package-lock.json is out of sync with package.json — missing typescript@5.9.3"</em>. Three facts read from the pinned clone this round do not fit that reading:</p>
+        <ul>
+          <li><code>package.json</code> declares <code>"packageManager": "npm@11.11.0"</code> and <code>"engines": {"npm": "&gt;=11.11.0"}</code>.</li>
+          <li><code>node:22-bookworm</code> ships npm <b>10.9</b> — the probe smoke tests printed exactly that. <code>corepack enable</code>, which fixed formbricks' pnpm, does not shim npm unless asked to.</li>
+          <li>The root <code>package.json</code> and <code>package-lock.json</code> <em>agree</em> on <code>typescript</code> 5.6.2. The missing 5.9.3 is not a root-level disagreement.</li>
+        </ul>
+        <p>So the failure is at least as consistent with <b>npm 10 reading an npm-11 lockfile</b> as with drift in the repository. <b>Test:</b> run <code>npm ci</code> under npm 11.11.0 in the same image and network. If it succeeds, the corpus finding is withdrawn and becomes an instrument defect — detection honouring <code>packageManager</code> for pnpm and yarn but not npm. If it fails the same way, the finding stands, now with evidence rather than a reading of one error line.</p>
+        <p>This is first because it is the cheapest item here and could move the only two data points Phase A has.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>formbricks' build step</h2></div>
+
+    <div class="finding new">
+      <div class="finding-hd"><span class="v">pointer 02</span><span class="where">e5 review 02 §04 · e5-phase-a §03</span><span class="ttl">Build-before-migrate is real, and it is declared — in CI, not in scripts</span></div>
+      <div class="finding-bd">
+        <p>formbricks' <code>.github/workflows/integration-tests.yml</code> runs <code>pnpm build --filter=@formbricks/web^...</code> and then <code>pnpm --filter=@formbricks/database db:migrate:ci</code>. So review 02's finding stands: the migrate command genuinely needs a prior build. What changes is that the dependency is <em>written down by the repository</em>, just not in <code>package.json</code> scripts, which is the only place the deterministic arm looks.</p>
+        <p><b>Decision needed before the model arm:</b> is a repository's own CI a detection source? It is not hand-written by us, so it is not the declared arm. It is not a model's inference, so it is not the model arm. Reading it deterministically extends the detected arm — but it must be recorded as a separate signal, or the <code>model − detected</code> delta stops meaning "what a model buys over rules that read package manifests".</p>
+        <p>Recommendation: a <code>ci</code> signal in the detected arm, reported both with and without it, so the delta can be computed against either baseline and nobody has to argue later about which one the headline used.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Infrastructure is not the corpus</h2></div>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">pointer 03</span><span class="where">e5-phase-a §06 · sandbox outcome.ts</span><span class="ttl">A lost Docker daemon is coded as the repository failing to boot</span></div>
+      <div class="finding-bd">
+        <p>Docker Desktop stopped three times during E4's runs. One re-run started during an outage and reported both targets as <code>up-failed</code> at boot — the sandbox's own code for a repository whose compose would not come up. Nothing in the result distinguishes <em>the daemon was gone</em> from <em>this repository cannot boot</em>.</p>
+        <p>§06 of the Phase A protocol already makes the split the point: instrument-side codes are excluded from the corpus distribution "or our own unreliability reads as the corpus being hard". It lists <code>registry-transient</code> for exactly this reason. It has no code for the host's own container runtime disappearing, and in a twenty-repository sweep that is not hypothetical — it happened three times in one afternoon.</p>
+        <p><b>Proposal:</b> an instrument-side <code>infrastructure-lost</code>, assigned by mechanism: when any stage fails, ask the daemon whether it is reachable; if it is not, that is the code, and no corpus-side code is recorded. Its positive control is stopping the daemon mid-boot and requiring the code.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Verify identity, not count</h2></div>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">pointer 04</span><span class="where">e5-phase-a §05 · migrate.ts checkCounts</span><span class="ttl">Every count agreed while eleven names were wrong</span></div>
+      <div class="finding-bd">
+        <p>Phase A verifies by query — table count, enum count, migration ledger. E4 applied the same counts to both targets and they matched exactly: 51/51 and 30/30 for documenso, 53/53 and 29/29 for formbricks. In the same runs, formbricks' alphabet named <b>11 elements after Prisma field names instead of physical columns</b>, and documenso's carried <b>2 CHECK constraints the database no longer has</b>. No count could see either, because neither changes a count.</p>
+        <p><b>Proposal:</b> verification adds identity — every physical column the static schema declares must exist in the migrated catalog, by name. That is precisely the <em>static → catalog</em> direction of Phase B's diff, so Phase A's verify and Phase B share one reader (<code>readCatalog</code>, already built and exercised by E4). Its positive control is a planted rename: a migration that renames a column the schema still names must produce a verify failure, not a pass.</p>
+        <p>The check is cheap and it already ran once, outside any stage: both targets migrated fresh, every column their alphabets name looked up in the catalog. Before the two fixes, <b>4</b> of documenso's and <b>6</b> of formbricks' named columns were missing. After, <b>0 of 159</b> and <b>0 of 171</b>. A count reported both states as identical.</p>
+        <p>This also closes review 02 §06's <code>unsupported</code> on verify-by-query properly: E4 ran the counts live on two real post-migration databases, which establishes the counting — but not that counting is enough.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Phase B can start now</h2></div>
+
+    <p>Phase B reads the migrated catalog and diffs it against the static alphabet, in both directions. It needs a migrated database — which, until E4, meant Phase A reaching <code>ready</code>. E4's decoupling applies here unchanged: apply the target's own migration SQL, gate it on the census, read the catalog.</p>
+
+    <div class="tension">
+      <span class="tag">What decoupling costs, stated before it is used</span>
+      <p>For a Prisma target, the migration SQL <em>is</em> what its migrate tool executes, so the catalog is the same catalog. For a target whose migrations are code — n8n's TypeORM, formbricks' 24 data migrations — the applier is not the repository's procedure, and a Phase B built on it would measure a database the repository never produced. Phase B decoupled is therefore Prisma-only until Phase A reaches <code>ready</code> on a code-migrated target.</p>
+    </div>
+
+    <p>There is already one lead for it. documenso's schema declares 489 columns and its migrated catalog holds exactly 489. <b>formbricks' catalog holds 475 against a schema that declares 474</b> — one column the database has and the source never names. That is the <em>catalog → static</em> direction, the one no check has looked at, and naming that column is the first thing Phase B should have to do.</p>
+
+    <p>Deliverables, per the catalog-trace protocol: <code>catalog.json</code>, the both-direction diff, and <code>alphabet.catalog.json</code> under the membership rule — the catalog <em>may</em> add elements, because a migration is a human declaration. E4 has already found the diff's two most likely defect classes by accident; Phase B finds them by design.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Three missing controls</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Control</th><th>State</th><th>What it needs</th></tr></thead>
+      <tbody>
+        <tr><td>grounding</td><td>fired — review 02</td><td>—</td></tr>
+        <tr class="hi"><td>hard fail</td><td>not built</td><td>A corrupted migration in the workspace copy, run through the <em>target's own</em> migrate command. The applier names the failing file already, but the control has to fire on Phase A's path, not E4's.</td></tr>
+        <tr class="hi"><td>partial</td><td>not built</td><td>Fail at migration N of M so N−1 stay applied; must be caught by verification and never by the exit code. With pointer 04, it should also be caught by identity.</td></tr>
+        <tr><td>confabulation</td><td>not built</td><td>A repository with no migration system at all. Needs the model arm (pointer 08); cannot fire before it.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Pointers 03 and 04 each bring a control of their own — a stopped daemon and a planted rename. That makes six, and no Phase A number is quotable until every one of them has produced its code.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>n8n, and TypeORM</h2></div>
+
+    <p>The shakedown is three repositories by protocol, and n8n has never run. It is also the one that matters most for the claim, because it is the first non-Prisma target: TypeORM, migrations that are TypeScript run by the application at start-up, and an environment of <code>DB_TYPE</code> plus four <code>DB_POSTGRESDB_*</code> variables pointed at the ephemeral port. §03 predicted <code>env-missing</code> as the dominant failure; n8n is where that prediction is first testable.</p>
+
+    <p>Two gaps are known in advance. <code>ledgerFor()</code> resolves the migration-ledger check for Prisma only, so n8n's verify silently skips one of its three checks. And E4 is still open for TypeORM, for exactly the reason Phase A exists: there is no SQL to apply without running the application. <b>One n8n boot that reaches <code>ready</code> serves both</b> — E5's third shakedown point and E4's TypeORM round — which is the argument for doing it next rather than last.</p>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>The model arm</h2></div>
+
+    <p>Its location was settled in review 02 §01 and nothing since changes it: the model-calling code lives in <code>@qarth/cli</code>, calling <code>@qarth/detect</code>'s grounding gate, and <code>detect</code> stays core-only by allowlist. Build it after the shakedown closes, not before — its headline is a delta against the detected arm, and the detected arm's baseline is still moving (pointers 01 and 02 can both change it).</p>
+
+    <p>Two real targets for the delta exist already: formbricks' build step, and — if pointer 01's test succeeds — documenso's npm pin, which a model reading <code>packageManager</code> might honour where the rules did not. That is the point of recording them before the arm is built: its value gets measured against named failures rather than an abstract "does it help".</p>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Failures overwrite results</h2></div>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">pointer 09</span><span class="where">cli · e4.ts, migrate.ts</span><span class="ttl">A run that measured nothing replaced one that measured everything</span></div>
+      <div class="finding-bd">
+        <p>The E4 re-run during the daemon outage wrote a <code>setup-failed</code> <code>e4.json</code> over documenso's measured, <code>clean</code> one. The numbers survived only because the terminal output was kept. <code>migrate.json</code> is written the same way, so a sweep has the same exposure: the last run wins, whatever it measured.</p>
+        <p><b>Proposal:</b> an infrastructure failure never replaces a measured artifact. Either every run's artifact lives in its own run directory with the top-level file naming the latest <em>measured</em> one, or the writer refuses the overwrite and says why. Decide before the sweep; after it, the lost runs are unrecoverable.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Still owed from review 02</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Owed</th><th>Why it cannot wait for the sweep</th></tr></thead>
+      <tbody>
+        <tr><td>per-stage timeouts</td><td>§09 guessed install 900 s, migrate 300 s. All stages still share one timeout, so a sweep either manufactures <code>timeout</code> codes or takes an afternoon — and the second run cannot tune from data the first did not record.</td></tr>
+        <tr><td>workspace reuse mode</td><td>Decided in §09, unimplemented: keyed on repository and SHA, refused while <code>migrate.json</code> is being written. Phase B will iterate dozens of times; without it, each iteration is a cold install.</td></tr>
+        <tr><td>pnpm store placement</td><td>formbricks installed in 136.9 s without checking for pnpm's silent copy fallback. Cold-versus-warm is a headline distinction, and this is part of which one was measured.</td></tr>
+        <tr><td>disk-backed workspace</td><td>§09 asks for it to be asserted at start-up. It is not.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <div class="sec-head"><span class="sec-num">11</span><h2>Before the sweep</h2></div>
+
+    <p>The zones apply to 15–20 repositories and never to the shakedown. <code>repos.yaml</code> pins six and lists four candidates — cal.com, twenty, trigger.dev, medusa — "matched on reputation" and unpinned. Seven are cloned. twenty has been cloned and measured and is still a candidate.</p>
+
+    <p>So the sweep needs roughly ten more repositories, and a selection rule written <em>before</em> any of them is booted: Postgres, TypeScript, an ORM mix that is not all Prisma, and a stated reason each one is in. A corpus chosen after seeing which repositories boot would make the boot rate a property of the choosing.</p>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <div class="sec-head"><span class="sec-num">12</span><h2>Phase C waits</h2></div>
+
+    <p>Phase C's decoding dependency is met: E4 is clean on both targets, capture's derivation agrees with the database on both, and the slot lifecycle drops on SIGINT. What it still needs is something to drive the database — a bounded run. That is the runner (M04) or the driver, and the driver is deferred by a settled decision: <code>pursue()</code> is not implemented to unblock a stage. So Phase C starts when the runner exists, and not in this round. Stated here so nobody starts it early on the strength of E4.</p>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <div class="sec-head"><span class="sec-num">13</span><h2>Order and exit</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Step</th><th>Pointer</th><th>Why here</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>01 · npm 11 test</td><td>Cheapest, and may withdraw one of Phase A's two data points</td></tr>
+        <tr><td>2</td><td>03 · 09</td><td>Before any more runs: every later number depends on infrastructure failures being coded as such and never overwriting a result</td></tr>
+        <tr><td>3</td><td>04</td><td>Identity in verify, with its planted-rename control; builds the reader Phase B shares</td></tr>
+        <tr><td>4</td><td>02 · 10</td><td>The CI-signal decision, timeouts, reuse mode — then re-run documenso and formbricks</td></tr>
+        <tr><td>5</td><td>07</td><td>n8n: the third shakedown point, and E4 for TypeORM from the same boot</td></tr>
+        <tr><td>6</td><td>06</td><td>Hard-fail and partial controls on Phase A's own path</td></tr>
+        <tr><td>7</td><td>05</td><td>Phase B, decoupled, Prisma-only — can begin once step 3 exists</td></tr>
+        <tr><td>8</td><td>08</td><td>The model arm, once the detected baseline has stopped moving</td></tr>
+        <tr><td>9</td><td>11</td><td>Corpus selection rule, then expansion — the sweep itself is round 04</td></tr>
+      </tbody>
+    </table>
+
+    <h3>The round closes when</h3>
+    <ul>
+      <li>at least one target reaches <code>ready</code> through <em>its own</em> commands, or every one of the three has a failure classified with evidence as corpus or instrument;</li>
+      <li>all three shakedown repositories have been attempted;</li>
+      <li>every control whose prerequisite exists has produced its code — confabulation may stay open, with its reason;</li>
+      <li>an infrastructure failure cannot be recorded as a corpus outcome, by mechanism rather than by care.</li>
+    </ul>
+
+    <div class="claim"><small>What this round must not do</small>Quote a boot rate. Three repositories is a shakedown, and the protocol's zones exist to stop exactly that number being read off it.</div>
+  </section>
+
+  <footer>
+    <p>E5 round 03 plan · written before work · 2026-09-21<br>
+    Companions: <a href="e5-phase-a-migrate-protocol.html">E5 Phase A protocol</a> · <a href="e5-catalog-trace-protocol.html">E5 catalog-trace protocol</a> · <a href="e5-review-02.html">e5 review 02</a> · <a href="e4-review-02.html">e4 review 02</a> · <a href="index.html">index</a><br>
+    Nothing here is a result. Every pointer is a hypothesis about what the next round will find, recorded so that what it does find can be compared with it.</p>
+  </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

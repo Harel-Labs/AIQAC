@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E4 Review 02 — Measured</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 02 · subject: e4-decoding-protocol · internal</p>
+    <h1>One unit of work, one transaction — on both Prisma majors</h1>
+    <p class="standfirst">Both targets came back clean. The question the observed arm rests on is answered for Prisma, and capture's first real input found two defects in the alphabet that no count could have seen.</p>
+    <div class="meta-row">
+      <div>Round<b>02 · measured</b></div>
+      <div>Targets<b>documenso · formbricks</b></div>
+      <div>Verdicts<b>0 withdrawn · 2 corrected · 1 unsupported · 7 stand</b></div>
+      <div>Date<b>2026-09-21</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The answer</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Every hypothesis held</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The skip cost nothing counted</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Two defects, no count moved</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>What retention costs</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What it does not answer</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Found on the way</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Verdicts</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>The answer</h2></div>
+
+    <p class="lede">Both targets are <code>clean</code>, so E4's verdict — the worse of the two — is <code>clean</code>. Logical decoding hands back what the ORM wrote, whole and grouped the way it wrote it, under real connection handling on two Prisma majors with different connection paths.</p>
+
+    <table class="grid">
+      <thead><tr><th></th><th>documenso</th><th>formbricks</th></tr></thead>
+      <tbody>
+        <tr><td>server</td><td>PostgreSQL 15.19 · <code>postgres:15</code></td><td>PostgreSQL 18.6 · <code>pgvector/pgvector:pg18</code></td></tr>
+        <tr><td>ORM path</td><td>Prisma 6.19.3 engine pool, and Kysely 0.29.2 through <code>prisma-extension-kysely</code> 3.0.0</td><td>Prisma 7.8.0 over <code>@prisma/adapter-pg</code> 7.8.0 → <code>pg</code> 8.16.3</td></tr>
+        <tr><td>pool</td><td>21 — 10 CPUs, 2 × CPUs + 1</td><td>21 — same formula, formbricks' own</td></tr>
+        <tr><td>setup</td><td>163 SQL migrations · census 51/51 tables, 30/30 enums</td><td>164 SQL, 24 TypeScript skipped · census 53/53, 29/29</td></tr>
+        <tr class="hi"><td>zone</td><td><b>clean</b></td><td><b>clean</b></td></tr>
+      </tbody>
+    </table>
+
+    <p>What that settles. The technical specification's open question 04 — <em>"Does logical decoding work through their ORM?"</em> — is answered <b>yes, for Prisma</b>. The experimentation protocol marked E4 <em>"gates everything in §03"</em>; §03's free-capture property no longer rests on an untested assumption. <code>unreliable</code> did not fire, so the app-level versus infrastructure-level correlation fork stays closed.</p>
+
+    <p>One run per target, in <code>experimental/runs/&lt;target&gt;/e4.json</code>. The artifact is run-tier, by the protocol's own §12.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Every hypothesis held</h2></div>
+
+    <p>§04 wrote an expected decoding for each known write before any ran. None was adjusted afterwards, and none needed to be.</p>
+
+    <table class="grid">
+      <thead><tr><th>Write</th><th>Expected</th><th>documenso</th><th>formbricks</th></tr></thead>
+      <tbody>
+        <tr><td>W1 insert</td><td>1 xid</td><td>1 xid · 1 row</td><td>1 xid · 1 row</td></tr>
+        <tr><td>W2 enum update</td><td>1 xid, whole prior row</td><td>1 · 1</td><td>1 · 1</td></tr>
+        <tr><td>W3 delete</td><td>1 xid, whole prior row</td><td>1 · 1</td><td>1 · 1</td></tr>
+        <tr class="hi"><td>W4 nested create</td><td>1 xid, parent and children</td><td>1 · 5</td><td>1 · 4</td></tr>
+        <tr class="hi"><td>W5 batch</td><td>1 xid</td><td>1 · 3</td><td>1 · 3</td></tr>
+        <tr class="hi"><td>W6 interactive</td><td>1 xid</td><td>1 · 2</td><td>1 · 2</td></tr>
+        <tr><td>W7 sequential</td><td>1 xid per call</td><td>3 · 3</td><td>3 · 3</td></tr>
+        <tr><td>W8 createMany</td><td>1 xid</td><td>1 · 4</td><td>1 · 4</td></tr>
+        <tr><td>W9a Kysely</td><td>1 xid</td><td>1 · 1</td><td>—</td></tr>
+        <tr><td>W9b Kysely in tx</td><td>the surrounding xid</td><td>1 · 2</td><td>—</td></tr>
+        <tr><td>W10 aborted tx</td><td>nothing</td><td>0 · 0</td><td>0 · 0</td></tr>
+        <tr><td>W11 TOAST untouched</td><td>recorded</td><td>1 · 1, marker resolved ×2</td><td>1 · 1, marker resolved ×1</td></tr>
+        <tr><td>W12 re-parent</td><td>old FK in prior row</td><td>1 · 1</td><td>1 · 1</td></tr>
+      </tbody>
+    </table>
+
+    <p>W7 is the control that makes W4–W6 mean something: the same writes as sequential awaits produced three transactions on both targets, so a single xid for the wrapped forms is the wrapping, not an accident of the stream. W9b's Kysely write inside a Prisma interactive transaction shared that transaction's xid — the extension reuses the transaction's connection, as the protocol hoped rather than assumed.</p>
+
+    <h3>Concurrency, prior rows, the slot</h3>
+    <ul>
+      <li><b>§05:</b> 23 workers (pool + 2) × 10 rounds of a three-statement interactive transaction, on each target — 230 committed, and <b>0 split, 0 merged, 0 lost, 0 phantom, 0 rounds out of worker order</b>; decoded inserts minus deletes equal the change in <code>count(*)</code> for every table. §10's pre-data revision stands on data: concurrency interleaves transactions and does not split them.</li>
+      <li><b>§09 prior images:</b> 236 checked per target across both phases, 236 complete — each equal to the row as last known from the baseline <code>SELECT</code> or the stream's own earlier after-image, the check review 01 rebuilt after the original was found to be tautological.</li>
+      <li><b>§07:</b> the interrupted harness dropped <code>qarth_e4_sigint</code> before teardown, exit 130, on both.</li>
+      <li><b>W11's TOAST question:</b> answered on real columns — <code>DocumentData.data</code> and <code>.initialData</code>, <code>Survey.questions</code>. Every <code>unchanged-toast-datum</code> resolved from the FULL prior row; none arrived unresolved.</li>
+    </ul>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The skip cost nothing counted</h2></div>
+
+    <div class="finding new">
+      <div class="finding-hd"><span class="v">stands</span><span class="where">§02 · formbricks' TypeScript migrations</span><span class="ttl">"Supported, not established" is now established — at table and enum granularity</span></div>
+      <div class="finding-bd">
+        <p>The protocol skipped formbricks' 24 TypeScript migrations and let the census decide whether that cost anything. It cost nothing it can count: 53 of 53 tables and 29 of 29 enum types after the 164 SQL migrations alone.</p>
+        <p>The limit of that is in §03 below. The same census matched exactly while eleven alphabet elements named columns that do not exist — so "the skip cost no table or enum" is established, and "the skip cost nothing" is not a claim a count can make.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Two defects, no count moved</h2></div>
+
+    <p>§08 ran the decoded stream through capture and compared what it derived with the database. On the first run it could not: documenso's pass threw on 12 of 14 transactions, and formbricks' setup failed at the baseline query. Neither was a decoding fault — the zones were computed without them, which is what §08 was separated for. Both were defects in <code>@qarth/schema</code>, and both are corrections to E1's published alphabets.</p>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">corrected</span><span class="where">schema · sql.ts replayMigrations · E1 documenso</span><span class="ttl">Both of documenso's CHECK constraints were phantoms</span></div>
+      <div class="finding-bd">
+        <p>Migration <code>20231221101005_add_templates</code> adds CHECKs over <code>templateId</code> and <code>documentId</code> to <code>Recipient</code> and <code>Field</code>. Migration <code>20250918070645_add_envelopes</code> drops both columns — and Postgres drops a CHECK along with a column it constrains. The replay watched <code>DROP CONSTRAINT</code> and nothing else, so both CHECKs survived into the alphabet as invariant elements over a column that is gone.</p>
+        <p>Capture found them by refusing: <code>IncompleteImageError: image for Recipient does not carry documentId</code>. Reading the absent column as NULL would have evaluated a phantom invariant against nothing and reported no change.</p>
+        <p><b>Confirmed against the database, not inferred from the migration text.</b> A fresh migration of documenso on <code>postgres:15</code> holds <b>0</b> CHECK constraints in <code>public</code>. The pre-fix alphabet named 4 columns that catalog does not have — <code>documentId</code> and <code>templateId</code> on both tables; the corrected alphabet names 159 distinct columns, every one present.</p>
+        <p><b>Correction:</b> documenso <b>228 → 226 elements</b>, <b>165 → 163 independent</b>, <b>CHECK constraints 2 → 0</b>, invariant elements 2 → 0. Survival is unchanged at 17.59% — invariants are not columns.</p>
+      </div>
+    </div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">corrected</span><span class="where">schema · prisma.ts MAP_ATTR · E1 formbricks</span><span class="ttl">Eleven formbricks elements were named after Prisma fields, not columns</span></div>
+      <div class="finding-bd">
+        <p>Prisma accepts <code>@map("x")</code> and <code>@map(name: "x")</code>. The parser matched only the first. formbricks writes the second 85 times and the first never, so every mapped column kept its Prisma field name — and E4's baseline asked the database for <code>feedbackSourceId</code>, whose physical name is <code>feedback_source_id</code>.</p>
+        <p><b>Confirmed against the database.</b> Of the 171 distinct columns formbricks' alphabet names, the pre-fix version named 6 that a fresh migration on <code>pgvector/pgvector:pg18</code> does not have — every one a camelCase field whose column is snake_case. The corrected alphabet has none missing.</p>
+        <p><b>Correction:</b> formbricks' element <em>count</em> is unchanged at 254; <b>11 element identities</b> change — 3 columnar and 4 relational edges (8 elements) now name physical columns. <code>@@map(name: "x")</code> had the same defect and is fixed with it; no corpus repository uses it.</p>
+      </div>
+    </div>
+
+    <div class="tension">
+      <span class="tag">Why nothing caught these sooner</span>
+      <p>Every gate that existed compared the alphabet with itself or with a count. documenso's phantom CHECKs changed no table or enum count; formbricks' misnaming changed no count at all. The first check to name a column to a real database was E4's — and it was never meant to be a check on the alphabet.</p>
+      <p>That is the tautology test, one layer late: the alphabet re-derived names from schema text, and nothing compared them with the world. It is the argument for putting identity into E5's verification rather than leaving it to whatever happens to query a column next.</p>
+    </div>
+
+    <p>After both fixes, with regenerated alphabets, both targets re-ran <code>clean</code> and §08 agreed with the database exactly: documenso <b>14 transactions → 28 transitions</b>, formbricks <b>12 → 30</b>; <b>0 errors, 0 count mismatches, 0 mirror mismatches, 0 extra instances</b> on each. It is the first time capture's derivation has been checked against real input, and it agreed.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>What retention costs</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Target</th><th class="num">retained per 1k writes</th><th>after consume + checkpoint</th></tr></thead>
+      <tbody>
+        <tr><td>documenso</td><td class="num"><b>3.15 MB</b></td><td>fell to 0.28 MB (first run: 176 bytes)</td></tr>
+        <tr><td>formbricks</td><td class="num"><b>0.83 MB</b></td><td>fell to 176 bytes</td></tr>
+      </tbody>
+    </table>
+
+    <p>The fourfold difference is the tables, not the servers: documenso's <code>Recipient</code> carries eleven indexes under <code>REPLICA IDENTITY FULL</code>, and every insert pays for each. About 3.2 KB of WAL per written row is the figure a bound should be sized from, because it is the heavier of the two.</p>
+
+    <p><b>Recommendation, not a setting</b> (§06): size <code>max_slot_wal_keep_size</code> from the heaviest target's cost times the most rows a consumer may fall behind by. At 3.2 KB a row, 1 GB holds roughly 330,000 row writes of lag. The bound itself stays capture's decision, because a bound turns a full disk into a lost slot.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>What it does not answer</h2></div>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">unsupported</span><span class="where">spec open question 04 · protocol §00</span><span class="ttl">"Decoding survives TypeORM connection handling" — untested</span></div>
+      <div class="finding-bd">
+        <p>The question names Prisma <em>and</em> TypeORM. E4 answered it for Prisma only; TypeORM was out of round 1 because neither n8n nor twenty has SQL to apply without building the application. The claim may well hold, and nothing here establishes it. It closes when a TypeORM target reaches <code>ready</code> through its own commands — E5's shakedown, which is why the <a href="e5-round-03-plan.html">E5 round 03 plan</a> pairs them.</p>
+      </div>
+    </div>
+
+    <ul>
+      <li><b>One run per target.</b> A result, not a distribution. Nothing here varied, but nothing was repeated either.</li>
+      <li><b>Each application's own client wiring</b> — documenso's read replicas and PgBouncer path, formbricks' URL-derived pool options — beyond what the probes reproduced (§01).</li>
+      <li><b><code>pgoutput</code>.</b> E4 read through <code>test_decoding</code>. Transaction assembly and prior-row images are core logical decoding, so the answers carry; which plugin capture ships on is still open.</li>
+      <li><b>Attribution.</b> M05's question, as the protocol said.</li>
+    </ul>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Found on the way</h2></div>
+
+    <p>Not verdicts on the protocol, and recorded because each one is a defect in the instrument a sweep would inherit.</p>
+
+    <table class="grid">
+      <thead><tr><th>Found</th><th>What happened</th><th>Owed to</th></tr></thead>
+      <tbody>
+        <tr><td>daemon loss coded as boot failure</td><td>Docker Desktop stopped three times. A re-run during one outage reported both targets <code>up-failed</code> — the code for a repository whose compose will not come up.</td><td>E5 — an instrument-side code, assigned by asking the daemon</td></tr>
+        <tr><td>a failure overwrote a result</td><td>That same re-run wrote a <code>setup-failed</code> <code>e4.json</code> over documenso's measured one. The numbers survived because the terminal output did.</td><td>E5 — before any sweep writes <code>migrate.json</code> the same way</td></tr>
+        <tr><td>the §08 separation earned its keep</td><td>The first run's capture errors did not touch the zone. Had §08 fed the zone, a stale alphabet would have made a clean decoder read as unreliable.</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Verdicts</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Claim</th><th>Where</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>both targets clean; E4 clean</td><td>§10</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>W1–W12 decode as predicted</td><td>§04</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>concurrency interleaves, never splits</td><td>§05 · §10 revision</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>the probe drives the pinned ORM's real path</td><td>§01 · review 01 §06</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>the TypeScript skip costs no table or enum</td><td>§02</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>retention falls once consumed</td><td>§06</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>the slot drops on SIGINT</td><td>§07</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>documenso's alphabet — 228 elements, 2 CHECK</td><td>E1 · via §08</td><td><span class="vd u">corrected</span></td></tr>
+        <tr><td>formbricks' alphabet — physical names</td><td>E1 · via §08</td><td><span class="vd u">corrected</span></td></tr>
+        <tr><td>decoding survives TypeORM</td><td>spec OQ 04</td><td><span class="vd e">unsupported</span></td></tr>
+      </tbody>
+    </table>
+
+    <p>Review 01's one <code>unsupported</code> — that the probes reproduce each target's ORM path — is now supported by execution, and is counted above as standing.</p>
+  </section>
+
+  <footer>
+    <p>Review 02 of e4-decoding-protocol · measured · 2026-09-21<br>
+    Companions: <a href="e4-decoding-protocol.html">E4 protocol</a> · <a href="e4-review-01.html">e4 review 01</a> · <a href="e5-round-03-plan.html">E5 round 03 plan</a> · <a href="index.html">index</a><br>
+    Two E1 figures move here. Route citations of documenso's element counts and formbricks' element names through the index's contested table.</p>
+  </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

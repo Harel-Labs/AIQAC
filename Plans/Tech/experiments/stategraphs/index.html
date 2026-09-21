@@ -180,6 +180,16 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <td class="d">2026-09-20</td>
         <td>Round 01 — the build round, <b>before any target ran</b>. All six §12 steps exist; the probes have never executed, so nothing here is an E4 result. <b>§09's before-image check was a tautology</b>: <code>test_decoding</code> omits NULL columns from a prior row, the decoder refills them under FULL, and "carries every column" was then true by construction — replaced by equality against the baseline or the stream's own earlier after-image. Transport corrected to SQL on stdin into the database container. §10 left two of <code>clean</code>'s own conditions — retention falling, slot dropped on SIGINT — in no zone; either failing now assigns none. 0 withdrawn · 3 corrected · 1 unsupported · 5 stand</td>
       </tr>
+      <tr class="rev">
+        <td class="f"><a href="e4-review-02.html">e4-review-02.html</a></td>
+        <td class="d">2026-09-21</td>
+        <td>Round 02 — measured. <b>E4 is <code>clean</code>: both targets, every expectation written before data held.</b> One ORM unit of work = one xid on Prisma 6's engine pool (PG 15.19) and Prisma 7 over <code>pg</code> (PG 18.6); 230 concurrent transactions per target with 0 split, merged, lost or reordered; 236/236 prior images complete; TOAST resolved; slot dropped on SIGINT; 3.15 vs 0.83 MB WAL per 1k writes. Spec open question 04 answered for Prisma — <b>TypeORM unsupported</b>. Capture's first real input found <b>two E1 defects no count could see</b>: documenso's two CHECKs survived a column drop (228 → 226 elements, CHECK 2 → 0, confirmed on a live catalog), and 11 formbricks elements carried Prisma field names (<code>@map(name:)</code> unmatched). 0 withdrawn · 2 corrected · 1 unsupported · 7 stand</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e5-round-03-plan.html">e5-round-03-plan.html</a></td>
+        <td class="d">2026-09-21</td>
+        <td>E5 — the next round, planned before work. <b>No target has stood up by its own commands; everything observed now waits on that.</b> Eleven pointers in order: documenso's "lockfile drift" may be an npm version we did not honour (pinned 11.11.0, ran 10.9); formbricks' build step is declared in its CI; a lost Docker daemon is coded as a repository failing to boot; verify must check identity, not only counts; Phase B can start now, Prisma-only, decoupled like E4 — with a first lead, formbricks' catalog holding one column its schema never names. Phase C waits for the runner. No boot rate may be read off the shakedown</td>
+      </tr>
     </tbody>
   </table>
 
@@ -244,6 +254,30 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <tr>
         <td class="f">E4 for TypeORM</td>
         <td>Out of round 1 by decision — n8n interpolates <code>${tablePrefix}</code> into TypeScript migrations and twenty builds its schema at runtime, so neither fits a setup that applies SQL without building the app. The protocol's own question names TypeORM, so it stays open.</td>
+      </tr>
+      <tr>
+        <td class="f">↳ an E4 run · slot-creation baselines</td>
+        <td><b>Both done, 2026-09-21.</b> Recorded here rather than struck from the rows above, which stay as they were. Both targets <code>clean</code>; both baselines built and seeding capture, whose pass agreed with the database exactly. <a href="e4-review-02.html">e4 review 02</a></td>
+      </tr>
+      <tr>
+        <td class="f">npm 11 for documenso</td>
+        <td>documenso pins <code>packageManager: npm@11.11.0</code>; the install ran under npm 10.9, and <code>corepack enable</code> does not shim npm. Re-run <code>npm ci</code> under 11.11.0 — if it passes, review 02's corpus finding becomes an instrument defect. <a href="e5-round-03-plan.html#s1">E5 plan §01</a></td>
+      </tr>
+      <tr>
+        <td class="f"><code>infrastructure-lost</code></td>
+        <td>A Docker daemon lost mid-run is coded <code>up-failed</code>, a repository-side outcome — seen three times during E4. An instrument-side code assigned by asking the daemon, with a stopped-daemon control. <a href="e5-round-03-plan.html#s3">E5 plan §03</a></td>
+      </tr>
+      <tr>
+        <td class="f">a failure must not overwrite a result</td>
+        <td>A <code>setup-failed</code> E4 run overwrote documenso's measured <code>e4.json</code>. <code>migrate.json</code> is written the same way. Decide before any sweep. <a href="e5-round-03-plan.html#s9">E5 plan §09</a></td>
+      </tr>
+      <tr>
+        <td class="f">identity in verify</td>
+        <td>Every verify check is a count; formbricks' counts matched exactly while 11 elements named columns that do not exist. Static physical columns ⊆ catalog, with a planted-rename control. <a href="e5-round-03-plan.html#s4">E5 plan §04</a></td>
+      </tr>
+      <tr>
+        <td class="f">E1 review 05 — now four figures</td>
+        <td>Adds to the two already owed: documenso 228 → 226 elements, 165 → 163 independent, CHECK 2 → 0; and 11 formbricks element identities. Causes established for both new ones. <a href="e4-review-02.html#s3">e4 review 02 §03</a></td>
       </tr>
     </tbody>
   </table>
@@ -342,6 +376,16 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
             <td class="d">experimentation protocol §03</td>
             <td><b>False under the default replica identity</b> — an UPDATE decodes with its new row only, a DELETE with its key only (PG 14, <code>test_decoding</code>). The sandbox now sets FULL and verifies it. <a href="r1-edge-representation-plan.html#s4">R1 §04</a>; protocol review owed.</td>
           </tr>
+          <tr>
+            <td><b>documenso: 228 elements · 165 independent · 2 CHECK</b></td>
+            <td class="d">current build 2026-09-14 · E1</td>
+            <td><b>Corrected: 226 · 163 · 0.</b> Both CHECKs constrained <code>documentId</code>, which a later migration drops, and Postgres drops a CHECK with its column; the replay kept them. A fresh migration holds 0 CHECK constraints. Survival unchanged at 17.59%. <a href="e4-review-02.html#s3">e4 review 02 §03</a></td>
+          </tr>
+          <tr>
+            <td><b>formbricks element names</b> — e.g. <code>feedbackSourceId</code></td>
+            <td class="d">E1 · alphabet</td>
+            <td><b>Corrected to physical columns</b> — <code>feedback_source_id</code>. <code>@map(name: "x")</code> was never matched; 11 elements renamed, count unchanged at 254. <a href="e4-review-02.html#s3">e4 review 02 §03</a></td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -373,6 +417,27 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <tr><td class="f">n8n</td><td colspan="4">8.77% · 58 elements — columnar-only, <b>not comparable</b>; <code>flat-alphabet</code> fires</td></tr>
       <tr><td class="f">twenty</td><td colspan="4">12.01% · 116 elements — columnar-only, same limitation; not in <code>repos.yaml</code></td></tr>
       <tr><td class="f">bun · langchain</td><td colspan="4">rejected, by luck rather than mechanism</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Current build · 2026-09-21</h3>
+  <p>The 2026-09-14 table above is left as it was. Two defects found by E4 moved documenso's counts and formbricks' element names; survival did not move for either. Every column both alphabets now name exists in their migrated catalogs (159 and 171, 0 missing).</p>
+  <table>
+    <thead><tr><th>Repo</th><th>survival</th><th>elements · independent</th><th>CHECK</th><th>numeric thresholds</th></tr></thead>
+    <tbody>
+      <tr><td class="f">documenso</td><td>17.59% mid</td><td>226 · 163 good</td><td><b>0</b></td><td><b>0</b></td></tr>
+      <tr><td class="f">formbricks</td><td>16.46% mid</td><td>254 · 167 good — 11 renamed</td><td><b>0</b></td><td><b>0</b></td></tr>
+      <tr><td class="f">others</td><td colspan="4">unchanged from 2026-09-14; twenty is an unpinned candidate in <code>repos.yaml</code>, not a pinned entry</td></tr>
+    </tbody>
+  </table>
+
+  <h3>E4 · 2026-09-21</h3>
+  <table>
+    <thead><tr><th>Target</th><th>zone</th><th>known writes</th><th>concurrency</th><th>WAL / 1k writes</th></tr></thead>
+    <tbody>
+      <tr><td class="f">documenso</td><td><b>clean</b></td><td>13 of 13</td><td>230 · 0 defects</td><td>3.15 MB</td></tr>
+      <tr><td class="f">formbricks</td><td><b>clean</b></td><td>11 of 11</td><td>230 · 0 defects</td><td>0.83 MB</td></tr>
+      <tr><td class="f">E4</td><td colspan="4"><b>clean</b> — the worse of two. Prisma only; TypeORM unsupported. <a href="e4-review-02.html">e4 review 02</a></td></tr>
     </tbody>
   </table>
 

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Final Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Design · E3 final · written before data · internal</p>
+    <h1>Would your suite notice if the state transition broke?</h1>
+    <p class="standfirst">The report is the output, so the experiment is designed backwards from it. Four measured layers, one headline number an end user feels, and a denominator that excludes the tests this lens has no business judging.</p>
+    <div class="meta-row">
+      <div>Status<b>design — census run, rest not built</b></div>
+      <div>Carries<b>corrections to e3-requirements</b></div>
+      <div>Headline<b>escape rate at declared boundaries</b></div>
+      <div>Date<b>2026-09-22</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The number owed</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Corrections carried</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The lens</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Four layers</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Layer 1, already run</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Mutating the boundary</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Flakiness bounds it</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>The report</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>Zones</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>What falsifies it</span></a></li>
+        <li><a href="#s10"><span class="n">10</span><span>Order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>The number owed</h2></div>
+
+    <p class="lede">An end user does not want a bloat percentage. They want to know whether their suite would catch it if the thing their product is made of stopped working.</p>
+
+    <div class="claim">
+      <small>The headline, stated so it can lose</small>
+      Of the declared state transitions this suite actually reaches, what fraction can be broken without a single test failing?
+    </div>
+
+    <p>That number is felt rather than argued. "Eleven of the fourteen state transitions your tests touch can be broken and your CI stays green" needs no methodology section to land. It is also a claim about <em>their</em> product rather than about testing in general, which is the difference between a finding and an opinion.</p>
+
+    <p>Everything else in this design exists to make that number honest: a denominator that excludes tests this lens cannot judge, a flakiness bound so a green run means something, and a list of what the instrument could not see.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Corrections carried</h2></div>
+
+    <p>This design changes three things in <a href="e3-requirements.html">e3-requirements</a>, which is published and stays unedited. The verdicts are recorded here.</p>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">corrected</span><span class="where">§05 zones · K / N</span><span class="ttl">N is the wrong denominator, and it measures the test pyramid</span></div>
+      <div class="finding-bd">
+        <p>The zones read <code>K / N &lt; 0.20 → decorative</code>. Measured statically across five repositories, the share of test cases that can reach declared state at all ranges from <b>1.3%</b> (documenso's unit tests) to <b>93%</b> (documenso including its Playwright specs) to <b>36.6%</b> (formbricks) to <b>5.4%</b> (twenty). A ratio over <code>N</code> would report twenty as 95% decorative and documenso as substantive, while measuring nothing except how each project distributes its tests between unit and end-to-end.</p>
+        <p><b>Corrected:</b> every ratio is computed over the <em>state-capable</em> set — tests that can reach an observable state effect — and the capable share itself is reported first, as a property of the suite rather than a defect in it.</p>
+      </div>
+    </div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">corrected</span><span class="where">§02 · "N − M means mocked"</span><span class="ttl">Three causes were presented as one</span></div>
+      <div class="finding-bd">
+        <p>A test that produced no decoded write is described as <em>"mocked. The test never reached the database at all"</em>. It has three causes with opposite meanings: it deliberately mocks the data layer; it has no state semantics at all and is testing a pure computation; or it failed silently to reach the database, which R3 exists to catch.</p>
+        <p><b>Corrected:</b> the three are separated by construction. A test with no reachable state effect is <b>out of domain</b> — this lens makes no claim about it, in either direction.</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">unsupported</span><span class="where">the design's premise</span><span class="ttl">"Declared database state is the state that matters"</span></div>
+      <div class="finding-bd">
+        <p>Postgres is what v0.0.01 can observe; it is not the only state whose breakage hurts a user. An outbound webhook, a queued job, a written file and a cache entry are all state with breakage potential, and in-process state is real even though observing it needs per-stack instrumentation — the fallback E4 existed to avoid.</p>
+        <p>Measured, on the same five repositories: <b>14.1%</b> of formbricks' cases and <b>57.4%</b> of n8n's reach a non-database effect and no database at all. A database-only oracle is blind to those by construction, and calling them decorative would be a statement about the instrument.</p>
+        <p><b>The scope is therefore stated as observability, not as truth.</b> §02's ladder says what is observed today, what is observable next, and what is not observable without breaking the stack-agnostic claim. Effects with no observer are counted and named, never folded into a ratio.</p>
+      </div>
+    </div>
+
+    <p>R2 markers, R3 verify-by-query, R4 the unexpressible list, R5 the coverage gate, R6 classify against the graph, R7 body-span only and R8 the unmodified suite all <span class="vd r">stand</span> unchanged.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The lens</h2></div>
+
+    <div class="claim"><small>The oracle</small>A state change that can break the product — not the code, and not the test's own assertions.</div>
+
+    <p>Two consequences follow, and they are the whole design. First, correctness is never read off the implementation: a value derived from code is a hypothesis to be confirmed by observation, never an oracle. Second, a test earns its place by exercising a transition that could break — so a test that changes nothing that outlives it is not a bad test, it is a test about something else.</p>
+
+    <h3>The observability ladder</h3>
+    <table class="grid">
+      <thead><tr><th>State</th><th>Observed how</th><th>Declared by</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Postgres rows</td><td>logical decoding — verified end to end by E4</td><td>schema and migrations</td><td><b>built</b></td></tr>
+        <tr><td>HTTP egress</td><td>a proxy in the sandbox; the design already places one there</td><td>declared webhooks and endpoints — formbricks declares a <code>Webhook</code> model with triggers, so its outbound calls have a declaration source in the schema already</td><td>next</td></tr>
+        <tr><td>Queues and caches</td><td>the service is in the target's own compose; keyspace or topic observation</td><td>declared job and topic names</td><td>deferred, unless a target forces it</td></tr>
+        <tr><td>Filesystem</td><td>container diff across a test span</td><td>configured paths</td><td>deferred</td></tr>
+        <tr><td>In-process memory</td><td>per-stack instrumentation</td><td>nothing external</td><td><b>out of scope</b>, and named as such</td></tr>
+      </tbody>
+    </table>
+
+    <p>The membership rule survives the ladder: a new observer may only add elements where a <em>declaration</em> exists for them. Observations with no declaration go to the unexpressible list — the protocol already calls that list the most valuable single output, and this is why.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Four layers</h2></div>
+
+    <table class="grid">
+      <thead><tr><th></th><th>Layer</th><th>Question</th><th>Denominator</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>census · static</td><td>Which tests could reach declared state at all?</td><td>all test cases</td></tr>
+        <tr><td>2</td><td>density · runtime</td><td>Of those, which actually wrote, and which crossed a declared boundary?</td><td>state-capable cases</td></tr>
+        <tr class="hi"><td>3</td><td>sensitivity · mutation</td><td>Of the boundaries the suite reaches, which can be broken with the suite still green?</td><td>boundaries the suite reaches</td></tr>
+        <tr><td>4</td><td>stability · repetition</td><td>How much of the above is noise?</td><td>all executed cases</td></tr>
+      </tbody>
+    </table>
+
+    <p>Layer 3 is the deliverable. Layers 1 and 2 exist to give it a denominator that is not a lie, and layer 4 to say how much of it to believe. A single layer published alone is a number without its own error bar, which is the failure the E1 rounds already paid for.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Layer 1, already run</h2></div>
+
+    <p>Static reachability across the cloned corpus: from each test file, follow imports — including across workspace packages — and record which effect classes are reachable. Measured 2026-09-22.</p>
+
+    <table class="grid">
+      <thead><tr><th>Repo</th><th class="num">cases</th><th class="num">e2e</th><th class="num">reaches DB</th><th class="num">mocks it</th><th class="num">other effect only</th><th class="num">no observable effect</th></tr></thead>
+      <tbody>
+        <tr><td>documenso</td><td class="num">1591</td><td class="num">91.8%</td><td class="num">1.3%</td><td class="num">0%</td><td class="num">0.9%</td><td class="num">6.0%</td></tr>
+        <tr class="hi"><td>formbricks</td><td class="num">9572</td><td class="num">2.7%</td><td class="num">36.6%</td><td class="num"><b>81% of them</b></td><td class="num">14.1%</td><td class="num">46.6%</td></tr>
+        <tr><td>n8n</td><td class="num">71394</td><td class="num">2.4%</td><td class="num">25.6%</td><td class="num">26% of them</td><td class="num"><b>57.4%</b></td><td class="num">14.6%</td></tr>
+        <tr><td>twenty</td><td class="num">17401</td><td class="num">0.1%</td><td class="num">5.4%</td><td class="num">17% of them</td><td class="num">1.8%</td><td class="num"><b>92.7%</b></td></tr>
+        <tr><td>dub</td><td class="num">810</td><td class="num">18.1%</td><td class="num">39.1%</td><td class="num">1% of them</td><td class="num">10.0%</td><td class="num">32.7%</td></tr>
+      </tbody>
+    </table>
+
+    <p>Two numbers already say something an end user would care about, and neither needed a state graph. <b>Four in five formbricks tests that involve the data layer replace it with a mock</b> — they assert against a fake and would pass against a broken database. And <b>about one assertion in five</b> in formbricks and n8n is of the form <code>toHaveBeenCalledWith</code> — asserting that code called code, which is the tautology this project exists to avoid, appearing inside the suites themselves.</p>
+
+    <div class="tension">
+      <span class="tag">What this layer may not be read as</span>
+      <p>Reachability over-approximates: importing a module that can reach Prisma is not executing a write, so the capable share is an <b>upper bound</b> on layer 2. Case counts come from matching <code>it</code>/<code>test</code> calls, so a table-driven test counts once. Mock detection is file-local. And "no observable effect" means no effect <em>this instrument can observe</em> — §02's last row, not a verdict about the test.</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Mutating the boundary</h2></div>
+
+    <p class="lede">Mutation testing normally edits source and asks whether tests notice. That requires a per-language mutator and measures the code. This mutates the <em>declared state transition</em>, in the database, and measures the product.</p>
+
+    <p>Every operator is derived from an alphabet element and applied as a rule inside Postgres, so nothing is stack-specific and no application code is touched:</p>
+
+    <table class="grid">
+      <thead><tr><th>Operator</th><th>Element it attacks</th><th>Mechanism</th></tr></thead>
+      <tbody>
+        <tr><td>freeze</td><td><code>col:T.c</code> enum or boolean</td><td>a <code>BEFORE UPDATE</code> trigger restoring <code>OLD.c</code> — the transition is silently refused</td></tr>
+        <tr><td>divert</td><td><code>col:T.c</code> enum</td><td>the trigger writes a different legal value of the declared domain</td></tr>
+        <tr><td>orphan</td><td><code>rel:P.pc&lt;-C.cc</code></td><td>the child's foreign key is nulled on insert, so the parent's cardinality never moves</td></tr>
+        <tr><td>drop</td><td><code>rel:P.pc&lt;-C.cc</code></td><td>the child insert is suppressed entirely</td></tr>
+        <tr><td>stale</td><td><code>col:T.c</code> timestamp or counter</td><td>the value is pinned to its previous state</td></tr>
+      </tbody>
+    </table>
+
+    <p>A mutation is <b>killed</b> if at least one test that passed on the clean run now fails, <b>escaped</b> if the suite stays green, and <b>unreached</b> if no test's span produced a write against that element at all. Unreached is reported separately and never counted as escape — the difference between "your tests do not check this" and "your tests never go near this" is the whole point of layer 1.</p>
+
+    <div class="tension">
+      <span class="tag">Why a trigger rather than a patched build</span>
+      <p>It is language-agnostic, it targets exactly the declared element rather than a line of code, and it cannot be defeated by an ORM's caching. It also cannot be confused with a compile error: the application runs unmodified, and only the state transition is broken — which is precisely the failure an end user fears and a green pipeline is supposed to prevent.</p>
+      <p>The known limit, recorded before the run: an operator that violates a database constraint would surface as an error rather than a silent divergence. Operators are therefore chosen to stay inside the declared domain — a different legal enum value, a nullable foreign key — and any operator that raises is discarded as invalid rather than counted as killed.</p>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Flakiness bounds it</h2></div>
+
+    <p>A kill is only a kill if the test would otherwise have passed. So the clean suite runs <b>R = 3</b> times before any mutation, and two numbers come out:</p>
+    <ul>
+      <li><b>Flaky rate</b> — tests whose outcome differs across identical runs. Reported for its own sake: it is a number the end user already suspects and has never been given.</li>
+      <li><b>Write-set stability</b> — whether the same test produced the same decoded writes each time. A test that writes different rows on different runs is unstable in a way no test runner reports, and it is measurable here for free because the writes are already being decoded.</li>
+    </ul>
+    <p>Tests that are flaky are excluded from kill decisions and counted in a bucket of their own. If the flaky rate exceeds the threshold in §08, the sensitivity number is not reported at all.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>The report</h2></div>
+
+    <p>The deliverable, one page per target. These are the fields; the numbers below are shapes, not results.</p>
+
+<pre><span class="c">// suite-sensitivity.&lt;target&gt;.json — and the page rendered from it</span>
+tests                     9,572        <span class="c">// executed, unmodified suite</span>
+  out of domain           4,451  46.5% <span class="c">// no observable state effect — no claim made</span>
+  state-capable           3,766  39.3% <span class="c">// the denominator for everything below</span>
+
+wrote something           <span class="g">  ?</span>          <span class="c">// layer 2 — of state-capable</span>
+crossed a declared boundary<span class="g"> ?</span>          <span class="c">// layer 2 — needs the state graph, gated by R5</span>
+
+boundaries reached by the suite   <span class="g">?</span>
+  mutations applied               <span class="g">?</span>
+  <span class="f">killed</span>                          <span class="g">?</span>
+  <span class="f">ESCAPED</span>                         <span class="g">?</span>   <span class="c">// ← the headline</span>
+  unreached                       <span class="g">?</span>
+
+flaky tests                       <span class="g">?</span>   <span class="c">// 3 identical runs</span>
+unstable write sets               <span class="g">?</span>
+unexpressible writes              <span class="g">?</span>   <span class="c">// observed, no element describes them</span>
+effects with no observer          <span class="g">?</span>   <span class="c">// http, queue, filesystem — counted, never folded in</span>
+</pre>
+
+    <p>Three rules the page obeys, each from a failure this project already paid for: the out-of-domain count is printed above the denominator rather than inside it; the escape rate is never printed without <code>unreached</code> beside it; and the unexpressible list ships in the same run or the sensitivity number is withheld.</p>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Zones, written before data</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Escape rate</th><th>Reading</th></tr></thead>
+      <tbody>
+        <tr><td>&ge; 60%</td><td>The thesis holds hard. Most declared transitions the suite touches can break silently.</td></tr>
+        <tr><td>30 – 60%</td><td>Real detection alongside real blind spots. The product is the map of which is which.</td></tr>
+        <tr><td>&lt; 30%</td><td>The thesis is weakened: suites do detect state breakage, and the value moves to the unexpressible list and the effects with no observer.</td></tr>
+        <tr class="hi"><td>uninterpretable</td><td>flaky rate &gt; 10%, or unreached &gt; 50% of mutations, or fewer than 20 valid mutations applied, or R5's coverage gate unmet.</td></tr>
+      </tbody>
+    </table>
+
+    <p>The fourth row is load-bearing, as it was in the requirements: a suite that never reaches a boundary produces a perfect escape rate, and that outcome must have somewhere to go other than the headline.</p>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>What falsifies it</h2></div>
+
+    <ul>
+      <li><b>A low escape rate.</b> If suites kill most state mutations, the thesis is wrong and should be reported as wrong. The design's own standing warning applies hardest here: be most suspicious of the result that flatters it.</li>
+      <li><b>Escapes concentrated in unreached elements.</b> That would mean the instrument measured coverage, not detection.</li>
+      <li><b>Kills that are constraint errors.</b> If mutations are killed because the database rejected them rather than because a test asserted something, the operators are invalid and the number is an artifact.</li>
+      <li><b>A flaky rate high enough to explain the kills.</b> Then nothing has been measured except noise, which is why layer 4 runs first.</li>
+    </ul>
+
+    <div class="claim"><small>Stated plainly</small>The experiment is designed so that the honest answer "your suite is fine" is reachable. If it is not reachable, the experiment is a demo.</div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Order</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Step</th><th>What</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Census as a committed script, and <code>suite.json</code> on the suite side of the evidence wall</td><td>measured once, not yet reproducible from the repo</td></tr>
+        <tr><td>2</td><td>Marker hook — <code>pg_logical_emit_message</code> around each test, serial run</td><td>not built · ~50 lines</td></tr>
+        <tr><td>3</td><td>Pilot on formbricks' unit suite against a migrated sandbox: layers 2 and 4</td><td>the database side is built and verified by E4</td></tr>
+        <tr><td>4</td><td>Mutation operators as triggers, and the kill/escape loop</td><td>not built — <code>@qarth/mutation</code> is named in the bootstrap and empty</td></tr>
+        <tr><td>5</td><td>The report, rendered from the artifact</td><td>—</td></tr>
+        <tr><td>6</td><td>Second target — documenso's Playwright suite, which is 93% state-capable and the opposite shape</td><td>needs its app built, so it waits on E5</td></tr>
+      </tbody>
+    </table>
+
+    <p>Layer 3 does not need the state graph. A mutation is defined by an alphabet element, and the kill signal is the suite's own exit code — so the headline number is reachable without E2's states, and without R5's coverage gate. <b>That is the shortest path from here to a number an end user cares about</b>, and it does not pass through any of the work that is currently blocked.</p>
+  </section>
+
+  <footer>
+    <p>E3 final design · written before data, with layer 1 measured · 2026-09-22<br>
+    Carries corrections to <a href="e3-requirements.html">e3-requirements</a> §02 and §05, which stay unedited. Companions: <a href="e4-review-02.html">e4 review 02</a> · <a href="e5-round-03-plan.html">E5 round 03 plan</a> · <a href="index.html">index</a><br>
+    The static numbers in §04 are upper bounds from a scratch census and are not yet reproducible from a committed script. They are quotable only with that sentence attached.</p>
+  </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

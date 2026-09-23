@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Corpus Reach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Result · E3 · corpus reach · 2026-09-23</p>
+    <h1>Eight repositories, two measurable suites</h1>
+    <p class="standfirst">What each corpus repository declares, and which of them this instrument can actually measure. The declared surfaces are large and comparable; the number of suites that can be run against them is two — and only one of those writes to the database at all. That ratio is the finding.</p>
+    <div class="meta-row">
+      <div>Repos<b>8 cloned, 6 with an alphabet</b></div>
+      <div>E3 targets<b>2 measured — formbricks, cal.com</b></div>
+      <div>Blocked<b>4, each for a different reason</b></div>
+      <div>Source<b>alphabets on disk · corpus/repos.yaml</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What each declares</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Which can be measured</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The TypeORM signature</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>What would unblock each</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>What each repository declares</h2></div>
+      <p>From the E1 alphabets already on disk, and the mutation plan derived from each. None of this needs the repository's tests to run — it is what the schema declares, and therefore what <i>could</i> break.</p>
+      <table class="grid">
+        <tr><th>Repo</th><th>Elements</th><th>Tables</th><th>Mutable transitions</th><th>freeze</th><th>divert</th><th>drop</th><th>orphan</th><th>States</th></tr>
+        <tr class="hi"><td>cal.com</td><td class="num">677</td><td class="num">103</td><td class="num">523</td><td class="num">195</td><td class="num">53</td><td class="num">176</td><td class="num">99</td><td class="num">55</td></tr>
+        <tr><td>dub</td><td class="num">513</td><td class="num">83</td><td class="num">405</td><td class="num">107</td><td class="num">60</td><td class="num">168</td><td class="num">70</td><td class="num">—</td></tr>
+        <tr class="hi"><td>formbricks</td><td class="num">254</td><td class="num">53</td><td class="num">193</td><td class="num">58</td><td class="num">29</td><td class="num">87</td><td class="num">19</td><td class="num">48</td></tr>
+        <tr><td>documenso</td><td class="num">226</td><td class="num">51</td><td class="num">180</td><td class="num">72</td><td class="num">33</td><td class="num">63</td><td class="num">12</td><td class="num">41</td></tr>
+        <tr><td>twenty</td><td class="num">116</td><td class="num">77</td><td class="num">127</td><td class="num">116</td><td class="num">11</td><td class="num">0</td><td class="num">0</td><td class="num">—</td></tr>
+        <tr><td>n8n</td><td class="num">58</td><td class="num">124</td><td class="num">93</td><td class="num">58</td><td class="num">35</td><td class="num">0</td><td class="num">0</td><td class="num">—</td></tr>
+        <tr><td>bun</td><td class="num">0</td><td class="num">—</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">—</td></tr>
+        <tr><td>langchain</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+      </table>
+      <p><code>bun</code> is the negative control and its zero is the correct answer: its database is a fixture for testing its own driver, not a declared domain model. <code>langchain</code> is Python and was rejected on stack.</p>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>Which of them this instrument can measure</h2></div>
+      <p>Four of the five with a surface cannot be run, each for a different and already-recorded reason. The role column is from <a href="../corpus/repos.yaml">corpus/repos.yaml</a>, which pinned these decisions before this round.</p>
+      <table class="grid">
+        <tr><th>Repo</th><th>Role</th><th>E3</th><th>Why</th></tr>
+        <tr class="hi"><td>formbricks</td><td>target</td><td><span class="vd r">measured</span></td><td>Prisma + Postgres + vitest 4. <a href="E3-suite-sensitivity-formbricks.html">The result</a>: 8,013 tests, 0 reached any of 193 transitions.</td></tr>
+        <tr><td>documenso</td><td>target</td><td><span class="vd o">excluded</span></td><td>Corpus note, written before this round: <i>"Not an E3 target: 9 unit tests touch no database and 125 Playwright specs all touch it directly, so write density is bimodal and says nothing about the decorative-suite thesis."</i> Confirmed on the clone — its only vitest config is <code>packages/lib</code>, whose tests import no database module at all.</td></tr>
+        <tr><td>dub</td><td>out-of-boundary</td><td><span class="vd e">impossible</span></td><td>MySQL. The whole instrument rests on Postgres logical decoding, so its 405 declared transitions are unreachable by construction — the largest surface in the corpus and the least measurable.</td></tr>
+        <tr><td>n8n</td><td>target-unreachable</td><td><span class="vd u">blocked</span></td><td>A real Postgres-backed vitest integration suite exists — and each test file clones its own database via <code>CREATE DATABASE … TEMPLATE</code>. A replication slot is per-database and would block the drop, so the marker loop cannot span the run as built.</td></tr>
+        <tr><td>twenty</td><td>candidate</td><td><span class="vd u">blocked</span></td><td>TypeORM with schema-per-workspace multi-tenancy; the declaration is generated at runtime. Its alphabet shows the consequence — see below.</td></tr>
+        <tr class="hi"><td>cal.com</td><td>candidate · <b>E3-thesis</b></td><td><span class="vd r">measured</span></td><td>The repository the corpus picked for this experiment. Its integration suite writes: 88 of 103 tests, 152 of 523 transitions reached, 124 escaped. <a href="E3-suite-sensitivity-calcom.html">The result</a> — 81.58% among reached, not a headline, because 71% of the surface was never reached.</td></tr>
+      </table>
+      <div class="claim"><small>The honest summary</small>The corpus contains exactly two E3-eligible repositories, and both are now measured. One suite reaches nothing. The other reaches 29% of its declared transitions and misses four breaks in five of those.</div>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>The TypeORM signature</h2></div>
+      <p>An unplanned observation from building the mutation plans. The operator mix is not noise — it is a fingerprint of what the static path could see.</p>
+      <p>Every Prisma repository yields all four operators, with <code>drop</code> and <code>orphan</code> — the relational ones — making up 40% to 60% of its surface. Both TypeORM repositories yield <b>zero</b> of either, because their alphabets contain no relational elements at all: 88 relations in n8n's entity classes, and not one of them visible to a path that reads Prisma schema files.</p>
+      <pre>documenso   freeze 72  divert 33  drop 63  orphan 12     <span class="c"># prisma</span>
+formbricks  freeze 58  divert 29  drop 87  orphan 19     <span class="c"># prisma</span>
+dub         freeze 107 divert 60  drop 168 orphan 70     <span class="c"># prisma</span>
+cal.com     freeze 195 divert 53  drop 176 orphan 99     <span class="c"># prisma</span>
+twenty      freeze 116 divert 11  drop  0  orphan  0     <span class="c"># typeorm</span>
+n8n         freeze 58  divert 35  drop  0  orphan  0     <span class="c"># typeorm</span></pre>
+      <p>The corpus already knew these two were unreachable, from reading their code. The mutation plan detects it independently, from the alphabet alone and without naming the ORM — an all-columnar surface on a schema with 124 tables is not a domain model without relations, it is a reader that cannot see them.</p>
+      <p>Recorded as an observation rather than a check. Nothing in the instrument currently refuses a plan on this basis, and it is not obvious that it should: a genuinely relation-free schema is possible, if rare.</p>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>What would unblock each</h2></div>
+      <table class="grid">
+        <tr><th>Repo</th><th>What it needs</th><th>Size</th></tr>
+        <tr><td>cal.com</td><td>Done for the integration suite. Next: seed the database so the 3 files that want seeded data run, and measure the <code>prismock</code> unit suite — the mocked-suite thesis on a second target.</td><td>measured; two follow-ups</td></tr>
+        <tr><td>documenso</td><td>A Playwright marker adapter and the app built and running. Its 125 specs all touch the database, so it would measure write density at the opposite extreme — but the corpus excluded it for exactly that bimodality.</td><td>large, and contested</td></tr>
+        <tr><td>n8n</td><td>Either a slot created per cloned database after each file's setup, or a run forced onto one shared database. Also the catalog path, since the static path cannot read its schema.</td><td>large</td></tr>
+        <tr><td>twenty</td><td>The catalog path — reading the live catalog after migration instead of parsing schema files. The corpus calls this "the strongest argument for building it".</td><td>large</td></tr>
+        <tr><td>dub</td><td>Nothing within v0.0.01. MySQL is outside the stack boundary.</td><td>out of scope</td></tr>
+      </table>
+      <p>Citing any number here means routing through <a href="../../Plans/Tech/experiments/stategraphs/index.html">the index</a>.</p>
+    </section>
+
+    <footer>
+      <p>E3 · corpus reach · 2026-09-23<br>
+      Declared surfaces from the E1 alphabets on disk; roles and exclusion reasons from
+      <a href="../corpus/repos.yaml">corpus/repos.yaml</a>. Companion: <a href="E3-suite-sensitivity-formbricks.html">the formbricks result</a>.</p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

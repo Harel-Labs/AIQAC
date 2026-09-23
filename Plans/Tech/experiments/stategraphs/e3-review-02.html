@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Review 02</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review · E3 round 02 · measured · internal</p>
+    <h1>The first suite that writes, and what it misses</h1>
+    <p class="standfirst">Round 01 showed the instrument refusing a false number. Round 02 ran it against the repository the corpus designated for this thesis, and it produced a real one: of 152 declared transitions the cal.com integration suite reaches, 124 break with every test green. The headline is still withheld — by a rule written before any data — and six defects in the instrument surfaced on the way, each found by checking a claim rather than trusting it.</p>
+    <div class="meta-row">
+      <div>Status<b>measured — layers 2, 3, 4 on one target</b></div>
+      <div>Reviews<b>e3-final-design · e3-review-01</b></div>
+      <div>Reached-set rate<b>81.58% — not a headline</b></div>
+      <div>Date<b>2026-09-23</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What this round did</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The measurement</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Findings about the suite</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Defects in the instrument</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Corpus corrections</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What stands</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>What this round did</h2></div>
+      <p class="lede">Brought in cal.com — the corpus's named E3-thesis candidate, never previously cloned — and took it through every layer the design defines, end to end, for the first time.</p>
+      <p>E1 alphabet (677 elements, 103 tables); the schema migrated from cal.com's own 595 migrations and checked against the census (R3); its integration suite run under markers three times (R2, R7, R8); 55 states selected from the vocabulary alone and grounded 170/170; 523 mutations planned, the 152 on reached tables applied one at a time, each a full run of the suite. The result pages are <a href="../../../../experimental/results/E3-suite-sensitivity-calcom.html">cal.com</a> and <a href="../../../../experimental/results/E3-corpus-reach.html">corpus reach</a>.</p>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>The measurement</h2></div>
+      <table class="grid">
+        <tr><th>Quantity</th><th>Value</th><th>How</th></tr>
+        <tr><td>tests executed</td><td class="num">103</td><td>12 of 15 integration files; 3 fail at collection wanting a seeded database</td></tr>
+        <tr><td>tests that wrote</td><td class="num">88</td><td>403 body rows across 14 tables</td></tr>
+        <tr><td>markers decoded</td><td class="num">618 / 618</td><td>every clean pass; every one of 155 passes decoded all it emitted</td></tr>
+        <tr><td>flaky across 3 runs</td><td class="num">0</td><td>identical outcomes and identical write sets</td></tr>
+        <tr><td>mutations planned</td><td class="num">523</td><td>on 96 tables</td></tr>
+        <tr><td>reached</td><td class="num">152</td><td>on 12 tables a test wrote to</td></tr>
+        <tr class="hi"><td>killed / escaped</td><td class="num">28 / 124</td><td>0 invalid — every operator applied cleanly</td></tr>
+        <tr><td>unreached</td><td class="num">371</td><td>70.94% of all mutations — over the 50% bound</td></tr>
+        <tr><td>unexpressible columns</td><td class="num">165</td><td>written by tests, described by no element (R4)</td></tr>
+      </table>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Findings about the suite</h2></div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">new</span><span class="where">cal.com · layer 3</span><span class="ttl">Of the transitions the suite reaches, 81.58% break with every test green</span></div>
+        <div class="finding-bd">
+          <p>124 of 152. The escaped set reads as a list of product bugs a user would feel: a booking's status frozen or diverted, <code>Booking.paid</code> refusing to flip, <code>Membership.accepted</code> and <code>Membership.role</code> refusing to change, <code>users.locked</code> failing silently.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">unsupported</span><span class="where">cal.com · headline</span><span class="ttl">"81.58% is cal.com's detection rate"</span></div>
+        <div class="finding-bd">
+          <p>Recorded so the number is never quoted as more than it is. 371 of 523 mutations were unreached, and §08 withholds the headline above 50% because an escape rate over a minority of the surface measures coverage as much as detection. The claim may be true of the whole product; this run does not establish it. The defensible sentence is two-part: <b>this suite reaches about 29% of the declared transitions, and of those it detects about 1 break in 5.</b></p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">new</span><span class="where">cal.com · by operator</span><span class="ttl">The suite catches missing rows, not wrong values</span></div>
+        <div class="finding-bd">
+          <p><code>drop</code> (a child row silently not inserted) was killed 15 of 28 times — 54%. <code>freeze</code> (a value that refuses to change) 7 of 88 — 8%. <code>divert</code> (a value that lands on a different legal value) 1 of 15 — 7%. A test that inserts a row and reads it back notices the row vanishing; a test that asserts a call returned, rather than what state it left, does not notice the state failing to move.</p>
+          <p>This is the sharpest result E3 has produced, and it was not predicted: the design treats the five operators as interchangeable probes. They are not. The operator is a stronger predictor of detection than the table.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Defects in the instrument</h2></div>
+      <p>Six, all fixed, all found this round, most by re-checking a number before publishing it. Where a defect could move a verdict, every verdict was recomputed from recorded outcomes rather than re-run, so the correction was applied to all mutations at once and not to whichever happened to come after it.</p>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">@qarth/mutation · verdictOf</span><span class="ttl">Only tests that wrote to the mutated table could kill</span></div>
+        <div class="finding-bd">
+          <p>The design's rule is "a test that passed on the clean run now fails". The implementation restricted killers to the table's writers, so a test that reads a frozen column and asserts on it was invisible — and its failure scored as an escape. The bias ran in the flattering direction for the thesis. Recomputed: 2 of 152 moved from escaped to killed.</p>
+        </div>
+      </div>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">harness · failed set</span><span class="ttl">Tests that vanished under a mutation were not counted as failing</span></div>
+        <div class="finding-bd">
+          <p>A mutation that breaks a <code>beforeAll</code> takes its file down before any test reports. Only logged failures were counted, so such a mutation could score <code>escaped</code> with CI red. Five mutations lost tests this way; all five also had logged failures, so no verdict moved — the correction guards a case this run happened not to hit. Clean runs are deterministic, so a test missing from a mutant pass is missing because of the mutation.</p>
+        </div>
+      </div>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">@qarth/report · zoneOf</span><span class="ttl">The unreached share was divided by the applied count</span></div>
+        <div class="finding-bd">
+          <p>An unreached mutation is by definition never applied, so dividing unreached by applied compares a set with its own complement and can exceed 100% (here it read 244%). Now taken over every mutation considered. The verdict on cal.com is the same — 70.94% is still over the bound — but the arithmetic was wrong, and on a different target it would have withheld a publishable headline.</p>
+        </div>
+      </div>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">harness · R4</span><span class="ttl">The unexpressible count was a hardcoded zero</span></div>
+        <div class="finding-bd">
+          <p>True for formbricks, whose suite wrote nothing; false the moment cal.com's wrote 403 rows. It is now computed from every body-span write: 165 columns the tests wrote that no element describes. A hardcoded zero in the one field whose absence is supposed to withhold the headline is the most dangerous kind of default.</p>
+        </div>
+      </div>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">@qarth/e3 · vitest hook</span><span class="ttl">A failed beforeEach closed a teardown span over an open setup span</span></div>
+        <div class="finding-bd">
+          <p>When <code>beforeEach</code> throws, vitest never calls <code>runTask</code>, so the open span is still setup. The hook assumed teardown and emitted a broken marker per test — 9 of them in one mutant pass. It now closes whichever span is open. That mutation was re-run with the fix: 0 broken markers, same verdict.</p>
+        </div>
+      </div>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">harness · report notes</span><span class="ttl">Notes established for formbricks were printed on cal.com's page</span></div>
+        <div class="finding-bd">
+          <p>"The suite was also run with the database stopped" — true of formbricks, never done for cal.com. A note carried across targets is a claim about a run that did not happen. Findings made outside a pass now live on the target's own record and are printed for that target only.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Corpus corrections</h2></div>
+
+      <div class="finding corrected">
+        <div class="finding-hd"><span class="v">corrected</span><span class="where">review round 01 · §06</span><span class="ttl">"dub is the cheapest remaining candidate for a real escape rate"</span></div>
+        <div class="finding-bd">
+          <p>Wrong, and the corpus already said so: <code>repos.yaml</code> marks dub <code>out-of-boundary</code> — MySQL, and no SQL migrations. The suggestion contradicted a committed decision it had not read. The candidate that was actually designated for E3 is cal.com, and it is the one measured here.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">new</span><span class="where">corpus · alphabets</span><span class="ttl">The mutation plan detects static-path blindness without naming the ORM</span></div>
+        <div class="finding-bd">
+          <p>Every Prisma repository yields all four operators, with the relational ones making up 40–60% of its surface. Both TypeORM repositories yield zero relational mutations, because their alphabets contain no relational elements — n8n declares 88 relations in its entity classes and the static path sees none. Recorded as an observation, not a check: a genuinely relation-free schema is possible.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">observation</span><span class="where">cal.com · environment</span><span class="ttl">prisma-enum-generator cannot run against the installed generator-helper</span></div>
+        <div class="finding-bd">
+          <p>It imports <code>generatorHandler</code>, which the installed <code>@prisma/generator-helper</code> no longer exports. The client generator emits the same 46 enums, so <code>packages/prisma/enums.ts</code> was added as a re-export. A build artifact in the target's tree, not a change to any test.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">observation</span><span class="where">cal.com · R3</span><span class="ttl">The census counts 103 tables; the live catalog has 102 tables and 2 views</span></div>
+        <div class="finding-bd">
+          <p>The schema enables Prisma's <code>views</code> preview feature. The alphabet's table count includes a view; the catalog's <code>relkind = 'r'</code> does not. Agreement on columns (1,145 against 1,140) and enum types (46 exactly) is sufficient for R3; the one-relation difference is definitional.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>What stands</h2></div>
+      <table class="grid">
+        <tr><th>Claim</th><th>Verdict</th><th>Evidence</th></tr>
+        <tr><td>R2 — boundaries in the WAL</td><td><span class="vd r">stands</span></td><td>155 passes, every emitted marker decoded; attribution bounded throughout</td></tr>
+        <tr><td>R3 — migrated, verified by query</td><td><span class="vd r">stands</span></td><td>595 migrations; catalog agreed with census on columns and enum types</td></tr>
+        <tr><td>R4 — unexpressible list in the same run</td><td><span class="vd r">stands</span></td><td>after the defect above: 165 columns, with how many tests wrote each</td></tr>
+        <tr><td>R7 — body span only</td><td><span class="vd r">stands</span></td><td>setup and teardown rows counted apart; the hook now closes the right span on setup failure</td></tr>
+        <tr><td>R8 — suite unmodified</td><td><span class="vd r">stands</span></td><td>their config imported; the only tree changes are a build artifact and an env file</td></tr>
+        <tr><td>§05 — operators inside the domain</td><td><span class="vd r">stands</span></td><td>152 applied, 0 invalid — not one raised</td></tr>
+        <tr><td>§08 row four — uninterpretable</td><td><span class="vd r">stands</span></td><td>load-bearing a second time, for a different reason: not nothing reached, but most of it</td></tr>
+        <tr><td>Grounding gate</td><td><span class="vd r">stands</span></td><td>170/170 on cal.com's 55 states</td></tr>
+      </table>
+    </section>
+
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Order</h2></div>
+      <table class="grid">
+        <tr><th>Next</th><th>Why</th></tr>
+        <tr><td>Seed cal.com and re-run</td><td>3 integration files want seeded data; seeding adds their tests and may lower the unreached share — the only honest route to a headline on this target.</td></tr>
+        <tr><td>cal.com's unit suite</td><td>It runs on <code>prismock</code>, an in-memory fake. Measuring it would be formbricks' result on a second target — the mocked-suite thesis in its pure form.</td></tr>
+        <tr><td>Separate marker cost from single-worker cost</td><td>Still unmeasured; open since round 01.</td></tr>
+        <tr><td>Layer 1, committed</td><td>The capable share is still printed as unmeasured on every page.</td></tr>
+      </table>
+    </section>
+
+    <footer>
+      <p>E3 review 02 · 2026-09-23<br>
+      Reviews <a href="e3-final-design.html">e3-final-design</a> and follows <a href="e3-review-01.html">e3-review-01</a>, both unedited. <a href="index.html">Index</a></p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

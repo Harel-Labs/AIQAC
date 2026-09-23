@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Suite Sensitivity: formbricks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Result · E3 · formbricks · measured 2026-09-23</p>
+    <h1>48 states this product moves through, and 8,013 tests that enter none of them</h1>
+    <p class="standfirst">The question was: of the declared state transitions this suite reaches, what fraction can be broken without a single test failing? The suite reaches none of them. The instrument refusing to publish a rate over an empty denominator is the point — and the surface it could not reach is the finding.</p>
+    <div class="meta-row">
+      <div>Target<b>formbricks <code>ace2c9b</code></b></div>
+      <div>Suite<b>apps/web unit — 609 files</b></div>
+      <div>Declared<b>48 states · 193 transitions</b></div>
+      <div>Reached<b>0</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The result</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The states</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>What could break</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>What the suite did</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>The control</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Why no escape rate</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>What this does not say</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Reproducing it</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>The result</h2></div>
+      <div class="claim"><small>Headline</small>Withheld. 48 declared states and 193 mutable transitions exist; the suite reached 0 of them, so there is no denominator to take a rate over.</div>
+      <pre>suite-sensitivity — formbricks · apps/web unit
+================================================================
+
+declared surface                        254  // alphabet elements
+  tables                                 53
+  tables with a transition               51
+  mutable transitions                   193  // one operator each
+  declared states                        48  // anchored on 25 tables
+  states the suite can reach              0  // a test wrote to the anchor table
+
+  table                            transitions  tests reaching
+  Survey                                    19               0
+  FeedbackSource                            10               0
+  WorkflowRun                                9               0
+  Workspace                                  9               0
+  oauthAccessToken                           7               0
+  oauthClient                                7               0
+  Chart                                      6               0
+  ContactAttributeKey                        6               0
+  Invite                                     6               0
+  Response                                   6               0
+  FeedbackSourceFormbricksMapping            5               0
+  Membership                                 5               0
+  User                                       5               0
+  Workflow                                   5               0
+  ApiKeyWorkspace                            4               0
+  ResponseQuotaLink                          4               0
+  SurveyAttributeFilter                      4               0
+  SurveyLanguage                             4               0
+  SurveyQuota                                4               0
+  TeamUser                                   4               0
+  WorkflowVersion                            4               0
+  WorkspaceTeam                              4               0
+  oauthRefreshToken                          4               0
+  ActionClass                                3               0
+  Dashboard                                  3               0
+  Display                                    3               0
+  Integration                                3               0
+  Webhook                                    3               0
+  WorkflowRunLog                             3               0
+  oauthConsent                               3               0
+  ContactAttribute                           2               0
+  DashboardWidget                            2               0
+  DataMigration                              2               0
+  FeedbackDirectory                          2               0
+  FeedbackDirectoryWorkspace                 2               0
+  FeedbackSourceFieldMapping                 2               0
+  Segment                                    2               0
+  SurveyTrigger                              2               0
+  TagsOnResponses                            2               0
+  TwoFactor                                  2               0
+  Account                                    1               0
+  ApiKey                                     1               0
+  Contact                                    1               0
+  Language                                   1               0
+  Organization                               1               0
+  OrganizationBilling                        1               0
+  PasswordResetToken                         1               0
+  Session                                    1               0
+  SurveyFollowUp                             1               0
+  Tag                                        1               0
+  Team                                       1               0
+
+tests                                  8013  // executed, unmodified suite
+  data layer mocked               8013  100.00%  // reach the data layer and replace it with a fake
+  out of domain                           —  // not measured — needs layer 1
+  state-capable                           —  // not measured — see the note below
+  failed                                  0  // kept in the denominator (R8)
+
+wrote something                    0  0.00%  // layer 2 — of all executed
+crossed a declared boundary               0  // layer 2
+unattributable writes                     0  // real writes with no honest owner
+unexpressible writes                      0  // observed, no element describes them
+
+mutations planned                       193
+  applied                                 0
+  invalid                                 0  // the operator raised — not a kill
+  killed                                  0
+  ESCAPED                                 0  // ← the headline
+  unreached                             193  // no test went near the element
+
+flaky tests                               0  // 3 identical runs
+unstable write sets                       0  // same test, different writes
+
+effects with no observer          // counted, never folded into a ratio
+  http                                    —  // no observer in this run
+  queue                                   —  // no observer in this run
+  filesystem                              —  // no observer in this run
+
+----------------------------------------------------------------
+ESCAPE RATE: withheld
+  · 193 of 193 mutations were unreached (100.00%), over the 50% bound
+  · 0 valid mutations applied, under the floor of 20
+  · no mutation was reached, so there is no denominator
+zone: uninterpretable
+  No headline. The run does not support one, for the reasons above.
+
+notes
+  · state-capability was not measured in this round: layer 1's census is not yet reproducible from this repository, so the share above is taken over every executed test.
+  · every executed test runs under a setup that mocks the data layer — declared in the target's own configuration, not inferred from the absence of writes.
+  · the suite was also run with the database stopped, unmodified and without the hook: all 8,013 tests still passed.
+  · 90 elements carry no operator; the list, with a reason for each, is in mutation-plan.json.</pre>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>The states, as a domain expert would name them</h2></div>
+      <p>Selected from the schema vocabulary alone — 254 elements, no source code, no tests — and then grounded against that vocabulary: <b>136 of 136 valuations legal, zero violations</b>. A selector that invents an element has not performed selection over a fixed vocabulary, so the gate forces a failure regardless of how plausible the states look. Three violations were planted afterwards to confirm the gate fires; it caught all three and refused to write the artifact.</p>
+      <table class="grid">
+        <tr><th>State</th><th>Valuation</th></tr>
+        <tr><td><b>Survey being built</b></td><td><code>Survey.status=draft</code> · <code>Survey.createdBy=present</code> · <code>Survey.id&lt;-Response.surveyId:cardinality=zero</code></td></tr>
+        <tr><td><b>Link survey in the field</b></td><td><code>Survey.status=inProgress</code> · <code>Survey.type=link</code> · <code>Survey.id&lt;-Response.surveyId:cardinality=many</code></td></tr>
+        <tr><td><b>App survey running on triggers</b></td><td><code>Survey.status=inProgress</code> · <code>Survey.type=app</code> · <code>Survey.displayOption=displayOnce</code></td></tr>
+        <tr><td><b>App survey targeted at a segment</b></td><td><code>Survey.status=inProgress</code> · <code>Survey.type=app</code> · <code>Survey.segmentId=present</code></td></tr>
+        <tr><td><b>Email-gated link survey</b></td><td><code>Survey.status=inProgress</code> · <code>Survey.type=link</code> · <code>Survey.isVerifyEmailEnabled=true</code></td></tr>
+        <tr><td><b>Multilingual survey</b></td><td><code>Survey.status=inProgress</code> · <code>Survey.showLanguageSwitch=true</code> · <code>Survey.id&lt;-SurveyLanguage.surveyId:cardinality=many</code></td></tr>
+        <tr><td><b>Survey collecting against quotas</b></td><td><code>Survey.status=inProgress</code> · <code>Survey.id&lt;-SurveyQuota.surveyId:cardinality=many</code> · <code>Survey.id&lt;-Response.surveyId:cardinality=many</code></td></tr>
+        <tr><td><b>Survey paused mid-field</b></td><td><code>Survey.status=paused</code> · <code>Survey.id&lt;-Response.surveyId:cardinality=many</code></td></tr>
+        <tr><td><b>Survey closed</b></td><td><code>Survey.status=completed</code> · <code>Survey.id&lt;-Response.surveyId:cardinality=many</code> · <code>Survey.id&lt;-Display.surveyId:cardinality=many</code></td></tr>
+        <tr><td><b>Survey shown but not answered</b></td><td><code>Display.contactId=present</code> · <code>Display.id&lt;-Response.displayId:existence=not_exists</code></td></tr>
+        <tr><td><b>Response in progress</b></td><td><code>Response.finished=false</code> · <code>Response.displayId=present</code> · <code>Response.contactId=present</code></td></tr>
+        <tr><td><b>Completed response from a known contact</b></td><td><code>Response.finished=true</code> · <code>Response.contactId=present</code> · <code>Response.displayId=present</code></td></tr>
+        <tr><td><b>Anonymous link response</b></td><td><code>Response.finished=true</code> · <code>Response.contactId=absent</code> · <code>Response.displayId=absent</code></td></tr>
+        <tr><td><b>Response that set off an automation</b></td><td><code>Response.finished=true</code> · <code>Response.id&lt;-WorkflowRun.responseId:existence=exists</code></td></tr>
+        <tr><td><i>34 further states</i></td><td>anchored across 25 tables in total</td></tr>
+      </table>
+      <p>These are the positions the product moves through. Not one of them is entered by any test in the suite.</p>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>What could break</h2></div>
+      <p>The surface comes from the schema, not from the tests. formbricks declares <b>254 alphabet elements</b> across <b>53 tables</b>. 193 of them carry a mutation operator: a trigger that breaks exactly that transition and nothing else, leaving the application untouched and the value legal but wrong.</p>
+      <p>The right-hand column is the whole experiment — the number of tests whose body wrote to that table.</p>
+      <table class="grid">
+        <tr><th>Table</th><th>Declared transitions</th><th>Tests reaching it</th></tr>
+        <tr><td>Survey</td><td class="num">19</td><td class="num">0</td></tr>
+        <tr><td>FeedbackSource</td><td class="num">10</td><td class="num">0</td></tr>
+        <tr><td>WorkflowRun</td><td class="num">9</td><td class="num">0</td></tr>
+        <tr><td>Workspace</td><td class="num">9</td><td class="num">0</td></tr>
+        <tr><td>oauthAccessToken</td><td class="num">7</td><td class="num">0</td></tr>
+        <tr><td>oauthClient</td><td class="num">7</td><td class="num">0</td></tr>
+        <tr><td>Chart</td><td class="num">6</td><td class="num">0</td></tr>
+        <tr><td>ContactAttributeKey</td><td class="num">6</td><td class="num">0</td></tr>
+        <tr><td>Invite</td><td class="num">6</td><td class="num">0</td></tr>
+        <tr><td>Response</td><td class="num">6</td><td class="num">0</td></tr>
+        <tr><td>FeedbackSourceFormbricksMapping</td><td class="num">5</td><td class="num">0</td></tr>
+        <tr><td>Membership</td><td class="num">5</td><td class="num">0</td></tr>
+        <tr><td>User</td><td class="num">5</td><td class="num">0</td></tr>
+        <tr><td>Workflow</td><td class="num">5</td><td class="num">0</td></tr>
+        <tr><td>ApiKeyWorkspace</td><td class="num">4</td><td class="num">0</td></tr>
+        <tr><td>ResponseQuotaLink</td><td class="num">4</td><td class="num">0</td></tr>
+        <tr><td>SurveyAttributeFilter</td><td class="num">4</td><td class="num">0</td></tr>
+        <tr><td>SurveyLanguage</td><td class="num">4</td><td class="num">0</td></tr>
+        <tr><td>SurveyQuota</td><td class="num">4</td><td class="num">0</td></tr>
+        <tr><td>TeamUser</td><td class="num">4</td><td class="num">0</td></tr>
+        <tr><td><i>31 further tables</i></td><td class="num">64</td><td class="num">0</td></tr>
+      </table>
+      <p>Every row is zero. <code>Survey</code> — the object the product is named for — carries 19 declared transitions and 9 named states, and is written by none of the 8,013 tests.</p>
+      <p>61 elements carry no operator, and the reason is recorded for each rather than dropped: 87 are derived from another element (mutating both would count one transition twice), and 3 are array members with no next declared value to rotate to.</p>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>What the suite did instead</h2></div>
+      <p>This is not an absence of testing. It is 631 test files, 421 of which replace a module with a fake. The most-replaced module is the database:</p>
+      <table class="grid">
+        <tr><th>Module replaced by a fake</th><th>Test files</th></tr>
+        <tr><td><code>@formbricks/database</code></td><td class="num">172</td></tr>
+        <tr><td><code>@formbricks/logger</code></td><td class="num">131</td></tr>
+        <tr><td><code>@/lib/constants</code></td><td class="num">70</td></tr>
+        <tr><td><code>server-only</code></td><td class="num">65</td></tr>
+        <tr><td><code>@/lib/utils/validate</code></td><td class="num">47</td></tr>
+        <tr><td><code>@/modules/ee/license-check/lib/utils</code></td><td class="num">36</td></tr>
+        <tr><td><code>react</code></td><td class="num">28</td></tr>
+        <tr><td><code>@/lib/organization/service</code></td><td class="num">26</td></tr>
+      </table>
+      <p>And above the per-file mocks sits a global one. <code>apps/web/vitestSetup.ts</code> — the setup file the unit config loads for <i>every</i> test file — mocks <code>@formbricks/database</code>. That is why the report's mocked line reads 100%: it is read out of the target's own configuration, not inferred from the absence of writes. The three causes the design insists on separating — mocked, no state semantics, silently failed to reach the database — are not guessed at here. The first one is declared.</p>
+    </section>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>The control</h2></div>
+      <p>A measurement of zero is the measurement most likely to be an instrument fault, so it was checked from the opposite direction. The database was stopped and the suite run again — unmodified, no hook, their own configuration:</p>
+      <pre> Test Files  609 passed (609)
+      Tests  8013 passed (8013)
+   Duration  45.66s</pre>
+      <p>With a fully migrated database present, nothing reached it. With no database at all, nothing noticed.</p>
+      <div class="claim"><small>Stated plainly</small>This suite passes in full against a database that does not exist.</div>
+      <p>The instrument was not idle while measuring nothing: it emitted 48,078 boundaries into the write-ahead log and read every one of them back, three times over, with no loss, no overlap and no ambiguity. Attribution was <code>bounded</code> throughout — no wall clock anywhere in the path.</p>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Why no escape rate was published</h2></div>
+      <p>Every operator was verified against a live Postgres before any of this, two-sidedly: the statement must <b>not</b> raise, and the row afterwards must <b>not</b> be what the caller asked for. A mutation that raises is the database refusing, which is not the suite noticing.</p>
+      <p>None was applied. A mutation is only worth applying against a test that reaches the element it attacks.</p>
+      <div class="tension">
+        <span class="tag">The trap this avoids</span>
+        <p>"Of the declared state transitions your suite reaches, 0% can be broken without a test failing" is arithmetically true here and completely worthless: the denominator is zero. A suite that never goes near a boundary cannot fail to detect a break at one.</p>
+        <p>The zone table was written before any data, with a fourth row — <b>uninterpretable</b> — for exactly this case. This is the first time it has had to do its job, and it did.</p>
+      </div>
+    </section>
+
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>What this does not say</h2></div>
+      <ul>
+        <li><b>Not that these are bad tests.</b> It is a statement about what they can observe, not about their worth. A test that mocks the data layer asserts against a fake — deliberately, and often for good reasons.</li>
+        <li><b>Not that formbricks has no database tests.</b> It has an integration configuration with no database mock. It contains one file, provisions a throwaway database per run, and was not measured here.</li>
+        <li><b>Not that the 48 states are untested by anything.</b> They are untested by <i>this</i> suite. An end-to-end suite, a staging environment or a human may cover them; none of those was measured.</li>
+        <li><b>Not that the states are the only true ones.</b> They are one selection over the declared vocabulary, produced once. A second selection would name some of them differently.</li>
+        <li><b>Not a claim about effects this instrument cannot see.</b> An outbound webhook, a queued job, a written file and a cache entry are all state with breakage potential. A database-only oracle is blind to them by construction, which is why they print as unobserved rather than as zero.</li>
+      </ul>
+    </section>
+
+    <section id="s7">
+      <div class="sec-head"><span class="sec-num">07</span><h2>Reproducing it</h2></div>
+      <pre><span class="c"># the marker loop and the operators, against a real server</span>
+bun run scripts/e3-marker-smoke.ts
+bun run scripts/mutation-operator-smoke.ts
+
+<span class="c"># three identical passes, the states gate, then the report</span>
+bun run scripts/e3-pilot.ts clean 3
+bun run scripts/e3-states-ground.ts &lt;selection.json&gt; formbricks
+bun run scripts/e3-pilot.ts report</pre>
+      <p>The target is pinned in <a href="../corpus/repos.yaml">corpus/repos.yaml</a>. Raw pass output — every test, every marker, every span — lands in <code>.qarth/runs/e3/</code>, which is not committed; the artifact and this page are.</p>
+      <h4>What is still missing from this page</h4>
+      <ul>
+        <li><b>Layer 1's capable share.</b> Measured once in a scratch census, not yet reproducible from this repository, so it prints as unmeasured rather than estimated.</li>
+        <li><b>A second state selection.</b> One seed only, so selection stability is unmeasured here.</li>
+        <li><b>Any target whose tests do reach a database.</b> Until one is measured, this instrument has been shown to refuse a false number but not yet to produce a true one.</li>
+      </ul>
+      <h4>Cost</h4>
+      <p>The instrumented run took 240 seconds against 46 for the project's default configuration. That delta mixes six round trips per test with one worker instead of many, and this round did not separate them.</p>
+      <h4>Findings and corrections</h4>
+      <p>The round's findings, including two defects in the instrument that only a live run exposed, carry their verdicts in
+      <a href="../../Plans/Tech/experiments/stategraphs/e3-review-01.html">e3-review-01</a>. Citing any number here means routing through
+      <a href="../../Plans/Tech/experiments/stategraphs/index.html">the index</a> — a number cited without it is a number cited without its corrections.</p>
+    </section>
+
+    <footer>
+      <p>E3 · suite sensitivity · formbricks <code>ace2c9b</code> · measured 2026-09-23<br>
+      Produced by <code>scripts/e3-pilot.ts</code> against the design in
+      <a href="../../Plans/Tech/experiments/stategraphs/e3-final-design.html">e3-final-design</a>, which stays unedited.</p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

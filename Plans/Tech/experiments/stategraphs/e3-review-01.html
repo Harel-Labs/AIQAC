@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Review 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review · E3 round 01 · measured · internal</p>
+    <h1>The suite that never touches the database</h1>
+    <p class="standfirst">The instrument was built and run against formbricks. It works: 48,078 markers emitted, 48,078 decoded, attribution bounded throughout. The headline number is withheld anyway, and the reason it is withheld is the finding.</p>
+    <div class="meta-row">
+      <div>Status<b>measured — layers 2 and 4, one target</b></div>
+      <div>Reviews<b>e3-final-design §10, §05</b></div>
+      <div>Headline<b>withheld — nothing reached</b></div>
+      <div>Date<b>2026-09-23</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What this round did</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The measurement</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The headline, withheld</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Findings</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>What stands</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What falsifies this</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>What this round did</h2></div>
+      <p class="lede">Steps 2 through 5 of the design's order, built and run: the marker hook, the pilot against a migrated sandbox, the mutation operators, and the report they render into.</p>
+      <p>The target is formbricks at <code>ace2c9b</code>, the corpus pin. Its schema was migrated into a <code>pgvector/pgvector:pg18</code> sandbox by applying all 164 migration files in order, and verified by query against the alphabet's own census before the suite ran — R3, which exists because a suite running against an empty schema produces zero writes and a perfect score. It agreed: 53 tables, 29 enum types, 29 enum columns, 29 boolean columns.</p>
+      <p>Then <code>apps/web</code>'s unit suite was run unmodified, with markers around every test. The result page is <a href="../../../../experimental/results/E3-suite-sensitivity-formbricks.html">E3 — suite sensitivity: formbricks</a>; this document carries what the round found out about the instrument and the design.</p>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>The measurement</h2></div>
+      <table class="grid">
+        <tr><th>Quantity</th><th>Value</th><th>How it was obtained</th></tr>
+        <tr><td>tests executed</td><td class="num">8,013</td><td>609 files, the project's own config imported, not edited</td></tr>
+        <tr><td>markers emitted</td><td class="num">48,078</td><td>six per test — begin/end of setup, body, teardown</td></tr>
+        <tr class="hi"><td>markers decoded</td><td class="num">48,078</td><td>every one, read back out of the WAL through the replication slot</td></tr>
+        <tr><td>broken markers</td><td class="num">0</td><td>no overlapping span, no unreadable content</td></tr>
+        <tr class="hi"><td>tests that wrote</td><td class="num">0</td><td>no decoded row change was attributable to any test body</td></tr>
+        <tr><td>unattributable writes</td><td class="num">0</td><td>no background job or pooled connection wrote either</td></tr>
+        <tr><td>suite result</td><td class="num">green</td><td>exit 0</td></tr>
+      </table>
+      <div class="claim"><small>The control</small>The database was then stopped and the suite run again, unmodified and without the hook: 609 files, 8,013 tests, all passed in 46 seconds.</div>
+      <p>Two measurements from opposite directions agree. With a fully migrated database present, nothing reached it. With no database at all, nothing noticed.</p>
+      <p>The cause is declared in the target's own configuration rather than inferred: <code>apps/web/vitestSetup.ts</code> mocks <code>@formbricks/database</code> globally, for every file the unit config loads. This is not a claim that the tests are bad — it is a statement about what they can observe. A test that mocks the data layer asserts against a fake and would pass against a broken database, which is exactly the blind spot this instrument exists to measure.</p>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>The headline, withheld</h2></div>
+      <p>The design's §08 fourth row was written before any data, and this round is the case it was written for.</p>
+      <pre>ESCAPE RATE: withheld
+  · 0 valid mutations applied, under the floor of 20
+  · no mutation was reached, so there is no denominator
+zone: uninterpretable</pre>
+      <p>193 mutations were planned from the 254 alphabet elements — 58 <code>freeze</code>, 29 <code>divert</code>, 87 <code>drop</code>, 19 <code>orphan</code>; 87 elements were skipped as derived and 3 as <code>enum_set</code>, and that list is kept rather than dropped. Every operator was verified against a live server two-sidedly: the statement must not raise, and the row afterwards must not be what the caller asked for.</p>
+      <p>None was applied. A mutation is only worth applying against a test that reaches the element, and no test reached anything. Reporting an escape rate here would have been the cheapest possible flattering result: a suite that never goes near a boundary cannot fail to detect a break at one.</p>
+      <div class="tension">
+        <span class="tag">The honest version of the number</span>
+        <p>"Of the declared state transitions your suite reaches, 0 can be broken without a test failing" is true and worthless. The denominator is zero.</p>
+        <p>What can be said instead is the measurement itself: <b>none of the 8,013 tests in this suite exercises a declared state transition, and the suite passes with the database switched off.</b> That is a statement about the product's test coverage that needed no state graph, no mutation and no escape rate to establish.</p>
+      </div>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Findings</h2></div>
+
+      <div class="finding corrected">
+        <div class="finding-hd"><span class="v">corrected</span><span class="where">§10 step 2</span><span class="ttl">"Marker hook — <code>pg_logical_emit_message</code> around each test · not built · ~50 lines"</span></div>
+        <div class="finding-bd">
+          <p>It is a package, not a file. R8 forbids modifying the suite, and adding a driver to the target's dependency tree modifies the tree the suite runs against — so the hook speaks the Postgres wire protocol itself, over the connection string the suite already has. That means framing, SCRAM-SHA-256 and md5, the marker grammar, a runner adapter, and the injection recipe: six files, and their tests.</p>
+          <p>The estimate was not idle. A 50-line item and a package sit differently in an order, and step 2 was scheduled as though it were the cheap one.</p>
+        </div>
+      </div>
+
+      <div class="finding corrected">
+        <div class="finding-hd"><span class="v">corrected</span><span class="where">§10 step 2</span><span class="ttl">The hook is not runner-agnostic, and cannot be</span></div>
+        <div class="finding-bd">
+          <p>The design speaks of "a marker hook" as though one exists per experiment. The <b>grammar</b> is framework-agnostic; the <b>four boundaries</b> are not. A setup file can only register <code>beforeEach</code>/<code>afterEach</code>, and a root-level hook runs first among the former and last among the latter — which brackets setup, body and teardown as one span and makes R7 unsatisfiable. Only the runner interface straddles the suite's own hooks.</p>
+          <p>What was built therefore targets vitest 1–4, which is what formbricks pins (4.1.6). Vitest 5 moved the base runner class out of its exports map; jest and <code>node:test</code> need adapters of their own. Each target repository may cost a new adapter, and the design's order does not carry that line.</p>
+        </div>
+      </div>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">@qarth/capture</span><span class="ttl">A marker arrives unframed, and the first reader refused it</span></div>
+        <div class="finding-bd">
+          <p><code>skip-empty-xacts</code> suppresses the <code>BEGIN</code>/<code>COMMIT</code> of a transaction that carries no row change, and test_decoding's message callback does not force them back. So a runner's marker — a transaction whose only content is the marker — reaches the reader as a bare <code>message:</code> line with an xid and no frame.</p>
+          <p>The first implementation refused exactly that as a protocol violation. It would have rejected every well-formed marker run in the corpus. It was found by running the loop against a real server, not by reading the plugin: the offline tests all passed, because they were written from the same wrong belief as the code.</p>
+        </div>
+      </div>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">@qarth/e3</span><span class="ttl">The serial-execution guard read a setting the worker never sees</span></div>
+        <div class="finding-bd">
+          <p>§04 says E3 runs serially or produces a diagnostic, so the hook refuses to run under parallelism. It checked <code>config.fileParallelism</code> — a main-process setting that is not serialised into the vitest worker. The guard therefore refused every correctly configured run, including the one whose config it had itself generated.</p>
+          <p>What reaches the worker is the consequence: <code>maxWorkers: 1</code>. The check now reads that, and treats an absent field as unknown rather than as failure — because the real backstop is downstream, where interleaved workers produce overlapping spans and attribution records them as broken markers.</p>
+        </div>
+      </div>
+
+      <div class="finding corrected">
+        <div class="finding-hd"><span class="v">corrected</span><span class="where">verify-layers</span><span class="ttl"><code>@qarth/mutation</code> was allowlisted in the I/O tier</span></div>
+        <div class="finding-bd">
+          <p>Listed there before it existed, on the reasonable assumption that breaking a database is an I/O act. As built it is not: it renders SQL and executes none of it. It moves to the deterministic tier, which is stricter, and which is what lets a mutation plan be byte-identical across two runs of one alphabet.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">unsupported</span><span class="where">alphabet census</span><span class="ttl">The live catalog counts 475 columns and 91 foreign-key columns; the census says 474 and 87</span></div>
+        <div class="finding-bd">
+          <p>Recorded so it is not lost, and marked <code>unsupported</code> rather than <code>defect</code> because the evidence offered does not establish it. The verification query counts columns participating in a foreign-key constraint, which counts a composite key once per column, and the census counts foreign-key columns as the schema files declare them. The difference may be the query's definition rather than the census's arithmetic.</p>
+          <p>E4 found two real E1 defects this way, so the shape is worth chasing. It needs the two definitions reconciled before either number moves.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">new</span><span class="where">corpus</span><span class="ttl">formbricks has exactly one integration test file, and it provisions its own database</span></div>
+        <div class="finding-bd">
+          <p><code>vitest.integration.config.mts</code> runs against a real Postgres with no database mock — and it includes a single file. It clones a throwaway database per run, which a logical replication slot would block from being dropped, and it needs a Valkey instance. It was therefore not measured in this round, and the unit suite is the whole of what this target says.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">new</span><span class="where">states · formbricks</span><span class="ttl">48 states selected, 136 of 136 valuations grounded, by a stand-in selector</span></div>
+        <div class="finding-bd">
+          <p>The selection stage is model-tier and this round's selector was an agent rather than an API call — recorded in provenance as <code>external-cli/claude-code@unpinned</code>, the existing convention, because an unpinned selector should say so. It saw the 254-element vocabulary and nothing else: no source, no schema files, no suite. That isolation is the evidence wall, not a preference.</p>
+          <p>It passed the grounding gate cleanly — no invented element, no illegal value, no state mixing tables. The gate was then falsified on purpose with three planted violations (an invented element, an out-of-range value, a cross-table state); it caught all three, named them, and refused to write the artifact. An assertion that has never failed has never been tested.</p>
+          <p>The selector also corrected the briefing it was given: <code>rel:*:existence</code> values are <code>not_exists</code>/<code>exists</code>, not the <code>absent</code>/<code>present</code> pair that belongs to nullable foreign-key columns. It used the vocabulary's values rather than the instruction's.</p>
+          <p>The states are anchored on 25 of the 53 tables and read as a product person would name them — <i>Survey being built</i>, <i>Survey paused mid-field</i>, <i>Survey shown but not answered</i>. None is entered by any test in the suite. One seed only, so selection stability is unmeasured.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">observation</span><span class="where">corpus · formbricks</span><span class="ttl"><code>@formbricks/ai</code> does not typecheck at the pinned SHA in this environment</span></div>
+        <div class="finding-bd">
+          <p><code>src/shared.ts(59,81): error TS2322: Type 'AIEnvironment | ProcessEnv' is not assignable to type 'AIEnvironment'</code>, under Node 25. The other eleven workspace packages build. This is recorded as an environment observation, not as a claim about the target's own CI, which runs a supported Node version.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>What stands</h2></div>
+      <p>Recorded explicitly, so an unmentioned requirement is never confused with an unexamined one.</p>
+      <table class="grid">
+        <tr><th>Claim</th><th>Verdict</th><th>Evidence</th></tr>
+        <tr><td>R2 — boundaries in the WAL, not timestamps</td><td><span class="vd r">stands</span></td><td>48,078 of 48,078 markers decoded; attribution <code>bounded</code> throughout; no wall clock anywhere in the path</td></tr>
+        <tr><td>R3 — migrated database, verified by query</td><td><span class="vd r">stands</span></td><td>164 migrations applied; live catalog agreed with the census on tables and all three column classes</td></tr>
+        <tr><td>R7 — body span only</td><td><span class="vd r">stands</span></td><td>the three spans are separable in practice through the runner interface; fixture rows are counted apart rather than discarded</td></tr>
+        <tr><td>R8 — the suite runs unmodified</td><td><span class="vd r">stands</span></td><td>the generated config imports theirs; no test file, config file or dependency of the target was edited</td></tr>
+        <tr><td>§08 row four — uninterpretable</td><td><span class="vd r">stands</span></td><td>load-bearing exactly as predicted: it is what stopped a zero denominator from becoming a perfect score</td></tr>
+        <tr><td>Grounding gate (protocol §07)</td><td><span class="vd r">stands</span></td><td>136/136 valuations grounded on a real selection, and all three planted violations caught</td></tr>
+        <tr><td>§05 — operators stay inside the declared domain</td><td><span class="vd r">stands</span></td><td>all five verified against a live server: none raised, and each left a legal but wrong state</td></tr>
+      </table>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>What falsifies this</h2></div>
+      <ul>
+        <li><b>A target whose suite does write.</b> Everything above is one target and one suite. The instrument has not yet been shown to produce a headline number on any repository — only to refuse to produce a false one.</li>
+        <li><b>The markers themselves changing the suite.</b> The instrumented run took 240 seconds against 46 for the project's default configuration. That delta mixes two causes — six round trips per test, and one worker instead of many — and this round did not separate them. If marker overhead alone changes which tests pass, R8 is violated in a way no config diff would show.</li>
+        <li><b>An escape rate that arrives with most mutations unreached.</b> It would mean the instrument measured coverage and called it detection. The verdict order exists to catch that, and it has not yet been tested against real escapes.</li>
+      </ul>
+    </section>
+
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Order</h2></div>
+      <table class="grid">
+        <tr><th>Step</th><th>What</th><th>State</th></tr>
+        <tr><td>1</td><td>Census, committed script and <code>suite.json</code></td><td>measured once, still not reproducible from the repository</td></tr>
+        <tr><td>2</td><td>Marker hook</td><td><b>built and verified end to end</b> — vitest 1–4</td></tr>
+        <tr><td>3</td><td>Pilot: layers 2 and 4</td><td><b>run</b> — the answer is zero, and the control confirms it</td></tr>
+        <tr><td>4</td><td>Mutation operators and the kill/escape loop</td><td><b>built</b>; the loop has no input on this target</td></tr>
+        <tr><td>5</td><td>The report, rendered from the artifact</td><td><b>built</b> — and correctly withholds its own headline</td></tr>
+        <tr class="hi"><td>6</td><td>A target whose tests reach the database</td><td>the only step that can still produce a number</td></tr>
+      </table>
+      <p>The design put documenso's Playwright suite at step 6 because it is 93% state-capable and needs its app built. The census also records dub at 39.1% reaching the database with 1% of those mocked, which is the cheapest remaining candidate for a real escape rate.</p>
+    </section>
+
+    <footer>
+      <p>E3 review 01 · measured, one target · 2026-09-23<br>
+      Reviews <a href="e3-final-design.html">e3-final-design</a> §05 and §10, which stay unedited. Companions: <a href="e3-requirements.html">e3-requirements</a> · <a href="index.html">index</a></p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

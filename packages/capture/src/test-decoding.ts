@@ -48,10 +48,25 @@ export interface ChangeLine extends QualifiedTable {
   readonly new: readonly DecodedColumn[] | null;
 }
 
+/**
+ * A logical-decoding message — `pg_logical_emit_message`.
+ *
+ * This is how a test run marks its own boundaries in the same ordered stream as
+ * the writes, so attribution reads spans out of the WAL rather than correlating
+ * wall-clock times (E3 R2).
+ */
+export interface MessageLine {
+  readonly kind: "message";
+  readonly transactional: boolean;
+  readonly prefix: string;
+  readonly content: string;
+}
+
 export type DecodedLine =
   | { readonly kind: "begin"; readonly xid: string }
   | { readonly kind: "commit"; readonly xid: string }
   | ChangeLine
+  | MessageLine
   | { readonly kind: "truncate"; readonly tables: readonly QualifiedTable[] };
 
 export class DecodingParseError extends Error {
@@ -206,6 +221,17 @@ export function parseTestDecodingLine(data: string): DecodedLine {
       throw new DecodingParseError("transaction frame without an xid — include-xids is off", data, 0);
     }
     return frame[1] === "BEGIN" ? { kind: "begin", xid } : { kind: "commit", xid };
+  }
+
+  // `message: transactional: 1 prefix: qarth, sz: 12 content:begin:body:t1`
+  const message = /^message: transactional: ([01]) prefix: (.*?), sz: (\d+) content:(.*)$/s.exec(data);
+  if (message !== null) {
+    return {
+      kind: "message",
+      transactional: message[1] === "1",
+      prefix: message[2] ?? "",
+      content: message[4] ?? "",
+    };
   }
 
   const cursor = new Cursor(data);

@@ -18,6 +18,8 @@ something to read. Overlay only — the target's compose is never edited.
 | `migrate.ts`     | Phase A: install/migrate/verify — see below                |
 | `replica.ts`     | REPLICA IDENTITY FULL, set after migrate and verified by query — see below |
 | `boot.ts`        | The stage pipeline: sequencing, teardown, the taxonomy      |
+| `psql.ts`        | SQL on stdin, and which database inside the container it is asked of |
+| `slot.ts`        | One replication slot's lifecycle: create, peek, consume, drop on exit |
 
 Every module above has unit tests except the parts of `boot.ts`/`docker.ts`
 that shell out to `docker compose`/`docker run` — those need a running daemon
@@ -123,6 +125,13 @@ runtime are not covered, so capture has to re-check when it starts.
 - **No leaked replication slots.** Teardown is guaranteed, including on SIGINT,
   and runs `down -v` — a pinned slot can wedge a host's disk, and `tmpfs` bounds
   persistence across runs rather than growth within one.
+- **No database name the shell could read as something else.** A slot belongs to
+  one database, and a suite that provisions its own — formbricks clones one per
+  run — is a different target from the compose default. The psql line stays a
+  constant with a single identifier spliced in, and a name outside
+  `[A-Za-z0-9_$-]` is refused rather than quoted around. Asking the wrong
+  database is the quiet failure here: it answers with an empty catalog, not an
+  error.
 - **No free-text failures.** Every outcome is a taxonomy value, because
   free-text modes across thirty repositories do not aggregate and this enum is
   also the doctor's data model.

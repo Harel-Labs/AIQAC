@@ -92,11 +92,55 @@ describe("prior images", () => {
   });
 });
 
-describe("what is refused", () => {
-  test("TRUNCATE, which has no prior rows to fold", () => {
-    expect(() => decodeTransaction(tx("761"), CATALOG)).toThrow(UnsupportedDecodingError);
+describe("what is carried beside the changes", () => {
+  test("TRUNCATE names the tables it emptied and folds no row", () => {
+    const decoded = decodeTransaction(tx("761"), CATALOG);
+    expect(decoded.truncated).toEqual(["Recipient", "plain_default"]);
+    expect(decoded.changes).toEqual([]);
   });
 
+  test("a marker keeps its flag, its prefix and a content full of colons", () => {
+    expect(parseTestDecodingLine("message: transactional: 1 prefix: qarth, sz: 14 content:begin:body:a:b")).toEqual({
+      kind: "message",
+      transactional: true,
+      prefix: "qarth",
+      content: "begin:body:a:b",
+    });
+    expect(parseTestDecodingLine("message: transactional: 0 prefix: qarth, sz: 3 content:end")).toMatchObject({
+      transactional: false,
+      content: "end",
+    });
+  });
+
+  test("an unframed marker is its own transaction, because skip-empty-xacts left out its BEGIN", () => {
+    const framed = frameTransactions([
+      { xid: "801", data: "message: transactional: 1 prefix: qarth, sz: 12 content:begin:body:t1" },
+      { xid: "802", data: "BEGIN 802" },
+      { xid: "802", data: "table public.plain_default: INSERT: id[integer]:1 v[text]:'x'" },
+      { xid: "802", data: "COMMIT 802" },
+    ]);
+    expect(framed.map((t) => t.xid)).toEqual(["801", "802"]);
+    expect(decodeTransaction(framed[0] ?? { xid: "801", lines: [] }, CATALOG).messages).toEqual([
+      { kind: "message", transactional: true, prefix: "qarth", content: "begin:body:t1" },
+    ]);
+  });
+
+  test("a marker rides inside the transaction that framed it", () => {
+    const [framed] = frameTransactions([
+      { xid: "800", data: "BEGIN 800" },
+      { xid: "800", data: "message: transactional: 1 prefix: qarth, sz: 12 content:begin:body:t1" },
+      { xid: "800", data: "table public.plain_default: INSERT: id[integer]:1 v[text]:'x'" },
+      { xid: "800", data: "COMMIT 800" },
+    ]);
+    const decoded = decodeTransaction(framed ?? { xid: "800", lines: [] }, CATALOG);
+    expect(decoded.messages).toEqual([
+      { kind: "message", transactional: true, prefix: "qarth", content: "begin:body:t1" },
+    ]);
+    expect(decoded.changes).toHaveLength(1);
+  });
+});
+
+describe("what is refused", () => {
   test("a table the catalog does not know", () => {
     expect(() => decodeTransaction(tx("753"), new Map())).toThrow(UnsupportedDecodingError);
   });
@@ -105,7 +149,7 @@ describe("what is refused", () => {
     expect(() => parseTestDecodingLine("BEGIN")).toThrow(DecodingParseError);
     expect(() => parseTestDecodingLine("table public.t: INSERT: id[integer]:")).toThrow(DecodingParseError);
     expect(() => parseTestDecodingLine("table public.t: UPDATE: old-key: id[integer]:1")).toThrow(DecodingParseError);
-    expect(() => parseTestDecodingLine("message: transactional: 1 prefix: x, sz: 1 content:y")).toThrow(
+    expect(() => parseTestDecodingLine("message: transactional: 2 prefix: x, sz: 1 content:y")).toThrow(
       DecodingParseError,
     );
   });

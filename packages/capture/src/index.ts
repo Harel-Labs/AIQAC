@@ -15,12 +15,24 @@ export {
 } from "#src/decoded.ts";
 
 export {
+  attributeSpans,
+  MARKER_PREFIX,
+  parseMarker,
+  testWrites,
+  type AttributedStream,
+  type AttributedTransaction,
+  type Marker,
+  type TestWrites,
+} from "#src/spans.ts";
+
+export {
   DecodingParseError,
   parseTestDecodingLine,
   type ChangeLine,
   type DecodedColumn,
   type DecodedLine,
   type DecodedValue,
+  type MessageLine,
   type QualifiedTable,
 } from "#src/test-decoding.ts";
 

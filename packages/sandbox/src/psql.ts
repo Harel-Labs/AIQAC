@@ -16,8 +16,31 @@ import type { z } from "zod";
  */
 
 // The official image defaults an unset POSTGRES_USER to `postgres`; so does this.
-const PSQL =
-  'U="${POSTGRES_USER:-postgres}"; exec psql -U "$U" -d "${POSTGRES_DB:-$U}" -X -q -At -v ON_ERROR_STOP=1';
+// One line, one set of flags: the database is the only thing that varies, so it
+// is the only thing spliced.
+const psqlLine = (database: string): string =>
+  `U="\${POSTGRES_USER:-postgres}"; exec psql -U "$U" -d ${database} -X -q -At -v ON_ERROR_STOP=1`;
+
+/**
+ * A replication slot belongs to one database, and so does everything read
+ * through it. A suite that provisions its own test database — formbricks clones
+ * one per run — is therefore a different target from the compose default, and
+ * asking the wrong one returns an empty catalog rather than an error.
+ *
+ * Only a plain identifier is accepted: the name reaches psql through the same
+ * constant shell line, and a database called `"; DROP …` is not a database.
+ */
+const DATABASE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_$-]{0,62}$/;
+
+export function psqlCommand(database: string | null): string {
+  if (database === null) {
+    return psqlLine('"${POSTGRES_DB:-$U}"');
+  }
+  if (!DATABASE_NAME.test(database)) {
+    throw new Error(`refusing database name ${JSON.stringify(database)}: identifier characters only`);
+  }
+  return psqlLine(`"${database}"`);
+}
 
 const MAX_OUTPUT_BYTES = 512 * 1024 * 1024;
 
@@ -39,8 +62,9 @@ export async function psqlScript(
   service: string,
   sql: string,
   timeoutMs = 120_000,
+  database: string | null = null,
 ): Promise<string> {
-  const args = ["compose", ...files.flatMap((f) => ["-f", f]), "exec", "-T", service, "sh", "-c", PSQL];
+  const args = ["compose", ...files.flatMap((f) => ["-f", f]), "exec", "-T", service, "sh", "-c", psqlCommand(database)];
   return new Promise((resolve, reject) => {
     const child = spawn("docker", args, { stdio: ["pipe", "pipe", "pipe"] });
     const out: Buffer[] = [];
@@ -104,8 +128,9 @@ export async function psqlJson<T>(
   sql: string,
   schema: z.ZodType<T>,
   timeoutMs = 120_000,
+  database: string | null = null,
 ): Promise<T> {
-  const out = (await psqlScript(files, service, sql, timeoutMs)).trim();
+  const out = (await psqlScript(files, service, sql, timeoutMs, database)).trim();
   if (out === "") {
     throw new PsqlError(0, "expected a JSON value, got no output");
   }

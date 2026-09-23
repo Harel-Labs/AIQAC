@@ -13,5 +13,5 @@ export function remove(table: string, before: Row | null, txId = "0"): RowChange
 }
 
 export function tx(xid: string, ...changes: RowChange[]): DecodedTransaction {
-  return { xid, changes: changes.map((c) => ({ ...c, txId: xid })), toast: [] };
+  return { xid, changes: changes.map((c) => ({ ...c, txId: xid })), toast: [], messages: [], truncated: [] };
 }

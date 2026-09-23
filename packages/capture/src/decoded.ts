@@ -1,5 +1,11 @@
 import type { Row, RowChange } from "#src/row.ts";
-import { parseTestDecodingLine, type ChangeLine, type DecodedColumn, type QualifiedTable } from "#src/test-decoding.ts";
+import {
+  parseTestDecodingLine,
+  type ChangeLine,
+  type DecodedColumn,
+  type MessageLine,
+  type QualifiedTable,
+} from "#src/test-decoding.ts";
 
 /**
  * Decoded lines → transactions → `RowChange`s.
@@ -35,7 +41,10 @@ export interface SlotRow {
   readonly data: string;
 }
 
-export type FramedLine = ChangeLine | { readonly kind: "truncate"; readonly tables: readonly QualifiedTable[] };
+export type FramedLine =
+  | ChangeLine
+  | MessageLine
+  | { readonly kind: "truncate"; readonly tables: readonly QualifiedTable[] };
 
 export interface FramedTransaction {
   readonly xid: string;
@@ -53,6 +62,17 @@ export interface DecodedTransaction {
   readonly xid: string;
   readonly changes: readonly RowChange[];
   readonly toast: readonly ToastNote[];
+  /** Markers a test runner emitted, in stream order. */
+  readonly messages: readonly MessageLine[];
+  /**
+   * Tables this transaction emptied.
+   *
+   * TRUNCATE carries no row-level changes, so nothing here can be folded into a
+   * transition — but it is not an error either: a suite that resets fixtures
+   * between tests truncates constantly. Recorded so a caller knows the mirror
+   * and the counts for these tables no longer describe the database.
+   */
+  readonly truncated: readonly string[];
 }
 
 export class DecodingFramingError extends Error {
@@ -79,6 +99,19 @@ export function frameTransactions(rows: readonly SlotRow[]): FramedTransaction[]
         throw new DecodingFramingError(`BEGIN ${line.xid} inside open transaction ${open.xid}`);
       }
       open = { xid: line.xid, lines: [] };
+    } else if (open === null && line.kind === "message") {
+      // A message arrives unframed, and that is normal rather than broken:
+      // `skip-empty-xacts` suppresses the BEGIN/COMMIT of a transaction that
+      // carries no row change, and test_decoding's message callback does not
+      // force them back. Observed on postgres:15 — scripts/e3-marker-smoke.ts.
+      //
+      // The row still carries its xid, and a transactional message is decoded
+      // at its transaction's commit, so this is one transaction whose only
+      // content is the marker. A non-transactional one is decoded where it was
+      // written instead; that is not a framing question, and `attributeSpans`
+      // records it as the protocol break it is.
+      transactions.push({ xid: row.xid, lines: [line] });
+      continue;
     } else if (open === null) {
       throw new DecodingFramingError(`${line.kind} outside any transaction (slot xid ${row.xid})`);
     } else if (line.kind === "commit") {
@@ -125,11 +158,16 @@ function priorImage(columns: readonly DecodedColumn[], table: DecodingTable): Ro
 export function decodeTransaction(transaction: FramedTransaction, catalog: DecodingCatalog): DecodedTransaction {
   const changes: RowChange[] = [];
   const toast: ToastNote[] = [];
+  const messages: MessageLine[] = [];
+  const truncated: string[] = [];
   for (const line of transaction.lines) {
+    if (line.kind === "message") {
+      messages.push(line);
+      continue;
+    }
     if (line.kind === "truncate") {
-      throw new UnsupportedDecodingError(
-        `TRUNCATE of ${line.tables.map((t) => t.table).join(", ")} in ${transaction.xid} carries no prior rows to fold`,
-      );
+      truncated.push(...line.tables.filter((t) => t.schema === "public").map((t) => t.table));
+      continue;
     }
     const table = line.schema === "public" ? catalog.get(line.table) : undefined;
     if (table === undefined) {
@@ -153,5 +191,5 @@ export function decodeTransaction(transaction: FramedTransaction, catalog: Decod
     }
     changes.push({ txId: transaction.xid, table: line.table, op: line.op, before, after });
   }
-  return { xid: transaction.xid, changes, toast };
+  return { xid: transaction.xid, changes, toast, messages, truncated };
 }

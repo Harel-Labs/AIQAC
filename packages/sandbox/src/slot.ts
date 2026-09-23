@@ -83,40 +83,52 @@ export interface Slot {
   drop(): Promise<void>;
 }
 
-export async function slotExists(files: readonly string[], service: string, name: string): Promise<boolean> {
-  return (await readSlotState(files, service, name)) !== null;
+export async function slotExists(
+  files: readonly string[],
+  service: string,
+  name: string,
+  database: string | null = null,
+): Promise<boolean> {
+  return (await readSlotState(files, service, name, database)) !== null;
 }
 
 export async function readSlotState(
   files: readonly string[],
   service: string,
   name: string,
+  database: string | null = null,
 ): Promise<SlotState | null> {
-  return psqlJson(files, service, slotStateSql(name), slotStateSchema.nullable());
+  return psqlJson(files, service, slotStateSql(name), slotStateSchema.nullable(), 120_000, database);
 }
 
-export async function openSlot(files: readonly string[], service: string, name: string): Promise<Slot> {
-  await psqlJson(files, service, createSlotSql(name), z.strictObject({ lsn: z.string() }));
+/** `database` names the database the slot lives in; slots are per-database, and so is everything read through one. */
+export async function openSlot(
+  files: readonly string[],
+  service: string,
+  name: string,
+  database: string | null = null,
+): Promise<Slot> {
+  await psqlJson(files, service, createSlotSql(name), z.strictObject({ lsn: z.string() }), 120_000, database);
 
   let dropped = false;
   const drop = async (): Promise<void> => {
     if (dropped) {
       return;
     }
-    await psqlScript(files, service, dropSlotSql(name));
+    await psqlScript(files, service, dropSlotSql(name), 120_000, database);
     dropped = true;
     release();
   };
   const release = onInterrupt(`drop slot ${name}`, drop);
 
   const read = (mode: "peek" | "consume"): Promise<readonly DecodedRow[]> =>
-    psqlJson(files, service, changesSql(name, mode), z.array(decodedRowSchema), 600_000);
+    psqlJson(files, service, changesSql(name, mode), z.array(decodedRowSchema), 600_000, database);
 
   return {
     name,
     peek: () => read("peek"),
     consume: () => read("consume"),
-    state: () => readSlotState(files, service, name),
+    state: () => readSlotState(files, service, name, database),
     drop,
   };
 }

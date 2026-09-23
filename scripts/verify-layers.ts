@@ -47,6 +47,18 @@ const ALLOW: Readonly<Record<string, readonly string[]>> = {
   // the zone. The verdict on decoding is a scoring path, so it never reaches a
   // model. It reads capture's decoder; the probe itself runs in a container.
   "@qarth/e4": ["@qarth/core", "@qarth/capture"],
+  // Mutation operators: alphabet elements rendered as Postgres triggers.
+  //
+  // Listed in the I/O tier before it existed, on the assumption that breaking a
+  // database is an I/O act. As built it is not: it renders SQL and executes
+  // none of it, so it is deterministic and nowhere near a model — which is what
+  // lets the plan be byte-identical across runs of one alphabet.
+  "@qarth/mutation": ["@qarth/core", "@qarth/alphabet"],
+  // E3's marker hook: the emitter side of the boundaries capture reads.
+  // Deterministic tier — it writes a string into the WAL and nothing else, and
+  // the only thing it needs from this repo is the grammar's other half, which
+  // it meets in a test rather than by importing it into the target's process.
+  "@qarth/e3": ["@qarth/capture"],
 
   // Model tier. The gateway depends on core only — prompts live with the stage
   // that owns them, so a stage dependency here would invert the graph.
@@ -58,7 +70,6 @@ const ALLOW: Readonly<Record<string, readonly string[]>> = {
   "@qarth/sandbox": ["@qarth/core"],
   "@qarth/runner": ["@qarth/core"],
   "@qarth/capture": ["@qarth/core"],
-  "@qarth/mutation": ["@qarth/core"],
 
   // Reads artifacts off disk by schema and recomputes nothing. Aggregating both
   // sides of the evidence wall downstream is fine; the wall is directional.

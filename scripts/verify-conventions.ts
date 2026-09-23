@@ -208,12 +208,47 @@ async function checkImportStructure(): Promise<void> {
   }
 }
 
+// --------------------------------------------------------------- hook files
+
+/**
+ * A `src/hook/` directory is code that leaves.
+ *
+ * Its files are copied into a target's workspace and loaded by the target's own
+ * test runner, where neither `@qarth/*` (a workspace name) nor `#src/*` (this
+ * package's imports field) resolves to anything. An import that works here
+ * would therefore fail in the only place the file actually runs — and it would
+ * fail during someone else's test suite, which is the worst place to learn it.
+ */
+async function checkHookIsolation(): Promise<void> {
+  const entries = await readdir(PACKAGES_DIR, { withFileTypes: true });
+  for (const entry of entries) {
+    const dir = join(PACKAGES_DIR, entry.name, "src", "hook");
+    if (!entry.isDirectory() || !(await exists(dir))) {
+      continue;
+    }
+    for (const file of await readdir(dir, { recursive: true })) {
+      if (!file.endsWith(".ts") && !file.endsWith(".mjs")) {
+        continue;
+      }
+      const source = await readFile(join(dir, file), "utf8");
+      for (const match of source.matchAll(/from\s+"(@qarth\/[^"]+|#src\/[^"]+)"/g)) {
+        fail(
+          `${rel(dir)}/${file}`,
+          "hook-isolation",
+          `${match[1] ?? ""} does not resolve once this file is copied into a target — use a relative import`,
+        );
+      }
+    }
+  }
+}
+
 // ---------------------------------------------------------------------- main
 
 const packageNames = await checkPackages();
 await checkFileLengths();
 await checkTsconfigPaths(packageNames);
 await checkImportStructure();
+await checkHookIsolation();
 
 if (violations.length > 0) {
   console.error("verify:conventions FAILED");

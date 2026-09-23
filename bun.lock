@@ -72,6 +72,13 @@
         "@qarth/core": "workspace:*",
       },
     },
+    "packages/e3": {
+      "name": "@qarth/e3",
+      "version": "0.0.1",
+      "dependencies": {
+        "@qarth/capture": "workspace:*",
+      },
+    },
     "packages/e4": {
       "name": "@qarth/e4",
       "version": "0.0.1",
@@ -99,6 +106,22 @@
     },
     "packages/model": {
       "name": "@qarth/model",
+      "version": "0.0.1",
+      "dependencies": {
+        "@qarth/core": "workspace:*",
+        "zod": "^4.1.12",
+      },
+    },
+    "packages/mutation": {
+      "name": "@qarth/mutation",
+      "version": "0.0.1",
+      "dependencies": {
+        "@qarth/alphabet": "workspace:*",
+        "@qarth/core": "workspace:*",
+      },
+    },
+    "packages/report": {
+      "name": "@qarth/report",
       "version": "0.0.1",
       "dependencies": {
         "@qarth/core": "workspace:*",
@@ -173,6 +196,8 @@
 
     "@qarth/driver": ["@qarth/driver@workspace:packages/driver"],
 
+    "@qarth/e3": ["@qarth/e3@workspace:packages/e3"],
+
     "@qarth/e4": ["@qarth/e4@workspace:packages/e4"],
 
     "@qarth/fixtures": ["@qarth/fixtures@workspace:packages/fixtures"],
@@ -180,6 +205,10 @@
     "@qarth/graph": ["@qarth/graph@workspace:packages/graph"],
 
     "@qarth/model": ["@qarth/model@workspace:packages/model"],
+
+    "@qarth/mutation": ["@qarth/mutation@workspace:packages/mutation"],
+
+    "@qarth/report": ["@qarth/report@workspace:packages/report"],
 
     "@qarth/sandbox": ["@qarth/sandbox@workspace:packages/sandbox"],
 

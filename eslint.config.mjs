@@ -112,6 +112,20 @@ export default tseslint.config(
     },
   },
 
+  // E3's marker hook runs inside the target's own test process, under the
+  // target's vitest. Its two settings arrive through the environment, which is
+  // that process's input and not the pipeline's — the same exemption the E4
+  // probes get, for the same reason.
+  {
+    files: ["packages/e3/src/hook/**/*.mjs"],
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", URL: "readonly" },
+    },
+    rules: {
+      "no-restricted-syntax": ["error", ...CAST_BAN],
+    },
+  },
+
   // E4's probes run in a node container against a target's generated client,
   // not in this workspace. The connection string reaches them through the
   // environment, which is the container's input, not the pipeline's.

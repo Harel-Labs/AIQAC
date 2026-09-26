@@ -26,6 +26,8 @@ export {
   type SuiteEvidenceBody,
 } from "#src/evidence.ts";
 
+export { MissingConfigError, readEnv, requireEnv } from "#src/config.ts";
+
 export { findRepoRoot, gitStamp, gitStampSchema, type GitStamp } from "#src/git.ts";
 
 export {

@@ -14,7 +14,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,mjs,json,yml,yaml,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,mjs,json,yml,yaml,md}\"",
-    "test": "bun test",
+    "test": "bun test ./packages",
     "verify:layers": "bun run scripts/verify-layers.ts",
     "verify:conventions": "bun run scripts/verify-conventions.ts",
     "verify:determinism": "bun run scripts/verify-determinism.ts",

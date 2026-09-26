@@ -47,6 +47,35 @@ do not build it into the repository.
 
 ---
 
+## Reviews
+
+**Published artifacts are never edited.** Feedback on a document under
+[`Plans/`](Plans/) produces a **new review artifact**. Not to fix a number, not
+to add a banner pointing at its own review.
+
+The design documents preserve losing arguments alongside conclusions because
+_"in six months the conclusions will look arbitrary without them."_ The same
+applies to measurements — and **a correction that runs in the flattering
+direction is the most important kind to keep visible**, which is exactly what an
+edit destroys. E1 published 17.53%; it was 17.38%, and the error shrank a
+denominator.
+
+| Rule                            |                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------ |
+| One document per round          | `<subject>-review-NN.html`, house style, same folder                     |
+| Four verdicts per finding       | `withdrawn` · `corrected` · `unsupported` · `stands`                     |
+| `stands` is recorded explicitly | so an unmentioned claim is never confused with an unexamined one         |
+| Discoverability is the index    | `index.html` in the folder, append-only — never a banner on the original |
+
+`unsupported` is the one people skip. It means _the claim may be true and the
+evidence offered does not establish it_ — the verdict that caught bun's
+rejection being correct by luck rather than by mechanism.
+
+Citing a result means routing through the index. A number cited without it is a
+number cited without its corrections.
+
+---
+
 ## The two invariants
 
 Non-negotiable. Everything else here is scaffolding around them.

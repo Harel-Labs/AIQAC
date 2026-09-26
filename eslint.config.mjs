@@ -35,7 +35,16 @@ const ENV_BAN = {
 
 export default tseslint.config(
   {
-    ignores: ["node_modules/**", "**/node_modules/**", "fixtures/**", "Plans/**", "**/*.d.ts"],
+    ignores: [
+      "node_modules/**",
+      "**/node_modules/**",
+      "fixtures/**",
+      // Dataset clones are other people's code, pinned at a SHA. Linting them
+      // would both fail loudly and tempt someone to "fix" a target repo.
+      "experimental/**",
+      "Plans/**",
+      "**/*.d.ts",
+    ],
   },
 
   js.configs.recommended,

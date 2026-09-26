@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 — Review 02</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.withdrawn{border-left-color:var(--flag)} .finding.withdrawn .v{background:var(--flag)}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.stands{border-left-color:var(--pass);background:transparent} .finding.stands .v{background:var(--pass)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.proj{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--observed);font-weight:700}
+.meas{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--pass);font-weight:700}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 02 · subjects: e1-alphabet-results, e1-review-01 · internal</p>
+    <h1>n8n reads, and the corpus has no comparable numbers</h1>
+    <p class="standfirst">A TypeORM extractor turned the corpus's false negative into a partial result. Review 01's own correction was incomplete. And three defects in our instrument were found by using it.</p>
+    <div class="meta-row">
+      <div>Round<b>02</b></div>
+      <div>Verdicts<b>1 withdrawn · 2 corrected · 3 defects</b></div>
+      <div>New capability<b>@qarth/schema typeorm · @qarth/model</b></div>
+      <div>Date<b>2026-08-14</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The headline</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Against review 01</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>n8n reads</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The vendored ORM</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Defects in our own instrument</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>E2 readiness</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>What changes</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>The headline</h2></div>
+    <p class="lede">The corpus now has two repositories with alphabets and no two numbers that can be compared.</p>
+
+    <table class="grid">
+      <thead><tr><th>Repo</th><th class="num">ratio</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>documenso</td><td class="num">17.53%</td><td><b>withdrawn</b> in review 01 → 17.38% → <b>20.65% projected</b>, unmeasured</td></tr>
+        <tr><td>n8n</td><td class="num">8.77%</td><td><b>measured</b>, but <b>columnar-only</b> — relational elements are 0</td></tr>
+      </tbody>
+    </table>
+
+    <div class="claim">
+      <small>The state of play, stated plainly</small>
+      documenso's published number is withdrawn and its replacement is not yet measured. n8n's number is measured but counts a different thing. There is currently no E1 distribution, only two incomparable points.
+    </div>
+
+    <p>That is not a crisis — it is two days of work landing in the order it landed. But it would be easy to put "17.53% and 8.77%" in a table and imply a distribution, and this review exists partly to make that impossible.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Against review 01</h2></div>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">e1-review-01 §01 · the withdrawn ratio</span>
+        <span class="ttl">17.38% was itself incomplete, and in the opposite direction</span>
+      </div>
+      <div class="finding-bd">
+        <p>Review 01 withdrew 17.53% and replaced it with 17.38%, on the grounds that four list-typed columns were wrongly excluded from the denominator. That correction was right and insufficient.</p>
+        <p>It fixed the denominator — an error that <em>flattered</em> — but did not account for the missing fifth element type, which <em>under-counts</em>. Both must move together.</p>
+        <table class="grid">
+          <thead><tr><th>Stage</th><th class="num">columnar</th><th class="num">columns</th><th class="num">ratio</th></tr></thead>
+          <tbody>
+            <tr><td>as published</td><td class="num">85</td><td class="num">485</td><td class="num">17.53%</td></tr>
+            <tr><td>review 01</td><td class="num">85</td><td class="num">489</td><td class="num">17.38%</td></tr>
+            <tr class="hi"><td><b>with the enum_set type</b></td><td class="num"><b>101</b></td><td class="num"><b>489</b></td><td class="num"><b>20.65%</b> <span class="proj">projected</span></td></tr>
+          </tbody>
+        </table>
+        <p><strong>The net is that the published 17.53% was too low, not too high.</strong> Two errors in opposite directions partially cancelled, and review 01 corrected only one of them.</p>
+      </div>
+    </div>
+
+    <h3>The fifth element type, now specified</h3>
+    <p><code>User.roles Role[]</code> has <strong>2</strong> declared members; <code>Webhook.eventTriggers WebhookTriggerEvents[]</code> has <strong>14</strong>. Both <code>String[]</code> columns have no declared member space, so they are columns that yield no element — the membership rule producing the right exclusion without being told about arrays.</p>
+    <p>Decomposed one boolean element per member: <strong>16 new elements from 2 columns</strong>. Elements-per-column is unbounded for enum arrays, and no threshold is invented to cap it — the alphabet enumerates wide and pre-clustering reduces.</p>
+
+    <div class="tension">
+      <span class="tag">The consequence that matters more than the ratio</span>
+      <p>Admitting thirty code-derived numeric thresholds now lands at <b>26.8% — the redesign zone</b>. Before the fix that scenario sat at 23.5%, comfortably mid.</p>
+      <p>The margin before redesign is much thinner than review 01 implied. That raises the stakes on the numeric-threshold question rather than settling it.</p>
+    </div>
+
+    <p><strong>Still projected, not measured.</strong> <code>buildAlphabet</code> is unchanged; these numbers are hand-calculated. They are recorded so a discrepancy when the code runs is a finding rather than a quiet correction.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>n8n reads</h2></div>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">e1-alphabet-results §04, §05</span>
+        <span class="ttl">n8n is no longer a false negative — it is a partial result</span>
+      </div>
+      <div class="finding-bd">
+        <p>A TypeORM extractor built on the TypeScript compiler API now reads it.</p>
+<pre>tables 124   columns 661   enum types 35
+columnar 58 · relational <span class="f">0</span> · invariant <span class="f">0</span>
+unparsed 313
+ratio <span class="g">8.77%</span>                       <span class="c">~2.8s</span></pre>
+        <p>Two assumptions were verified rather than assumed, and both held:</p>
+        <p><strong>The checker reaches through mixins.</strong> <code>WorkflowEntity extends WithTimestampsAndStringId = mixinStringId(WithTimestamps)</code> — the <code>id</code> column lives in an anonymous class inside a function body. The checker resolves it with its <code>@PrimaryColumn</code> intact. A regex over the entity file finds nothing. This was spiked before any extractor code was written.</p>
+        <p><strong>Custom column factories resolve.</strong> <code>@JsonColumn()</code> says nothing about being a column; it is one because its declaration returns <code>Column({…})</code>. The earlier count of 316 decorators required hand-enumerating five names, and there was no way to know that list was complete. Now the question is answered by following the declaration.</p>
+      </div>
+    </div>
+
+    <div class="finding withdrawn">
+      <div class="finding-hd">
+        <span class="v">Withdrawn</span><span class="where">this document, §00</span>
+        <span class="ttl">8.77% is not comparable to documenso's ratio</span>
+      </div>
+      <div class="finding-bd">
+        <p>It counts <strong>columnar elements only</strong>. TypeORM's foreign-key column is frequently implicit, so rather than guess at it, every relation is recorded as <code>unparsed</code> — most of those 313 lines.</p>
+        <p>For documenso, relational elements were <strong>126 of 213</strong> — 59% of the alphabet. And the protocol's own argument is that in a normalised schema <em>most interesting states are structural rather than columnar</em>, because "does this thing exist yet" is modelled as a row rather than a flag.</p>
+        <p>So n8n's alphabet is missing the half that matters most, and 8.77% should not appear in any table beside a Prisma ratio without that stated.</p>
+      </div>
+    </div>
+
+    <p>Resolving relations is the obvious next increment and is tractable: <code>@JoinColumn({name})</code> gives it explicitly in many cases, and TypeORM's naming convention covers much of the rest. Until then the gap is visible rather than papered over, which is the only reason the number is publishable at all.</p>
+
+    <h4>What still needs the catalog</h4>
+    <p>Unchanged from review 01: <code>${tablePrefix}</code> interpolated 532 times, dialect selection between <code>postgresdb/</code> and <code>sqlite/</code>, and raw SQL inside TypeScript migrations. This extractor recovers the <strong>logical</strong> schema. The physical one still arrives only from a booted database.</p>
+
+    <div class="tension">
+      <span class="tag">A cost the static path was not advertised as having</span>
+      <p>Fidelity depends on the target's <code>node_modules</code> being installed. Without them the checker cannot resolve imported base classes and mixin-inherited columns degrade — <code>createdAt</code> and <code>updatedAt</code> did not come through on the spike for exactly this reason.</p>
+      <p>Static analysis is cheaper than a boot. It is not free, and "needs no boot" quietly meant "needs an install".</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The vendored ORM</h2></div>
+    <p class="lede">The first run reported <strong>1059 tables for a repository with 61 entities</strong>, and the reason is the most interesting finding of the round.</p>
+
+    <p>n8n vendors the entire TypeORM repository at <code>packages/@n8n/typeorm</code>. Its test suite contains <strong>1107 files with <code>@Entity</code></strong>, none of which declare anything about n8n.</p>
+
+    <table class="grid">
+      <thead><tr><th>Area</th><th class="num">files with @Entity</th><th>What they are</th></tr></thead>
+      <tbody>
+        <tr><td>packages/@n8n/typeorm</td><td class="num">1107</td><td>the ORM's own test fixtures</td></tr>
+        <tr><td>packages/cli/src</td><td class="num">63</td><td>module entities</td></tr>
+        <tr><td>packages/@n8n/db</td><td class="num">60</td><td>the domain model</td></tr>
+        <tr><td>other</td><td class="num">3</td><td></td></tr>
+      </tbody>
+    </table>
+
+    <div class="claim">
+      <small>The same sentence, one scale down</small>
+      An application declares a schema to model a domain. A library uses entities as fixtures for testing its own ORM.
+    </div>
+
+    <p>That is the sentence review 01 used to separate <strong>bun</strong> from a target. Here it separates two directories inside a single repository — and the failure mode is identical: a content scan finds declarations, they look exactly like domain declarations, and they mean nothing.</p>
+
+    <p>Fixed by excluding fixture trees (<code>test</code>, <code>__tests__</code>, <code>fixtures</code>, <code>examples</code>, …) and directories named after a vendored ORM. A test plants that exact shape, because a check that has never failed has never been tested.</p>
+
+    <div class="tension">
+      <span class="tag">What this predicts</span>
+      <p>The distinction has now appeared three times — bun's database-as-fixture, TypeORM's entities-as-fixture, and (differently) n8n's silent false negative. It is not a property of any one repository.</p>
+      <p>Expect it again wherever a scan looks for declarations by shape rather than by role. Tier 0's <code>empty</code>-requires-positive-evidence rule is the general form of the fix.</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Defects in our own instrument</h2></div>
+    <p class="lede">Three, all found by using the tool rather than by testing it. Recorded here because the instrument's defects are findings about the measurements it produced.</p>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">qarth alphabet · fixed</span>
+        <span class="ttl">A path that did not exist was reported as a finding</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>qarth alphabet documenso</code> from the repo root resolved to a directory that does not exist, and the tool answered:</p>
+<pre><span class="f">no declared schema found in …/AIQAC/documenso
+  alphabet is empty by construction — nothing was declared to model a domain</span></pre>
+        <p>It also wrote <code>runs/0001</code> recording the nonexistent repository as a legitimate <code>skipped</code> run. <strong>A typo produced an artifact.</strong></p>
+        <p>This is review 01's bun finding one level cruder: the tool could not distinguish <em>declares nothing</em> from <em>is not there</em>. Now a missing path raises <code>RepoNotFoundError</code>, exits 66, and writes nothing; <code>null</code> is reserved for "scanned, found nothing readable".</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">qarth alphabet · fixed</span>
+        <span class="ttl">The rejection message overclaimed</span>
+      </div>
+      <div class="finding-bd">
+        <p><em>"alphabet is empty by construction — nothing was declared to model a domain"</em> was asserted for every unreadable repository, and it was <strong>false for n8n</strong>, which declares 124 entities.</p>
+        <p>The message now says only what this build established: which adapter it has, what it looked for, and explicitly that finding nothing does not establish that the repository declares nothing.</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">reporting · fixed</span>
+        <span class="ttl">Results were reported as though `qarth` were a command the reader had</span>
+      </div>
+      <div class="finding-bd">
+        <p>The CLI was never linked. Every transcript showing <code>$ qarth …</code> was actually <code>bun run packages/cli/src/index.ts …</code> from the repository root, and the command did not exist for anyone else.</p>
+        <p>Fixed with <code>bun link --cwd packages/cli</code> and documented in the README. Minor as a defect, worse as a habit: output was presented in a form that had not been run in the form shown.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>E2 readiness</h2></div>
+    <p>Forward-looking rather than a verdict. <code>@qarth/model</code> now exists with two backends.</p>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">Measured</span><span class="where">ollama · llama3.2:latest</span>
+        <span class="ttl">The noise floor is clean</span>
+      </div>
+      <div class="finding-bd">
+        <p>Same seed, same input, byte-identical output. Confirmed against the live daemon, not assumed.</p>
+        <p>That floor is what makes E2's stability number readable: variation above it is the model choosing differently, variation below it does not exist. A hosted provider that batches cannot offer the separation at all.</p>
+      </div>
+    </div>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">Risk</span><span class="where">E2 · blocking interpretation</span>
+        <span class="ttl">The only installed model is 3.2B, and E2's failure verdict would be unsafe</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>llama3.2:latest</code> is 3.2B at Q4_K_M. The technical specification's own standing default reads: <em>"Local models for indexing, BYOK frontier for driving. Split on judgment density, not on principle."</em> State selection is the highest judgment-density task in the pipeline.</p>
+        <p>Per the E2 protocol, <strong>any grounding violation forces <code>bad</code></strong> — and <code>bad</code> means <em>reopen whether the model is the right selector at all</em>. From a 3.2B model that conclusion would be unsafe: the confound swamps the signal.</p>
+        <p><strong>E2 must run as a model sweep, not a single run.</strong> If a small model produces nonsense and a larger one produces coherent stable states, selection works with a capability floor — a useful product fact. If everything fails, the mechanism conclusion is finally safe.</p>
+      </div>
+    </div>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">New</span><span class="where">openrouter</span>
+        <span class="ttl">Hosted models cannot be pinned, and the artifact says so</span>
+      </div>
+      <div class="finding-bd">
+        <p>A local model is a file with a hash. <code>anthropic/claude-sonnet-4</code> is a name pointing at weights that can change between calls, served by a provider that may not be the same one twice.</p>
+        <p>So <code>identity.digest</code> is null for hosted models and the recorded id carries <code>@unpinned</code>. OpenRouter also reports which model <em>actually served</em> a request, which can differ from the one asked for — and that is what goes into provenance.</p>
+        <p>Expect the noise floor to come back dirty there; most upstreams ignore <code>seed</code>. That is a measurement, not a defect to work around.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>What changes</h2></div>
+    <table class="grid">
+      <thead><tr><th></th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>No E1 distribution exists yet.</b> Two points, neither comparable to the other. Do not tabulate them together.</td></tr>
+        <tr><td>02</td><td><b>The census fix is now fully specified</b> — denominator plus the <code>enum_set</code> decomposition — and remains unmeasured. 20.65% is a projection.</td></tr>
+        <tr><td>03</td><td><b>Relation resolution is the next increment for TypeORM</b>, not the catalog. Without it n8n's alphabet is missing the structural half, which is the half the protocol argues matters most.</td></tr>
+        <tr><td>04</td><td><b>Tier 0 is more justified, not less.</b> The library-versus-fixture distinction has now appeared three times in four repositories.</td></tr>
+        <tr><td>05</td><td><b>E2 is a sweep.</b> A single-model run cannot distinguish a wrong mechanism from an undersized model.</td></tr>
+        <tr><td>06</td><td><b>The static path needs an install.</b> Cheaper than a boot, not free — and that changes the cost model for a 20-repo scan.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Stands</h4>
+    <p>One hop at 126 relational elements for documenso. The withdrawal of the 250 planning estimate. Zero declared numeric thresholds. CHECK-as-invariant. bun and langchain as correct rejections — still correct <em>by luck</em> rather than by mechanism, unchanged from review 01 and unfixed until Tier 0 ships.</p>
+
+    <footer>
+      <p>Review 02. Subjects unedited and remaining as published; corrections are recorded here, including corrections to review 01.<br>
+      Projections are marked as projections. Measurements are marked as measured. Discoverability is index.html.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

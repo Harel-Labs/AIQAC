@@ -11,11 +11,40 @@
       "Bash(echo \"exit=$?\")",
       "Bash(git checkout *)",
       "Bash(mv packages/driver/README.md /tmp/r.md && printf 'export const x = 1;\\\\nimport { y } from \"#src/other\";\\\\n' > packages/core/src/__probe.ts && echo \"=== with planted violations:\" && bun run verify:conventions 2>&1 | grep -E \"✕|FAILED\"; mv /tmp/r.md packages/driver/README.md && rm -f packages/core/src/__probe.ts && echo && echo \"=== restored:\" && bun run verify:conventions 2>&1 | tail -1)",
-      "Bash(git check-ignore *)"
+      "Bash(git check-ignore *)",
+      "Bash(bun test *)",
+      "Bash(python3)",
+      "Bash(ollama --version)",
+      "Bash(ollama list *)",
+      "Bash(curl -s --max-time 3 http://localhost:11434/api/version)",
+      "Bash(curl -s --max-time 5 http://localhost:11434/api/tags)",
+      "Bash(env -u OPENROUTER_API_KEY bun run packages/cli/src/index.ts model list --provider openrouter)",
+      "Bash(bun link *)",
+      "Bash(bun pm *)",
+      "Bash(qarth version *)",
+      "Bash(qarth model *)",
+      "Bash(qarth alphabet *)",
+      "Bash(rm -rf /tmp/runs)",
+      "Bash(rm -rf /tmp/qarth-x /tmp/qarth-n8n)",
+      "Bash(time qarth alphabet experimental/dataset/n8n --out /tmp/qarth-n8n)",
+      "Bash(rm -rf /tmp/qarth-n8n)",
+      "Bash(rm -rf /tmp/qa-d /tmp/qa-n)",
+      "Bash(rm -rf /tmp/qa-d /tmp/qa-n; echo \"════ documenso ════\"; qarth alphabet experimental/dataset/documenso --out /tmp/qa-d 2>&1 | sed -n '10,40p')",
+      "Bash(rm -rf /tmp/qa-d /tmp/qa-n; echo \"════ documenso \\(163 migrations read\\) ════\"; qarth alphabet experimental/dataset/documenso --out /tmp/qa-d 2>&1 | sed -n '/DIAGNOSTICS/,/wrote/p'; echo \"════ n8n \\(0 migrations read\\) ════\"; qarth alphabet experimental/dataset/n8n --out /tmp/qa-n 2>&1 | sed -n '/DIAGNOSTICS/,/wrote/p')",
+      "Bash(git -C experimental/dataset/n8n status --short)",
+      "Bash(git -C experimental/dataset/n8n rev-parse --short HEAD)",
+      "Bash(timeout 300 git clone --depth 1 --quiet https://github.com/dubinc/dub experimental/dataset/dub)",
+      "Bash(git clone *)",
+      "Bash(echo \"clone exit=$?\")",
+      "Bash(bc)",
+      "Bash(rm -rf /tmp/qa-f)",
+      "Bash(rm -rf /tmp/qa-d && qarth alphabet experimental/dataset/documenso --out /tmp/qa-d 2>&1 | sed -n '/METRIC 1/,$p')"
     ],
     "additionalDirectories": [
       "/Users/deadbytes/Documents/AIQAC/Plans/Tech",
-      "/tmp"
+      "/tmp",
+      "/private/tmp/qa-d",
+      "/private/tmp/qa-n"
     ]
   }
 }

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 — Review 04</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 04 · subject: E1 corpus · internal</p>
+    <h1>The ORM cannot say it, so nobody does</h1>
+    <p class="standfirst">Two Prisma repositories, 327 migrations, zero numeric CHECK constraints. Not a habit — a property of the schema language, which makes it the strongest result this project has produced.</p>
+    <div class="meta-row">
+      <div>Round<b>04</b></div>
+      <div>Corpus<b>6 repos · 2 comparable</b></div>
+      <div>New<b>1 finding · 1 verdict · 1 defect</b></div>
+      <div>Date<b>2026-08-16</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The finding</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Bounding it</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>What it forces</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>A fourth verdict</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Adapters overfit to n=1</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Writing into the input</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>What changes</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>The finding</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Repo</th><th class="num">survival</th><th class="num">elements</th><th class="num">migrations</th><th class="num">CHECK</th><th class="num">numeric thresholds</th></tr></thead>
+      <tbody>
+        <tr><td>documenso</td><td class="num">17.79% <span class="vd u">mid</span></td><td class="num">229 <span class="vd r">good</span></td><td class="num">163</td><td class="num">2</td><td class="num"><b>0</b></td></tr>
+        <tr><td>formbricks</td><td class="num">15.50% <span class="vd u">mid</span></td><td class="num">243 <span class="vd r">good</span></td><td class="num">164</td><td class="num"><b>0</b></td><td class="num"><b>0</b></td></tr>
+      </tbody>
+    </table>
+
+    <p>Two independent Prisma applications, different domains, 327 migrations between them. Neither declares a single numeric boundary. Formbricks declares no CHECK constraint of any kind.</p>
+
+    <h3>Why this is a mechanism and not a correlation</h3>
+    <p>The absence is not cultural. <strong>Prisma's schema language cannot express a CHECK constraint at all.</strong> There is no syntax for it. A developer who wants one has to hand-write raw SQL into a migration — which is to say, declaring a numeric threshold requires <em>deliberately escaping the tool you chose</em>.</p>
+
+    <div class="claim">
+      <small>The finding, stated as strongly as it deserves</small>
+      The constraint the alphabet most wants is the one the ORM makes hardest to write. Its absence is structural, and two data points already carry the claim because the mechanism explains them.
+    </div>
+
+    <p>That is why two observations feel like a result rather than a coincidence. We are not counting how often people happen to do something; we are observing what a tool makes expensive, and finding that the expense is paid essentially never.</p>
+
+    <p>documenso's two CHECK constraints are the exception that shows the shape: both are exclusive-arc nullability invariants written by hand in raw SQL, and <em>neither bounds a number</em>. Even the developers who escaped the tool did not escape it for a threshold.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Bounding it</h2></div>
+    <p class="lede">A finding about a class of ORM, not about schemas. The bound matters as much as the claim.</p>
+
+    <p>TypeORM has the same gap. But raw-SQL-migration shops, Django, Rails with <code>add_check_constraint</code>, Ecto — those may look entirely different, and nothing measured here says otherwise.</p>
+
+    <div class="claim">
+      <small>The honest statement</small>
+      In ORM-first TypeScript codebases, numeric thresholds are systematically undeclared.
+    </div>
+
+    <p>That is still a large claim, because it covers the <em>entire supported stack</em> of v0.0.01. It is the sentence that decides how the alphabet handles numbers, and it should not be stretched one word further than the evidence reaches.</p>
+
+    <div class="tension">
+      <span class="tag">And the distribution is not yet a distribution</span>
+      <p>Two mid-zone points is a suggestive cluster. Both are Prisma, which means the survival ratio may be measuring <em>Prisma schemas</em> rather than schemas.</p>
+      <p>What would tell the difference is a third target with a genuinely different declaration mechanism — raw SQL migrations, or Drizzle, where the schema is a typed value rather than a DSL. Another Prisma repo would mostly confirm the ORM, not the metric.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>What it forces</h2></div>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">technical spec · threshold provenance</span>
+        <span class="ttl">`derived-from-code` is not a fallback. It is the only path.</span>
+      </div>
+      <div class="finding-bd">
+        <p>The specification describes numeric thresholds as coming from check constraints first — <em>declared, free</em> — and from comparison operators in code as the secondary route. Review 01 flagged that documenso inverted that. Two repositories now say the inversion is the normal case.</p>
+        <p><code>no-declared-thresholds</code> fires on every target with migrations we can read. That means the code scan is not an edge case to be built later: <strong>it is how numeric state enters the alphabet at all, on every target this product will ever have.</strong></p>
+        <p>And its output is a hypothesis to be confirmed by observation, never an oracle. So the entire numeric dimension of the alphabet rests on a path that is, by construction, weaker than declaration — which deserves its own line in the specification rather than a footnote about fallbacks.</p>
+      </div>
+    </div>
+
+    <p>The alternative reading is worth stating so it is visibly rejected: one could conclude that numeric state simply does not belong in the alphabet. That would be tidy, and it would discard <code>inventory.qty_available</code> — the example the design document uses to motivate the whole system.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>A fourth verdict</h2></div>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">New</span><span class="where">tier 0 · verdict set</span>
+        <span class="ttl">`no-declaration-history` — readable schema, nothing that says how it got there</span>
+      </div>
+      <div class="finding-bd">
+        <p>Dub was disqualified on verification, before it ran. MySQL rather than Postgres puts it outside the stack boundary, but the sharper reason generalises:</p>
+<pre><span class="k">datasource</span> db {
+  provider     = <span class="s">"mysql"</span>
+  relationMode = <span class="s">"prisma"</span>     <span class="c">// FKs emulated in the app</span>
+}
+<span class="c">// migrations: 0 — the PlanetScale workflow is `db push`</span></pre>
+        <p>The schema is present and perfectly readable. There is simply <strong>no migration history to read</strong>, so no question about how the schema came to be — including every CHECK-constraint question — can be answered there at all.</p>
+        <p>That is invisible from the language, the ORM, or the dependency list. Dub looks like an ideal Prisma target right up until you look for migrations.</p>
+      </div>
+    </div>
+
+    <table class="grid">
+      <thead><tr><th>Verdict</th><th>Means</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><span class="vd r">readable</span></td><td>declarations found, extractor exists</td><td>documenso, formbricks</td></tr>
+        <tr><td><span class="vd u">unreadable</span></td><td>declarations found, no extractor</td><td>n8n, before the TypeORM adapter</td></tr>
+        <tr><td><span class="vd e">empty</span></td><td>stack present, nothing declared</td><td>bun</td></tr>
+        <tr><td><span class="vd o">out-of-stack</span></td><td>wrong language or no database</td><td>langchain</td></tr>
+        <tr class="hi"><td><span class="vd n">no-declaration-history</span></td><td><b>schema readable, no migrations exist</b></td><td><b>dub</b></td></tr>
+      </tbody>
+    </table>
+
+    <p>It catches PlanetScale-style workflows, <code>db push</code> shops, and anything schema-first without migrations. Worth adding to the verdict set now that the case has been hit once, rather than after it is hit silently.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Adapters overfit to n=1</h2></div>
+    <p class="lede">Three discovery bugs, one cause, and a prediction that follows from it.</p>
+
+    <p>Formbricks broke three assumptions the Prisma path had absorbed without anyone deciding them:</p>
+
+    <table class="grid">
+      <thead><tr><th>Assumed</th><th>documenso</th><th>formbricks</th></tr></thead>
+      <tbody>
+        <tr><td>schema filename</td><td><code>schema.prisma</code></td><td><code>main.prisma</code> + <code>workflows.prisma</code></td></tr>
+        <tr><td>one schema file</td><td>yes</td><td><b>two</b> — a split schema is one schema</td></tr>
+        <tr><td>migrations directory</td><td><code>migrations/</code> beside it</td><td><code>migration/</code>, one level up</td></tr>
+      </tbody>
+    </table>
+
+    <p>A 53-model repository with 164 migrations came back <em>"no schema this build can read"</em>. None of the three was a hard problem; all three were invisible.</p>
+
+    <div class="claim">
+      <small>The cause, and it is not three bugs</small>
+      The adapter had learned documenso's <strong>layout</strong> rather than Prisma's <strong>contract</strong>. That is overfitting to a sample of one, and it cannot be seen from inside the sample.
+    </div>
+
+    <p><strong>The prediction:</strong> the TypeORM adapter is fitted to n8n alone and is therefore in the same state right now. It assumes entities are found by content scan, that <code>@Entity</code> classes sit in files that mention it, that a vendored ORM is excluded by directory name. Some of that is Prisma-contract-equivalent; some of it is n8n's layout. Which is which will stay invisible until a second TypeORM repository runs.</p>
+
+    <p>That is an argument for the second repository of <em>each</em> stack being worth more than the third of any one — and for treating a first-target adapter as unvalidated rather than working.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Writing into the input</h2></div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">qarth alphabet · fixed</span>
+        <span class="ttl">A census wrote into the corpus it was measuring</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>--out</code> defaults to <code>&lt;repo&gt;/.qarth</code>, which is correct product behaviour — the design puts reviewable state in the customer's repository. Run against a corpus clone it is not: the clone is a pinned, read-only input to a reproducible measurement.</p>
+        <p>It happened three times and was caught three times by inspecting <code>git status</code> afterwards. That is luck, not a mechanism, and it is the same class as review 02's <em>a typo produced an artifact</em> — the tool doing something the operator did not ask for, noticed by accident.</p>
+        <p>Now structural: any <code>--out</code> resolving under a <code>dataset/</code> path is refused with exit 73.</p>
+<pre>$ qarth alphabet experimental/dataset/formbricks
+<span class="f">refusing to write under dataset/: …/formbricks/.qarth</span>
+  corpus clones are pinned read-only inputs — a census that writes into one
+  has modified the thing it was measuring.</pre>
+      </div>
+    </div>
+
+    <p>Worth naming the general form, since this is the third instance of it: <strong>a measurement that can modify its own input is not reproducible, and the failure is silent by default.</strong> Every future stage that writes — sandbox, capture, mutation — inherits the same hazard against the same corpus.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>What changes</h2></div>
+    <table class="grid">
+      <thead><tr><th></th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>The threshold finding is promoted from an observation about documenso to a claim about ORM-first TypeScript</b>, with the mechanism stated: the schema language cannot express it, so declaring one means escaping the tool.</td></tr>
+        <tr><td>02</td><td><b><code>derived-from-code</code> gets its own line in the spec.</b> It is not a fallback for numeric thresholds; it is the only route, on every target.</td></tr>
+        <tr><td>03</td><td><b><code>no-declaration-history</code> joins the tier-0 verdict set</b> as a fifth value, catching <code>db push</code> workflows that no language or ORM check can see.</td></tr>
+        <tr><td>04</td><td><b>A first-target adapter is unvalidated, not working.</b> The TypeORM adapter is presumed overfitted to n8n until a second TypeORM repository says otherwise.</td></tr>
+        <tr><td>05</td><td><b>The third corpus target should not be Prisma.</b> Raw SQL migrations or Drizzle, to separate "property of schemas" from "property of Prisma".</td></tr>
+        <tr><td>06</td><td><b>Writes into the corpus are refused</b>, not remembered.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Stands</h4>
+    <p>Both survival figures are mid-zone and both element counts are good, unchanged. The two-metric split from review 03. n8n's <code>flat-alphabet</code> signature. bun and langchain rejected by luck rather than mechanism, until tier 0 ships.</p>
+
+    <footer>
+      <p>Review 04. Subjects unedited. The tier-0 verdict set gains a fifth value here rather than by amending its protocol, which remains as published.<br>
+      Two comparable points are a cluster, not a distribution, and both are Prisma — recorded so the next result is read against that and not against a hoped-for third.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

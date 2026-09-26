@@ -18,7 +18,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@qarth/alphabet": "workspace:*",
     "@qarth/core": "workspace:*",
-    "@qarth/driver": "workspace:*"
+    "@qarth/driver": "workspace:*",
+    "@qarth/model": "workspace:*",
+    "@qarth/schema": "workspace:*"
   }
 }

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tier 0 — Verdict Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --panel-2:#242932;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4; --rule-dark:#3A414C;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:15ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+.zone{display:flex;gap:14px;align-items:baseline;max-width:var(--col);border-left:3px solid var(--rule);padding:9px 0 9px 16px;margin:0 0 4px}
+.zone .z{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;min-width:110px;letter-spacing:.05em}
+.zone span:last-child{font-size:14.5px;color:var(--ink-2);line-height:1.45}
+.zone.good{border-left-color:var(--pass)} .zone.good .z{color:var(--pass)}
+.zone.mid{border-left-color:var(--observed)} .zone.mid .z{color:var(--observed)}
+.zone.bad{border-left-color:var(--flag)} .zone.bad .z{color:var(--flag)}
+
+figure{margin:32px 0;max-width:none}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+.wf{border:1px solid var(--rule);padding:20px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-box-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-box-dash{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-lbl-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.06em}
+.w-lbl-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-line-dash{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+.t-observed{fill:var(--observed);font-size:10px;font-weight:700;letter-spacing:.05em}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Protocol · Tier 0 · written before data · internal</p>
+    <h1>Four verdicts</h1>
+    <p class="standfirst">Three repositories currently emit the same rejection for three different reasons. Until they don't, the scope-boundary claim is something we know and the tool merely failed to contradict.</p>
+    <div class="meta-row">
+      <div>Status<b>Protocol — no data collected</b></div>
+      <div>Gate<b>Verdict distribution, ~20 repos</b></div>
+      <div>Cost<b>A grep · milliseconds</b></div>
+      <div>Date<b>2026-08-14</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>Why first</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The taxonomy</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Positive evidence</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Recognisers</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>The gate</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Element-count zones</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Tier 1's shape</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>Why this comes first</h2></div>
+    <p class="lede">Not the catalog, and not an extractor. The verdict is the diagnosis that tells you whether you need either.</p>
+
+    <h4>It is the cheapest way to invalidate the plan</h4>
+    <p>Tier 1 — a compiler-API extractor — is a bet that TypeScript repositories with unreadable declarations are a large enough population to justify building it. Tier 0 measures that population directly, in an afternoon, <em>before</em> the bet is placed. If 16 of 20 come back <code>out-of-stack</code>, the supported boundary matters more than any extractor and the whole sequence changes.</p>
+    <p>Same argument as running the 30-repo detection scan before writing the orchestrator. It was right there too.</p>
+
+    <h4>Its output is not scaffolding</h4>
+    <p>The verdict distribution is a permanent product surface. It is the doctor, and it is the answer to <em>"can we even do this?"</em> delivered before anyone waits for a boot. Shipping it standalone is not a half-finished path; it is the first finished one.</p>
+
+    <h4>And it is the fix for a claim that is currently unsupported</h4>
+    <p>Review 01 withdrew the strongest-evidence claim in the E1 results: bun's rejection was correct by luck rather than by mechanism, because bun, langchain and n8n all emit the same string.</p>
+    <div class="claim">
+      <small>The distinction the tool cannot currently draw</small>
+      <em>The alphabet is empty</em> and <em>I could not read the alphabet</em> are different findings. One is a fact about the repository; the other is a fact about us.
+    </div>
+    <p>This is the <code>unparsed[]</code> discipline the parser already gets right, applied one level up. Same principle, repository scale.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The taxonomy</h2></div>
+    <p>Four values. Three are rejections; the fourth is the success case.</p>
+
+    <table class="grid">
+      <thead><tr><th>Verdict</th><th>Requires</th><th>Says</th></tr></thead>
+      <tbody>
+        <tr><td><span class="vd r">readable</span></td><td>Declarations found, extractor exists</td><td>Proceed.</td></tr>
+        <tr><td><span class="vd u">unreadable</span></td><td>Declarations found, no extractor. <b>Names the ORM and the count.</b></td><td>A fact about us. Boot and read the catalog.</td></tr>
+        <tr><td><span class="vd e">empty</span></td><td>Stack present, tooling ran, nothing declared</td><td>A fact about the repository.</td></tr>
+        <tr><td><span class="vd o">out-of-stack</span></td><td>No supported language, or no database</td><td>Cheap, done.</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 260" role="img" aria-label="The verdict decision, and where each corpus repo lands">
+          <rect class="w-box-fill" x="20" y="100" width="130" height="40" rx="2"/>
+          <text class="w-lbl" x="32" y="118">repository</text>
+          <text class="w-lbl-sm" x="32" y="132">no boot required</text>
+
+          <path class="w-line" d="M150 120 L206 120"/><polygon points="212,120 204,116 204,124" fill="#16191F"/>
+
+          <rect class="w-box" x="212" y="98" width="150" height="44" rx="2"/>
+          <text class="w-lbl" x="224" y="118">language + db?</text>
+          <text class="w-lbl-sm" x="224" y="133">positive evidence</text>
+
+          <path class="w-line" d="M362 120 L418 120"/><polygon points="424,120 416,116 416,124" fill="#16191F"/>
+          <path class="w-line-dash" d="M287 142 L287 210 L560 210"/><polygon points="566,210 558,206 558,214" fill="#878E97"/>
+          <text class="w-lbl-sm" x="296" y="204">no</text>
+
+          <rect class="w-box" x="424" y="98" width="150" height="44" rx="2"/>
+          <text class="w-lbl" x="436" y="118">ORM signature?</text>
+          <text class="w-lbl-sm" x="436" y="133">grep, all recognisers</text>
+
+          <path class="w-line" d="M574 108 L630 62"/><polygon points="636,58 627,60 630,68" fill="#16191F"/>
+          <path class="w-line" d="M574 132 L630 156"/><polygon points="636,160 627,150 630,160" fill="#16191F"/>
+
+          <rect class="w-box" x="636" y="30" width="120" height="30" rx="2" stroke="#2F6B4F"/>
+          <text class="t-pass" x="648" y="50">readable</text>
+          <text class="w-lbl-sm" x="768" y="50">documenso</text>
+
+          <rect class="w-box" x="636" y="70" width="120" height="30" rx="2" stroke="#A8621B"/>
+          <text class="t-observed" x="648" y="90">unreadable</text>
+          <text class="w-lbl-sm" x="768" y="90">n8n</text>
+
+          <rect class="w-box" x="636" y="142" width="120" height="30" rx="2" stroke="#C2352A"/>
+          <text class="t-flag" x="648" y="162">empty</text>
+          <text class="w-lbl-sm" x="768" y="162">bun</text>
+
+          <rect class="w-box" x="566" y="195" width="190" height="30" rx="2" stroke="#8A8F98"/>
+          <text class="w-lbl" x="578" y="215">out-of-stack</text>
+          <text class="w-lbl-sm" x="768" y="215">langchain</text>
+
+          <path class="w-line-dash" d="M696 60 L696 70"/>
+          <text class="w-lbl-sm" x="640" y="118">extractor?</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1 — Four repositories, four verdicts.</b> If any two collapse into one, the taxonomy has not earned its keep. That is the acceptance test, not an incidental property.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2><code>empty</code> requires positive evidence</h2></div>
+    <p class="lede">This is the whole point. Absence of a Prisma schema is not evidence of absence of a domain model — that inference is exactly the one that made bun's rejection lucky.</p>
+
+    <p>To return <code>empty</code>, all three must hold:</p>
+    <ol class="body-list">
+      <li><strong>Language present.</strong> TypeScript or JavaScript source above a floor.</li>
+      <li><strong>Database present.</strong> A Postgres dependency, a compose service, or a connection-string variable.</li>
+      <li><strong>Nothing declared.</strong> Zero signatures across <em>every</em> recogniser, and zero migration directories.</li>
+    </ol>
+
+    <h3>bun is the case this exists for</h3>
+    <table class="grid">
+      <thead><tr><th>Evidence</th><th>bun</th></tr></thead>
+      <tbody>
+        <tr><td>language</td><td>TypeScript throughout ✓</td></tr>
+        <tr><td>database</td><td>two Postgres services built in <code>test/docker/docker-compose.yml</code>; ships <code>src/js/internal/sql/postgres.ts</code> ✓</td></tr>
+        <tr><td>declarations</td><td>zero signatures, zero migration directories ✓</td></tr>
+        <tr><td><b>verdict</b></td><td><span class="vd e">empty</span> <b>with a database present</b></td></tr>
+      </tbody>
+    </table>
+
+    <p>Every structural signal says <em>valid, well-tested, containerised Postgres target</em> — 2069 test files included. And the correct answer is that its database is a fixture for testing its own driver rather than a declared domain model.</p>
+
+    <div class="claim">
+      <small>What <code>empty</code> + database establishes</small>
+      An application declares a schema to model a domain, so the alphabet exists. A library uses a database as a fixture for its own driver, so nothing was declared and the alphabet is empty.
+    </div>
+
+    <p>The E1 results document asserted that boundary. With Tier 0 the tool establishes it — which is the difference between a claim and a finding.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Recognisers</h2></div>
+    <p>Dependency <strong>and</strong> signature. A dependency alone can be transitive; a signature alone can be a documentation sample. Requiring both is what keeps the false-positive rate near zero on a corpus we do not control.</p>
+
+    <table class="grid">
+      <thead><tr><th>ORM</th><th>Dependency</th><th>Signature</th></tr></thead>
+      <tbody>
+        <tr><td>prisma</td><td><code>prisma</code></td><td>a <code>schema.prisma</code> file</td></tr>
+        <tr><td>typeorm</td><td><code>typeorm</code></td><td><code>@Entity(</code> and <code>@Column(</code></td></tr>
+        <tr><td>drizzle</td><td><code>drizzle-orm</code></td><td><code>pgTable(</code> / <code>mysqlTable(</code> / <code>sqliteTable(</code></td></tr>
+        <tr><td>sequelize</td><td><code>sequelize</code></td><td><code>sequelize.define(</code> / <code>Model.init(</code></td></tr>
+        <tr><td>mikro-orm</td><td><code>@mikro-orm/core</code></td><td><code>@Entity()</code> imported from mikro-orm</td></tr>
+        <tr><td>knex</td><td><code>knex</code></td><td><code>knex.schema.createTable(</code></td></tr>
+        <tr><td>raw-sql</td><td>—</td><td><code>migrations/**/*.sql</code> containing <code>CREATE TABLE</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">This is detection, not parsing</span>
+      <p>We are not reading the declaration. We are establishing that one exists and naming the ORM that holds it. That is a grep, and it is an afternoon — which is why it can run across twenty repositories before anything expensive is built.</p>
+      <p>n8n must come back: <b>"59 TypeORM entities detected, no extractor — boot and read the catalog."</b> A silent false negative becomes an actionable message, and that alone justifies the component.</p>
+    </div>
+
+    <h4>Output</h4>
+<pre>{
+  <span class="k">"schema"</span>: <span class="s">"qarth.dev/verdict/1"</span>,
+  <span class="k">"body"</span>: {
+    <span class="k">"verdict"</span>: <span class="s">"unreadable"</span>,
+    <span class="k">"language"</span>:   { <span class="k">"typescript"</span>: <span class="s">true</span>, <span class="k">"files"</span>: 4127 },
+    <span class="k">"database"</span>:   { <span class="k">"present"</span>: <span class="s">true</span>, <span class="k">"evidence"</span>: [<span class="s">"compose-service"</span>, <span class="s">"dependency"</span>] },
+    <span class="k">"orms"</span>: [
+      { <span class="k">"name"</span>: <span class="s">"typeorm"</span>, <span class="k">"dependency"</span>: <span class="s">true</span>, <span class="k">"signatures"</span>: 59, <span class="k">"extractor"</span>: <span class="s">false</span> }
+    ],
+    <span class="k">"migrations"</span>: { <span class="k">"dirs"</span>: 2, <span class="k">"files"</span>: 57, <span class="k">"kind"</span>: <span class="s">"typescript"</span> },
+    <span class="k">"reason"</span>: <span class="s">"59 TypeORM entities detected, no extractor"</span>
+  }
+}</pre>
+    <p>Deterministic, like every artifact in the deterministic tier: byte-identical under a shuffled directory read.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>The gate</h2></div>
+    <p>Verdict distribution across roughly twenty repositories near the ICP. What each outcome reopens:</p>
+
+    <table class="grid">
+      <thead><tr><th>If</th><th>Then</th></tr></thead>
+      <tbody>
+        <tr><td><span class="vd u">unreadable</span> large</td><td>Tier 1 is justified. Build the compiler-API extractor.</td></tr>
+        <tr><td><span class="vd o">out-of-stack</span> dominant</td><td>The supported boundary matters more than any extractor. The sequence changes.</td></tr>
+        <tr><td><span class="vd e">empty</span> large</td><td>The ICP assumption is wrong — a bigger finding than either of the above.</td></tr>
+        <tr><td><span class="vd r">readable</span> dominant</td><td>Prisma is more of the market than assumed. Neither the extractor nor the catalog is urgent.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Note that the last row is a real possibility and would be good news of an inconvenient kind: it would mean the two most interesting pieces of engineering are also the least necessary.</p>
+
+    <div class="tension">
+      <span class="tag">The gate must be able to fail</span>
+      <p>Acceptance: on the existing four-repository corpus, the four verdicts must be distinct. documenso <code>readable</code>, n8n <code>unreadable</code> naming TypeORM with a count, bun <code>empty</code> with a database present, langchain <code>out-of-stack</code>.</p>
+      <p>If any two collapse, the taxonomy has not earned its keep and shipping it would replace one uninformative string with four.</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Element-count zones</h2></div>
+    <p class="lede">Written now, before a second repository exists to bias them. That discipline is the only thing that made 17.53% mean anything, and it is worth more than the convenience of waiting.</p>
+
+    <p>E1's column ratio was a proxy for <em>is selection tractable</em>, and Review 01 found it has come apart from the question. The model never sees columns — it sees <strong>213 elements</strong> on documenso, 126 of which are relational and outside the ratio entirely. A schema with 40 enum columns and 400 foreign keys would post an excellent ratio and hand the model 850 elements.</p>
+
+    <h4>Zones, on total element count</h4>
+    <div class="zone good"><span class="z">under 400</span><span>The whole vocabulary fits one pass. Selection is a naming task. <b>documenso: 213.</b></span></div>
+    <div class="zone mid"><span class="z">400 – 1500</span><span>Pre-clustering required before the model sees it; selection over the raw list is likely arbitrary.</span></div>
+    <div class="zone bad"><span class="z">over 1500</span><span>Not a model task at vocabulary level. Either a principled mechanical reduction, or states get derived from observed transitions instead of proposed from the alphabet.</span></div>
+
+    <p>These are <strong>predictions, not measurements.</strong> The binding constraint is selection quality, not context length — 213 elements is roughly 4k tokens and context was never the limit. E2 tests them. Revising them after seeing E2 is permitted and must be recorded as a revision, with its reason.</p>
+
+    <div class="tension">
+      <span class="tag">The honesty problem, stated rather than buried</span>
+      <p>Redesignating the column ratio as a schema-shape diagnostic <em>after</em> seeing 17.53% has the shape of moving a goalpost, and the protocol explicitly warns against revising a zone once the number is in.</p>
+      <p>The defence: neither the ratio's zones nor its verdict change. Mid-zone still means pre-clustering is required, and that conclusion stands unaltered. What is added is a second measure that was always the real question. The timing is still suspicious, and recording that is the price of making the change at all.</p>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Tier 1's shape</h2></div>
+    <p>Decided, not built. Recorded here so the decision is not re-derived when the gate opens.</p>
+
+    <div class="claim">
+      <small>The failure mode to avoid</small>
+      Building it as "the TypeORM adapter". Build a compiler-API extractor with a per-ORM recognition layer on top, so Drizzle and Sequelize are configuration rather than new parsers.
+    </div>
+
+    <p><strong>Drizzle is the forcing case.</strong> Its schema <em>is</em> TypeScript — <code>pgTable('users', {...})</code>. There is no DSL to parse and no decorator to grep; the declaration is a typed value. If the architecture handles Drizzle, the shape is right.</p>
+
+    <h3>What type analysis buys that a grep cannot</h3>
+    <ol class="body-list">
+      <li><strong>Inheritance.</strong> n8n entities extend <code>WithTimestampsAndStringId</code>; the checker resolves base members and a per-file scan cannot.</li>
+      <li><strong>Custom decorator factories.</strong> n8n defines <code>@JsonColumn()</code>, which wraps <code>Column({type:'json'})</code>. A grep for <code>@Column</code> misses every one — the 316 figure required hand-enumerating five decorator names, and there is no way to know that list is complete.</li>
+      <li><strong>Cross-checking nullability.</strong> <code>description: string | null</code> against <code>@Column({nullable:true})</code>. Disagreement is itself a finding: a declaration contradicting itself.</li>
+    </ol>
+
+    <h3>What it still cannot reach</h3>
+    <p>Two of n8n's five failures survive type analysis, and both for the same reason — the information is not in the source.</p>
+    <ul>
+      <li><code>${tablePrefix}</code>, interpolated 532 times. The compiler knows it is a <code>string</code>; its value arrives from the environment at deploy time. Undecidable by construction, since the entire point of the variable is that it differs per installation.</li>
+      <li>Dialect selection. <code>postgresdb/</code> versus <code>sqlite/</code> is runtime config. Type analysis confirms both sets exist and are well-typed; it cannot say which ran.</li>
+      <li>And separately: <strong>raw SQL inside migrations</strong> is a <code>string</code> to the compiler, so drift introduced that way is invisible to source analysis of any sophistication.</li>
+    </ul>
+
+    <div class="claim">
+      <small>The division that falls out</small>
+      Type analysis recovers the <strong>logical</strong> schema — what was declared. The catalog recovers the <strong>physical</strong> one — what exists in this deployment.
+    </div>
+
+    <p>Which maps onto the design document's §05: logical resources versus physical bindings, <code>inventory:sku/{sku}.available</code> against <code>postgres.public.inventory.qty_available</code>, with a binding layer that churns while declarations do not. n8n's <code>tablePrefix</code> is that binding layer showing up in the wild.</p>
+
+    <p><strong>Neither path alone yields a comparable alphabet.</strong> The catalog knows only physical names, so n8n deployed with and without a prefix produces disjoint catalogs. Stable identity comes from the source; physical truth comes from the catalog; the binding is the join. Elements are therefore keyed on <strong>logical</strong> identity — <code>col:Document.status</code>, not <code>col:documents.status</code> — which makes the current documenso artifact slightly wrong in a way that is invisible on Prisma and load-bearing on n8n.</p>
+
+    <h4>Cost, so it does not surprise anyone mid-scan</h4>
+    <p>The compiler API on a repository the size of n8n is seconds-to-minutes, not milliseconds — a full program load, tsconfig path resolution, project references. Two mitigations: scope the program to entity roots rather than the repository, and let Tier 0 gate Tier 1 so the expensive pass runs only on repositories already identified and only on the paths already named.</p>
+    <p>Which means E1 has three fidelities, and they should be reported as three numbers rather than collapsed into one: verdict distribution (cheap, every repo), logical alphabet (medium, extractable repos), full alphabet (expensive, booted). Collapsing them is how 17.53% became load-bearing in the first place.</p>
+
+    <footer>
+      <p>Tier 0 verdict protocol. Zones and acceptance criteria written before any data was collected; if either is revised after a result, the revision and its reason are recorded.<br>
+      Companion to e1-review-01.html and the state-graph experimentation protocol. Index at index.html.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

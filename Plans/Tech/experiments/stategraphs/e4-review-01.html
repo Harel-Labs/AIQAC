@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E4 Review 01 — The Build Round</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 01 · subject: e4-decoding-protocol · internal</p>
+    <h1>The completeness check would have passed a decoder that dropped columns</h1>
+    <p class="standfirst">Every step of E4 is built and none of it has run. Building it measured three facts about what Postgres actually sends — and one of them made the protocol's own before-image check unfalsifiable.</p>
+    <div class="meta-row">
+      <div>Round<b>01 · build, before data</b></div>
+      <div>Subject<b>e4-decoding-protocol</b></div>
+      <div>Verdicts<b>0 withdrawn · 3 corrected · 1 unsupported · 5 stand</b></div>
+      <div>Date<b>2026-09-20</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>Where E4 stands</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>What the build measured</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>A check that could not fail</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The transport changed</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Two conditions, no zone</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What stands</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Unsupported until it runs</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Where the first run breaks</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>Verdicts</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>Where E4 stands</h2></div>
+
+    <p class="lede">All six build steps of <a href="e4-decoding-protocol.html#s12">§12</a> exist and the gate is green. No target has been booted for E4, no probe has ever executed, and no <code>e4.json</code> exists.</p>
+
+    <table class="grid">
+      <thead><tr><th>§12 step</th><th>Where</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>1 · slot lifecycle</td><td><code>@qarth/sandbox</code> — <code>interrupt.ts</code>, <code>slot.ts</code>, <code>psql.ts</code></td><td>built · unit-tested · SQL exercised against a live server</td></tr>
+        <tr><td>2 · migration applier</td><td><code>apply.ts</code>, <code>catalog.ts</code>, <code>baseline.ts</code></td><td>built · unit-tested · never applied a target's migrations</td></tr>
+        <tr><td>3 · decoder</td><td><code>@qarth/capture</code> — <code>test-decoding.ts</code>, <code>decoded.ts</code></td><td>built against real output, fixture committed</td></tr>
+        <tr class="hi"><td>4 · ORM probes</td><td><code>packages/e4/probe/</code></td><td><b>written · never executed</b></td></tr>
+        <tr><td>5 · lag sampler</td><td><code>e4-lifecycle.ts</code></td><td>built · never sampled</td></tr>
+        <tr><td>6 · <code>qarth e4</code> · <code>e4.json</code></td><td><code>@qarth/e4</code>, <code>cli/commands/e4*.ts</code></td><td>built · run-tier schema · never produced an artifact</td></tr>
+      </tbody>
+    </table>
+
+    <p>The evaluation is its own deterministic package, <code>@qarth/e4</code>, allowlisted to <code>@qarth/core</code> and <code>@qarth/capture</code> — the same arrangement <a href="../../Bootstrap/qarth-repository-bootstrap-review-01.html">bootstrap review 01</a> settled for the diff. It owns W1–W12 as data, the tag matcher, the prior-image check, concurrency, lag, the capture pass and the zones. The probes are not TypeScript in this workspace: they run inside a node container against each target's generated client.</p>
+
+    <p>Gate at commit <code>6fba4e9</code>: <b>436 tests, 13 packages, 0 violations</b>, determinism stable.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>What the build measured</h2></div>
+
+    <p>The protocol said the parser should be built against real output rather than against the plugin's documentation. It was: a throwaway <code>postgres:15</code> (server 15.19) with <code>test_decoding</code>, <code>include-xids</code> and <code>skip-empty-xacts</code>, writing rows chosen to be awkward — quoted identifiers, a value containing the literal text <code>new-tuple:</code>, arrays with NULLs, an out-of-line column, a primary-key change. Three facts came out of it, and each one is now load-bearing.</p>
+
+    <h3>A prior row omits its NULL columns — under FULL as much as anywhere</h3>
+    <p>The plugin prints old tuples with nulls skipped. So a prior image arrives short, and "the column is not there" carries two different meanings depending on the table's replica identity: under <code>FULL</code> it means NULL, and under <code>DEFAULT</code> it means unknown. The decoder fills the first case and refuses the second, because capture must never read an absent column as empty.</p>
+
+    <h3>An unchanged out-of-line value arrives as a marker</h3>
+    <p><code>unchanged-toast-datum</code> in the new tuple; under <code>FULL</code> the prior row carries the same value detoasted, and the decoder carries it across. Resolved and unresolved occurrences are both counted, because a value the stream never carried is a hole in every downstream valuation.</p>
+
+    <h3>Values arrive in the type's output spelling</h3>
+    <p>Which is not the JSON one. <code>row_to_json</code> renders a timestamp as <code>2026-09-14T10:55:11</code> where the decoder says <code>2026-09-14 10:55:11</code>, and booleans differ too. A baseline read in the wrong spelling would have reported every row as changed — so the baselines select <code>::text</code> per column instead.</p>
+
+    <div class="tension">
+      <span class="tag">Measured, not assumed</span>
+      <p>The same run confirmed what R1 recorded about default replica identity, and extended it: an UPDATE that does not touch the key sends <em>no</em> prior image at all, one that does sends the key alone, and a DELETE sends the key alone. The <code>replica-identity</code> stage remains the thing standing between capture and a stream it cannot evaluate.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>A check that could not fail</h2></div>
+
+    <div class="claim"><small>e4-decoding-protocol §09</small>before-image complete — every UPDATE and DELETE: prior row carries every column of its table</div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">corrected</span><span class="where">§09 · measure 2</span><span class="ttl">Completeness was true by construction once the decoder filled the skipped NULLs</span></div>
+      <div class="finding-bd">
+        <p>The decoder has to fill them — that is §01's first fact. But then every prior row carries every column, always, and a decoder that silently dropped a real value would arrive as a filled NULL and be counted <em>complete</em>. The measure would have reported the health of the filling code, not of the decoding.</p>
+        <p>It is now a comparison against a source decoding does not touch: each prior row must equal the row as last known — from the baseline <code>SELECT</code> taken before the phase while nothing was writing, or from the stream's own earlier after-image of that row, carried forward through key changes. A dropped column then shows up as a filled NULL disagreeing with a value that was really there.</p>
+        <p>The two behaviours it rests on were mutation-tested, per the repository's rule that a check which has never failed has never been tested: the null-fill and the TOAST carry-over were each broken deliberately, and in each case exactly the test that names that behaviour failed.</p>
+      </div>
+    </div>
+
+    <p>This is the tautology test catching something late rather than early. The protocol was written before the plugin's behaviour was known, and the measure it named was the obvious one; it stopped being a measure the moment the decoder acquired a repair step.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The transport changed</h2></div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">corrected</span><span class="where">§03 · step 2</span><span class="ttl">SQL goes to the database container on stdin, not through a second container</span></div>
+      <div class="finding-bd">
+        <p>The protocol specified a <code>psql</code> container sharing the database's network, on the <code>runInWorkspace</code> pattern, "not through the shell-quoted path". The requirement is met a simpler way: <code>docker compose exec -T</code> into the database container with a constant shell line, and every byte of SQL delivered on stdin. Migration text, slot reads and baselines never appear in an argument, which was the point; the client is the server's own build, which the separate container would not have guaranteed.</p>
+        <p>Two details the protocol did not anticipate, both found against a live server. The shell line defaults an unset <code>POSTGRES_USER</code> to <code>postgres</code>, as the official image does — a container started without it otherwise connects as <code>root</code> and fails. And it passes <code>-d</code> explicitly: connecting as <code>-U</code> alone selects a database named after the user, which is true of both current targets by coincidence rather than by rule.</p>
+      </div>
+    </div>
+
+    <p>One consequence worth recording: 163 files are applied as a single stdin stream with a marker line before each, so a failure is attributed to the migration it came from by mapping psql's reported line back through the marker table. Each statement commits on its own, which is more permissive than Prisma's own one-transaction-per-file. A file that only applies under psql would still be caught by the census gate, which is the check that decides whether skipping anything cost a table.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Two conditions, no zone</h2></div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">corrected</span><span class="where">§10</span><span class="ttl">Clean requires two things that neither other zone mentions</span></div>
+      <div class="finding-bd">
+        <p><code>clean</code> requires that retention falls once consumed and that the slot is dropped on SIGINT. <code>partial</code> is about a unit of work spanning xids; <code>unreliable</code> is about missing prior rows, losses and merges. Neither says anything about retention or the slot handler, so a run that decoded perfectly and leaked a slot had no zone the protocol would assign.</p>
+        <p>Resolved before data, and recorded rather than quietly patched: either failing assigns <b>no zone at all</b>, with the reason stated. Neither is a fact about decoding — one is the server, the other is this harness — so inventing a zone for them would put a harness bug in the same column as a decoding defect. An operation that did not run does the same, and so does a transaction the parser could not read: unread is unmeasured, not clean. <code>unreliable</code> still wins over all of it.</p>
+      </div>
+    </div>
+
+    <p>The protocol's own §10 revision — that concurrency blurs attribution rather than transaction boundaries — stands as written and is what the concurrency checks are built on: split, merge, loss, worker order, and decoded totals against <code>count(*)</code>.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>What stands</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Claim</th><th>Where</th><th>Standing</th></tr></thead>
+      <tbody>
+        <tr><td>pinned versions</td><td>§02</td><td>Re-read from the lockfiles while pinning the probes: documenso <code>prisma</code> 6.19.3, <code>@prisma/client</code> 6.19.0, <code>kysely</code> 0.29.2, <code>prisma-extension-kysely</code> 3.0.0; formbricks 7.8.0 with <code>@prisma/adapter-pg</code> 7.8.0 over <code>pg</code> 8.16.3. <b>Stands.</b></td></tr>
+        <tr><td>pool sizing</td><td>§02</td><td>Both pools size from the container's CPU count as 2 × CPUs + 1; formbricks' adapter says so in its own comment. Reproduced in the probes and recorded in the result. <b>Stands.</b></td></tr>
+        <tr><td>W11 · TOAST</td><td>§04</td><td>Recorded rather than assumed, and already observed on a synthetic table: the marker appears and the prior row carries the value. Whether either target's real columns go out of line is still open — the probes seed deliberately incompressible values to make sure the case is exercised. <b>Stands.</b></td></tr>
+        <tr><td>slot-creation baselines</td><td>§03 · step 6</td><td>Child counts per parent and every row of every table, taken after the slot exists and while nothing writes. Built; the spelling requirement from §01 is how it is met. <b>Stands.</b></td></tr>
+        <tr><td>census gate decides the skip</td><td>§02</td><td>formbricks' 24 TypeScript migrations are skipped and the table and enum counts decide whether that cost anything; a shortfall fails setup and is never read as a decoding result. Built exactly so. <b>Stands.</b></td></tr>
+        <tr><td><code>e4.json</code> is run-tier</td><td>§12</td><td>Retained bytes, xids and pool sizes vary between runs; the determinism gate does not cover the artifact, and variable fields are declared. <b>Stands.</b></td></tr>
+      </tbody>
+    </table>
+
+    <p>One fact §02 did not record and the probes needed: formbricks' Prisma 7 <code>prisma-client</code> generator emits TypeScript, not JavaScript. The probe therefore runs under <code>tsx</code> at formbricks' own pinned 4.21.0. It is a loader, not part of the connection path, but it is a version the result now carries.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Unsupported until it runs</h2></div>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">unsupported</span><span class="where">§01 · §03 step 7</span><span class="ttl">"The probe drives writes through the target's pinned ORM" is code, not evidence</span></div>
+      <div class="finding-bd">
+        <p>Neither probe has executed. Nothing has installed the pinned versions, generated a client, or written a row. The install-and-generate smoke test — the cheapest way to find out whether the two generate commands even work — was cut off when a session ended, and its output did not survive.</p>
+        <p>So every statement about how these ORMs group writes remains a hypothesis, which is what §04 always said it was. What is <em>new</em> is that the harness meant to test them is also untested against anything but its own fixtures.</p>
+        <p><b>Nothing in this round may be cited as an E4 result.</b> The zones have never been computed from data, and the only decoding facts established here (§01) come from a synthetic table, not from a target.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Where the first run breaks</h2></div>
+
+    <p>Written down before the run, so the failures are predictions rather than explanations.</p>
+
+    <table class="grid">
+      <thead><tr><th>Risk</th><th>What it would look like</th></tr></thead>
+      <tbody>
+        <tr><td>documenso generate</td><td>Its schema declares four generators and only <code>client</code> is requested. If 6.19.3 resolves the others anyway, <code>probe-install</code> fails and E4 reports setup, not a zone.</td></tr>
+        <tr><td>formbricks generate</td><td>Prisma 7 pointed at a schema <em>directory</em>, with no <code>prisma.config.ts</code>, and a generated TypeScript client loaded through tsx. Three things, any of which can fail on its own.</td></tr>
+        <tr><td>163 files, one stream</td><td>A migration that needs its own transaction boundary, or a line psql reads as a meta-command. The marker table names the file, which is the whole reason it is there.</td></tr>
+        <tr><td>census on formbricks</td><td>23 of the 24 skipped TypeScript migrations run raw SQL. A table or enum shortfall here is not a harness bug — it is the finding that the skip was not free.</td></tr>
+        <tr><td>install over a bind mount</td><td>npm inside a container writing <code>node_modules</code> onto a macOS bind mount is slow enough to make the 20-minute install timeout a real possibility.</td></tr>
+        <tr><td>W9 · Kysely in a transaction</td><td>The form may not exist at <code>prisma-extension-kysely</code> 3.0.0. It is recorded as <code>unsupported</code> and never substituted, per §04.</td></tr>
+        <tr><td>concurrency at pool + 2</td><td>Interactive transactions can time out against <code>maxWait</code> 5000. Failed transactions are reported by the probe and must decode nothing; the phantom check is what proves that.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Verdicts</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Finding</th><th>Where</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>completeness was tautological</td><td>§09</td><td><span class="vd u">corrected</span></td></tr>
+        <tr><td>psql transport</td><td>§03 · step 2</td><td><span class="vd u">corrected</span></td></tr>
+        <tr><td>two conditions with no zone</td><td>§10</td><td><span class="vd u">corrected</span></td></tr>
+        <tr><td>probes reproduce the ORM path</td><td>§01 · §03</td><td><span class="vd e">unsupported</span></td></tr>
+        <tr><td>pinned versions and pool sizing</td><td>§02</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>W11 records rather than assumes</td><td>§04</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>census gate decides the skip</td><td>§02</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>baselines at slot creation</td><td>§03 · step 6</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td><code>e4.json</code> is run-tier</td><td>§12</td><td><span class="vd r">stands</span></td></tr>
+      </tbody>
+    </table>
+
+    <p>Nothing withdrawn: no claim in the protocol turned out to be false. Two of the three corrections are about how a thing is measured rather than what is true, which is the shape of a protocol written before its instrument existed.</p>
+  </section>
+
+  <footer>
+    <p>Review 01 of e4-decoding-protocol · build round, before any target ran · 2026-09-20<br>
+    Companions: <a href="e4-decoding-protocol.html">E4 protocol</a> · <a href="r1-edge-representation-plan.html">R1</a> · <a href="../../Bootstrap/qarth-repository-bootstrap-review-01.html">bootstrap review 01</a> · <a href="index.html">index</a><br>
+    Citing any number here means routing through the index — and this round has no results to cite.</p>
+  </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

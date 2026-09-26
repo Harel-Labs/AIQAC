@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E5 — Review 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+.finding.stands{border-left-color:var(--pass)} .finding.stands .v{background:var(--pass)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 01 · subject: E5 catalog-trace protocol, §01/§09 · internal</p>
+    <h1>The guard that only watched half the door</h1>
+    <p class="standfirst">The two prerequisites E5 gates Phase A behind are closed. The mechanism built to prove the corpus stays untouched shipped, on first pass, with the exact blind spot the whole exercise exists to catch — caught before merge, not after.</p>
+    <div class="meta-row">
+      <div>Round<b>01</b></div>
+      <div>Covers<b>§01 · §09 steps 01–02 only</b></div>
+      <div>New<b>1 defect · 1 corrected · 2 stand</b></div>
+      <div>Date<b>2026-08-30</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What this round covers</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The isolation mechanism, corrected</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The exit-73 claim stands</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The guard, mechanised</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>The defect the guard shipped with</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Sandbox unit tests</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>What changes</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What this round covers, and what it does not</h2></div>
+    <p class="lede">E5's own status line reads "Protocol — no phase has run." Nothing here changes that. This round reviews two prerequisite items from §09's Order table — not Phase A, not Phase B, and not one row of the catalog or trace data the rest of the protocol is written for.</p>
+
+    <table class="grid">
+      <thead><tr><th>Step</th><th>Required</th><th>Status before this work</th><th>Status now</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Scratch-worktree isolation and the extended exit-73 guard</td><td>Partially true, partially untested</td><td><b>Closed</b> — §01/§02 below</td></tr>
+        <tr><td>02</td><td>Sandbox unit tests</td><td>837 lines, 0 tests</td><td><b>Closed</b> — 56 tests, §05</td></tr>
+      </tbody>
+    </table>
+
+    <p>Phase A (migrate) has not started. No target has been migrated; no catalog has been read; <code>migrate.json</code> does not exist. Anyone citing this round for a boot-rate number or a catalog yield is citing a round that contains neither.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The isolation mechanism, corrected</h2></div>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">e5-catalog-trace-protocol §01</span>
+        <span class="ttl">The doc names two candidate mechanisms; a third, already built, is the one in use</span>
+      </div>
+      <div class="finding-bd">
+        <p>§01 requires: <em>"Phase A operates on a scratch worktree — <code>git worktree add</code> from the pinned SHA, or a copy under <code>experimental/scratch/</code> — never on <code>dataset/</code>."</em> Neither exists. What does exist, and predates this round, is <code>createWorkspace()</code> in <code>packages/sandbox/src/workspace.ts</code>: a copy-on-write <code>cp -c</code> into an OS tmpdir, <code>.git</code> stripped, before <code>boot()</code> touches anything.</p>
+        <p>The <strong>requirement stands</strong> — nothing is ever written into a pinned clone. The <strong>specific mechanism named in the doc does not</strong>, and future readers implementing Phase A against a literal reading of §01 would build a second isolation path redundant with one already in production since before this repository had tests for it.</p>
+      </div>
+    </div>
+
+    <p>No code changed here. This is a correction to the protocol document's own description of the world, filed because §09 step 01 cannot be marked closed against a mechanism that was never built.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The exit-73 claim stands</h2></div>
+
+    <div class="finding stands">
+      <div class="finding-hd">
+        <span class="v">Stands</span><span class="where">e5-catalog-trace-protocol §01</span>
+        <span class="ttl">"The exit-73 refusal only covers <code>--out</code>" — verified true, by inspection</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>corpusViolation()</code> lived in <code>packages/cli/src/commands/alphabet.ts</code>, checking only the <code>--out</code> argument against a <code>dataset/</code> path segment. Exactly as described, nothing more. It has been moved into <code>@qarth/core</code> unchanged in behaviour, so <code>migrate</code> and <code>catalog</code> commands can reuse it instead of re-deriving it — a refactor, not a correction.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The guard, mechanised</h2></div>
+    <p class="lede">§01's harder requirement: <em>"<code>git status --porcelain</code> on the pinned clone is asserted empty after every phase, by the harness, not by the operator remembering to look."</em> This did not exist in any form before this round.</p>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">New</span><span class="where">@qarth/sandbox · packages/sandbox/src/guard.ts</span>
+        <span class="ttl">A before/after snapshot, compared automatically, on every exit path</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>boot()</code> now takes a <code>gitSnapshot()</code> of the origin before <code>createWorkspace</code> runs, and re-reads it once the pipeline is done — whether it reached <code>health</code> or failed earlier. A mismatch reports <code>corpus-mutated</code>, overrides whatever the pipeline itself concluded, and forces immediate teardown rather than handing back a database that may have cost the corpus its integrity to produce.</p>
+        <p>Verified live: a full boot against documenso (workspace → resolve → overlay → env → up → health → guard, 46s total) leaves <code>git status --porcelain</code> empty on the origin, both before and after.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>The defect the guard shipped with</h2></div>
+    <p class="lede">CLAUDE.md's rule for any new check: an assertion that has never failed has never been tested. Code review applied that to the guard itself, before commit, and it failed twice.</p>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">boot.ts · fixed before commit</span>
+        <span class="ttl">The first implementation only checked the corpus on the success path</span>
+      </div>
+      <div class="finding-bd">
+        <p>The guard was written as a stage that ran after <code>health</code> succeeded. Any boot that failed earlier — <code>resolve</code>, <code>up</code>, any of it — returned through a separate <code>catch</code> branch the guard never reached. A bug that mutated the corpus and then failed partway through, which is precisely the class of regression this mechanism exists to catch, would have been invisible on exactly the runs most likely to produce it.</p>
+        <p><b>Fixed</b>: the pipeline now runs to completion or failure first, and the guard check happens exactly once afterward, unconditionally, before either return path is taken.</p>
+      </div>
+    </div>
+
+    <div class="finding defect">
+      <div class="finding-hd">
+        <span class="v">Defect</span><span class="where">packages/core/src/git.ts · fixed before commit</span>
+        <span class="ttl">Reusing <code>gitStamp</code>'s collapsed boolean risked a false <code>corpus-mutated</code> verdict</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>gitStamp()</code> treats any failed git invocation the same as "there are changes" — correct for provenance, where unknown must never read as clean. Reused for mutation-detection, a transient failure on the second read (a concurrent <code>gc</code>, a held <code>index.lock</code>) would report <code>dirty: true</code> indistinguishably from an actual write, and a perfectly clean boot would be recorded — permanently, in an artifact — as <code>corpus-mutated</code>.</p>
+        <p><b>Fixed</b>: <code>gitSnapshot()</code>, a new export alongside <code>gitStamp</code>, keeps the raw <code>status --porcelain</code> text. The guard only fires on a corroborated signal — the SHA changed, or a confirmed-clean read is followed by a confirmed-non-empty one — never on a read that simply failed.</p>
+      </div>
+    </div>
+
+    <div class="tension">
+      <span class="tag">Why this belongs in the review and not just the commit log</span>
+      <p>Both defects were caught by code review before the guard ever ran against a real target, which is the outcome the discipline is for. But a check that shipped with its exact blind spot intact, on the first pass, is worth recording rather than folding silently into the diff — the same reasoning §07 of the protocol gives for keeping the unexpressible list instead of just the count.</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Sandbox unit tests</h2></div>
+
+    <table class="grid">
+      <thead><tr><th>Module</th><th class="num">Tests</th><th>Covers</th></tr></thead>
+      <tbody>
+        <tr><td>compose.ts</td><td class="num">14</td><td>service/image detection, the resolution ladder, the generated-marker skip, depth cap</td></tr>
+        <tr><td>guard.ts</td><td class="num">9</td><td><code>corpusMutated</code> truth table, plus a real-git-repo integration test for <code>checkCorpusGuard</code></td></tr>
+        <tr><td>env.ts</td><td class="num">8</td><td><code>.env</code> synthesis, never overwriting, unseeded reporting</td></tr>
+        <tr><td>workspace.ts</td><td class="num">5</td><td>the positive control — writes into the copy never reach the origin</td></tr>
+        <tr><td>overlay.ts</td><td class="num">7</td><td><code>!override</code>, <code>!reset</code>, the ephemeral port, replication-slot settings</td></tr>
+        <tr><td>diagnostics.ts</td><td class="num">7</td><td><code>stderrOf</code> fallback order, <code>classifyUpFailure</code> categories</td></tr>
+        <tr><td>outcome.ts</td><td class="num">3</td><td>schema round-trips for the new stage and outcome</td></tr>
+        <tr><td>boot.ts</td><td class="num">2</td><td>the guard's wiring, end to end, on a no-docker failure path</td></tr>
+        <tr><td>@qarth/core guard.ts</td><td class="num">3</td><td>the exit-73 <code>--out</code> refusal, moved and reused</td></tr>
+        <tr class="hi"><td><b>Total</b></td><td class="num"><b>56</b></td><td>across 9 new files</td></tr>
+      </tbody>
+    </table>
+
+    <p>Not covered, deliberately: the parts of <code>boot.ts</code> that shell out to <code>docker compose up</code>/<code>exec</code>. They need a running daemon and stay integration-only, exercised by <code>qarth boot</code> against a real target rather than the unit suite — recorded in the package README rather than left as a silent gap.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>What changes</h2></div>
+    <table class="grid">
+      <thead><tr><th></th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>§09 steps 01 and 02 are closed.</b> Phase A (migrate) is next in the Order table and has not started.</td></tr>
+        <tr><td>02</td><td><b>§01's proposed isolation mechanism is corrected</b> to the one actually in use — <code>createWorkspace()</code>'s tmpdir copy — which predates this round and already satisfies the "never on <code>dataset/</code>" requirement.</td></tr>
+        <tr><td>03</td><td><b>The exit-73 guard moved to <code>@qarth/core</code></b> so <code>migrate</code>/<code>catalog</code> can reuse it rather than re-deriving it per command.</td></tr>
+        <tr><td>04</td><td><b><code>boot.ts</code> split into <code>diagnostics.ts</code>, <code>docker.ts</code> and <code>guard.ts</code></b> to stay under the 300-line cap and keep pure/testable logic separate from orchestration — a structural side effect of the fixes in §04, not planned in advance.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Stands</h4>
+    <p>Everything else in E5 as published: the three-phase split, the membership-rule boundary between Phase B and Phase C, the artifact list in §06, the zones in §02/§03/§04, and the Order table beyond steps 01–02. None of it has been tested against data yet, and none of it is contradicted by anything in this round.</p>
+
+    <footer>
+      <p>Review 01. Subject unedited. E5's status remains "Protocol — no phase has run" — this round closes two of its prerequisites, nothing more.<br>
+      Next: Phase A (migrate), planned separately once this round is read.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

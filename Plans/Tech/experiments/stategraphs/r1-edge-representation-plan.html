@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1 — Edge Representation Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+.st{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.st.on{color:var(--pass)} .st.part{color:var(--observed)} .st.off{color:var(--ink-3)}
+.step{max-width:var(--col);margin:22px 0;padding:0}
+.step li{list-style:none;position:relative;padding:16px 0;border-bottom:1px solid var(--rule);margin:0}
+.step li b{display:block;font-family:"Archivo",sans-serif;font-size:15.5px;margin-bottom:6px}
+.step li span{display:block;font-size:15px;line-height:1.55;color:var(--ink-2);margin-bottom:8px;max-width:none}
+.step li span.gate{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink-2);background:var(--paper-2);padding:9px 13px;line-height:1.6;margin-bottom:0}
+.step li span.gate b{display:inline;font-family:inherit;font-size:inherit;color:var(--flag);margin-right:9px;letter-spacing:.08em}
+.req{border:1px solid var(--rule);border-left-width:3px;border-left-color:var(--declared);background:var(--paper-2);margin:20px 0;max-width:var(--col)}
+.req-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--rule)}
+.req-hd .id{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff;background:var(--declared)}
+.req-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex:1 1 100%}
+.req-bd{padding:14px 18px}
+.req-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.req-bd p:last-child{margin-bottom:0}
+.req.hard{border-left-color:var(--flag)} .req.hard .id{background:var(--flag)}
+.req.soft{border-left-color:var(--observed)} .req.soft .id{background:var(--observed)}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Plan · R1 · revised before publication · decisions recorded · internal</p>
+    <h1>Observe elements. Project the states.</h1>
+    <p class="standfirst">states.json carries 41 nodes and nothing that connects them. This is the plan for the type everything downstream writes into — drafted against seed 1, then revised against the technical specification, the E2a prompt, and a live Postgres, each of which disagreed with the draft somewhere.</p>
+    <div class="meta-row">
+      <div>Status<b>Revised — D1 and D2 answered</b></div>
+      <div>Unblocks<b>@qarth/capture · @qarth/attribute · @qarth/runner</b></div>
+      <div>Reads<b>seed 1 · tech spec §03, §07 · PG 14 probe</b></div>
+      <div>Date<b>2026-09-13</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What R1 has to resolve</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>What a node actually is</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The grounding defect</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Types</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Capture</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>The diff — four arms</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Decisions and what stays open</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Build order</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>What the draft said</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What R1 has to resolve</h2></div>
+
+    <p class="lede">R1 is not "add an edge table." It is the one place in the system where a hypothesised claim and an observed fact have to be expressed in a shape that lets them be compared without either one quietly borrowing the other's authority.</p>
+
+    <p><a href="e3-requirements.html#s3">E3 requirements</a> names the surface of it: a from-valuation, a to-valuation, the effects carried, and provenance — with the warning that <em>"an edge derived from static reachability and an edge decoded from the WAL are different claims and a schema that conflates them destroys the diff that is the product."</em> This document takes that as fixed.</p>
+
+    <div class="claim">
+      <small>The design constraint everything below serves</small>
+      A hypothesised edge and an observed transition must be independently constructible — neither may require the other to exist first — and comparable only at diff time, never merged earlier.
+    </div>
+
+    <p>Four findings moved the draft. Node identity is not a partition. Three seed-1 nodes are unevaluable as written. The technical specification already fixes what an observed transition is, and it is not a pair of nodes. And Postgres, by default, does not send the before-image the draft's capture algorithm evaluates against. Each is below, in the order it was found; §08 records what the draft said and why it changed.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>What a node actually is</h2></div>
+
+    <p class="lede">A node is a named, curated <em>predicate</em> over a subset of elements — not a cell in a partition of the state space, and not a single element's value.</p>
+
+    <p>The seed-1 data settles this. <code>col:Envelope.type</code> appears in five nodes, paired with a different companion element each time. Nodes overlap freely: an envelope row satisfies whichever predicates happen to be true of it, not exactly one. There is no assignment of a row to a node, only an evaluation of each node's predicate against a row.</p>
+
+    <div class="finding new">
+      <div class="finding-hd"><span class="v">Finding</span><span class="ttl">A mechanical anchor table, derivable without hand-declaring state machines</span></div>
+      <div class="finding-bd">
+        <p>38 of 41 nodes trace every valuation to one table — directly, when all <code>col:</code> elements name it, or through the <code>rel:A.id&lt;-B.fk:kind</code> convention, which is parent-side and anchors to <code>A</code>. Node 19, <code>col:Field.inserted</code> + <code>rel:Field.id&lt;-Signature.fieldId:existence</code>, anchors to <code>Field</code>.</p>
+        <p>Implemented as <code>anchorTableOf()</code> in <code>@qarth/states</code>, tested against every documenso element's own declared table rather than against a second parse of its id.</p>
+      </div>
+    </div>
+
+    <table class="grid">
+      <thead><tr><th></th><th>Anchor</th><th>Example node</th></tr></thead>
+      <tbody>
+        <tr><td>direct</td><td>single table, all <code>col:</code></td><td>Subscription in good standing — <code>col:Subscription.status</code> + <code>col:Subscription.cancelAtPeriodEnd</code></td></tr>
+        <tr><td>via rel:</td><td>the <code>A</code> side of <code>rel:A.id&lt;-B.fk</code></td><td>Field carries a captured signature — anchors to <code>Field</code></td></tr>
+        <tr><td class="num">3 of 41</td><td>no single anchor — §02</td><td>Document rejected by a recipient; Direct-link signing session open; Background job failed</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The grounding defect</h2></div>
+
+    <p class="lede">Three nodes combine columns from two related tables. The draft proposed requiring a <code>rel:</code> join between them. That rule would have passed them and left them exactly as unevaluable as before.</p>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">Defect</span><span class="ttl">Cross-table nodes — 5, 10, 24</span></div>
+      <div class="finding-bd">
+        <p><b>#5, "Document rejected by a recipient"</b> — <code>col:Envelope.status=REJECTED</code> + <code>col:Recipient.signingStatus=REJECTED</code>. Envelope↔Recipient is one-to-many; node 17 in the same file says so.</p>
+        <p><b>#10, "Direct-link signing session open"</b> — <code>col:Envelope.source=TEMPLATE_DIRECT_LINK</code> + <code>col:TemplateDirectLink.enabled=true</code>.</p>
+        <p><b>#24, "Background job failed"</b> — <code>col:BackgroundJob.status=FAILED</code> + <code>col:BackgroundJobTask.status=FAILED</code>. Any task, all tasks, or one?</p>
+      </div>
+    </div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">Corrected</span><span class="where">draft §02 fix</span><span class="ttl">A join names the relationship. It does not bind the quantifier.</span></div>
+      <div class="finding-bd">
+        <p>Add <code>rel:Envelope.id&lt;-Recipient.envelopeId:existence=exists</code> to node 5 and it satisfies "cross-table nodes must include a <code>rel:</code> element". It still says only that <em>some</em> recipient exists — not that the REJECTED one is it. The valuation language has no way to say "some child row has column = value", and a join element cannot supply one.</p>
+        <p><b>The rule that closes it:</b> every valuation in a state is about one table, and a related table enters only through a <code>rel:</code> element anchored on that table. Node 19 passes because both its valuations are facts about a Field row. Nodes 5, 10 and 24 fail, and are <em>restated</em> rather than regenerated with a join — node 5 is very likely just <code>Envelope.status=REJECTED</code>. A quantified child element type would be the other way out; it changes the membership rule and needs its own plan.</p>
+      </div>
+    </div>
+
+    <div class="tension">
+      <span class="tag">Why the schema still does not guess a default</span>
+      <p>"Assume ANY-quantified over the obvious FK path" would let capture silently decide a business question — any signer's rejection, or a specific one? — that nobody answered. Mechanism substituting for judgment in exactly the place the governing design warns against. Rejecting the node is the honest mechanism.</p>
+    </div>
+
+    <p><b>Built.</b> <code>cross-table-state</code> is a grounding violation in <code>@qarth/states</code>, one per state, naming the tables involved. Re-grounding seed 1 under it flags exactly nodes 5, 10 and 24. The selection prompt states the rule as of <b>version 2</b>, which changes its hash: seed 1 answered version 1 and is a pilot, not a seed comparable with anything version 2 produces. A test rebuilds version 1 and confirms it reproduces seed 1's recorded hash, so that "not equal" is not a check that passes against any string.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Types</h2></div>
+
+    <p class="lede">Observed transitions are facts about alphabet elements on an instance. Which states were entered or exited is a projection over states.json, computed at diff time. The draft had those the other way round.</p>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">Corrected</span><span class="where">technical spec §03, §07</span><span class="ttl">The specification already defines the observed arm, and it has no node ids in it</span></div>
+      <div class="finding-bd">
+        <p>§03's observed arm is <em>"Run their suite with logical decoding on · Diff resource valuations before and after · Deterministic, no inference."</em> Its pipeline puts capture at stage 04 and states at stage 05, with <code>transitions.json</code> as an <em>input</em> to states. Capture cannot depend on states.json, so an observed transition cannot carry node sets.</p>
+        <p>§07 settles identity: <em>"No node IDs. Identity is an opaque ID assigned at ratification, and there is no ratification in v0.0.01."</em> The draft's "reuses the existing opaque node identity from states.json" referred to a field that does not exist — states.json carries <code>name</code>, <code>rationale</code> and <code>valuations</code> only. The governing design's §11 rule is written for journey-graph nodes; it transfers to valuation nodes by analogy, and v0.0.01 has no ratification to assign anything.</p>
+      </div>
+    </div>
+
+    <h3>ObservedTransition — element-level, one per instance per transaction</h3>
+    <p>Built as <code>qarth.dev/transitions/1</code> in <code>@qarth/capture</code>. The schema enforces its own sort keys and rejects unknown fields.</p>
+
+    <pre><span class="k">type</span> Transition = {
+  txId: string                     <span class="c">// one transaction, one fold — not one row per write</span>
+  anchorTable: string              <span class="c">// physical table</span>
+  instanceKey: string              <span class="c">// [["id","e1"]] — primary key, byte-sorted</span>
+  deltas: { element, before: string|null, after: string|null }[]   <span class="c">// null: no row</span>
+  writes: { table, column, verb: <span class="s">'insert'</span>|<span class="s">'update'</span>|<span class="s">'delete'</span> }[]
+  outOfVocabulary: { element, raw }[]                             <span class="c">// never dropped</span>
+  attribution: { testId, provenance: <span class="s">'bounded'</span> | <span class="s">'inferred'</span> }
+  span: <span class="s">'setup'</span> | <span class="s">'body'</span> | <span class="s">'teardown'</span>                          <span class="c">// E3 R7</span>
+}</pre>
+
+    <p><b>Projection, at diff time.</b> A state's predicate is its canonical extension (<code>extensionKey()</code> in <code>@qarth/states</code>). A transition's before- and after-valuations on an instance are evaluated against each extension; the states that flip are "exited" and "entered". Two different state sets can be projected over the same transitions without re-capturing anything — which is also what lets seed 1 (v1) and a v2 seed be compared against one observation.</p>
+
+    <div class="req hard">
+      <div class="req-hd"><span class="id">R1a</span><span class="ttl"><code>direct</code> is not a valid attribution</span></div>
+      <div class="req-bd">
+        <p><code>@qarth/core</code> defines six provenance kinds, not three. On a transition only two are reachable: attribution is read from an interval between two markers, never from an instantaneous fact. Built as a schema enum; a <code>direct</code> row fails to parse.</p>
+      </div>
+    </div>
+
+    <h3>HypothesisedEdge — no producer in v0.0.01</h3>
+    <p>The draft's <code>origin: 'model-e2'</code> has nothing to point at: the E2a prompt returns <code>{"states":[{name, rationale, valuations}]}</code> and nothing else — no transitions, no reachability, no effects (D2, §06). Static reachability is the only named source, and it is unbuilt. The type keeps what the draft got right — no attribution field at all, rather than a nullable one a later write could fill — and is keyed the same way as the observed side:</p>
+
+    <pre><span class="k">type</span> HypothesisedEdge = {
+  from: Valuation[]                <span class="c">// element-level, like a transition</span>
+  to: Valuation[]
+  effectSignature: EffectSignature | <span class="s">'unspecified'</span>
+  origin: <span class="s">'static-reachability'</span>
+}                                  <span class="c">// no attribution field — absent, not null</span>
+
+<span class="k">type</span> EdgeKey = [fromExtension, toExtension, EffectSignature | <span class="s">'unspecified'</span>]
+<span class="c">// computed at pairing time, over projections — never stored on either side</span></pre>
+
+    <p><b>Not built.</b> A type with no producer would be decorative. It stays here until something can emit one.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Capture</h2></div>
+
+    <p class="lede">Two things the draft's capture algorithm assumed were false. Postgres does not send the before-image, and re-reading only the table a write touched never sees a relational change.</p>
+
+    <div class="finding defect">
+      <div class="finding-hd"><span class="v">Defect</span><span class="where">draft §04 · also experimentation protocol</span><span class="ttl">No before-image without REPLICA IDENTITY FULL</span></div>
+      <div class="finding-bd">
+        <p>Probe, PG 14, <code>test_decoding</code>, one table, default settings:</p>
+<pre>DEFAULT  UPDATE: id:1 status:'PENDING' type:'DOCUMENT'           <span class="c">← new row only</span>
+         DELETE: id:2                                            <span class="c">← key only</span>
+FULL     UPDATE: old-key: id:1 status:'PENDING' … new-tuple: id:1 status:'COMPLETED' …
+         DELETE: id:'r1' "envelopeId":'e1' "signingStatus":'NOT_SIGNED'</pre>
+        <p><code>evaluate(node, beforeImage)</code> had nothing to evaluate. The experimentation protocol's <em>"every write arrives with before and after values"</em> is false under the default replica identity; that correction belongs in a review of that document, not an edit.</p>
+        <p><b>Built.</b> <code>@qarth/sandbox</code> gains a <code>replica-identity</code> stage after migrate: set <code>FULL</code> on every ordinary table in <code>public</code>, then count the ones that are not. Anything but zero — or an unreadable count — is <code>replica-identity-wrong</code>. Run through the sandbox's real <code>sh -c</code> path against a throwaway cluster: 4 tables → 0, other schemas untouched, a partitioned parent left alone while its partition was set.</p>
+      </div>
+    </div>
+
+    <div class="tension">
+      <span class="tag">A second hazard found while fixing the first</span>
+      <p>SQL reaches psql as <code>sh -c "psql -tAc \"…\""</code>. The natural way to write the DO block is dollar-quoted, and the shell expands <code>$$</code> before psql sees it. Through the same path the probe returned <code>syntax error at or near "14251" — DO 14251 BEGIN NULL; END 14251</code>. <code>assertShellSafeSql</code> now refuses <code>$</code>, <code>"</code>, backticks and backslashes, and the statement is written with a single-quoted body instead.</p>
+    </div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">Corrected</span><span class="where">draft §04 loop</span><span class="ttl">A relational change lands on the parent, which was never written</span></div>
+      <div class="finding-bd">
+        <p>The draft looped over "each anchorTable touched by a decoded write". Node 17 anchors to <code>Envelope</code> and flips when a <code>Recipient</code> row is inserted; node 19 anchors to <code>Field</code> and flips on a <code>Signature</code> insert. Neither anchor table is written, so neither node was ever a candidate — E3 requirements §01's false-bloat mechanism, rebuilt inside capture.</p>
+        <p><b>Built.</b> Row-scoped elements are read off each row's folded images. Relational elements come from child-row counts that move on child writes and are attributed to the <em>parent</em> instance, merged with any row change to that instance in the same transaction. A test that inserts a Recipient and nothing else yields a cardinality and an existence delta on an Envelope nobody wrote.</p>
+      </div>
+    </div>
+
+    <pre><span class="k">for</span> each transaction:
+  <span class="k">for</span> each change, <span class="k">in commit order</span>:
+    refuse update/delete without a before-image     <span class="c">// "unseen" ≠ "unchanged"</span>
+    fold (table, primaryKey): first before, last after
+    counts.apply(change)  → moves on (parentTable, parentKey)
+  <span class="k">for</span> each folded row:       read col:/inv: elements off before and after
+  <span class="k">for</span> each moved parent:     cardinality + derived existence, before vs after
+  emit one transition per (anchorTable, instanceKey) with deltas, writes, out-of-vocabulary</pre>
+
+    <p><b>Counts are derived, not queried</b> — the protocol's own choice, which rejected per-action snapshots as N queries that race anything asynchronous. Deriving needs a starting count, taken when the replication slot is created and nothing is writing; a count that goes below zero throws rather than clamping. Re-parenting — an update that changes a foreign key — needs the old tuple to decrement the old parent, which is one more reason FULL is not optional.</p>
+
+    <p><b>Invariants are evaluated only where the expression is known.</b> The alphabet classifies <code>check_xor</code> by keyword presence, which also matches "both or neither". Capture parses the expression and evaluates only the literal two-column exclusive arc; anything else reads <code>unknown</code>. A committed row can never read <code>violated</code> — Postgres refuses the write — so the observable invariant transitions are a row appearing and disappearing.</p>
+
+    <p><b>For the decoder adapter, when E4 builds it:</b> <code>test_decoding</code> quotes identifiers (<code>public."Recipient"</code>, <code>"envelopeId"[text]</code>). The evaluators take unquoted physical names.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>The diff — four arms, not three</h2></div>
+
+    <p class="lede">A hypothesised edge with an <code>'unspecified'</code> effect signature cannot be matched or rejected on signature alone. That forces a third pairing outcome, and a fourth arm.</p>
+
+    <table class="grid">
+      <thead><tr><th></th><th>Arm</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>hypothesised ∧ observed, signature matches</td><td>the clean case</td></tr>
+        <tr><td>2</td><td>hypothesised ∧ observed, signature diverges</td><td>the right transition by a different mechanism — kept distinct, never folded into match or mismatch</td></tr>
+        <tr><td>3</td><td>hypothesised, never observed</td><td>the classic gap</td></tr>
+        <tr><td>4</td><td>observed, never hypothesised</td><td>the classic surprise</td></tr>
+      </tbody>
+    </table>
+
+    <p>Pairing happens over projections (§03), never over stored node ids. <b>Arms 1–3 cannot be populated until a hypothesised producer exists</b>; arm 4, and the valuation resolution below, are computable from capture alone.</p>
+
+    <h3>Valuation resolution — feeds E3's R4 directly</h3>
+    <table class="grid">
+      <thead><tr><th></th><th>Case</th><th>Feeds</th></tr></thead>
+      <tbody>
+        <tr><td>Resolved</td><td>the change flips a known state's predicate</td><td>K</td></tr>
+        <tr><td>Novel</td><td>touched columns are in the alphabet; the result matches no state</td><td>real bloat <em>if</em> the graph is complete — else instrument blindness</td></tr>
+        <tr><td>Unexpressible</td><td>the touched column is in no element at all</td><td>R4's list — built as <code>unexpressibleWrites()</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>A Novel valuation gets a throwaway candidate id, never a state id. Minting one would be capture amending the state graph from an observation — the governing design's <em>"single most dangerous feature this product could ship"</em> (§08, the spec diff), applied to states instead of specs, and a Settled rejection in this repository.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Decisions and what stays open</h2></div>
+
+    <div class="req soft">
+      <div class="req-hd"><span class="id">D1</span><span class="ttl">Answered — the single-anchor rule, enforced and stated</span></div>
+      <div class="req-bd">
+        <p>Enforced in grounding as <code>cross-table-state</code>, and stated in selection prompt version 2. Nodes 5, 10 and 24 are rejected. Seed 1 becomes a version-1 pilot; the next round generates version-2 seeds.</p>
+      </div>
+    </div>
+
+    <div class="req soft">
+      <div class="req-hd"><span class="id">D2</span><span class="ttl">Answered — E2 commits to neither a signature nor reachability</span></div>
+      <div class="req-bd">
+        <p>Checked against the prompt registry, not inferred from output: the selection prompt asks for states and returns states. <code>'model-e2'</code> is removed as an origin. Asking E2 for transitions would change the published E2 protocol and needs its own artifact.</p>
+      </div>
+    </div>
+
+    <div class="req hard">
+      <div class="req-hd"><span class="id">O1</span><span class="ttl">Open — nobody owns the hypothesised arm or the diff</span></div>
+      <div class="req-bd">
+        <p>The bootstrap package table assigns capture, attribute, runner, states and report, and none of them the hypothesised transitions or the pairing. Recorded here rather than filled: adding a package means declaring its tier, which is a decision for the bootstrap plan.</p>
+      </div>
+    </div>
+
+    <div class="req hard">
+      <div class="req-hd"><span class="id">O2</span><span class="ttl">Open — tables created at runtime</span></div>
+      <div class="req-bd">
+        <p>The replica-identity stage covers tables that exist after migrate. A suite that creates tables while running gets default identity on them; capture has to re-check when it starts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Build order for R1 itself</h2></div>
+
+    <p class="lede">Internal to R1 — not the whole-system milestone order.</p>
+
+    <div class="tension">
+      <span class="tag">Built ahead of E4, deliberately</span>
+      <p>The milestone order puts capture after E4 shows decoding is reliable through the ORM. This round built capture's schema and pure evaluators first, by decision. The risk is fitting evaluators to an assumed decoder shape; the mitigation is that they take a decoder-agnostic <code>RowChange</code>, with fixtures copied from real <code>test_decoding</code> output. Nothing that touches a slot, a decoder or a test runner was built.</p>
+    </div>
+
+    <ol class="step">
+      <li>
+        <b>Resolve D1 and D2 <span class="st on">done</span></b>
+        <span>Both answered against the artifacts themselves, §06.</span>
+        <span class="gate"><b>Gate</b>Recorded in this document, not assumed in code.</span>
+      </li>
+      <li>
+        <b>Grounding: single-anchor rule, prompt v2 <span class="st on">done</span></b>
+        <span><code>anchorTableOf</code>, <code>cross-table-state</code>, and a version bump with a hash test that can fail.</span>
+        <span class="gate"><b>Gate</b>Seed 1's nodes 5, 10, 24 flagged, 17 and 19 not.</span>
+      </li>
+      <li>
+        <b>Sandbox: replica identity, set and measured <span class="st on">done</span></b>
+        <span>Stage, outcome, shell-safety guard. Confirmed through the real <code>sh -c</code> path on a throwaway PG 14 cluster; end-to-end against a target image still needs Docker.</span>
+        <span class="gate"><b>Gate</b>Zero public tables without FULL after migrate, by query.</span>
+      </li>
+      <li>
+        <b>Capture: schema and pure evaluators <span class="st on">done</span></b>
+        <span><code>transitions.json</code>, columnar and invariant readings, relational counts, per-transaction derivation, the unexpressible list.</span>
+        <span class="gate"><b>Gate</b>A Recipient insert yields a delta on an Envelope nobody wrote; an update without a before-image throws.</span>
+      </li>
+      <li>
+        <b>Decoder adapter, slot lifecycle, baseline query <span class="st off">E4</span></b>
+        <span>Unquoting identifiers, baseline counts at slot creation, re-checking replica identity at start.</span>
+        <span class="gate"><b>Gate</b>E4's zones — clean, partial, unreliable.</span>
+      </li>
+      <li>
+        <b>Projection diff and a hypothesised producer <span class="st off">blocked on O1</span></b>
+        <span>Pairing over extensions, four arms. Arms 1–3 need something that emits hypothesised edges.</span>
+        <span class="gate"><b>Gate</b>All four arms populated on a synthetic pair built to exercise each.</span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>What the draft said</h2></div>
+
+    <p class="lede">Recorded because the draft's positions were reasonable, and reasonable positions come back.</p>
+
+    <table class="grid">
+      <thead><tr><th>Draft</th><th>Revised</th><th>Because</th></tr></thead>
+      <tbody>
+        <tr><td>edge keyed on node ids</td><td>element-level transitions; states projected at diff time</td><td>tech spec §07: no node ids, no ratification in v0.0.01; states.json has no id field</td></tr>
+        <tr><td><code>exited/entered: Set&lt;NodeId&gt;</code></td><td><code>deltas</code> per element</td><td>capture runs before states (spec stage 04 → 05), so it cannot depend on states.json</td></tr>
+        <tr><td><code>origin: 'model-e2'</code></td><td>removed</td><td>the E2a prompt returns states only</td></tr>
+        <tr><td>cross-table node must include a <code>rel:</code> join</td><td>every valuation about one table</td><td>a join does not bind a child-column quantifier</td></tr>
+        <tr><td>evaluate against the before-image</td><td>…which requires REPLICA IDENTITY FULL, set and verified</td><td>default identity sends no before-image — measured</td></tr>
+        <tr><td>loop over tables touched by a write</td><td>relational moves attributed to the parent</td><td>a child insert changes a parent no write touched</td></tr>
+        <tr><td>"three provenance kinds"</td><td>six in core; two valid here</td><td><code>provenance.ts</code></td></tr>
+        <tr><td>auto-amendment cited as "§6.1"</td><td>governing design §08</td><td>§06 is Mutation; the passage sits in The spec diff</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Stands from the draft</h4>
+    <p>Nodes are overlapping predicates, not a partition. The anchor-table rule and its 38 of 41. Refusing to guess a quantifier. Three separate types, and a hypothesis with no attribution field at all. <code>direct</code> excluded at the type. One edge per transaction, not per write. Four diff arms, and Novel kept apart from Unexpressible. Candidate ids for Novel valuations, never real ones.</p>
+
+    <footer>
+      <p>R1 plan, revised before first publication. Written against seed-1 documenso data, e3-requirements, the technical specification §03 and §07, the E2a prompt registry, and a PG 14 logical-decoding probe.<br>
+      Owed elsewhere: a review of state-graph-experimentation-protocol.html for its before/after claim; a tier decision in the bootstrap plan for whoever owns the diff (O1).<br>
+      Everything in @qarth/capture, @qarth/attribute and @qarth/runner writes into §03's transition — a later change here propagates to all three.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,1 +1,22 @@
-*.DS_STORE
+node_modules/
+.DS_Store
+*.DS_Store
+
+# Run history accumulates in the (deferred) Postgres index, not in git.
+# Top-level .qarth/*.json IS committed — that is what makes a prompt change
+# show as a profile.json diff against an unchanged structural.json.
+.qarth/runs/
+
+dist/
+*.log
+.env
+.env.local
+
+
+# The dataset clones and raw run outputs are not ours to commit; the corpus
+# definition, the overlays and the findings are the deliverable.
+experimental/*
+!experimental/README.md
+!experimental/corpus/
+!experimental/overlays/
+!experimental/results/

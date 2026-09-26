@@ -1,0 +1,32 @@
+{
+  "name": "@qarth/cli",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "bin": {
+    "qarth": "./src/index.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@qarth/alphabet": "workspace:*",
+    "@qarth/capture": "workspace:*",
+    "@qarth/core": "workspace:*",
+    "@qarth/detect": "workspace:*",
+    "@qarth/driver": "workspace:*",
+    "@qarth/e4": "workspace:*",
+    "@qarth/model": "workspace:*",
+    "@qarth/sandbox": "workspace:*",
+    "@qarth/schema": "workspace:*",
+    "@qarth/states": "workspace:*"
+  }
+}

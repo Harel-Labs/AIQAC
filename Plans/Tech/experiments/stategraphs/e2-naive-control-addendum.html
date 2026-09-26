@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 Addendum — The Naive Control Arm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --panel-2:#242932;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4; --rule-dark:#3A414C;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:16ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+.zone{display:flex;gap:14px;align-items:baseline;max-width:var(--col);border-left:3px solid var(--rule);padding:10px 0 10px 16px;margin:0 0 4px}
+.zone .z{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;min-width:118px;letter-spacing:.05em}
+.zone span:last-child{font-size:14.5px;color:var(--ink-2);line-height:1.45}
+.zone.good{border-left-color:var(--pass)} .zone.good .z{color:var(--pass)}
+.zone.mid{border-left-color:var(--observed)} .zone.mid .z{color:var(--observed)}
+.zone.bad{border-left-color:var(--flag)} .zone.bad .z{color:var(--flag)}
+
+figure{margin:32px 0;max-width:none}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+.wf{border:1px solid var(--rule);padding:20px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-box-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-box-dash{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-lbl-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.06em}
+.w-lbl-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-line-dash{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+.t-declared{fill:var(--declared);font-size:10px;font-weight:700;letter-spacing:.05em}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.proj{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--observed);font-weight:700}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Addendum · E2 · written before any model has run · internal</p>
+    <h1>What if we just asked?</h1>
+    <p class="standfirst">E2 measures whether six runs agree with each other. It never asks whether the alphabet was worth building. A third arm, scored blind against the same rubric, is the cheapest negative result this project can buy — and the one nobody currently owns.</p>
+    <div class="meta-row">
+      <div>Status<b>Addendum — no model has run</b></div>
+      <div>Adds<b>E2n · edges · layering</b></div>
+      <div>Design<b>3 arms × 2 seeds, ×2 targets</b></div>
+      <div>Date<b>2026-08-30</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What this adds</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The missing control</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>E2n specified</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Memorisation</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Comparing two shapes</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Nodes are not a graph</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Layering, once</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Carried from review 02</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>Zones</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>Acceptance</span></a></li>
+        <li><a href="#s10"><span class="n">10</span><span>How it fails</span></a></li>
+        <li><a href="#s11"><span class="n">11</span><span>Order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What this adds, and what it leaves alone</h2></div>
+    <p class="lede">Everything in the E2 protocol and the pipeline plan stands. States as extensions, the canonicalisation rules, the four gates, the decoys, the stripped payload, the 3 × 2 sweep — none of it is revised here.</p>
+
+    <table class="grid">
+      <thead><tr><th>Added</th><th>Why now</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td><b>E2n</b> — a naive arm with no alphabet, scored blind against the same rubric</td><td>The delta against E2a is the only measurement that can say the extraction pipeline was worth building</td></tr>
+        <tr><td>A <b>renaming control</b> on both arms</td><td>The pipeline plan's own closing warning: documenso is public and the model may have seen it. The naive arm is far more exposed</td></tr>
+        <tr><td>An <b>edge source</b>, and the decision to keep edges out of the comparison</td><td>E2 produces nodes. Nothing in it produces transitions, and a state graph needs both</td></tr>
+        <tr><td><b>Second target</b> — formbricks alongside documenso</td><td>Review 02's generalisation: anything validated against one target is unvalidated, not working</td></tr>
+        <tr><td><b>Layer placement</b> for model-calling code</td><td>Review 02 §01 recorded the conflict. E2 reaches it before the Phase A model arm does</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">What this does not unblock</span>
+      <p>Phase A stands at zero repositories reaching <code>ready</code>. No catalog has been read, no write decoded, and verify-by-query remains unsupported.</p>
+      <p>E2 never needed any of that — it runs on <code>alphabet.static.json</code>, which is pinned and byte-reproducible. But nothing here advances Phase B, Phase C or E3, and a reader arriving from review 02 should not infer otherwise.</p>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The control E2 does not have</h2></div>
+    <p>E2's gates measure grounding, agreement, non-triviality, coverage and naming. Every one of them is internal — they describe whether the pipeline is self-consistent. None asks the question a sceptic asks first.</p>
+
+    <div class="claim">
+      <small>The unowned question</small>
+      Does alphabet-grounded selection beat handing a model the repository and asking for a state machine?
+    </div>
+
+    <p>If it does, E1's four review rounds and the entire extraction path are justified with a number rather than an argument. If it does not, the alphabet is an expensive way to reach a result available for one prompt, and that is the most important negative finding available anywhere in the plan.</p>
+
+    <p>It is the same shape as Phase A's <code>model − detected</code>: two arms, same corpus, and the gap is the finding. Phase A treats that comparison as its headline. E2 currently has no equivalent, and the asymmetry is not deliberate — it is an omission.</p>
+
+    <div class="tension">
+      <span class="tag">Why this is worth running even if you expect the principled arm to win</span>
+      <p>An expected result confirmed is cheap evidence. An expected result contradicted is the whole reason to measure.</p>
+      <p>And there is a third outcome nobody has priced: both arms scoring <em>bad</em>. That would say the problem is the target or the rubric, not the method — a conclusion E2a alone would misattribute to the mechanism, which is exactly the reopening the protocol calls its largest.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>E2n, specified</h2></div>
+
+    <h3>Input</h3>
+    <p>A bounded, hashed repository slice — the same shape Phase A §04 uses for its model arm, and bounded for the same reason: an unbounded context makes the prompt unhashable and the run unrepeatable.</p>
+<pre><span class="k">slice</span>:
+  tree to capped depth, excluding node_modules and lockfiles
+  <span class="k">schema</span>:      prisma/schema.prisma <span class="c"># the whole file, unstripped</span>
+  <span class="k">readme</span>:      the product-description section only
+  <span class="k">routes</span>:      file listing, no bodies
+  <span class="k">contextHash</span>: <span class="s">"sha256:…"</span>
+<span class="k">not supplied</span>:
+  alphabet.json · decoys · the output contract's element enumeration</pre>
+    <p>The naive arm gets <em>more</em> than E2a, not less. That is the point — E2a's stripped payload is a deliberate constraint, and E2n is what that constraint is being measured against.</p>
+
+    <h3>Output</h3>
+    <p>States and transitions, free-form, with a name and a description per state. No grounding schema, no valuation requirement, no element vocabulary to draw from. If E2n cannot invent, it is not the control.</p>
+
+    <h3>Sweep</h3>
+    <p>The same three arms as the pipeline plan — local small, local mid, hosted frontier — at two seeds each. Six runs, matching E2a exactly, so capability is controlled rather than confounded. Anything else and a naive win could just be a bigger model.</p>
+
+    <h3>Targets</h3>
+    <p>documenso and formbricks, both arms, both sweeps. Review 02's lesson generalises past adapters: the five defects it found were all "first real input of this shape," and a selection result validated against one schema is in exactly that category.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Memorisation is the naive arm's specific hazard</h2></div>
+
+    <p>The pipeline plan closes by naming the result to be most suspicious of: a frontier model producing beautiful, domain-accurate names on the first run, because documenso is public and the model may have seen it.</p>
+
+    <div class="claim">
+      <small>The addendum's version of that warning</small>
+      E2n is far more exposed than E2a. E2a sees element identifiers; E2n sees the repository. If the model has memorised documenso, the naive arm is recalling, not reasoning — and the delta shrinks for the wrong reason.
+    </div>
+
+    <p>Left uncontrolled, this biases the experiment toward the conclusion that the alphabet is unnecessary. That is the worst possible direction for an unmeasured confound to point, because it is the direction that would cause work to stop.</p>
+
+    <h3>The renaming control</h3>
+    <p>Run every arm twice: once on the real target, once on a consistently renamed variant. Domain nouns are substituted throughout — <code>Document → Contract</code>, <code>Envelope → Parcel</code>, <code>Recipient → Party</code>, <code>SigningStatus → ApprovalStage</code> — by a deterministic, recorded mapping applied identically to the repository slice and to the alphabet.</p>
+
+    <table class="grid">
+      <thead><tr><th>Observed</th><th>Reading</th></tr></thead>
+      <tbody>
+        <tr><td>both arms degrade about equally</td><td>Memorisation is symmetric. The delta stands as measured</td></tr>
+        <tr class="hi"><td>E2n degrades much more</td><td>The naive arm was recalling documenso. Its unrenamed score is inflated and must not be quoted</td></tr>
+        <tr><td>E2a degrades much more</td><td>The alphabet's domain signal came from identifier names, not structure. That is a finding about the <em>alphabet</em>, and an uncomfortable one</td></tr>
+        <tr><td>neither degrades</td><td>Both arms are working from structure. The strongest available result, and the least likely</td></tr>
+      </tbody>
+    </table>
+
+    <p>The renaming map is content-addressed and stored in the run manifest, so the substitution is reproducible and a future reader can check it was consistent rather than trusting that it was.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Comparing two arms that produce different shapes</h2></div>
+
+    <p>E2a emits canonicalised extensions. E2n emits prose. The pipeline plan's Jaccard-over-extensions comparator has nothing to bite on in the naive arm, and inventing a second comparator would make the two scores incomparable by construction.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two arms, post-hoc grounding of the naive arm, and a blinded human pass">
+          <text class="w-lbl-tag" x="30" y="18">E2a · PRINCIPLED</text>
+          <rect class="w-box" x="30" y="26" width="126" height="30"/>
+          <text class="w-lbl-sm" x="40" y="45">alphabet 229</text>
+          <path class="w-line" d="M156 41 H186"/><path class="w-line" d="M180 36 l7 5 -7 5"/>
+          <rect class="w-box-fill" x="192" y="26" width="120" height="30"/>
+          <text class="w-lbl-sm" x="202" y="45">3 arms × 2 seeds</text>
+          <path class="w-line" d="M312 41 H342"/><path class="w-line" d="M336 36 l7 5 -7 5"/>
+          <rect class="w-box" x="348" y="26" width="140" height="30"/>
+          <text class="w-lbl-sm" x="358" y="45">grounded extensions</text>
+
+          <text class="w-lbl-tag" x="30" y="86">E2n · NAIVE</text>
+          <rect class="w-box-dash" x="30" y="94" width="126" height="30"/>
+          <text class="w-lbl-sm" x="40" y="113">repo slice</text>
+          <path class="w-line" d="M156 109 H186"/><path class="w-line" d="M180 104 l7 5 -7 5"/>
+          <rect class="w-box-fill" x="192" y="94" width="120" height="30"/>
+          <text class="w-lbl-sm" x="202" y="113">3 arms × 2 seeds</text>
+          <path class="w-line" d="M312 109 H342"/><path class="w-line" d="M336 104 l7 5 -7 5"/>
+          <rect class="w-box-dash" x="348" y="94" width="140" height="30"/>
+          <text class="w-lbl-sm" x="358" y="113">free-form states</text>
+
+          <path class="w-line" d="M488 41 H556 V132"/>
+          <path class="w-line" d="M418 124 V168"/>
+          <path class="w-line" d="M413 162 l5 7 5 -7"/>
+
+          <rect class="w-box" x="330" y="174" width="176" height="30"/>
+          <text class="w-lbl-sm" x="340" y="193">post-hoc grounding</text>
+          <path class="w-line" d="M506 189 H540 V150"/>
+          <path class="w-line" d="M535 156 l5 -7 5 7"/>
+          <path class="w-line-dash" d="M506 196 H560 V244"/>
+
+          <rect class="w-box-fill" x="546" y="132" width="150" height="30"/>
+          <text class="w-lbl-sm" x="556" y="151">blinded pool</text>
+          <path class="w-line" d="M696 147 H726"/><path class="w-line" d="M720 142 l7 5 -7 5"/>
+          <rect class="w-box" x="732" y="132" width="118" height="30"/>
+          <text class="w-lbl-sm" x="742" y="151">human rubric</text>
+
+          <rect class="w-box-dash" x="560" y="244" width="180" height="30"/>
+          <text class="w-lbl-sm" x="570" y="263">ungroundable states</text>
+          <text class="t-flag" x="560" y="292">PREVIEW OF PHASE C'S</text>
+          <text class="t-flag" x="560" y="306">UNEXPRESSIBLE LIST — NO BOOT</text>
+
+          <text class="w-lbl-tag" x="30" y="196">EDGES ARE OUT OF</text>
+          <text class="w-lbl-tag" x="30" y="210">THE COMPARISON — §05</text>
+          <text class="w-lbl-sm" x="30" y="248">Arm labels stripped before</text>
+          <text class="w-lbl-sm" x="30" y="262">the human pass. Grounding-</text>
+          <text class="w-lbl-sm" x="30" y="276">violation rate is never a</text>
+          <text class="w-lbl-sm" x="30" y="290">cross-arm axis.</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1 — One comparator, reached two different ways.</b> The naive arm's states are grounded after the fact so the same extension comparator applies to both. What refuses to ground is not discarded — it is the earliest possible sighting of the unexpressible list, obtained without a database.</figcaption>
+    </figure>
+
+    <h3>Post-hoc grounding</h3>
+    <p>Each E2n state is mapped onto element valuations after generation, by a deterministic matcher over element ids and declared values, with an unresolved bucket. This is not a repair step — a state that will not ground stays ungrounded and is counted.</p>
+    <p>Once mapped, the pipeline plan's canonicalisation applies unchanged: existence coarsened into cardinality, single-valued elements dropped, pairs sorted, empty extensions removed. Both arms then meet the same Jaccard comparator, and no arm is advantaged because every transform is applied identically.</p>
+
+    <div class="claim">
+      <small>The by-product worth more than the comparison</small>
+      An E2n state that cannot be expressed over the alphabet is real state living outside declaration — the same signal Phase C's unexpressible list is built to capture, arriving early and without a boot.
+    </div>
+
+    <h3>Two axes that must not be used</h3>
+    <ul>
+      <li><b>Grounding-violation rate.</b> E2a has a schema constraint; E2n has none by design. Scoring E2n on violations measures the presence of a gate, not the quality of an output, and would rig the comparison in the design's favour.</li>
+      <li><b>Decoy usage.</b> The decoys exist to test whether a supplied vocabulary binds. There is no supplied vocabulary in E2n, so the control is undefined there. It remains E2a-only and stays the single most important number in that arm.</li>
+    </ul>
+
+    <h3>Blinding</h3>
+    <p>The human pass is E2's only judgment call, and it now decides between two arms rather than describing one. Arm labels are stripped, states pooled and shuffled, and the reviewer scores names without knowing their provenance.</p>
+    <p>The reviewer should not be whoever wrote either prompt. On a one-person team that is impossible, and the honest response is to record it as a limitation rather than to claim a blinding that did not happen — the same standard review 02 applied when it downgraded verify-by-query to <em>unsupported</em> rather than letting a unit test stand in for a live run.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Nodes are not a graph</h2></div>
+
+    <p>E2 produces states. Nothing in the protocol or the pipeline plan produces a transition. A state set with no edges is a partition, and calling it a state graph would be the kind of quiet overclaim the index exists to catch.</p>
+
+    <table class="grid">
+      <thead><tr><th>Edge source</th><th>Status</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>static reachability over <code>structural.json</code></td><td>routes and call graph exist today</td><td><b>use this.</b> Deterministic, declared-adjacent, labelled <em>hypothesised</em></td></tr>
+        <tr><td>observed transitions in decoded WAL</td><td>blocked — zero repos reach <code>ready</code></td><td>the arm that eventually contradicts the above</td></tr>
+        <tr><td>model-proposed transitions</td><td>available now</td><td>fine <b>inside E2n</b>, where being ungrounded is the point. Never in E2a</td></tr>
+      </tbody>
+    </table>
+
+    <h3>How a route becomes a hypothesised edge</h3>
+    <p>A handler that writes column <code>c</code> can move any state assigning <code>c = a</code> to any state assigning <code>c = b</code>. The edge set is every such pair. This is a deliberate over-approximation — reachability knows nothing of guards, ordering, or whether the write is conditional — and it is the hypothesised arm doing exactly what the experimentation protocol says it does.</p>
+
+    <div class="tension">
+      <span class="tag">Edges stay out of the arm comparison</span>
+      <p>E2n proposes its own transitions; E2a's would come from reachability. Two graphs built by different mechanisms cannot be compared on edge quality without a rubric nobody has designed.</p>
+      <p>So the human pass scores <b>node sets only</b>. The hypothesised edge set is a separate deliverable, and it ships labelled as an over-approximation that has never been checked against a single observed transition.</p>
+    </div>
+
+    <p>The coverage map that falls out of this — which states the suite could touch — will look like a product. It is not one until the observed arm exists to contradict it, and no coverage figure derived from it leaves the building before then.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Layering, resolved once for both consumers</h2></div>
+
+    <p>Review 02 §01 recorded the conflict without acting on it: <code>verify-layers.ts</code> reserves <code>"@qarth/detect": ["@qarth/core"]</code>, commented <em>unreachable from any model, by construction</em>, and the Phase A model arm would violate it.</p>
+    <p>E2 reaches that wall first. <code>@qarth/model</code> is gateway tier and <code>@qarth/states</code> is model tier, and both need allowlist entries that do not yet exist.</p>
+
+    <div class="claim">
+      <small>Decided here, for both</small>
+      Model-calling code lives in <code>@qarth/cli</code> — the one package the allowlist already permits to reach anything — and calls into <code>@qarth/detect</code> for grounding validation. <code>@qarth/detect</code> stays core-only by construction, not by discipline.
+    </div>
+
+    <p>The allowlist entries for <code>@qarth/model</code>, <code>@qarth/states</code> and the Phase A model arm go in <b>one commit</b>, with <code>verify-layers --self-test</code> extended to prove the new edges are refused when they should be. Making the decision twice is how a package ends up named something other than <code>detect</code> to route around a rule, which is the failure mode the rules of exploration warn about by name.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Carried from review 02</h2></div>
+    <table class="grid">
+      <thead><tr><th>Lesson</th><th>Applied here</th></tr></thead>
+      <tbody>
+        <tr><td>The grounding gate existed before the deterministic arm was exercised, so its violations never contaminated the corpus distribution</td><td>E2's grounding is a schema constraint, already specified. Its <b>acceptance test</b> — a <code>states.json</code> naming an absent element must fail to parse — runs before the first sweep, not after</td></tr>
+        <tr class="hi"><td>"Treat anything validated against a single target as unvalidated, not working"</td><td>Both arms run on documenso <b>and</b> formbricks. E2 as written names one subject; this is a revision to it, recorded as one</td></tr>
+        <tr><td><code>canonicalize()</code> rejected <code>https:</code> as a Windows path — the first artifact body carrying a URL crashed the guard</td><td>E2 stores raw model responses under <code>runs/NNNN/</code>, which will carry URLs and absolute paths routinely. The fix and <code>redactPaths()</code> both apply; a test with a real model response containing a URL is owed</td></tr>
+        <tr><td>Five defects, all "first real input of this shape"</td><td>Expect the same count from the first real model output. The extension comparator, the post-hoc matcher and the renaming substitution have each been exercised against nothing</td></tr>
+      </tbody>
+    </table>
+    <p>One discrepancy to settle before either sweep: the protocol specifies three seeds and a single subject; the pipeline plan specifies three model arms at two seeds. The later document governs, but the earlier one still reads as current and the index carries neither correction.</p>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Zones — written before any model has run</h2></div>
+
+    <h4>The delta · E2a agreement − E2n agreement, per model arm, on renamed targets</h4>
+    <div class="zone good"><span class="z">≥ 0.20</span><span>The extraction pipeline is justified with a number. E1's cost bought something measurable.</span></div>
+    <div class="zone mid"><span class="z">0.05 – 0.20</span><span>Marginal. The pipeline buys stability but the cost model has to be restated honestly against a much cheaper baseline.</span></div>
+    <div class="zone bad"><span class="z">&lt; 0.05, or negative</span><span>Naive matches or beats principled. Reopen whether extraction is needed at all — the largest reopening in the plan, and it arrives from the direction nobody was watching.</span></div>
+
+    <h4>Post-hoc groundability · fraction of E2n states expressible over the alphabet</h4>
+    <div class="zone good"><span class="z">≥ 0.80</span><span>The alphabet is a good vocabulary even when a model does not use it. Strong independent support for the membership rule.</span></div>
+    <div class="zone mid"><span class="z">0.40 – 0.80</span><span>Partial. The residue is the interesting half and gets read as a list, not a fraction.</span></div>
+    <div class="zone bad"><span class="z">&lt; 0.40</span><span>Most naive states reference things nobody declared. The membership rule is too narrow, and Phase C will confirm it later at much greater expense.</span></div>
+
+    <h4>Renaming degradation · agreement drop from real to renamed, per arm</h4>
+    <div class="zone good"><span class="z">both &lt; 0.10</span><span>Both arms are working from structure. Memorisation is not driving the result.</span></div>
+    <div class="zone mid"><span class="z">symmetric, either size</span><span>Memorisation is present but does not bias the delta. Report the renamed numbers as headline.</span></div>
+    <div class="zone bad"><span class="z">asymmetric &gt; 0.15</span><span>One arm was recalling. Its unrenamed score is inflated and may not be quoted anywhere, including in summaries.</span></div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Acceptance — each must fail before it is trusted</h2></div>
+    <ul>
+      <li>The post-hoc matcher must <b>refuse</b> a hand-written naive state referencing nothing real, rather than mapping it to the nearest element.</li>
+      <li>A naive state set compared against itself must score exactly <b>1.0</b>; two known-disagreeing sets must score low.</li>
+      <li>The renaming substitution must be provably consistent: no original domain noun survives anywhere in either arm's input, asserted by a test over the rendered prompt rather than over the mapping.</li>
+      <li>The blinded bundle must contain <b>no arm label</b>, asserted mechanically. A reviewer who can infer provenance from formatting is not blinded.</li>
+      <li>Rationale text stays excluded from every mechanical measure in both arms — the confound E2 §04 already names as the one most likely to slip in unnoticed.</li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>How it fails</h2></div>
+    <table class="grid">
+      <thead><tr><th>Failure</th><th>What it means</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>E2n wins outright</td><td>The alphabet is an expensive route to an available answer</td><td>Publish it first and loudest. Burying this would be the most serious failure in the project's history</td></tr>
+        <tr><td>Both arms land in <em>bad</em></td><td>The target or the rubric is wrong, not the method</td><td>Do <b>not</b> conclude selection fails. Run the second target before drawing anything</td></tr>
+        <tr><td>E2n agreement &gt; 0.95</td><td>Trivial stability — one state per enum value, renamed</td><td>Same trap the pipeline plan names. Non-triviality and coverage catch it; check them before reading the delta</td></tr>
+        <tr><td>Post-hoc matcher grounds everything</td><td>The matcher is too permissive, not the alphabet too good</td><td>Instrument defect. The acceptance refusal test exists precisely to catch this</td></tr>
+        <tr><td>Renaming degrades E2a more than E2n</td><td>The alphabet's signal was identifier names, not structure</td><td>A finding about the alphabet, not about selection. Uncomfortable, and it belongs in the index</td></tr>
+        <tr><td>Hosted arm's seeds do not reproduce</td><td>Expected — most upstreams ignore seed</td><td>Report it as a measurement about hosted reproducibility. Do not retry until it agrees</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">The result to be most suspicious of</span>
+      <p>A clean 0.25 delta in the principled arm's favour, stable across both targets, with symmetric renaming degradation and 0.85 groundability.</p>
+      <p>That is every zone landing in <em>good</em> at once, on an experiment whose entire purpose is to be able to embarrass the design. E1 did not flatter it across four rounds. Check the comparator has ever returned a low number before believing this one.</p>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <div class="sec-head"><span class="sec-num">11</span><h2>Order</h2></div>
+    <table class="grid">
+      <thead><tr><th>#</th><th>Step</th><th>Why here</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Layer allowlist entries, one commit, <code>--self-test</code> extended</td><td>§06. Both consumers, one decision, before either arm exists</td></tr>
+        <tr><td>02</td><td>Comparator and post-hoc matcher, with their refusal tests</td><td>A stability metric that has never returned a low number has not been tested</td></tr>
+        <tr><td>03</td><td>Renaming substitution and its consistency assertion</td><td>Must exist before the first sweep, or the unrenamed run is the only run and the confound is unmeasurable</td></tr>
+        <tr class="hi"><td>04</td><td>E2a and E2n, documenso, real and renamed — 24 runs</td><td>Both arms together. Running E2a alone first invites reading it before its baseline exists</td></tr>
+        <tr><td>05</td><td>Blinded human pass over the pooled node sets</td><td>One pass, both arms, labels stripped</td></tr>
+        <tr><td>06</td><td>Repeat on formbricks</td><td>Review 02's rule. No number is quotable from one target</td></tr>
+        <tr><td>07</td><td>Hypothesised edge set over E2a's states</td><td>§05. Separate deliverable, labelled over-approximation, no coverage figure published</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <p>E2 addendum. Extends <a href="e2-selection-protocol.html">e2-selection-protocol.html</a> and <a href="e2-selection-coherence-pipeline.html">e2-selection-coherence-pipeline.html</a>; neither is revised except where §07 records it. Carries the layering decision from E5 review 02 §01.</p>
+      <p>Zones, controls and comparators written before any model has run. If any is revised after a result, the revision and its reason are recorded. Index at <a href="index.html">index.html</a>, which carries the contested claims and does not yet carry the seed-count discrepancy in §07.</p>
+    </footer>
+
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

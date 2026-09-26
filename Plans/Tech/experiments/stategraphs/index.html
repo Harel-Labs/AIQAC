@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Graph Experiments — Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:900px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px 120px}
+@media(max-width:700px){.wrap{padding:0 20px 80px}}
+
+.masthead{border-bottom:1px solid var(--rule);margin-bottom:44px}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:700px){.masthead-inner{padding:30px 20px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(30px,5vw,52px);line-height:1;letter-spacing:-.025em;margin:0 0 16px}
+.masthead .standfirst{font-size:18px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0;font-style:italic;font-weight:300}
+
+h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:22px;letter-spacing:-.02em;margin:52px 0 8px;border-top:2px solid var(--ink);padding-top:12px}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:15.5px;margin:30px 0 8px}
+p{margin:0 0 16px;max-width:66ch}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px}
+a{color:var(--declared)}
+ul{max-width:66ch;padding-left:20px}
+li{margin-bottom:7px}
+
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+td.f{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink);font-weight:700;white-space:nowrap}
+td.f a{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+td.f a:hover{border-bottom-color:var(--ink)}
+td.d{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-3);white-space:nowrap}
+tr.rev td.f{font-weight:400;padding-left:18px;color:var(--ink-2)}
+tr.rev td.f::before{content:"└ ";color:var(--ink-3)}
+
+.st{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+.st.cur{color:var(--pass)}
+.st.rev{color:var(--observed)}
+.st.new{color:var(--declared)}
+
+.contested{border:1px solid var(--flag);margin:22px 0}
+.contested-hd{background:var(--flag);color:#fff;padding:9px 16px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.contested-bd{padding:6px 16px 14px}
+.contested-bd table{margin:8px 0 0}
+.contested-bd td{font-size:13.5px}
+
+.note{border-left:3px solid var(--observed);background:var(--paper-2);padding:14px 18px;margin:22px 0;max-width:66ch}
+.note p{font-size:15px;line-height:1.55;margin-bottom:9px}
+.note p:last-child{margin-bottom:0}
+
+footer{border-top:2px solid var(--ink);margin-top:56px;padding:22px 0 0;max-width:66ch}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Index · system of record · append-only</p>
+    <h1>State Graph Experiments</h1>
+    <p class="standfirst">Published artifacts are never edited. Corrections arrive as dated reviews, and this index is the only place their existence is recorded.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h2>Artifacts</h2>
+  <table>
+    <thead><tr><th>Document</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="f"><a href="plan_bootstrap.md">plan_bootstrap.md</a></td>
+        <td class="d">2026-08-13</td>
+        <td><span class="st cur">current</span></td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e1-alphabet-results.html">e1-alphabet-results.html</a></td>
+        <td class="d">2026-08-13</td>
+        <td><span class="st rev">reviewed</span> — 2 withdrawn, 3 corrected</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e1-review-01.html">e1-review-01.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td>Round 01 against e1-alphabet-results — <span class="st rev">itself corrected</span> by round 02</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e1-review-02.html">e1-review-02.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td>Round 02 — n8n readable, 3 instrument defects — <span class="st rev">itself corrected</span> by round 03</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e1-review-03.html">e1-review-03.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td>Round 03 — the ratio changed units; 20.65% and the redesign alarm withdrawn</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e1-review-04.html">e1-review-04.html</a></td>
+        <td class="d">2026-08-16</td>
+        <td>Round 04 — the Prisma threshold finding, a fifth tier-0 verdict, adapters overfit to n=1</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="tier0-verdict-protocol.html">tier0-verdict-protocol.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td><span class="st new">current</span> — protocol, no data yet</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e2-selection-protocol.html">e2-selection-protocol.html</a></td>
+        <td class="d">2026-08-14</td>
+        <td><span class="st new">current</span> — protocol, no model has run</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e5-catalog-trace-protocol.html">e5-catalog-trace-protocol.html</a></td>
+        <td class="d">2026-08-30</td>
+        <td><span class="st rev">reviewed</span> — 1 corrected</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e5-review-01.html">e5-review-01.html</a></td>
+        <td class="d">2026-08-30</td>
+        <td>Round 01 — §09 steps 01–02 closed; isolation mechanism corrected; two guard defects caught before commit</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e5-phase-a-migrate-protocol.html">e5-phase-a-migrate-protocol.html</a></td>
+        <td class="d">2026-08-30</td>
+        <td><span class="st rev">reviewed</span> — 1 conflict recorded, verify-by-query unsupported</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e5-review-02.html">e5-review-02.html</a></td>
+        <td class="d">2026-08-30</td>
+        <td>Round 02 — deterministic arm + pipeline stages built; 5 defects fixed live; documenso/formbricks real failures recorded, not patched; shakedown open</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e2-naive-control-addendum.html">e2-naive-control-addendum.html</a></td>
+        <td class="d">2026-09-02</td>
+        <td>E2n — the naive arm. A guided result is uninterpretable alone: a model that knows what a signing product does produces plausible states from the README. Post-hoc grounding is heuristic and labelled <code>unsupported</code></td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e2-states-implementation-plan.html">e2-states-implementation-plan.html</a></td>
+        <td class="d">2026-09-03</td>
+        <td>What <code>@qarth/states</code> builds before any sweep — schema, canonicalisation, comparator, post-hoc matcher, renaming control, both arms' prompts</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e3-requirements.html">e3-requirements.html</a></td>
+        <td class="d">2026-09-08</td>
+        <td>E3 — the product thesis, requirements written before any capture exists. <b>The flattering result is the low one</b>, and state-graph under-coverage manufactures it. R1–R4 gate running; R5–R8 gate quoting. Zones include <code>uninterpretable</code>, which has no analogue in E1 or E2</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e2-review-01.html">e2-review-01.html</a></td>
+        <td class="d">2026-09-07</td>
+        <td>Round 01 — first guided output. <b>Relational elements are 55% of the vocabulary and got 1.6% coverage.</b> Coverage promoted to a one-seed finding; <code>decoy-element</code> split from invention; §01's 20.65% withdrawn as the error <a href="e1-review-03.html#s0">review 03</a> had already caught; documenso's published 17.79%/229 drifted to 17.59%/228 with no artifact recording it. One seed, external, unpinned — most of E2 unexercised</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="r1-edge-representation-plan.html">r1-edge-representation-plan.html</a></td>
+        <td class="d">2026-09-13</td>
+        <td>R1 — the edge type, revised before publication. <b>Observed transitions are element-level; states are projected at diff time.</b> D1 answered by a single-anchor grounding rule (seed 1's nodes 5/10/24 fail; selection prompt v2, seed 1 a v1 pilot). D2 answered: E2 proposes no edges. Postgres sends no before-image without <code>REPLICA IDENTITY FULL</code>; relational deltas land on the parent. Owner of the diff still open</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="../../Bootstrap/qarth-repository-bootstrap-review-01.html">bootstrap-review-01</a></td>
+        <td class="d">2026-09-13</td>
+        <td>R1 · O1 resolved, in the bootstrap folder. <b>@qarth/graph owns the diff</b> — deterministic, core + capture; density and verdicts at M04, projection and arms at M05; <code>graph.json</code> added. Found on the way: transitions carried only changed elements, so no state could be projected — fixed with full valuations and an instance mirror. Hypotheses are schema candidates until routes exist</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e4-decoding-protocol.html">e4-decoding-protocol.html</a></td>
+        <td class="d">2026-09-14</td>
+        <td>E4 — protocol, written before data. <b>Decoupled from E5</b>: no target has reached <code>ready</code>, so each target's own migration SQL is applied and writes go through its pinned ORM (Prisma 6 engine pool; Prisma 7 over <code>pg</code>), read back through <code>test_decoding</code>. Twelve known writes, a concurrency check, consumer lag, slot drop on SIGINT. Zones per target; the mid zone's "boundaries blur" is revised before data — decoding does not split transactions, attribution is what blurs. TypeORM out of round 1</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e4-review-01.html">e4-review-01.html</a></td>
+        <td class="d">2026-09-20</td>
+        <td>Round 01 — the build round, <b>before any target ran</b>. All six §12 steps exist; the probes have never executed, so nothing here is an E4 result. <b>§09's before-image check was a tautology</b>: <code>test_decoding</code> omits NULL columns from a prior row, the decoder refills them under FULL, and "carries every column" was then true by construction — replaced by equality against the baseline or the stream's own earlier after-image. Transport corrected to SQL on stdin into the database container. §10 left two of <code>clean</code>'s own conditions — retention falling, slot dropped on SIGINT — in no zone; either failing now assigns none. 0 withdrawn · 3 corrected · 1 unsupported · 5 stand</td>
+      </tr>
+      <tr class="rev">
+        <td class="f"><a href="e4-review-02.html">e4-review-02.html</a></td>
+        <td class="d">2026-09-21</td>
+        <td>Round 02 — measured. <b>E4 is <code>clean</code>: both targets, every expectation written before data held.</b> One ORM unit of work = one xid on Prisma 6's engine pool (PG 15.19) and Prisma 7 over <code>pg</code> (PG 18.6); 230 concurrent transactions per target with 0 split, merged, lost or reordered; 236/236 prior images complete; TOAST resolved; slot dropped on SIGINT; 3.15 vs 0.83 MB WAL per 1k writes. Spec open question 04 answered for Prisma — <b>TypeORM unsupported</b>. Capture's first real input found <b>two E1 defects no count could see</b>: documenso's two CHECKs survived a column drop (228 → 226 elements, CHECK 2 → 0, confirmed on a live catalog), and 11 formbricks elements carried Prisma field names (<code>@map(name:)</code> unmatched). 0 withdrawn · 2 corrected · 1 unsupported · 7 stand</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e3-final-design.html">e3-final-design.html</a></td>
+        <td class="d">2026-09-22</td>
+        <td>E3 — the final design, written backwards from the report it has to produce. <b>Headline: of the declared state transitions a suite reaches, what fraction can be broken with the suite still green?</b> Four layers — static reachability, runtime density, mutation sensitivity, flakiness — each with its own denominator. Mutations are applied as Postgres triggers derived from alphabet elements, so no application code is touched and nothing is stack-specific; <b>the headline needs neither E2's states nor E5's boot</b>. Carries three corrections to e3-requirements: <code>K/N</code> measures the test pyramid, not bloat; "N − M means mocked" conflates three causes; and a database-only oracle is a statement about observability, not about truth. Layer 1 measured across five repos — 81% of formbricks' data-layer tests mock the data layer, 57.4% of n8n's cases reach a non-database effect only, 1 assertion in 5 asserts a call rather than a state</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e3-review-01.html">e3-review-01.html</a></td>
+        <td class="d">2026-09-23</td>
+        <td>E3 round 01 — the instrument built and run. Marker hook, pilot, mutation operators and the report all exist; formbricks' <code>apps/web</code> unit suite measured. <b>8,013 tests, 48,078 markers emitted and 48,078 decoded, and 0 tests wrote anything.</b> Control: the same suite passes in 46s with the database stopped — its <code>vitestSetup.ts</code> mocks <code>@formbricks/database</code> globally. <b>The headline is withheld</b>: 193 mutations planned, none reached, so there is no denominator — §08's fourth row doing exactly the job it was written for. Two defects found by running rather than reading: a marker arrives unframed under <code>skip-empty-xacts</code> and the first reader refused it, and the serial-execution guard read a vitest setting the worker never sees. §10 step 2's "~50 lines" corrected to a package, and the hook is vitest-1–4-shaped rather than runner-agnostic. Also this round: <b>48 states selected from the 254-element vocabulary and grounded 136/136</b>, by a stand-in selector that saw the vocabulary and nothing else; the gate was falsified with three planted violations and caught all three. 0 withdrawn · 3 corrected · 1 unsupported · 7 stand</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e3-review-02.html">e3-review-02.html</a></td>
+        <td class="d">2026-09-23</td>
+        <td>E3 round 02 — cal.com, the corpus's designated E3-thesis repository, cloned and measured through every layer. The first suite that writes: <b>88 of 103 integration tests wrote 403 rows; 152 of 523 declared transitions reached; 28 killed, 124 escaped</b> — 81.58% among reached, printed beside 371 unreached and <b>not a headline</b>, because 70.94% unreached is over §08's pre-registered bound. The sharpest result so far: <b>the suite catches missing rows (<code>drop</code> killed 54%) and almost never wrong values (<code>freeze</code> 8%, <code>divert</code> 7%)</b>. 55 states grounded 170/170. Six instrument defects, each found by re-checking a number before publishing it: kills restricted to tests that wrote the table (2 verdicts flipped), vanished tests not counted as failing, the unreached share divided by its own complement, R4's count hardcoded to zero (actually 165), the hook closing teardown over an open setup span, and one target's notes printed on another's page. Corrects round 01's claim that dub was a candidate — the corpus had already marked it out of boundary. Result pages: <a href="../../../../experimental/results/E3-suite-sensitivity-calcom.html">cal.com</a> · <a href="../../../../experimental/results/E3-corpus-reach.html">corpus reach</a>. 0 withdrawn · 1 corrected · 1 unsupported · 8 stand</td>
+      </tr>
+      <tr>
+        <td class="f"><a href="e5-round-03-plan.html">e5-round-03-plan.html</a></td>
+        <td class="d">2026-09-21</td>
+        <td>E5 — the next round, planned before work. <b>No target has stood up by its own commands; everything observed now waits on that.</b> Eleven pointers in order: documenso's "lockfile drift" may be an npm version we did not honour (pinned 11.11.0, ran 10.9); formbricks' build step is declared in its CI; a lost Docker daemon is coded as a repository failing to boot; verify must check identity, not only counts; Phase B can start now, Prisma-only, decoupled like E4 — with a first lead, formbricks' catalog holding one column its schema never names. Phase C waits for the runner. No boot rate may be read off the shakedown</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Owed</h2>
+  <p>Identified but not yet done. Listed so the gap between knowing and acting
+  stays visible.</p>
+  <table>
+    <thead><tr><th>Owed</th><th>Because</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="f"><s>census fix in code</s></td>
+        <td><b>DONE.</b> Built and measured. Note the projected 20.65% never became a measurement — review 03 found it was a category error, and the corrected fraction is <b>17.79%</b> with <b>229</b> elements reported separately. The <code>enum_set</code> type produced exactly 16 elements from 2 columns, as hand-calculated.</td>
+      </tr>
+      <tr>
+        <td class="f">TypeORM relation resolution</td>
+        <td>n8n's alphabet has <b>0 relational elements</b>. For documenso those were 126 of 213 — the structural half the protocol argues matters most in a normalised schema. Until this lands, n8n's ratio is not comparable to anything.</td>
+      </tr>
+      <tr>
+        <td class="f">Tier 0</td>
+        <td>bun and langchain are still rejected <em>by luck rather than by mechanism</em>. The library-versus-fixture distinction has now appeared three times across four repositories; <code>empty</code>-requires-positive-evidence is its general form.</td>
+      </tr>
+      <tr>
+        <td class="f"><s>unexpressible list in the artifact</s></td>
+        <td><code>alphabet.json</code> keeps <code>unparsedLines: 313</code> and discards every entry. The protocol calls that list <b>"the most valuable single output of the whole exercise"</b>. <b>DONE</b> — entries are carried and categorised, and n8n's 313 now reads as 151 unreadable · 162 observations. <a href="e1-review-03.html#s2">review 03</a></td>
+      </tr>
+      <tr>
+        <td class="f"><s>fidelity as an artifact field</s></td>
+        <td><code>full</code> / <code>degraded</code> / <code>blocked</code>. n8n's alphabet is <code>degraded</code> — read without the target's <code>node_modules</code>, so mixin-inherited columns are missing. <b>DONE</b> — n8n reports <code>degraded</code>, documenso <code>full</code>. <a href="e1-review-03.html#s4">review 03</a></td>
+      </tr>
+      <tr>
+        <td class="f">E5 shakedown to <code>ready</code></td>
+        <td>No target has ever reached <code>ready</code>: documenso fails at install (its own lockfile drift), formbricks at migrate (a build is needed first). <b>Now blocks E4 as well</b> — every E4 step needs a migrated schema and writes through the target's ORM. <a href="e5-review-02.html#s4">e5 review 02</a></td>
+      </tr>
+      <tr>
+        <td class="f">E1 review 05</td>
+        <td>Two E1 figures moved with no review recording them: formbricks 15.50% → 16.46% (a parser fix, cause known) and documenso 17.79% → 17.59% (cause not established). Both sit in the contested table below, routed to where they were noticed rather than to a verdict.</td>
+      </tr>
+      <tr>
+        <td class="f">experimentation protocol review</td>
+        <td>§03's <em>"every write arrives with before and after values"</em> is false under Postgres' default replica identity — measured, and recorded in <a href="r1-edge-representation-plan.html#s4">R1 §04</a>. A published claim needs a review, not a footnote elsewhere.</td>
+      </tr>
+      <tr>
+        <td class="f">E3 R5 coverage threshold</td>
+        <td><a href="e3-requirements.html#s3">R5</a> requires the threshold to be fixed before any run, and never gave it a number. E3's zones cannot be computed until it has one.</td>
+      </tr>
+      <tr>
+        <td class="f">route → write reachability</td>
+        <td>No owner and no tier. Until it exists, <code>@qarth/graph</code>'s hypotheses are schema candidates and its observed-only arm is empty by construction. <a href="../../Bootstrap/qarth-repository-bootstrap-review-01.html#s4">bootstrap review 01 §04</a></td>
+      </tr>
+      <tr>
+        <td class="f"><code>twenty</code> in repos.yaml</td>
+        <td>Cloned and measured (12.01%, 116 elements, columnar-only) and absent from the corpus manifest, which no longer describes the corpus.</td>
+      </tr>
+      <tr>
+        <td class="f">slot-creation baselines</td>
+        <td>Capture needs two, taken while nothing writes: child counts per parent, and every anchor row for the instance mirror. Neither exists; both arrive with E4's slot lifecycle.</td>
+      </tr>
+      <tr>
+        <td class="f">an E4 run</td>
+        <td>Every step is built and none has run: no probe has installed a pinned ORM, generated a client, or written a row, and no <code>e4.json</code> exists. Until one does, the zones are a function nobody has evaluated. <a href="e4-review-01.html#s6">e4 review 01 §06</a></td>
+      </tr>
+      <tr>
+        <td class="f">E4 for TypeORM</td>
+        <td>Out of round 1 by decision — n8n interpolates <code>${tablePrefix}</code> into TypeScript migrations and twenty builds its schema at runtime, so neither fits a setup that applies SQL without building the app. The protocol's own question names TypeORM, so it stays open.</td>
+      </tr>
+      <tr>
+        <td class="f">↳ an E4 run · slot-creation baselines</td>
+        <td><b>Both done, 2026-09-21.</b> Recorded here rather than struck from the rows above, which stay as they were. Both targets <code>clean</code>; both baselines built and seeding capture, whose pass agreed with the database exactly. <a href="e4-review-02.html">e4 review 02</a></td>
+      </tr>
+      <tr>
+        <td class="f">npm 11 for documenso</td>
+        <td>documenso pins <code>packageManager: npm@11.11.0</code>; the install ran under npm 10.9, and <code>corepack enable</code> does not shim npm. Re-run <code>npm ci</code> under 11.11.0 — if it passes, review 02's corpus finding becomes an instrument defect. <a href="e5-round-03-plan.html#s1">E5 plan §01</a></td>
+      </tr>
+      <tr>
+        <td class="f"><code>infrastructure-lost</code></td>
+        <td>A Docker daemon lost mid-run is coded <code>up-failed</code>, a repository-side outcome — seen three times during E4. An instrument-side code assigned by asking the daemon, with a stopped-daemon control. <a href="e5-round-03-plan.html#s3">E5 plan §03</a></td>
+      </tr>
+      <tr>
+        <td class="f">a failure must not overwrite a result</td>
+        <td>A <code>setup-failed</code> E4 run overwrote documenso's measured <code>e4.json</code>. <code>migrate.json</code> is written the same way. Decide before any sweep. <a href="e5-round-03-plan.html#s9">E5 plan §09</a></td>
+      </tr>
+      <tr>
+        <td class="f">identity in verify</td>
+        <td>Every verify check is a count; formbricks' counts matched exactly while 11 elements named columns that do not exist. Static physical columns ⊆ catalog, with a planted-rename control. <a href="e5-round-03-plan.html#s4">E5 plan §04</a></td>
+      </tr>
+      <tr>
+        <td class="f">E1 review 05 — now four figures</td>
+        <td>Adds to the two already owed: documenso 228 → 226 elements, 165 → 163 independent, CHECK 2 → 0; and 11 formbricks element identities. Causes established for both new ones. <a href="e4-review-02.html#s3">e4 review 02 §03</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Contested claims</h2>
+  <p>Everything a review has withdrawn or corrected, in one place. <strong>A result cited without checking here is a result cited without its corrections.</strong></p>
+
+  <div class="contested">
+    <div class="contested-hd">Do not reuse</div>
+    <div class="contested-bd">
+      <table>
+        <thead><tr><th>Claim</th><th>Where</th><th>Replaced by</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>E1 = 17.53%</b> · <b>17.38%</b> · <b>20.65%</b></td>
+            <td class="d">e1-alphabet-results §00·§02, e1-review-01 §01, e1-review-02 §01</td>
+            <td>
+              <b>All three withdrawn.</b> Current: <b>17.79% column survival</b> (87/489) and <b>229 elements</b>, reported as
+              <em>two separate metrics</em>. 20.65% was a category error — the numerator became element count while the
+              denominator stayed column count, so it was no longer a fraction and its zones did not apply.
+              <a href="e1-review-03.html#s0">review 03</a>
+            </td>
+          </tr>
+          <tr>
+            <td><b>+30 numerics → 26.8%, redesign zone</b></td>
+            <td class="d">e1-review-02 §01</td>
+            <td><b>Withdrawn.</b> An artifact of the unit error. Recomputed as a survival fraction it is <b>23.93% — mid-zone</b>. The headroom is unchanged from review 01. <a href="e1-review-03.html#s0">review 03</a></td>
+          </tr>
+          <tr>
+            <td><b>n8n: 313 unparsed</b></td>
+            <td class="d">e1-review-02 §02</td>
+            <td><b>Withdrawn.</b> 151 relations (unparsed) + 162 nullability disagreements (parsed and recorded). Real figure is <b>151</b>. <a href="e1-review-03.html#s2">review 03</a></td>
+          </tr>
+          <tr>
+            <td><b>n8n is a false negative</b></td>
+            <td class="d">e1-alphabet-results §04, §05</td>
+            <td>Now readable: <b>8.77%</b>, measured — but <b>columnar-only</b>, relational elements are 0, so it is <em>not</em> comparable to a Prisma ratio. <a href="e1-review-02.html#s2">review 02</a></td>
+          </tr>
+          <tr>
+            <td><b>"bun is a correct rejection"</b>, offered as the strongest evidence the membership rule works</td>
+            <td class="d">e1-alphabet-results §04</td>
+            <td>Unsupported. bun, langchain and n8n emit the same string for three different reasons — correct by luck, not by mechanism. Supportable once Tier 0 ships. <a href="e1-review-01.html#s1">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>17.38% as a settled value</b></td>
+            <td class="d">e1-alphabet-results §00</td>
+            <td>A <b>floor</b>. Ceiling 33.9%. Zero of 79 numeric columns entered only because the threshold scan does not exist yet. <a href="e1-review-01.html#s2">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>"zero unparsed lines"</b> licensing the ratio</td>
+            <td class="d">e1-alphabet-results §02</td>
+            <td>True of the Prisma parser, not of the migration replay, which reads only CHECK-shaped statements. <a href="e1-review-01.html#s2">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>n8n breaks the static path four ways</b></td>
+            <td class="d">e1-alphabet-results §05</td>
+            <td>Five. Raw SQL inside TypeScript migrations is invisible to entity scan and type analysis alike. <a href="e1-review-01.html#s2">review 01</a></td>
+          </tr>
+          <tr>
+            <td><b>Tractability = column ratio</b></td>
+            <td class="d">e1-alphabet-results §00</td>
+            <td>Tractability is <b>total element count</b> (213). The ratio remains a schema-shape diagnostic. Zones in <a href="tier0-verdict-protocol.html#s5">tier0 §05</a></td>
+          </tr>
+          <tr>
+            <td><b>formbricks = 15.50% · 243 elements</b></td>
+            <td class="d">e1-review-04 §00, this index</td>
+            <td><b>Corrected by a parser fix, not yet by a review:</b> <b>16.46%</b> · 254 elements · 167 independent. The Prisma parser dropped relations whose target model sat in another schema file. Recorded in <a href="../../implementation-status.html#s2">implementation status §02</a>; E1 review 05 owed.</td>
+          </tr>
+          <tr>
+            <td><b>documenso = 17.79% · 87 · 229</b></td>
+            <td class="d">e1-review-03, e1-review-04 §00, the first row of this table</td>
+            <td><b>Unsupported.</b> The same SHA measures <b>17.59% · 86 · 228</b> today. Two extractor commits sit between the two figures; the cause is not established and no review asserts one. <a href="e2-review-01.html#s4">e2 review 01 §04</a></td>
+          </tr>
+          <tr>
+            <td><b>20.65% and the 26.8% redesign alarm</b>, restated</td>
+            <td class="d">e2-selection-protocol §01</td>
+            <td><b>Withdrawn</b> — already withdrawn by review 03, and reproduced in a sibling document written the same day. <a href="e2-review-01.html#s3">e2 review 01 §03</a></td>
+          </tr>
+          <tr>
+            <td><b>"Any grounding violation forces bad"</b>, as one failure</td>
+            <td class="d">e2-selection-protocol §05</td>
+            <td><b>Corrected.</b> Using a planted decoy obeys the instruction; it is a failure to filter, not invention, and is its own violation kind. <a href="e2-review-01.html#s2">e2 review 01 §02</a></td>
+          </tr>
+          <tr>
+            <td><b>Agreement above 0.95</b> as the tell for one-state-per-enum</td>
+            <td class="d">e2-selection-protocol §05</td>
+            <td><b>Corrected.</b> Coverage spoke first, on one seed, and only when split by element class: 27.5% columnar, <b>1.6% relational</b>. A pooled 13.9% hid it. <a href="e2-review-01.html#s1">e2 review 01 §01</a></td>
+          </tr>
+          <tr>
+            <td><b>"Routes are in structural.json"</b></td>
+            <td class="d">technical spec §04</td>
+            <td><b>Unsupported.</b> The field is declared and nothing populates it. <a href="../../Bootstrap/qarth-repository-bootstrap-review-01.html#s4">bootstrap review 01 §04</a></td>
+          </tr>
+          <tr>
+            <td><b>"Every write arrives with before and after values"</b></td>
+            <td class="d">experimentation protocol §03</td>
+            <td><b>False under the default replica identity</b> — an UPDATE decodes with its new row only, a DELETE with its key only (PG 14, <code>test_decoding</code>). The sandbox now sets FULL and verifies it. <a href="r1-edge-representation-plan.html#s4">R1 §04</a>; protocol review owed.</td>
+          </tr>
+          <tr>
+            <td><b>documenso: 228 elements · 165 independent · 2 CHECK</b></td>
+            <td class="d">current build 2026-09-14 · E1</td>
+            <td><b>Corrected: 226 · 163 · 0.</b> Both CHECKs constrained <code>documentId</code>, which a later migration drops, and Postgres drops a CHECK with its column; the replay kept them. A fresh migration holds 0 CHECK constraints. Survival unchanged at 17.59%. <a href="e4-review-02.html#s3">e4 review 02 §03</a></td>
+          </tr>
+          <tr>
+            <td><b>formbricks element names</b> — e.g. <code>feedbackSourceId</code></td>
+            <td class="d">E1 · alphabet</td>
+            <td><b>Corrected to physical columns</b> — <code>feedback_source_id</code>. <code>@map(name: "x")</code> was never matched; 11 elements renamed, count unchanged at 254. <a href="e4-review-02.html#s3">e4 review 02 §03</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Current measurements</h2>
+  <p>Two comparable points. <strong>Both are Prisma</strong>, so the survival ratio
+  may be measuring Prisma schemas rather than schemas — a cluster, not a
+  distribution. See <a href="e1-review-04.html#s1">review 04 §01</a>.</p>
+  <table>
+    <thead><tr><th>Repo</th><th>survival</th><th>elements</th><th>CHECK</th><th>numeric thresholds</th></tr></thead>
+    <tbody>
+      <tr><td class="f">documenso</td><td>17.79% mid</td><td>229 good</td><td>2</td><td><b>0</b></td></tr>
+      <tr><td class="f">formbricks</td><td>15.50% mid</td><td>243 good</td><td><b>0</b></td><td><b>0</b></td></tr>
+      <tr><td class="f">n8n</td><td colspan="4">8.77% — columnar-only, <b>not comparable</b>; <code>flat-alphabet</code> fires</td></tr>
+      <tr><td class="f">dub</td><td colspan="4">disqualified — MySQL, and no migration history to read</td></tr>
+      <tr><td class="f">bun · langchain</td><td colspan="4">correctly rejected, by luck rather than mechanism</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Current build · 2026-09-14</h3>
+  <p>The table above is as of review 04 and is left as it was. This one is what the build measures today at the same pinned SHAs. Two rows moved — the contested table says why, and for documenso that the cause is not established.</p>
+  <table>
+    <thead><tr><th>Repo</th><th>survival</th><th>elements · independent</th><th>CHECK</th><th>numeric thresholds</th></tr></thead>
+    <tbody>
+      <tr><td class="f">documenso</td><td>17.59% mid</td><td>228 · 165 good</td><td>2</td><td><b>0</b></td></tr>
+      <tr><td class="f">formbricks</td><td>16.46% mid</td><td>254 · 167 good</td><td><b>0</b></td><td><b>0</b></td></tr>
+      <tr><td class="f">dub</td><td>18.69% mid</td><td>513 · 345</td><td>0</td><td colspan="1">— <em>out of boundary</em>: MySQL, no migrations</td></tr>
+      <tr><td class="f">n8n</td><td colspan="4">8.77% · 58 elements — columnar-only, <b>not comparable</b>; <code>flat-alphabet</code> fires</td></tr>
+      <tr><td class="f">twenty</td><td colspan="4">12.01% · 116 elements — columnar-only, same limitation; not in <code>repos.yaml</code></td></tr>
+      <tr><td class="f">bun · langchain</td><td colspan="4">rejected, by luck rather than mechanism</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Current build · 2026-09-21</h3>
+  <p>The 2026-09-14 table above is left as it was. Two defects found by E4 moved documenso's counts and formbricks' element names; survival did not move for either. Every column both alphabets now name exists in their migrated catalogs (159 and 171, 0 missing).</p>
+  <table>
+    <thead><tr><th>Repo</th><th>survival</th><th>elements · independent</th><th>CHECK</th><th>numeric thresholds</th></tr></thead>
+    <tbody>
+      <tr><td class="f">documenso</td><td>17.59% mid</td><td>226 · 163 good</td><td><b>0</b></td><td><b>0</b></td></tr>
+      <tr><td class="f">formbricks</td><td>16.46% mid</td><td>254 · 167 good — 11 renamed</td><td><b>0</b></td><td><b>0</b></td></tr>
+      <tr><td class="f">others</td><td colspan="4">unchanged from 2026-09-14; twenty is an unpinned candidate in <code>repos.yaml</code>, not a pinned entry</td></tr>
+    </tbody>
+  </table>
+
+  <h3>E4 · 2026-09-21</h3>
+  <table>
+    <thead><tr><th>Target</th><th>zone</th><th>known writes</th><th>concurrency</th><th>WAL / 1k writes</th></tr></thead>
+    <tbody>
+      <tr><td class="f">documenso</td><td><b>clean</b></td><td>13 of 13</td><td>230 · 0 defects</td><td>3.15 MB</td></tr>
+      <tr><td class="f">formbricks</td><td><b>clean</b></td><td>11 of 11</td><td>230 · 0 defects</td><td>0.83 MB</td></tr>
+      <tr><td class="f">E4</td><td colspan="4"><b>clean</b> — the worse of two. Prisma only; TypeORM unsupported. <a href="e4-review-02.html">e4 review 02</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>The convention</h2>
+  <p>Feedback on a published document produces a <strong>new review artifact</strong>. The original is never edited — not to fix a number, and not to add a pointer to its own review.</p>
+
+  <h3>Why</h3>
+  <p>The design documents preserve losing arguments alongside conclusions, because <em>"in six months the conclusions will look arbitrary without them."</em> The same applies to measurements. Editing a results document would erase the fact that a number was published and later corrected — and <strong>corrections that run in the flattering direction are the most important ones to keep visible.</strong> 17.53% was one of those.</p>
+
+  <h3>Rules</h3>
+  <ul>
+    <li><strong>One document per review round</strong>, named <code>&lt;subject&gt;-review-NN.html</code>. A round is a dated snapshot and may cover more than one artifact.</li>
+    <li><strong>Four verdicts per finding</strong> — <code>withdrawn</code> (wrong, do not reuse), <code>corrected</code> (shape holds, value changes), <code>unsupported</code> (may be true, evidence does not establish it), <code>stands</code> (reviewed, unchanged).</li>
+    <li><code>stands</code> is recorded explicitly, so an unmentioned claim is never confused with an unexamined one.</li>
+    <li><strong>This index is append-only</strong> and is the only mechanism by which a review is discoverable.</li>
+  </ul>
+
+  <div class="note">
+    <p><strong>The known cost, accepted rather than overlooked.</strong> A reader who opens <code>e1-alphabet-results.html</code> directly still sees 17.53% with nothing on the page to warn them.</p>
+    <p>That is the price of strict immutability, and the alternative — an additive banner on superseded documents — was considered and declined, because "additive edits only" is a rule that erodes. The index pays the price instead, and every citation is expected to route through it.</p>
+  </div>
+
+  <h2>Companions outside this folder</h2>
+  <table>
+    <tbody>
+      <tr><td class="f"><a href="../../../Overall/state-graph-experimentation-protocol.html">state-graph-experimentation-protocol</a></td><td>The four experiments, their decision zones, and the settled membership rule</td></tr>
+      <tr><td class="f"><a href="../../Bootstrap/qarth-repository-bootstrap.html">qarth-repository-bootstrap</a></td><td>Package layout, artifact contract, milestone order</td></tr>
+      <tr><td class="f"><a href="../../qarth-v0.0.01-technical-spec.html">qarth-v0.0.01-technical-spec</a></td><td>What v0.0.01 is and is not</td></tr>
+      <tr><td class="f">experimental/results/</td><td>Raw run write-ups in the repo, alongside the corpus and the artifacts</td></tr>
+      <tr><td class="f"><a href="../../Bootstrap/index.html">Bootstrap index</a></td><td>The bootstrap plan and its reviews — where the diff's ownership was assigned</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <p>Index of Plans/Tech/experiments/stategraphs. Append-only: entries are added, never rewritten.<br>
+    If a claim here disagrees with the document it points at, the claim here is the current one.</p>
+  </footer>
+
+</div>
+
+</body>
+</html>

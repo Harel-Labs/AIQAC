@@ -1,0 +1,14 @@
+[install]
+# Exact versions only — a range is a silent input change to every artifact hash.
+exact = true
+
+# pnpm-style isolated node_modules. A package that uses a dependency it did not
+# declare breaks immediately rather than in three months, which is the whole
+# point of the layer allowlist in scripts/verify-layers.ts.
+linker = "isolated"
+
+[test]
+# Scoped to our own source. Left at "." the runner walks experimental/dataset and
+# executes other people's test suites — which runs `bun install` inside clones
+# that are pinned to a SHA for reproducibility.
+root = "./packages"

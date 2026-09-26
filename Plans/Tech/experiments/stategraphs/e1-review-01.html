@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 — Review 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --panel-2:#242932;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4; --rule-dark:#3A414C;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:16ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+/* ---------- finding blocks ---------- */
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);padding:0;margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.withdrawn{border-left-color:var(--flag)}
+.finding.withdrawn .v{background:var(--flag)}
+.finding.unsupported{border-left-color:var(--flag)}
+.finding.unsupported .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)}
+.finding.corrected .v{background:var(--observed)}
+.finding.new{border-left-color:var(--declared)}
+.finding.new .v{background:var(--declared)}
+.finding.stands{border-left-color:var(--pass);background:transparent}
+.finding.stands .v{background:var(--pass)}
+
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid var(--rule);max-width:var(--col);margin:22px 0}
+.legend div{padding:12px 14px;border-right:1px solid var(--rule)}
+.legend div:last-child{border-right:none}
+.legend b{display:block;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
+.legend span{font-size:13px;color:var(--ink-2);line-height:1.4}
+.legend .w b{color:var(--flag)} .legend .c b{color:var(--observed)}
+.legend .u b{color:#8E2C24} .legend .s b{color:var(--pass)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+.strike{text-decoration:line-through;color:var(--ink-3)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 01 · subject: e1-alphabet-results · internal</p>
+    <h1>Two withdrawn, three corrected</h1>
+    <p class="standfirst">The ratio moved in the flattering direction, and the claim offered as the strongest evidence the membership rule works turns out to have been correct by luck.</p>
+    <div class="meta-row">
+      <div>Subject<b>e1-alphabet-results.html</b></div>
+      <div>Round<b>01</b></div>
+      <div>Findings<b>2 withdrawn · 3 corrected · 2 new</b></div>
+      <div>Date<b>2026-08-14</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>How to read this</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Withdrawn</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Corrected</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>New</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Stands</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What it changes</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>How to read this</h2></div>
+    <p class="lede">The subject document is not edited. It stands as published, with its errors, and this review names them.</p>
+    <p>That is deliberate. <strong>17.53% was published and is wrong in the flattering direction</strong> — the kind of error most worth keeping visible, and precisely the kind an edit erases. The design documents preserve losing arguments alongside conclusions because <em>"in six months the conclusions will look arbitrary without them"</em>; the same applies to our own measurements.</p>
+
+    <div class="legend">
+      <div class="w"><b>Withdrawn</b><span>Wrong. Do not reuse the number.</span></div>
+      <div class="c"><b>Corrected</b><span>Shape holds, value changes.</span></div>
+      <div class="u"><b>Unsupported</b><span>May be true; evidence does not establish it.</span></div>
+      <div class="s"><b>Stands</b><span>Reviewed, unchanged.</span></div>
+    </div>
+
+    <p><code>stands</code> is recorded explicitly so that silence is never ambiguity — an unmentioned claim would otherwise be indistinguishable from an unexamined one.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Withdrawn</h2></div>
+
+    <div class="finding unsupported">
+      <div class="finding-hd">
+        <span class="v">Unsupported</span><span class="where">§04 · the strongest-evidence claim</span>
+        <span class="ttl">"bun is a correct rejection" — correct by luck, not by mechanism</span>
+      </div>
+      <div class="finding-bd">
+        <p>The subject presents bun's rejection as <em>"the strongest evidence in this run that the rule is doing real work rather than pattern-matching on file names."</em> It does not establish that.</p>
+        <p><strong>bun, langchain and n8n emit the same output string for three different reasons.</strong> The tool did not determine that bun is a library using a database as a fixture. It determined that it could not find a <code>schema.prisma</code>, and that happened to coincide with the truth.</p>
+        <p>n8n is the proof: same string, and there the coincidence does not hold — 59 <code>@Entity</code> classes and a real declared domain model. A mechanism that cannot separate <em>the alphabet is empty</em> from <em>I could not read the alphabet</em> did not adjudicate bun; it guessed and was right.</p>
+        <p>This is the <code>unparsed[]</code> discipline the parser gets right, missing one level up. The claim becomes supportable when Tier 0 exists and returns <code>empty</code> on positive evidence.</p>
+      </div>
+    </div>
+
+    <div class="finding withdrawn">
+      <div class="finding-hd">
+        <span class="v">Withdrawn</span><span class="where">§00, §02 · the headline ratio</span>
+        <span class="ttl">17.53% — wrong denominator, flattering direction</span>
+      </div>
+      <div class="finding-bd">
+        <p>Four list-typed columns were excluded from the numerator <em>and</em> the denominator:</p>
+<pre>User.roles                                       <span class="s">Role[]</span>
+Webhook.eventTriggers                            <span class="s">WebhookTriggerEvents[]</span>
+Passkey.transports                               <span class="s">String[]</span>
+OrganisationAuthenticationPortal.allowedDomains  <span class="s">String[]</span></pre>
+        <p>These are real Postgres array columns. They exist in the catalog and belong in the denominator; only the numerator should exclude them, because the alphabet has no element type for a set-valued column.</p>
+        <p><span class="strike">85 / 485 = 17.53%</span> &nbsp;→&nbsp; <strong>85 / 489 = 17.38%</strong></p>
+        <p>The zone is unchanged and the conclusion — pre-clustering is required — survives. What does not survive is the number, and the direction matters: an error that shrinks a denominator makes a design look better than it is.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Corrected</h2></div>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">§00 · the ratio's status</span>
+        <span class="ttl">It is a floor, not a settled value</span>
+      </div>
+      <div class="finding-bd">
+        <p>Zero of 79 numeric columns entered — not because they were judged meaningless, but because the code scan that would give them a threshold does not exist. When it does, some fraction enters as hypotheses and <strong>the number moves in one direction only.</strong></p>
+        <table class="grid">
+          <thead><tr><th>Scenario</th><th class="num">Ratio</th><th>Zone</th></tr></thead>
+          <tbody>
+            <tr><td>as measured</td><td class="num">17.38%</td><td>mid — floor</td></tr>
+            <tr><td>+30 numerics admitted</td><td class="num">23.7%</td><td>mid, near the top edge</td></tr>
+            <tr><td>every numeric admitted</td><td class="num">33.9%</td><td>redesign — ceiling</td></tr>
+          </tbody>
+        </table>
+        <p>The subject reads as though 17.53% is settled. It should read as a floor with the ceiling named.</p>
+      </div>
+    </div>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">§02 · the licensing claim</span>
+        <span class="ttl">"Zero unparsed lines" covers the schema, not the migrations</span>
+      </div>
+      <div class="finding-bd">
+        <p>True of the Prisma parser: every line of a 1275-line schema was accounted for, and that does license the ratio as a measurement of the schema rather than the parser.</p>
+        <p>It does not extend to the migration replay, which is not a SQL reader. It recognises <code>ADD CONSTRAINT … CHECK</code> and <code>DROP CONSTRAINT</code>, records an unparsed entry <em>only</em> when a statement contains both CHECK and CONSTRAINT and matched neither pattern, and silently ignores every <code>CREATE TABLE</code>, <code>ALTER COLUMN</code>, <code>CREATE INDEX</code> and <code>ALTER TYPE … ADD VALUE</code>.</p>
+        <p>By design, and narrower than the phrase reads.</p>
+      </div>
+    </div>
+
+    <div class="finding corrected">
+      <div class="finding-hd">
+        <span class="v">Corrected</span><span class="where">§05 · n8n's failure count</span>
+        <span class="ttl">Four ways becomes five — and the fifth is the argument for the catalog</span>
+      </div>
+      <div class="finding-bd">
+        <p><strong>Raw SQL inside TypeScript migrations.</strong> n8n's migrations call <code>queryRunner.query("ALTER TABLE … ADD COLUMN …")</code>. To the compiler that is a <code>string</code>.</p>
+        <p>So schema drift introduced this way is invisible to an entity scan <em>and</em> to type analysis. It is the only one of the five that no amount of source-side sophistication reaches, and it deserves its own line rather than being folded into a description of the catalog path.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>New</h2></div>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">New</span><span class="where">arising from the withdrawn ratio</span>
+        <span class="ttl">A fifth element type: set-membership over a declared enum</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>User.roles Role[]</code> passes the membership rule cleanly — declared in a migration, WAL-observable, not derived from the implementation. And <em>"is this user an admin"</em> is exactly what a state alphabet wants.</p>
+        <p>There is no element type for it. A valuation over a set is not a valuation over a value, so <code>columnar</code> cannot hold it.</p>
+        <p>The way it surfaced is the finding worth keeping:</p>
+      </div>
+    </div>
+
+    <div class="claim">
+      <small>The general rule</small>
+      The exclusion list is where element types hide. Anything filtered out deserves a second look before it is dismissed.
+    </div>
+
+    <p>A bookkeeping bug that inflated a number in the flattering direction was concealing a legitimate element type. Both halves of that sentence are the lesson: the bug was bad, and the filter it lived in was the right place to go looking.</p>
+
+    <div class="finding new">
+      <div class="finding-hd">
+        <span class="v">New</span><span class="where">asked and answered</span>
+        <span class="ttl">Partial unique indexes: zero</span>
+      </div>
+      <div class="finding-bd">
+        <p><code>CREATE UNIQUE INDEX … WHERE</code> searched across all 163 migrations. None found.</p>
+        <p>Recorded as a negative result rather than an unasked question. <code>UNIQUE (userId) WHERE status = 'active'</code> is invariant-shaped and is where a real class of race bugs lives, so its absence here says something about documenso rather than about schemas in general — and the next repository is checked before anything general is concluded.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Stands</h2></div>
+    <p>Reviewed and unchanged. Listed so that an unmentioned claim is never confused with an unexamined one.</p>
+
+    <table class="grid">
+      <thead><tr><th>Where</th><th>Claim</th></tr></thead>
+      <tbody>
+        <tr><td>§03</td><td>One hop is <b>126</b> relational elements, measured, parent-side.</td></tr>
+        <tr><td>§03</td><td>The 250 planning estimate is withdrawn as a bidirectional over-count. The withdrawal itself was correct and correctly disclosed.</td></tr>
+        <tr><td>§03</td><td>Zero numeric thresholds are declared across 163 migrations.</td></tr>
+        <tr><td>§03</td><td>Both live CHECK constraints are exclusive-arc invariants, not thresholds, and the <code>invariant</code> element type was the right response.</td></tr>
+        <tr><td>§02</td><td>The two-hop figure is flagged as an unrecomputed estimate rather than reused. Correctly handled.</td></tr>
+        <tr><td>§01</td><td>The parser/assembler split, and the reason given for it.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>What it changes</h2></div>
+
+    <h3>The ratio was never the question</h3>
+    <p>E1 exists to answer <em>is selection tractable</em>. The zones encode a column ratio because that looked like the proxy. But the model never sees columns — it sees <strong>213 elements</strong>, and 126 of them are relational, generated per foreign key, entirely outside the ratio.</p>
+    <p>A schema with 40 enum columns and 400 foreign keys would post an excellent ratio and hand the model 850 elements. The proxy has stopped tracking the thing it stood for.</p>
+
+    <div class="tension">
+      <span class="tag">The honesty problem, stated rather than buried</span>
+      <p>Redesignating the column ratio as a schema-shape diagnostic <em>after</em> seeing 17.53% has the shape of moving a goalpost, and the protocol explicitly warns against revising a zone once the number is in.</p>
+      <p>The defence: neither the ratio's zones nor its verdict change. Mid-zone still means pre-clustering is required, and that conclusion stands. What is added is a second measure that was always the real question. The timing is still suspicious, and this review records that it is.</p>
+    </div>
+
+    <h3>Consequences</h3>
+    <table class="grid">
+      <thead><tr><th></th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>Tier 0 becomes the next build</b>, not the catalog and not an extractor. It is what makes the §04 claim real, and it measures the population an extractor would serve before the extractor is written.</td></tr>
+        <tr><td>02</td><td><b>Tractability moves to element count</b>, with zones written before a second repository exists to bias them. The column ratio stays as a diagnostic of whether type filtering does work.</td></tr>
+        <tr><td>03</td><td><b>A fifth element type is owed</b> — set-membership over a declared enum — and the exclusion list gets re-read before any further filtering is added.</td></tr>
+        <tr><td>04</td><td><b>The census denominator is corrected</b> in code: list-typed columns count in <code>columns</code>, not in <code>columnarElements</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <p>Review 01 of e1-alphabet-results.html. The subject document is unedited and remains as published.<br>
+      Discoverability is index.html in this folder; there is no banner on the subject, by decision. A result cited without going through the index is a result cited without its corrections.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@qarth/core": ["packages/core/src/index.ts"],
+      "@qarth/detect": ["packages/detect/src/index.ts"],
+      "@qarth/schema": ["packages/schema/src/index.ts"],
+      "@qarth/alphabet": ["packages/alphabet/src/index.ts"],
+      "@qarth/model": ["packages/model/src/index.ts"],
+      "@qarth/sandbox": ["packages/sandbox/src/index.ts"],
+      "@qarth/states": ["packages/states/src/index.ts"],
+      "@qarth/capture": ["packages/capture/src/index.ts"],
+      "@qarth/graph": ["packages/graph/src/index.ts"],
+      "@qarth/e3": ["packages/e3/src/index.ts"],
+      "@qarth/mutation": ["packages/mutation/src/index.ts"],
+      "@qarth/report": ["packages/report/src/index.ts"],
+      "@qarth/e4": ["packages/e4/src/index.ts"],
+      "@qarth/driver": ["packages/driver/src/index.ts"],
+      "@qarth/fixtures": ["packages/fixtures/src/index.ts"],
+      "@qarth/cli": ["packages/cli/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src/**/*.ts", "scripts/**/*.ts", "eslint.config.mjs"],
+  "exclude": ["node_modules", "**/node_modules", "fixtures/**"]
+}

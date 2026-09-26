@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 — @qarth/states Implementation Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --panel-2:#242932;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4; --rule-dark:#3A414C;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:16ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Implementation plan · E2 · @qarth/states · written before any code · internal</p>
+    <h1>Build the engine before the sweep</h1>
+    <p class="standfirst">Three E2 documents specify a naive control, a renaming control, a comparator and a post-hoc matcher. None of it exists yet — only an allowlist reservation. This plan builds the reusable engine and defers the live sweep to a round where the models it needs actually exist on this machine.</p>
+    <div class="meta-row">
+      <div>Status<b>Plan — no code written</b></div>
+      <div>Builds<b>@qarth/states</b></div>
+      <div>Defers<b>live sweep, edges, declared arm</b></div>
+      <div>Date<b>2026-09-02</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What this builds</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Checked before designing</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Package design</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>What this round does not build</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Verification</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What this builds, and what it is answering</h2></div>
+    <p class="lede">Three documents specify E2: the original protocol (grounding-as-valuation, the three-zone agreement model, the rubric), the pipeline plan (the stripped payload, decoys, the four gates, extension-based canonicalisation), and the addendum (a naive control arm E2n, a renaming control for memorisation, edges kept out of the node comparison, and a layering question).</p>
+
+    <div class="claim">
+      <small>Decided now</small>
+      Build the schema, canonicalisation, comparator, post-hoc matcher, renaming substitution, and both arms' prompt definitions — fully unit-tested against fixtures and the real documenso alphabet. Do not run a live sweep yet.
+    </div>
+
+    <p>The reason is concrete, not conservative-by-default: checked live, Ollama has only <code>llama3.2:latest</code> (3.2B) pulled — no mid-size model, and <code>OPENROUTER_API_KEY</code> is unset. The three-arm sweep the pipeline plan and the addendum both specify is not runnable today regardless of what gets built, so the engine is built to be ready the moment it is.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Two things checked against the repo before designing anything</h2></div>
+
+    <h3>The addendum's §06 layering claim is already resolved, wrongly stated</h3>
+    <p><code>scripts/verify-layers.ts</code> already has both entries the addendum says "do not yet exist":</p>
+<pre><span class="s">"@qarth/model"</span>: [<span class="s">"@qarth/core"</span>],
+<span class="s">"@qarth/states"</span>: [<span class="s">"@qarth/core"</span>, <span class="s">"@qarth/model"</span>],</pre>
+    <p><code>@qarth/cli</code> already has the wildcard. There is no allowlist commit to make. This doesn't change the addendum's actual recommendation — Phase A's future model arm still belongs in <code>@qarth/cli</code>, calling <code>@qarth/detect</code> for grounding — because that recommendation was about <code>@qarth/detect</code> staying core-only, which was never in question for <code>@qarth/states</code>. Worth a line in this round's review; not a blocker.</p>
+
+    <h3>The alphabet's <code>derivedFrom</code> field already does the redundancy bookkeeping</h3>
+    <p>A fresh <code>qarth alphabet</code> run against documenso reports <b>228 total elements, 165 independent, 63 derived</b> — matching the pipeline plan's "165 after canonicalisation" exactly. <code>ApiToken.algorithm</code>, the single-valued element §01 of the pipeline plan also flags, is no longer in the artifact at all — <code>@qarth/alphabet</code> already excludes it upstream.</p>
+
+    <div class="tension">
+      <span class="tag">What this changes about the comparator's scope</span>
+      <p>The canonicalisation work is smaller than the pipeline plan assumed: fold <code>existence</code>/<code>cardinality</code> pairs via the already-declared <code>derivedFrom</code> link; the single-valued-drop step is defensive, not load-bearing.</p>
+      <p>One unrelated, minor discrepancy, not investigated: the docs assume 229 total elements; the live count is 228. Doesn't affect independent = 165. Noted for a future review rather than chased down now.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Package design — <code>@qarth/states</code></h2></div>
+    <p><code>packages/states/</code> — <code>package.json</code> (<code>@qarth/core</code> + <code>@qarth/model</code> via <code>bun add</code>), 3-line <code>tsconfig.json</code>, root <code>tsconfig.json</code> paths entry, README with the same "what it must not do" discipline every package carries.</p>
+
+    <h4>schema.ts — states.json</h4>
+<pre><span class="k">valuationSchema</span> = { element: string, value: string }
+<span class="k">stateSchema</span>     = { name: string, rationale: string, valuations: valuation[].min(1) }
+<span class="k">statesBodySchema</span> = { states: state[] }
+<span class="k">STATES_ARTIFACT</span> = <span class="s">"qarth.dev/states/1"</span></pre>
+    <p><code>.min(1)</code> on <code>valuations</code> is the schema-level half of "a name alone is not submittable" (protocol §03). The deeper check — does this element id exist, is this value legal for it — needs the alphabet in hand, so it is a separate function, mirroring why <code>@qarth/detect</code>'s grounding gate isn't a zod refinement either.</p>
+
+    <h4>ground.ts — the grounding gate, E2's version</h4>
+    <p><code>groundStates(states, alphabet, decoyIds)</code> — every valuation checked against the combined columnar/relational/invariant element list. Two violation categories, per protocol §07: <code>unknown-element</code> and <code>out-of-range-value</code>. A violation whose element id is in <code>decoyIds</code> is also tagged as decoy usage — "the single most important number in the experiment" — so it is never buried inside the general violation count.</p>
+    <p><b>Acceptance test:</b> a hand-written <code>states.json</code> naming an absent element must produce a violation, not parse past it silently — run before the first sweep, not after.</p>
+
+    <h4>canonicalize.ts — extension, not name</h4>
+    <ol class="body-list">
+      <li><b>Fold existence/cardinality pairs.</b> Look up <code>derivedFrom</code>; coarsen both onto <code>{zero, nonzero}</code> keyed by the non-derived element's id, so <code>existence:exists</code> and <code>cardinality:many</code> produce the same pair. A specific reading of a pipeline-plan example that doesn't fully resolve on its own — existence's 2 values can't losslessly become one of cardinality's 3 — decided here rather than left ambiguous in code.</li>
+      <li>Drop any element with <code>values.length &lt;= 1</code> (defensive; current data never hits this).</li>
+      <li>Sort pairs, so set equality is order-independent by construction.</li>
+      <li>A state whose extension is empty after 1–3 is dropped.</li>
+    </ol>
+
+    <h4>compare.ts — the comparator</h4>
+    <ul>
+      <li><code>jaccard(a, b)</code> over canonicalised extension sets.</li>
+      <li>Exact / partial (Jaccard ≥ 0.5, no contradicting shared-element value) / agreement (symmetric F1 over partial matches, greedily matched, averaged) — protocol §03's three definitions, implemented literally.</li>
+      <li><code>pairwiseAgreement(runs)</code> — all pairs across N seed runs, averaged.</li>
+    </ul>
+    <p><b>Acceptance tests:</b> a state set compared against itself scores exactly <code>1.0</code>; two hand-written known-disagreeing sets score low. A comparator that has never returned a low number has not been tested.</p>
+
+    <h4>posthoc.ts — E2n's post-hoc grounding matcher</h4>
+    <p>E2n's raw output has no element ids at all (free-form name + description), so this is keyword-overlap matching against each element's identifying tokens (table, column, declared values), accepting a mapping only above a fixed overlap threshold and returning <code>unresolved</code> otherwise.</p>
+    <div class="tension">
+      <span class="tag">Flagged explicitly, not quietly assumed</span>
+      <p>This heuristic's real quality is unknown until it runs against real E2n prose, which doesn't exist yet. Built now so the interface and the refusal test exist; calibrated later against real output, per review 02's own <code>unsupported</code>-until-live-run standard.</p>
+    </div>
+    <p><b>Acceptance test:</b> a hand-written free-form state referencing nothing real must come back <code>unresolved</code>, never force-matched to "the nearest element."</p>
+
+    <h4>rename.ts — the memorisation control</h4>
+    <p>A fixed, hand-authored noun mapping per target (documenso: <code>Document → Contract</code>, <code>Envelope → Parcel</code>, <code>Recipient → Party</code>, <code>SigningStatus → ApprovalStage</code>, extended across the rest of the schema's domain nouns; formbricks needs its own separate mapping — <code>Survey</code>, <code>Response</code>, <code>Question</code>). <code>applyRenaming()</code> whole-word, case-preserving; <code>renamingConsistencyCheck()</code> asserts no original noun survives anywhere in the rendered text; the mapping is content-hashed for the run manifest.</p>
+    <p><b>Acceptance test:</b> assert over the rendered prompt, not the mapping table — a test that only checks the mapping would pass even if <code>render()</code> forgot to apply it.</p>
+
+    <h4>prompts.ts — both arms, as definePrompt registrations</h4>
+    <table class="grid">
+      <thead><tr><th>Arm</th><th>Payload</th><th>Test</th></tr></thead>
+      <tbody>
+        <tr><td>E2a</td><td>Elements flat, id-ordered, 3 decoys injected, <code>source</code>/<code>thresholdRef</code>/<code>thresholdProvenance</code>/<code>expression</code> stripped</td><td>Renders the real documenso alphabet; asserts every stripped field is absent and all 3 decoy ids appear</td></tr>
+        <tr><td>E2n</td><td>Bounded repo slice — tree to capped depth, full schema file, README product-description section, route listing, content-hashed. No alphabet, no decoys, no output contract naming real elements</td><td>Renders and hashes deterministically for a fixed input</td></tr>
+      </tbody>
+    </table>
+    <p>Both live in <code>@qarth/states</code> because it already has <code>@qarth/model</code> in its allowlist and the original protocol's own package table assigns it "the selection prompt" — the layering question in the addendum's §06 is about Phase A's detection arm, not about this package, which was correctly tiered from the start.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>What this round does not build</h2></div>
+    <p>The <code>qarth e2a</code>/<code>qarth e2n</code> CLI commands that actually call <code>run()</code> against a backend, loop over seeds/arms, and write <code>runs/NNNN/states.json</code> — designing the retry budget and seed handling well benefits from testing against a real backend, so this is the first thing built in the live-sweep round, once a mid-size Ollama model and/or <code>OPENROUTER_API_KEY</code> are in place.</p>
+    <p>Also deferred, per the addendum's own Order table: the hypothesised edge set (needs <code>structural.json</code>), the declared arm, the wide sweep.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Verification</h2></div>
+    <ul>
+      <li><code>bun test packages/states</code> — schema round-trips, both acceptance-test families (comparator, grounding, post-hoc matcher, renaming), and the prompt-rendering tests against a freshly-generated real <code>alphabet.json</code> for documenso (regenerated via <code>qarth alphabet</code>, not the possibly stale copy already under <code>experimental/runs/documenso/</code>).</li>
+      <li><code>bun run verify</code> — typecheck, lint, layers (confirms <code>@qarth/states</code> stays within its existing <code>core, model</code> allowlist entry — no changes to <code>verify-layers.ts</code> needed), conventions, determinism (<code>states.json</code> is correctly excluded since its provenance is <code>kind: "model"</code> — asserted with a test rather than assumed).</li>
+      <li>Report back with what's built and what the §01 findings change, before starting the live-sweep round.</li>
+    </ul>
+
+    <footer>
+      <p>Implementation plan for the engine only. Extends <a href="e2-selection-protocol.html">e2-selection-protocol.html</a>, <a href="e2-selection-coherence-pipeline.html">e2-selection-coherence-pipeline.html</a> and <a href="e2-naive-control-addendum.html">e2-naive-control-addendum.html</a>; none of the three is revised except where §01 records a discrepancy.<br>
+      Written before any code. If a decision here is revised once the code exists, the revision and its reason are recorded rather than silently changed. Index at <a href="index.html">index.html</a>.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

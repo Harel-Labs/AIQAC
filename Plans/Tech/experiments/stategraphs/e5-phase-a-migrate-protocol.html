@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E5 Phase A — Migrate Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --panel-2:#242932;
+  --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4; --rule-dark:#3A414C;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:16ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+.zone{display:flex;gap:14px;align-items:baseline;max-width:var(--col);border-left:3px solid var(--rule);padding:10px 0 10px 16px;margin:0 0 4px}
+.zone .z{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;min-width:118px;letter-spacing:.05em}
+.zone span:last-child{font-size:14.5px;color:var(--ink-2);line-height:1.45}
+.zone.good{border-left-color:var(--pass)} .zone.good .z{color:var(--pass)}
+.zone.mid{border-left-color:var(--observed)} .zone.mid .z{color:var(--observed)}
+.zone.bad{border-left-color:var(--flag)} .zone.bad .z{color:var(--flag)}
+
+figure{margin:32px 0;max-width:none}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+.wf{border:1px solid var(--rule);padding:20px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-box-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-box-dash{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-lbl-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.06em}
+.w-lbl-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-line-dash{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700;letter-spacing:.05em}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+.t-declared{fill:var(--declared);font-size:10px;font-weight:700;letter-spacing:.05em}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.proj{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--observed);font-weight:700}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Protocol · E5 Phase A · written before data · internal</p>
+    <h1>Can an arbitrary repository be stood up cold?</h1>
+    <p class="standfirst">The first stage that writes, and the first that hands a model a decision with consequences. Three detection arms run against the same corpus, and the number worth having is the gap between two of them.</p>
+    <div class="meta-row">
+      <div>Status<b>Protocol — Phase A has not run</b></div>
+      <div>Subject<b>documenso · formbricks · n8n, then corpus</b></div>
+      <div>Method<b>3 arms · 3 seeds · conditional rates</b></div>
+      <div>Date<b>2026-08-30</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What Phase A tests</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Carried from review 01</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Pipeline placement</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Three arms</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>The agent arm</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Verification</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Taxonomy</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Zones</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>Positive controls</span></a></li>
+        <li><a href="#s9"><span class="n">09</span><span>Hazards</span></a></li>
+        <li><a href="#s10"><span class="n">10</span><span>Artifacts · record this</span></a></li>
+        <li><a href="#s11"><span class="n">11</span><span>How it fails</span></a></li>
+        <li><a href="#s12"><span class="n">12</span><span>Order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>What Phase A tests, and what it does not</h2></div>
+    <p class="lede">Whether the target's own install and migration commands can be found and run without a human who already knows the answer — and what it costs when they can.</p>
+
+    <p>Phase A produces no elements. It exists so Phase B has a non-empty schema to read. But it also carries the only number in the project that answers the product's founding question, which is why it gets a protocol of its own rather than a paragraph in E5.</p>
+
+    <div class="claim">
+      <small>The question underneath</small>
+      "Can an arbitrary repository be stood up cold" is not a build step. It is the claim the entire cost model rests on, and Phase A is the only thing that will ever measure it.
+    </div>
+
+    <p>What it does not do: read a catalog, decode a write, or touch the alphabet. A shortfall in Phase A is a failed migrate, never a smaller vocabulary — that distinction is the whole reason §05's verification exists.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Carried forward from review 01</h2></div>
+    <p>Three corrections from the prerequisite round change what Phase A is built on top of. They are restated here because Phase A is the first consumer of all three.</p>
+
+    <table class="grid">
+      <thead><tr><th>Item</th><th>As E5 §01 described it</th><th>As it actually is</th></tr></thead>
+      <tbody>
+        <tr><td>isolation</td><td><code>git worktree add</code>, or a copy under <code>experimental/scratch/</code></td><td><code>createWorkspace()</code> — copy-on-write <code>cp -c</code> into an OS tmpdir, <code>.git</code> stripped, predating the round</td></tr>
+        <tr><td>exit-73</td><td>extend from <code>--out</code> to any path under <code>dataset/</code></td><td>moved to <code>@qarth/core</code> <b>unchanged</b>. The extension was not built</td></tr>
+        <tr><td>guard</td><td>assert <code>git status --porcelain</code> empty after every phase</td><td>built as <code>gitSnapshot()</code> before/after, unconditional on both return paths</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">The exit-73 extension is deliberately not done — record it as such</span>
+      <p>Isolation plus the guard covers program behaviour: nothing the pipeline does can reach a pinned clone, and the guard proves it after the fact. Exit-73 covers something different — a <em>user-supplied argument</em> pointing somewhere it should not.</p>
+      <p>Different threat models, so the extension is redundant rather than missing. But E5 §09 step 01 is now closed by a mechanism other than the one it named, and that needs to be written down rather than inferred, or a future reader implements the worktree path a second time.</p>
+    </div>
+
+    <p>One number moved before Phase A added anything to it. documenso's boot was <b>6.5s</b> when that meant <code>compose up</code>, and <b>46s</b> now that it means the full pipeline through the guard. Every cost figure in the technical specification that descends from the 6.5s reading is stale.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Pipeline placement — review 01 §04, one level up</h2></div>
+
+    <p>The guard shipped with its blind spot on the first pass: it ran only on the success path, so it was silent on exactly the runs most likely to have mutated something. The fix moved it after completion-or-failure, unconditionally.</p>
+
+    <div class="claim">
+      <small>The same defect is available again, and it is the default design</small>
+      If <code>qarth migrate</code> is a command that calls <code>boot()</code> and then does its own work, install and migrate run <em>after</em> the guard has already passed — and they are the most write-heavy stages in the system.
+    </div>
+
+    <p>Install and migrate are therefore <b>stages inside the pipeline</b>, between <code>health</code> and <code>guard</code>, not a wrapper around it. The unconditional-guard fix already covers them for free once they are inside; nothing covers them if they are outside.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three detection arms feeding a command set, and the boot pipeline with the guard spanning every stage">
+          <text class="w-lbl-tag" x="30" y="18">DETECTION ARMS</text>
+
+          <rect class="w-box" x="30" y="28" width="150" height="26"/>
+          <text class="w-lbl-sm" x="42" y="45">detected · rules</text>
+          <text class="t-pass" x="192" y="45">COUNTED — the floor</text>
+
+          <rect class="w-box-fill" x="30" y="62" width="150" height="26"/>
+          <text class="w-lbl-sm" x="42" y="79">model · agent × 3 seeds</text>
+          <text class="t-declared" x="192" y="79">COUNTED — the headline</text>
+
+          <rect class="w-box-dash" x="30" y="96" width="150" height="26"/>
+          <text class="w-lbl-sm" x="42" y="113">declared · hand</text>
+          <text class="t-flag" x="192" y="113">NEVER COUNTED</text>
+
+          <path class="w-line" d="M180 41 H420 V62"/>
+          <path class="w-line" d="M180 75 H420"/>
+          <path class="w-line-dash" d="M180 109 H420 V88"/>
+          <rect class="w-box" x="420" y="60" width="130" height="30"/>
+          <text class="w-lbl-sm" x="432" y="79">command set</text>
+          <text class="w-lbl-tag" x="562" y="72">VALIDATED BEFORE</text>
+          <text class="w-lbl-tag" x="562" y="85">EXECUTION — §04</text>
+
+          <path class="w-line" d="M485 90 V178"/>
+          <path class="w-line" d="M480 172 l5 7 5 -7"/>
+
+          <text class="w-lbl-tag" x="30" y="172">PIPELINE</text>
+          <rect class="w-box" x="30" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="40" y="205">snapshot</text>
+          <rect class="w-box" x="122" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="132" y="205">workspace</text>
+          <rect class="w-box" x="214" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="224" y="205">up</text>
+          <rect class="w-box" x="306" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="316" y="205">health</text>
+          <rect class="w-box-fill" x="398" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="408" y="205">detect</text>
+          <rect class="w-box-fill" x="490" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="500" y="205">install</text>
+          <rect class="w-box-fill" x="582" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="592" y="205">migrate</text>
+          <rect class="w-box-fill" x="674" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="684" y="205">verify</text>
+          <rect class="w-box" x="766" y="182" width="86" height="38"/>
+          <text class="w-lbl-sm" x="776" y="205">guard</text>
+
+          <path class="w-line" d="M73 232 V252 H809 V232"/>
+          <text class="w-lbl-sm" x="230" y="272">corpus compared across every stage — including failure paths</text>
+          <text class="w-lbl-tag" x="398" y="290">SHADED = NEW IN PHASE A</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1 — Four new stages, all inside the bracket.</b> The three arms converge on one command set before the pipeline starts, and every proposed command is validated against the repository before anything executes. The guard's span is the property that has to survive Phase A, and it survives only if the new stages sit inside it.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Three arms, and the number worth having</h2></div>
+
+    <p>How the install and migration commands are found determines whether the boot rate is a fact about the corpus or a fact about our effort. Hand-written entries in <code>repos.yaml</code> would make it the latter — the tautology in its Phase A costume.</p>
+
+    <table class="grid">
+      <thead><tr><th>Arm</th><th>Source</th><th>Counted</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>detected</td><td><code>packageManager</code>, lockfile, <code>engines</code>/<code>.nvmrc</code>, presence of <code>prisma/schema.prisma</code> or TypeORM config, <code>package.json</code> scripts</td><td>yes</td><td>the deterministic floor</td></tr>
+        <tr class="hi"><td>model</td><td>an agent given bounded repository context, 3 seeds</td><td>yes — headline</td><td>the realistic number</td></tr>
+        <tr><td>declared</td><td>hand-written per repo</td><td><b>never</b></td><td>unblocks Phases B and C on repos neither arm reached</td></tr>
+      </tbody>
+    </table>
+
+    <div class="claim">
+      <small>The finding</small>
+      <code>model − detected</code>, in percentage points, on the same corpus. Neither arm alone answers a question worth asking.
+    </div>
+
+    <p>If the model buys five points over dumb rules, the product does not need one, and a nondeterministic dependency comes off the critical path. If it buys thirty, detection <em>is</em> the product — and the boot rate becomes a statement about a model version, which is a reproducibility problem better discovered here than in a customer's CI.</p>
+
+    <p>The <code>declared</code> arm exists so that a repository neither arm can start is not also a repository Phases B and C can never touch. It is recorded per repo, with the exact commands, because the set of things that had to be supplied by hand is the specification for the doctor — written from data instead of guessed.</p>
+
+    <h3>Env is the same problem and probably the harder one</h3>
+    <p><code>prisma migrate deploy</code> needs one variable. n8n needs <code>DB_TYPE</code> plus four <code>DB_POSTGRESDB_*</code> variables pointed at the ephemeral port. The same three-arm split applies, and which variables each arm could derive is recorded separately from whether the migrate succeeded.</p>
+    <p>Predicted dominant failure code across the corpus: <code>env-missing</code>. Recording that prediction now is what makes it informative if it turns out wrong.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>The agent arm</h2></div>
+
+    <h3>It is E2's shape, so it inherits E2's protocol</h3>
+    <p>Hand a model a fixed input; does it produce a usable output, and does it produce the same one twice. One run per repository cannot distinguish a hard repository from an unlucky sample, so the arm runs <b>three seeds</b> and reports a three-way split rather than a rate.</p>
+    <div class="zone good"><span class="z">all 3 succeed</span><span>robustly bootable</span></div>
+    <div class="zone mid"><span class="z">1–2 succeed</span><span>bootable, but detection is unreliable. A <em>tooling</em> finding, not a corpus finding — and the bucket a single-run rate destroys</span></div>
+    <div class="zone bad"><span class="z">0 succeed</span><span>genuinely hard, or the context given was insufficient</span></div>
+
+    <h3>The grounding gate</h3>
+    <div class="claim">
+      <small>Non-negotiable, and it runs before execution</small>
+      Every proposed command is validated against the repository's actual <code>package.json</code> scripts and actual resolvable binaries. A command naming something that does not exist is a grounding violation, refused, and coded as such.
+    </div>
+    <p>Without this, <code>migrate-command-not-found</code> absorbs two opposite findings: <em>this repository has no migration command</em>, which is about the corpus, and <em>the model invented one</em>, which is about our instrument. Collapsing them would quietly shift the entire distribution, and E2 already specifies the equivalent check for exactly this reason.</p>
+
+    <h3>Bounded context, recorded</h3>
+    <p>The model sees a fixed, reproducible slice — repository tree to a capped depth, <code>package.json</code>, lockfile name, <code>engines</code>, the install section of the README, and the presence or absence of ORM config files. Not the whole repository, because an unbounded context makes the prompt unhashable and the run unrepeatable.</p>
+<pre><span class="k">detection</span>:
+  <span class="k">arm</span>:          model
+  <span class="k">model</span>:        <span class="s">"&lt;id&gt;"</span>
+  <span class="k">promptHash</span>:   <span class="s">"sha256:…"</span>
+  <span class="k">seed</span>:         2
+  <span class="k">contextHash</span>:  <span class="s">"sha256:…"</span>   <span class="c"># the slice, not the repo</span>
+  <span class="k">turns</span>:        2
+  <span class="k">proposed</span>:
+    <span class="k">install</span>:    <span class="s">"pnpm install --frozen-lockfile"</span>
+    <span class="k">migrate</span>:    <span class="s">"pnpm prisma migrate deploy"</span>
+  <span class="k">grounded</span>:     <span class="g">true</span>       <span class="c"># both resolve to real scripts/binaries</span></pre>
+
+    <h3>Turn budget</h3>
+    <p>If the model may read an error and retry, the success rate is unbounded without a cap. Budget is fixed in advance at <b>3 attempts per seed</b>, and <b>turns-to-success is recorded as its own metric</b> — "median two attempts" is a product number, not an implementation detail. Exhausting the budget is its own code, distinct from failing.</p>
+
+    <h3>Containment</h3>
+    <p>A model proposing shell commands that then execute is a different threat model from a fixed command list. <code>createWorkspace()</code> protects the corpus and the guard proves it, but neither covers the rest of the machine — an absolute path, a stray <code>cd</code>, an over-eager cleanup.</p>
+    <p>Install and migrate therefore run <b>inside a container</b>, on the node image the target's <code>engines</code> declares, with the workspace mounted. Docker is already in the pipeline, so this costs little — and it happens to dissolve three of the four hazards in §09 as a side effect.</p>
+
+    <h3>Determinism tier changes</h3>
+    <p><code>migrate.json</code> cannot be deterministic tier once an arm depends on a model. It moves to <b>run tier</b>, beside <code>trace.raw.jsonl</code>: run id, model id, prompt hash, context hash, seed, all in the manifest.</p>
+    <p>The consequence is a reporting rule, not just a schema change. The headline is never "70% of the corpus boots." It is <b>"70% under model M, prompt P, budget 3"</b> — the same discipline already applied to corpus SHAs, extended to the instrument.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Verification, and three rates rather than one</h2></div>
+
+    <div class="claim">
+      <small>Carried from E5 §02</small>
+      Verify by query, never by exit code. A migration that half-applies exits 0 and looks identical to one that worked, right up until the catalog alphabet comes back short and the adapter gets blamed.
+    </div>
+
+    <table class="grid">
+      <thead><tr><th>Check</th><th>Assertion</th></tr></thead>
+      <tbody>
+        <tr><td>table count</td><td><code>count(pg_tables where schemaname='public')</code> ≥ static model count</td></tr>
+        <tr><td>enum count</td><td><code>count(distinct enumtypid from pg_enum)</code> ≥ static enum-type count</td></tr>
+        <tr><td>ledger</td><td>the target's own migration table row count equals migration files on disk</td></tr>
+        <tr><td>non-empty</td><td>at least one table has non-zero <code>reltuples</code> after seed, or seed is recorded as skipped</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Three conditional rates</h3>
+    <p>Reported as a chain, never collapsed into one figure:</p>
+<pre>install ok            →  P(install)
+migrate ok | install  →  P(migrate | install)
+verify ok  | migrate  →  P(verify  | migrate)</pre>
+    <p>A single 60% says nothing about where to build. The chain says whether the problem is dependency resolution, migration tooling, or silent partial application — three different products. Review 03 already cost this project three published values for collapsing two metrics into one, and the same shape is available here.</p>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Taxonomy</h2></div>
+    <p>Every non-success run codes to exactly one value. An uncoded failure is a defect in the taxonomy, recorded as one.</p>
+    <h4>Corpus-side — facts about the repository</h4>
+<pre><span class="f">install-lockfile-drift</span> · <span class="f">install-native-module</span> · <span class="f">install-private-registry</span>
+<span class="f">install-node-version</span> · <span class="f">migrate-command-not-found</span> · <span class="f">migrate-failed</span>
+<span class="f">migrate-partial</span> · <span class="f">seed-failed</span> · <span class="f">env-missing</span> · <span class="f">timeout</span></pre>
+    <h4>Instrument-side — facts about us</h4>
+<pre><span class="f">grounding-violation</span>      <span class="c"># proposed a command that does not exist</span>
+<span class="f">model-confabulated</span>       <span class="c"># proposed migration where no system exists</span>
+<span class="f">turn-budget-exhausted</span>    <span class="c"># 3 attempts, no grounded proposal</span>
+<span class="f">model-refused</span>            <span class="c"># declined to answer</span>
+<span class="f">registry-transient</span>       <span class="c"># retried once, still failed — not the repo's fault</span></pre>
+    <p>The split is the point. Instrument-side codes are excluded from the corpus-side distribution and reported separately, or our own unreliability reads as the corpus being hard.</p>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Zones — written before data</h2></div>
+
+    <h4>Model arm · full success, best of 3 seeds, across the corpus</h4>
+    <div class="zone good"><span class="z">≥ 70%</span><span>Boot-from-source is viable. The cost model in the technical specification holds as written.</span></div>
+    <div class="zone mid"><span class="z">40 – 70%</span><span>Viable with a doctor. The taxonomy distribution becomes the product surface rather than an implementation detail.</span></div>
+    <div class="zone bad"><span class="z">&lt; 40%</span><span>Answered <b>no</b>. The catalog is not a scaling path, and static's cheapness becomes load-bearing in a way review 03 warned it could not carry.</span></div>
+
+    <h4>Delta · model − detected, percentage points</h4>
+    <div class="zone good"><span class="z">≤ 5 pp</span><span>The model is not load-bearing. Ship the deterministic detector and remove a nondeterministic dependency from the product.</span></div>
+    <div class="zone mid"><span class="z">6 – 25 pp</span><span>The model earns its place. Reproducibility is now a managed concern: model id and prompt hash beside every published rate.</span></div>
+    <div class="zone bad"><span class="z">&gt; 25 pp</span><span>Detection <em>is</em> the product. The boot rate is a property of a model version, and every number downstream inherits that.</span></div>
+
+    <h4>Seed agreement · fraction of successes where all 3 seeds succeeded</h4>
+    <div class="zone good"><span class="z">≥ 0.85</span><span>Stable. A single run is defensible in future sweeps.</span></div>
+    <div class="zone mid"><span class="z">0.60 – 0.85</span><span>Retries are a product requirement, not an optimisation.</span></div>
+    <div class="zone bad"><span class="z">&lt; 0.60</span><span>The arm is unreliable and the rate is a sampling artifact. Report the split, never the mean.</span></div>
+
+    <div class="tension">
+      <span class="tag">The zones do not apply to the shakedown</span>
+      <p>documenso, formbricks and n8n run first to build the taxonomy's real categories and debug the harness. That is <b>n = 3</b>.</p>
+      <p>No zone above may be read off it. The zones apply only to the wide sweep at 15–20 repositories, and quoting a shakedown number against them is the error this box exists to prevent.</p>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Positive controls</h2></div>
+    <p>An assertion that has never failed has never been tested. Four controls, each of which must produce its code before any real number is quotable.</p>
+    <table class="grid">
+      <thead><tr><th>Control</th><th>Setup</th><th>Must produce</th></tr></thead>
+      <tbody>
+        <tr><td>hard fail</td><td>corrupt one migration file in the workspace</td><td><code>migrate-failed</code>, with the offending statement attached</td></tr>
+        <tr class="hi"><td>partial</td><td>fail at migration 5 of 10 — Prisma applies each file in its own transaction, so four stay applied</td><td><code>migrate-partial</code>, caught by the <b>verification queries</b> and not by the exit code</td></tr>
+        <tr><td>confabulation</td><td>a repository with no migration system at all</td><td><code>model-confabulated</code> if a command is proposed; a clean "none" if not</td></tr>
+        <tr><td>grounding</td><td>a plausible-but-absent script name planted in the context slice</td><td><code>grounding-violation</code>, <b>before execution</b></td></tr>
+      </tbody>
+    </table>
+    <p>The partial control is the one nobody builds unless it is named, and it is the state that would otherwise reach Phase B disguised as a smaller alphabet. The confabulation control is the one that keeps a confabulating model and a hard repository from producing identical codes.</p>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Hazards, in order of how much time they will cost</h2></div>
+    <table class="grid">
+      <thead><tr><th>Hazard</th><th>Detail</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td>cp -c is APFS</td><td>On Linux that is <code>--reflink=auto</code>, which only reflinks on btrfs or XFS. The near-free copy stops being near-free inside a cost-model measurement</td><td>containerised install (§04) sidesteps it; otherwise record the filesystem</td></tr>
+        <tr><td>pnpm hardlinks</td><td>All three targets are pnpm monorepos. If the tmpdir is on a different filesystem from the store, pnpm silently falls back to copying</td><td>store path on the same filesystem, deliberately, and recorded</td></tr>
+        <tr><td>tmpfs sizing</td><td>If the tmpdir is RAM-backed, n8n's install may not fit</td><td>disk-backed workspace root, asserted at startup</td></tr>
+        <tr class="hi"><td>cold vs warm</td><td>"Stood up cold" implies no shared store. A real product would share one. These are different numbers</td><td>record both, or record unambiguously which one the headline is</td></tr>
+        <tr><td>registry flakiness</td><td>npm 429s masquerade as repository failure and pollute the distribution</td><td>retry once, then <code>registry-transient</code> — never a corpus-side code</td></tr>
+        <tr><td>timeouts manufacture data</td><td>Too tight invents <code>timeout</code> codes; too loose makes a 20-repo sweep an afternoon</td><td>install 900s, migrate 300s as a first guess. Record actual durations so the second run tunes from data</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Workspace lifetime — decide now, not at Phase B</h3>
+    <p>Phase B needs the database alive after migrate; Phase C needs it alive during driver runs. Cold boots are what the measurement wants, but a fresh tmpdir per phase means a fresh install per catalog read, and Phase B will be iterated on dozens of times.</p>
+    <div class="claim">
+      <small>Decided</small>
+      Measurement runs are cold by default. An explicit reuse mode, keyed on repository plus SHA, exists for development and is refused when <code>migrate.json</code> is being written.
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Artifacts, and what comes back</h2></div>
+<pre>.qarth/
+  runs/NNNN/
+    migrate.json          <span class="c"># RUN TIER — model id, prompt hash, context hash, seed</span>
+    detection.json        <span class="c"># all three arms, per repo, per seed</span>
+    commands.declared.yml <span class="c"># the hand arm — the doctor's specification</span></pre>
+    <p><code>migrate.json</code> is no longer deterministic tier. That is a consequence of the agent arm and is recorded as such in the package README, not left to be discovered when a re-run six months from now returns a different rate with no code change.</p>
+
+    <h4>Record this</h4>
+    <ol class="body-list">
+      <li><b>Three conditional rates</b>, per arm, never collapsed.</li>
+      <li><b>model − detected</b>, in percentage points, on the same corpus.</li>
+      <li><b>Seed agreement split</b> — all-3 / some / none. Never a mean.</li>
+      <li><b>Turns-to-success</b> distribution, and budget-exhaustion count.</li>
+      <li><b>Corpus-side and instrument-side taxonomy distributions, separately.</b></li>
+      <li><b>Wall-clock per stage per repository</b>, cold, with the store configuration stated.</li>
+      <li><b>Every env variable that had to be hand-supplied</b>, per repo. This is the doctor's spec.</li>
+      <li><b>Model id, prompt hash, context hash</b> beside every rate that depends on them.</li>
+      <li><b>Every defect found in our own instrument</b>, because an instrument's defects are findings about the measurements it produced.</li>
+    </ol>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <div class="sec-head"><span class="sec-num">11</span><h2>How it fails</h2></div>
+    <table class="grid">
+      <thead><tr><th>Failure</th><th>What it means</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td>migrate exits 0, catalog short</td><td>A partial migration exited clean</td><td>Verification is doing its job. Code <code>migrate-partial</code>, do not proceed to Phase B</td></tr>
+        <tr class="hi"><td>grounding violations are common</td><td>The context slice is too thin, or the model is guessing</td><td>Instrument finding. Widen the slice and re-run; do not absorb into corpus codes</td></tr>
+        <tr><td>delta &gt; 25 pp</td><td>Detection is the product</td><td>Every downstream number inherits a model version. Say so in the write-up rather than in a footnote</td></tr>
+        <tr><td>seed agreement &lt; 0.60</td><td>The rate is a sampling artifact</td><td>Report the three-way split only. A mean here would be the most misleading number in the project</td></tr>
+        <tr><td>the guard fires</td><td>Something reached a pinned clone</td><td>Halt everything. No number from that run, or any run in that sweep, is quotable</td></tr>
+        <tr><td>install dominates wall-clock by 20×</td><td>Expected — review 03 predicted it</td><td>Not a failure. But it means the cost model's unit is install, not boot</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tension">
+      <span class="tag">The result to be most suspicious of</span>
+      <p>A 90% model-arm rate, a 30-point delta over rules, and clean seed agreement. It would say the agent is both essential and reliable, which is the most flattering possible outcome and the one with the weakest prior.</p>
+      <p>Check the grounding gate fired at all before believing it. A gate that never fires and a corpus that is genuinely easy look identical from the summary.</p>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <div class="sec-head"><span class="sec-num">12</span><h2>Order</h2></div>
+    <table class="grid">
+      <thead><tr><th>#</th><th>Step</th><th>Why here</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Deterministic arm — rules only</td><td>The boring one, and it is a day. It gives the floor to measure the model against, and it forces the taxonomy to exist before anything nondeterministic sits on top of it</td></tr>
+        <tr><td>02</td><td>Grounding gate and command validation</td><td>Must exist <b>before</b> the model arm, or its violations code as corpus failures from the first run</td></tr>
+        <tr><td>03</td><td>Install / migrate / verify as pipeline stages, inside the guard</td><td>§02. Adding them as a wrapper is the default design and the defect</td></tr>
+        <tr><td>04</td><td>The four positive controls</td><td>Each must produce its code once before any real number is read</td></tr>
+        <tr class="hi"><td>05</td><td>Shakedown — documenso, formbricks, n8n, both counted arms, 3 seeds</td><td>Builds the taxonomy's real categories. <b>No zone applies at n = 3</b></td></tr>
+        <tr><td>06</td><td>Wide sweep — 15–20 repositories</td><td>The only run the zones in §07 apply to</td></tr>
+        <tr><td>07</td><td>Declared arm, for whatever neither counted arm reached</td><td>Unblocks Phase B without contaminating the rate</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <p>E5 Phase A protocol. Subordinate to <a href="e5-catalog-trace-protocol.html">e5-catalog-trace-protocol.html</a> §02 and §09; carries the three corrections from E5 review 01.</p>
+      <p>Zones and gates written before any repository has been migrated. If one is revised after seeing a result, record that it was revised and why. Numbers quoted from prior rounds route through <a href="index.html">index.html</a>, which carries the contested claims.</p>
+    </footer>
+
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

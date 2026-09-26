@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Graph — Experimentation Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC;--paper-2:#DFE2E5;--white:#F7F8F9;
+  --panel:#1B1F26;--panel-2:#242932;
+  --ink:#16191F;--ink-2:#5A626D;--ink-3:#878E97;
+  --rule:#C9CED4;--rule-dark:#3A414C;
+  --declared:#3B4E9B;--observed:#A8621B;--flag:#C2352A;--pass:#2F6B4F;--unknown:#8A8F98;
+  --maxw:1240px;--col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:52px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 20px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:36px 32px 24px}
+@media(max-width:1000px){.masthead-inner{padding:28px 20px 20px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(32px,5vw,58px);line-height:.98;letter-spacing:-.025em;margin:0 0 16px;max-width:15ch}
+.standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 24px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:13px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:30px;border-right:1px solid var(--rule);margin-right:30px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:42px 0 80px}
+.rail-sticky{position:sticky;top:24px}
+@media(max-width:1000px){.rail{padding:18px 0 0;border-bottom:1px solid var(--rule)}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{display:flex;gap:9px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:.15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a.on{color:var(--ink);border-left-color:var(--flag);font-weight:600}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);min-width:16px;padding-top:2px}
+.rail a.on .n{color:var(--flag)}
+.rail a:focus-visible,button:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:42px 0 110px;min-width:0}
+section{margin:0 0 74px;scroll-margin-top:22px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:24px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(22px,3vw,31px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;margin:36px 0 10px;letter-spacing:-.005em}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:28px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.bl{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px}
+.lede{font-size:19.5px;line-height:1.55;max-width:60ch;font-weight:300}
+.lede strong{font-weight:600}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:18.5px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.note{border-left:3px solid var(--unknown);padding-left:18px;margin:22px 0;max-width:var(--col)}
+.note .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--unknown);font-weight:700;display:block;margin-bottom:6px}
+.note p{font-size:15.5px;color:var(--ink-2);margin-bottom:0}
+
+.warn{border:1px solid var(--rule);border-top:3px solid var(--flag);background:var(--paper-2);padding:17px 20px;margin:24px 0;max-width:var(--col)}
+.warn .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--flag);font-weight:700;display:block;margin-bottom:8px}
+.warn p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.warn p:last-child{margin-bottom:0}
+
+figure{margin:32px 0}
+figcaption{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;color:var(--ink-2);margin-top:11px;max-width:66ch}
+figcaption b{color:var(--ink);font-weight:500}
+
+/* experiment cards — hero */
+.exps{border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--white)}
+.exp-tabs{display:flex;background:var(--panel-2);overflow-x:auto}
+.etab{flex:1;min-width:150px;background:transparent;border:none;border-right:1px solid var(--rule-dark);padding:13px 14px;cursor:pointer;text-align:left;font-family:"JetBrains Mono",monospace;transition:background .18s}
+.etab:last-child{border-right:none}
+.etab:hover{background:#2E343E}
+.etab.on{background:var(--white)}
+.etab .en{font-size:9px;letter-spacing:.14em;color:#5F6874;display:block;margin-bottom:5px}
+.etab.on .en{color:var(--flag)}
+.etab .et{font-size:11.5px;color:#B4BCC6;font-weight:500;display:block;line-height:1.4}
+.etab.on .et{color:var(--ink)}
+.exp-body{padding:20px 22px}
+.exp-q{font-family:"Archivo",sans-serif;font-size:18px;font-weight:600;letter-spacing:-.015em;margin:0 0 4px;line-height:1.3}
+.exp-sub{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 16px}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--rule)}
+@media(max-width:720px){.exp-grid{grid-template-columns:1fr}}
+.exp-cell{padding:14px 20px 14px 0}
+.exp-cell+.exp-cell{padding-left:20px;padding-right:0;border-left:1px solid var(--rule)}
+@media(max-width:720px){.exp-cell+.exp-cell{padding-left:0;border-left:none;border-top:1px solid var(--rule)}}
+.exp-cell h6{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;font-weight:500}
+.exp-cell ul{margin:0;padding-left:16px;max-width:none;font-size:14px}
+.exp-cell li{margin-bottom:5px;color:var(--ink-2);line-height:1.5}
+.exp-cell p{font-size:14px;color:var(--ink-2);max-width:none;margin:0;line-height:1.55}
+.zones{margin-top:14px;border-top:1px solid var(--rule);padding-top:14px}
+.zone{display:flex;gap:12px;padding:7px 0;font-size:14px;align-items:baseline}
+.zone .z{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.11em;font-weight:700;min-width:76px;padding:2px 7px;text-align:center}
+.zone.good .z{background:var(--pass);color:#fff}
+.zone.mid .z{background:var(--observed);color:#fff}
+.zone.bad .z{background:var(--flag);color:#fff}
+.zone span:last-child{color:var(--ink-2);line-height:1.5}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:15px 17px;overflow-x:auto;margin:18px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6}pre .s{color:#C99456}pre .c{color:#5F6874;font-style:italic}pre .g{color:#8FCBA9}pre .f{color:#E8837A}
+
+.wf{border:1px solid var(--rule);padding:18px}
+.wsvg{width:100%;height:auto;display:block;font-family:"JetBrains Mono",monospace}
+.w-box{fill:none;stroke:var(--ink);stroke-width:1.4}
+.w-fill{fill:var(--paper-2);stroke:var(--ink);stroke-width:1.4}
+.w-dash{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 3}
+.w-lbl{fill:var(--ink);font-size:11px;font-weight:500}
+.w-sm{fill:var(--ink-2);font-size:9.5px;letter-spacing:.05em}
+.w-tag{fill:var(--ink-3);font-size:9px;letter-spacing:.14em}
+.w-line{stroke:var(--ink);stroke-width:1.3;fill:none}
+.w-dl{stroke:var(--ink-3);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+.t-flag{fill:var(--flag);font-size:10px;font-weight:700}
+.t-pass{fill:var(--pass);font-size:10px;font-weight:700}
+.t-det{fill:var(--pass);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+.t-mod{fill:var(--observed);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+.t-blue{fill:var(--declared);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+
+.tbl{width:100%;border-collapse:collapse;margin:20px 0;font-size:14.5px}
+.tbl th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+.tbl td{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+.tbl td b{color:var(--ink);font-weight:600}
+.tbl code{font-size:11.5px}
+.tbl .mono{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink);white-space:nowrap}
+
+.checklist{max-width:var(--col);margin:20px 0;padding:0;list-style:none;counter-reset:c}
+.checklist li{counter-increment:c;position:relative;padding:11px 0 11px 40px;border-bottom:1px solid var(--rule);margin:0;font-size:15px;color:var(--ink-2);line-height:1.5}
+.checklist li::before{content:counter(c,decimal-leading-zero);position:absolute;left:0;top:12px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--flag)}
+.checklist li b{color:var(--ink);font-weight:600}
+
+footer{border-top:2px solid var(--ink);margin-top:56px;padding:20px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Experimentation protocol · state graph · internal</p>
+    <h1>Four Numbers</h1>
+    <p class="standfirst">The state graph design is closed on paper. Everything downstream of it depends on four measurements nobody has taken, and three of them can be taken this week on a public repository.</p>
+    <div class="meta-row">
+      <div>Membership rule<b>Declared outside implementation</b></div>
+      <div>Threshold<b>Fixed · not per-app</b></div>
+      <div>First target<b>One OSS repo · TS + Postgres</b></div>
+      <div>Revision<b>2026-08-12</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>Settled design</span></a></li>
+        <li><a href="#sf"><span class="n">0A</span><span>Formal position</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The four experiments</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Alphabet construction</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Observation</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Repo selection</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Record this</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>How it fails</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>What changes what</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>Settled design</h2></div>
+    <p class="lede">Recorded compactly so the experiment tests <strong>this</strong> design rather than a remembered version of it.</p>
+
+    <h4>Membership rule</h4>
+    <div class="claim">
+      <small>The rule everything rests on</small>
+      An element enters the alphabet if it was declared outside the implementation.
+    </div>
+    <p>Schema columns, foreign keys, queue names, route names, emitted event names — someone wrote these in a file separate from the logic, usually before the handler existed. Heap variables, loop counters and local state were not declared anywhere; they exist as a consequence of how the code turned out.</p>
+    <p>This is not a convenience heuristic that happens to be parseable. It is the tautology test — <em>does this artifact have an information source the code does not?</em> — expressed as a type boundary. Three properties follow: it is deterministic, so <code>alphabet.json</code> is diffable across runs; it is bias-proof, because the model can only combine symbols already present; and it is comparable, because the same rule everywhere means a score means the same thing on repo A and repo B.</p>
+
+    <h4>Two element types</h4>
+    <ul>
+      <li><strong>Columnar</strong> — enum, boolean, nullable-FK presence/absence, numeric against a threshold.</li>
+      <li><strong>Relational</strong> — over declared foreign keys: <code>exists</code> / <code>not exists</code>, and cardinality bucketed <code>zero | one | many</code>. Traversed <strong>one hop</strong> from tables the profile marked domain-relevant.</li>
+      <li><strong>Resource</strong> — transaction <code>ACTIVE | COMMITTED | ROLLED_BACK</code>, queue message <code>enqueued | acked | failed</code>, advisory lock <code>held | free</code>. Added after §0A: declared by the infrastructure rather than by the application, directly visible in the WAL stream, and covering a dimension the columnar/relational split misses entirely.</li>
+    </ul>
+    <p>Relational elements are not marginal. In a normalised schema most interesting states are structural rather than columnar, because "does this thing exist yet" is modelled as a row rather than a flag. <code>cart_has_items</code> is <code>count(cart_items where cart_id = X) &gt; 0</code> — not a column, and a column-only alphabet would miss most of a commerce app's real state machine.</p>
+    <p>One hop is the bound because a single action writes one or two related tables, not a chain of five. Two hops gives <code>user → order → payment → refund → ledger_entry</code> and the count runs away.</p>
+
+    <h4>Hierarchy over anchored elements only</h4>
+    <p>Levels exist, but the alphabet does not descend into implementation state. A transaction boundary <em>is</em> a level boundary — twelve writes inside one commit are one higher-level transition — and logical decoding hands that over for free, because the database already grouped them. Same for a queue message: everything between dequeue and ack is one transition.</p>
+
+    <h4>Threshold is fixed, not per-app</h4>
+    <p>The verdict is computed at the declaration level for every repository. Per-app variation comes from the alphabet differing — different schemas, different queues — while the <em>rule</em> stays identical. A tunable threshold would be the obvious dial to turn the first time a design partner disputes a low score, and it would forfeit cross-repo comparability, which is one of the few compounding assets here.</p>
+
+    <h4>Discretisation provenance</h4>
+    <p>Numeric thresholds come from check constraints (declared, free), then from comparison operators in code — <code>qty &gt; 0</code> — which are <code>derived-from-code</code> and enter as a <strong>hypothesis to be confirmed by observation</strong>, never as an oracle. The tag survives into the artifact. Model guessing is last resort and probably not worth having.</p>
+
+    <div class="note">
+      <span class="tag">Parked, by agreement</span>
+      <p>Undeclared runtime state — in-memory cache, module-level singleton, in-flight retry counter — is out of the alphabet by design. The rule is deliberately conservative, so its failure mode is <em>missing</em> a state rather than admitting a bad one. Under-inclusion surfaces in the observed/hypothesised diff rather than silently. Anything the diff cannot express is recorded as <strong>unexpressible</strong>, never dropped.</p>
+    </div>
+  </section>
+
+  <!-- 0A -->
+  <section id="sf">
+    <div class="sec-head"><span class="sec-num">0A</span><h2>Formal position</h2></div>
+    <p class="lede">What we are building has a name in the literature, and locating it there does two things: it tells us which decades of work to borrow, and it tells us precisely which hard problem we sidestepped rather than solved.</p>
+
+    <p>The object is an <strong>abstract transition system</strong> — states are abstractions over sets of concrete program states, edges are semantic actions annotated with effects. That sits at the intersection of operational semantics, abstract interpretation, effect systems, and code property graphs. All well-studied, none of it novel.</p>
+
+    <div class="claim">
+      <small>Why we escape the hard part</small>
+      This is an abstract transition system whose abstraction is fixed by declaration rather than computed by fixpoint.
+    </div>
+
+    <p>Abstract interpretation is hard for two reasons: choosing a sound abstract domain is hard, and proving the abstraction sound requires fixpoint computation with widening, which is where undecidability bites. We do neither.</p>
+    <p><strong>We did not choose the abstraction — the schema did.</strong> <code>orders.status ∈ {draft, pending, paid, shipped, cancelled}</code> is an abstract domain, and a human wrote it in a migration. <code>inventory.qty → {zero, one, many}</code> is an abstract domain, and a check constraint or a comparison operator declared where the boundary sits. Every element of the alphabet is a human-authored abstraction over an unbounded concrete value space.</p>
+    <p>And we do not prove soundness statically. We <em>observe</em>. Logical decoding returns concrete before/after values, transaction boundaries and commit ordering — exactly the information section 10 of any abstract-interpretation treatment says is statically unknowable. It is unknowable statically. It is trivially knowable at runtime, which is the whole reason the architecture runs the code.</p>
+
+    <div class="claim">
+      <small>The membership rule, restated formally</small>
+      Declaration is a human-authored abstract domain. That is precisely why it is a valid oracle.
+    </div>
+
+    <h3>What we take from the static-analysis tradition</h3>
+    <table class="tbl">
+      <thead><tr><th>Take</th><th>Because</th></tr></thead>
+      <tbody>
+        <tr><td><b>Effects as a first-class edge layer</b> — <code>DB_READ</code>, <code>DB_WRITE</code>, <code>DB_COMMIT</code>, <code>LOCK</code>, <code>NETWORK_SEND</code></td><td>Effect systems are a real, named research area, and this confirms the design document's decision that effects attach to transitions rather than to states.</td></tr>
+        <tr><td><b>Interprocedural reachability</b> — "what DB mutations are reachable from this endpoint?"</td><td>This is exactly the assessment query, and it turns out to be a well-studied query shape rather than something we invent. It is the one thing the code graph must answer.</td></tr>
+        <tr><td><b>Resource state as a state dimension</b> — transaction <code>ACTIVE</code> / <code>COMMITTED</code> / <code>ROLLED_BACK</code></td><td>Declared, and directly observable in the WAL. Passes the membership rule cleanly and adds a dimension the columnar/relational split does not cover.</td></tr>
+        <tr><td><b>Over-approximation on the hypothesised side</b></td><td>Static reachability says <em>possible</em>, not <em>actual</em>. Wrong in the safe direction, which makes the diff stronger: "14 routes can reach an inventory write, 3 did."</td></tr>
+        <tr><td><b>The vocabulary itself</b></td><td>Anyone who has done static analysis reads "abstract transition system with effect-annotated edges" immediately. Inventing our own terms would cost us that.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>What we deliberately leave</h3>
+    <div class="warn">
+      <span class="tag">The trap in the framing</span>
+      <p>The standard formulation of this problem is <b>static</b> — construct the transition system from source without executing. That is genuinely hard research: fixpoints, widening, soundness proofs, undecidability.</p>
+      <p>We resolved it by a different route. We run the code. Adopting the static formulation would mean re-acquiring a problem we already sidestepped.</p>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th>Leave</th><th>Because</th></tr></thead>
+      <tbody>
+        <tr><td><b>Abstract interpretation with fixpoints and widening</b></td><td>Solves the problem of not being able to run the code. We can run the code.</td></tr>
+        <tr><td><b>Symbolic execution and path constraints</b></td><td>Path-oriented state exploration, where observation gives us the actual paths taken. Useful later for finding <em>unreached</em> paths; not needed for the graph.</td></tr>
+        <tr><td><b>Variables and control location in the state node</b></td><td>The canonical Layer-6 state node carries <code>control_location: "foo:42"</code> and <code>variables: {x: Integer}</code>. That is implementation state, and it is exactly the alphabet §00 rejects — at that granularity every test changes state and the decorative verdict evaporates.</td></tr>
+        <tr><td><b>A graph database</b></td><td>Thousands of files answer every query we have from in-memory adjacency plus a JSON file. A graph DB is a dependency, a schema and a query language bought before there is a query pattern to justify them.</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 250" role="img" aria-label="Two routes to a transition system, and which one we take">
+          <text class="w-tag" x="14" y="20">THE STANDARD ROUTE — STATIC</text>
+          <rect class="w-box" x="14" y="30" width="150" height="48" rx="2" stroke="#878E97"/>
+          <text class="w-sm" x="26" y="50">source</text>
+          <text class="w-sm" x="26" y="66">AST · CFG · DFG</text>
+          <path class="w-dl" d="M164 54 L200 54"/><polygon points="206,54 198,50 198,58" fill="#878E97"/>
+          <rect class="w-box" x="206" y="30" width="170" height="48" rx="2" stroke="#878E97"/>
+          <text class="w-sm" x="218" y="50">choose abstract domain</text>
+          <text class="t-flag" x="218" y="66">← hard, and unsound if wrong</text>
+          <path class="w-dl" d="M376 54 L412 54"/><polygon points="418,54 410,50 410,58" fill="#878E97"/>
+          <rect class="w-box" x="418" y="30" width="170" height="48" rx="2" stroke="#878E97"/>
+          <text class="w-sm" x="430" y="50">fixpoint + widening</text>
+          <text class="t-flag" x="430" y="66">← undecidability bites here</text>
+          <path class="w-dl" d="M588 54 L624 54"/><polygon points="630,54 622,50 622,58" fill="#878E97"/>
+          <rect class="w-box" x="630" y="30" width="256" height="48" rx="2" stroke="#878E97"/>
+          <text class="w-sm" x="642" y="50">approximate transition system</text>
+          <text class="w-sm" x="642" y="66">possible states, never actual ones</text>
+
+          <line class="w-dl" x1="14" y1="104" x2="886" y2="104"/>
+
+          <text class="w-tag" x="14" y="130">OUR ROUTE — DECLARED ABSTRACTION, OBSERVED TRANSITIONS</text>
+          <rect class="w-fill" x="14" y="142" width="150" height="48" rx="2"/>
+          <text class="t-det" x="26" y="162">migrations</text>
+          <text class="w-sm" x="26" y="178">queues · routes · events</text>
+          <path class="w-line" d="M164 166 L200 166"/><polygon points="206,166 198,162 198,170" fill="#16191F"/>
+          <rect class="w-fill" x="206" y="142" width="170" height="48" rx="2"/>
+          <text class="t-det" x="218" y="162">domain already chosen</text>
+          <text class="w-sm" x="218" y="178">a human wrote the enum</text>
+          <path class="w-line" d="M376 166 L412 166"/><polygon points="418,166 410,162 410,170" fill="#16191F"/>
+          <rect class="w-fill" x="418" y="142" width="170" height="48" rx="2"/>
+          <text class="t-det" x="430" y="162">run it · decode the WAL</text>
+          <text class="w-sm" x="430" y="178">no fixpoint required</text>
+          <path class="w-line" d="M588 166 L624 166"/><polygon points="630,166 622,162 622,170" fill="#16191F"/>
+          <rect class="w-box" x="630" y="142" width="256" height="48" rx="2" stroke="#2F6B4F" stroke-width="1.7"/>
+          <text class="t-pass" x="642" y="162">CONCRETE TRANSITIONS</text>
+          <text class="w-sm" x="642" y="178">before/after values, commit order</text>
+
+          <text class="w-sm" x="14" y="222">The static route is still used — for the hypothesised arm only, where over-approximation is the safe direction.</text>
+          <text class="w-sm" x="14" y="238">It answers "which routes can reach an inventory write." Observation answers "which ones did."</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 3 — The same object, reached two ways.</b> Both arms are kept: static reachability is the hypothesised transition set, observation is the actual one, and the diff between them is the deliverable. What is not kept is the requirement that static analysis carry the whole load.</figcaption>
+    </figure>
+
+    <div class="note">
+      <span class="tag">Search terms, for the code-graph half</span>
+      <p>The reachability arm has prior art worth reading rather than rediscovering: <em>code property graph</em>, <em>effect analysis database transactions static analysis</em>, <em>interprocedural reachability</em>. CodeQL and Joern already construct CPGs and expose path queries; tree-sitter plus a hand-rolled call graph is the lighter option. None of this is on the critical path for the four experiments below.</p>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The four experiments</h2></div>
+    <p class="lede">Ordered by what invalidates what. E1 and E2 gate the design; E3 is the product thesis; E4 is the one that needs everything else working.</p>
+
+    <figure>
+      <div class="exps">
+        <div class="exp-tabs" id="expTabs"></div>
+        <div class="exp-body">
+          <p class="exp-q" id="expQ"></p>
+          <p class="exp-sub" id="expSub"></p>
+          <div class="exp-grid">
+            <div class="exp-cell">
+              <h6>Method</h6>
+              <ul id="expMethod"></ul>
+            </div>
+            <div class="exp-cell">
+              <h6>Why it matters</h6>
+              <p id="expWhy"></p>
+            </div>
+          </div>
+          <div class="zones" id="expZones"></div>
+        </div>
+      </div>
+      <figcaption><b>Fig. 1 — Decision zones are written before the data arrives.</b> Deciding what counts as a good number after seeing the number is how a threshold slips — the same failure the fixed-threshold rule exists to prevent, one level up.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Alphabet construction</h2></div>
+    <p>Fully deterministic. No model runs in this phase, and that is what makes the output diffable.</p>
+
+    <figure>
+      <div class="wf">
+        <svg class="wsvg" viewBox="0 0 900 236" role="img" aria-label="Alphabet construction pipeline">
+          <rect class="w-fill" x="14" y="30" width="180" height="76" rx="2"/>
+          <text class="t-det" x="26" y="50">SOURCES</text>
+          <text class="w-sm" x="26" y="70">migrations · schema.prisma</text>
+          <text class="w-sm" x="26" y="86">queue registrations</text>
+          <text class="w-sm" x="26" y="100">route defs · event names</text>
+
+          <path class="w-line" d="M194 68 L236 68"/><polygon points="242,68 234,64 234,72" fill="#16191F"/>
+
+          <rect class="w-box" x="242" y="30" width="200" height="76" rx="2"/>
+          <text class="w-lbl" x="254" y="50">type filter</text>
+          <text class="w-sm" x="254" y="70">enum · boolean</text>
+          <text class="w-sm" x="254" y="86">nullable FK · numeric+CHECK</text>
+          <text class="t-flag" x="254" y="100">drops updated_at, audit cols…</text>
+
+          <path class="w-line" d="M442 68 L484 68"/><polygon points="490,68 482,64 482,72" fill="#16191F"/>
+
+          <rect class="w-box" x="490" y="30" width="200" height="76" rx="2"/>
+          <text class="w-lbl" x="502" y="50">FK traversal · 1 hop</text>
+          <text class="w-sm" x="502" y="70">exists / not exists</text>
+          <text class="w-sm" x="502" y="86">count → zero | one | many</text>
+          <text class="w-sm" x="502" y="100">from profile-relevant tables</text>
+
+          <path class="w-line" d="M690 68 L732 68"/><polygon points="738,68 730,64 730,72" fill="#16191F"/>
+          <rect class="w-fill" x="738" y="30" width="148" height="76" rx="2"/>
+          <text class="t-det" x="750" y="50">alphabet.json</text>
+          <text class="w-sm" x="750" y="72">deterministic</text>
+          <text class="w-sm" x="750" y="88">diffable</text>
+
+          <line class="w-dl" x1="14" y1="132" x2="886" y2="132"/>
+          <text class="w-tag" x="14" y="156">THEN, AND ONLY THEN</text>
+          <rect class="w-box" x="14" y="168" width="300" height="52" rx="2" stroke="#A8621B" stroke-width="1.6"/>
+          <text class="t-mod" x="26" y="188">MODEL SELECTS · states.json</text>
+          <text class="w-sm" x="26" y="208">groups valuations · names them · versioned</text>
+
+          <path class="w-line" d="M314 194 L356 194"/><polygon points="362,194 354,190 354,198" fill="#16191F"/>
+          <text class="w-sm" x="372" y="190">it can only combine symbols already in the alphabet —</text>
+          <text class="w-sm" x="372" y="206">that constraint is the entire bias defence</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 2 — Enumerate, then select.</b> The model's job is naming and grouping, never invention. Record the alphabet before any model runs, so a prompt change can be attributed later.</figcaption>
+    </figure>
+
+    <h4>Expected shape of the output</h4>
+    <pre><span class="c"># alphabet.json — abbreviated</span>
+<span class="k">columnar</span>:
+  - <span class="k">element</span>: <span class="s">orders.status</span>
+    <span class="k">kind</span>: enum
+    <span class="k">values</span>: [draft, pending, paid, shipped, cancelled]
+    <span class="k">source</span>: <span class="g">migration/0012_orders.sql</span>      <span class="c"># declared</span>
+  - <span class="k">element</span>: <span class="s">carts.expires_at</span>
+    <span class="k">kind</span>: nullable_timestamp
+    <span class="k">values</span>: [present, absent]
+    <span class="k">source</span>: <span class="g">schema.prisma</span>
+  - <span class="k">element</span>: <span class="s">inventory.qty_available</span>
+    <span class="k">kind</span>: numeric
+    <span class="k">buckets</span>: [zero, one, many]
+    <span class="k">threshold_source</span>: <span class="f">derived-from-code</span>       <span class="c"># hypothesis, not oracle</span>
+    <span class="k">threshold_ref</span>: <span class="s">"src/cart.ts:47  qty > 0"</span>
+<span class="k">relational</span>:
+  - <span class="k">element</span>: <span class="s">payments.order_id → orders.id</span>
+    <span class="k">kind</span>: fk_existence
+    <span class="k">values</span>: [exists, not_exists]
+    <span class="k">source</span>: <span class="g">migration/0019_payments.sql</span>
+  - <span class="k">element</span>: <span class="s">cart_items.cart_id → carts.id</span>
+    <span class="k">kind</span>: fk_cardinality
+    <span class="k">buckets</span>: [zero, one, many]
+    <span class="k">source</span>: <span class="g">migration/0007_cart_items.sql</span></pre>
+
+    <div class="warn">
+      <span class="tag">The number to watch</span>
+      <p>Total columns in the schema versus columns surviving the type filter. If it lands near 5%, selection is tractable and the design holds. If it lands near 40%, edge case 1 is a redesign rather than a detail, and the filter needs another mechanical stage before a model can be pointed at it.</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Observation</h2></div>
+    <p>Capture is free because we own the containers. No instrumentation of the target repository — that property is what makes this cheap, and it should not be given up under pressure.</p>
+
+    <pre><span class="c"># overlay.yml — the whole observation setup</span>
+<span class="k">services</span>:
+  <span class="k">postgres</span>:
+    <span class="k">command</span>: [<span class="s">"postgres"</span>, <span class="s">"-c"</span>, <span class="s">"wal_level=logical"</span>,
+              <span class="s">"-c"</span>, <span class="s">"max_replication_slots=4"</span>]
+    <span class="k">ports</span>: []
+    <span class="k">tmpfs</span>: [<span class="s">/var/lib/postgresql/data</span>]</pre>
+
+    <p>Then a replication slot with <code>wal2json</code> or <code>pgoutput</code>, and every write arrives with before and after values, transaction boundaries, and commit order. Transaction boundaries are the level boundaries from §00 — no inference needed, the database already grouped them.</p>
+
+    <h4>Relation predicates are derived, not queried</h4>
+    <p>A relational element is a <em>query</em>, so its valuation is not directly visible in the WAL stream. Two options, and only one preserves the free-capture property.</p>
+    <ul>
+      <li><strong>Derive</strong> — an INSERT into <code>cart_items</code> with <code>cart_id = X</code> flips <code>cart_has_items(X)</code> false→true if it was the first row. Requires tracking counts as bookkeeping over the decoded stream. Stays inside the free-capture property.</li>
+      <li><strong>Query the snapshot</strong> before and after each action. Simpler to write, but it is N queries per action and it races with anything asynchronous still in flight. <strong>Rejected.</strong></li>
+    </ul>
+
+    <h4>Two runs, one diff</h4>
+    <table class="tbl">
+      <thead><tr><th>Run</th><th>Produces</th><th>Needs</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">hypothesised</td><td>Transitions we believe exist, from schema plus routes plus model naming</td><td>No execution</td></tr>
+        <tr><td class="mono">observed</td><td>Transitions that actually occurred, from decoded writes during their test suite</td><td>Container with decoding on</td></tr>
+      </tbody>
+    </table>
+    <p>The diff between them is the deliverable, and it has three arms: transitions hypothesised that no test produced; transitions observed that were never hypothesised; and <strong>tests that produced no transition at all</strong>. The third is the decorative verdict.</p>
+
+    <div class="warn">
+      <span class="tag">A softening that must survive into the code</span>
+      <p>Distinguish <strong>valuation change</strong> from <strong>effect occurrence</strong>. An idempotent PUT, a second item added to a non-empty cart, or a re-save of unchanged settings produces a write without changing the valuation — and those are not decorative, since idempotency is a real property worth testing.</p>
+      <p>The defensible verdict is: a test that produced <em>no effect at all</em> is decorative. A test that produced an effect without a valuation change is a separate, weaker category. Collapsing them would overstate the headline number, which is the number most likely to be challenged.</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Repo selection</h2></div>
+    <p>The first repository should be chosen to make the design <em>falsifiable</em>, not to make it look good.</p>
+
+    <h4>Required</h4>
+    <ul>
+      <li>TypeScript or JavaScript with Postgres — the v0.0.01 supported boundary.</li>
+      <li>A real migration history, not a single hand-written <code>schema.sql</code>. Migrations are where declaration lives.</li>
+      <li>An existing test suite with some integration tests, or E3 has nothing to measure.</li>
+      <li>A working <code>docker-compose.yml</code> or devcontainer, so boot is not the variable under test.</li>
+      <li>Domain with real state — commerce, booking, billing, workflow, ticketing. A CRUD blog has no interesting state machine and will produce a flattering, meaningless result.</li>
+    </ul>
+
+    <h4>Deliberately include one awkward case</h4>
+    <p>Whatever the first repo is, the second should have a property expected to break something: heavy ORM indirection, a queue-driven architecture, an event-sourced write path, or multi-tenancy. A design validated only on the easy case tells you very little, and the awkward case is where the membership rule earns or loses its keep.</p>
+
+    <div class="note">
+      <span class="tag">Cheap and worth doing alongside</span>
+      <p>E1 needs only a schema. Running it across 10–20 repositories costs almost nothing beyond the first one, and turns a single anecdote into a distribution. If the surviving-column ratio is wildly different across repos, that itself is the finding — it means the type filter is picking up something incidental rather than something structural.</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Record this</h2></div>
+    <p>Whatever happens, these come back. The failures are more informative than the totals, and they are the things that will otherwise be remembered wrong.</p>
+
+    <ol class="checklist">
+      <li><b>Column census.</b> Total columns, columns surviving the type filter, and the breakdown by kind — enum, boolean, nullable FK, numeric with a check constraint.</li>
+      <li><b>Relational element count</b> at one hop, and what it would have been at two. That number decides whether the bound is right or arbitrary.</li>
+      <li><b>Threshold provenance split.</b> How many numeric thresholds came from check constraints versus comparison operators in code. If almost none are declared, the <code>derived-from-code</code> path is load-bearing rather than a fallback, and that changes how much weight it can carry.</li>
+      <li><b>Selection tractability.</b> Did the model produce a coherent state set over the alphabet, or did it produce plausible nonsense? Judge by reading the names — <code>order_awaiting_payment</code> is coherent, <code>state_7</code> is not.</li>
+      <li><b>Write density.</b> Tests run, tests producing at least one decoded write, tests producing a valuation change. Three numbers, not one.</li>
+      <li><b>The unexpressible list.</b> Observed writes that no alphabet element can describe. This is the direct measurement of whether the membership rule is too conservative, and it is the most valuable single output of the whole exercise.</li>
+      <li><b>Wall-clock and pain.</b> How long each stage took, and where the manual work was. The design assumes cheap; that assumption is untested.</li>
+    </ol>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>How it fails</h2></div>
+    <p>Named in advance, because a predicted failure is a result and an unpredicted one is a scramble.</p>
+
+    <table class="tbl">
+      <thead><tr><th>Failure</th><th>What it means</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td><b>Filter keeps 40% of columns</b></td><td>Type filtering is not the reduction mechanism it was assumed to be</td><td>Add a mechanical stage before selection — usage frequency in the WAL stream, or profile relevance — rather than handing the model a larger list</td></tr>
+        <tr><td><b>Almost no check constraints</b></td><td><code>derived-from-code</code> is the primary threshold source, not the fallback</td><td>Acceptable if provenance survives and observation confirms; unacceptable if it starts being treated as declared</td></tr>
+        <tr><td><b>Long unexpressible list</b></td><td>The membership rule is too conservative — real state lives outside declaration</td><td>This is the parked question arriving with evidence. Design the escape hatch <em>then</em>, from the actual list</td></tr>
+        <tr><td><b>Near-zero write density</b></td><td>Either their suite is entirely mocked, or decoding is not capturing what it should</td><td>Distinguish before celebrating. A mocked suite is the finding; a broken slot is a bug wearing the finding's clothes</td></tr>
+        <tr><td><b>Very high write density</b></td><td>Their tests are genuinely integration-heavy, or fixtures are being counted as test effects</td><td>Fixture setup must be excluded from the count, and this is easy to get wrong in a way that flatters the tool</td></tr>
+        <tr><td><b>Decoding fails through the ORM</b></td><td>Prisma or TypeORM connection handling complicates slot management</td><td>Open question 04 from the technical spec, arriving early. The entire capture story rests on this working</td></tr>
+      </tbody>
+    </table>
+
+    <div class="warn">
+      <span class="tag">The one to be most suspicious of</span>
+      <p>A result that flatters the design. If the first repo produces a 4% column ratio, a clean state set, and a devastating 12% write density, the most likely explanation is that the repository was easy rather than that the design is right.</p>
+      <p>That is the moment to run the awkward second repo rather than to write it up.</p>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>What changes what</h2></div>
+    <p>Which downstream decisions each result reopens.</p>
+    <table class="tbl">
+      <thead><tr><th>If</th><th>Then reopen</th></tr></thead>
+      <tbody>
+        <tr><td>E1 fails — alphabet too large</td><td>The alphabet design itself. Selection needs a mechanical pre-stage, and the "model selects over a fixed vocabulary" structure survives but needs another filter in front of it.</td></tr>
+        <tr><td>E2 fails — selection incoherent</td><td>Whether the model is the right selector at all, or whether states should be derived from transitions observed in the WAL rather than proposed from the alphabet.</td></tr>
+        <tr><td>E3 comes back high</td><td>The decorative-suite thesis. If existing suites do change state, the headline pitch weakens and the differentiator moves toward the effects diff — which is v0.1 work, and the sequencing changes.</td></tr>
+        <tr><td>E4 fails — decoding unreliable</td><td>The free-capture property. Everything in §03 rests on it, and the fallback is per-stack instrumentation, which breaks the language-agnostic claim.</td></tr>
+        <tr><td>Everything passes</td><td>Nothing. Proceed to the observed/hypothesised diff on the same repo, and run the awkward second one before believing any of it.</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <p>Experimentation protocol. Companion to the v0.0.01 technical specification and the governing design document.<br>
+      Decision zones were written before data collection. If a zone is revised after seeing a result, record that it was revised and why.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var EXPS=[
+ {n:"E1",t:"alphabet reduction",
+  q:"How many schema columns survive the type filter?",
+  sub:"needs a schema only · no execution · hours",
+  method:[
+    "Parse migrations or schema.prisma for every table and column",
+    "Filter to enum, boolean, nullable FK, and numeric with a CHECK constraint",
+    "Traverse declared FKs one hop from profile-relevant tables",
+    "Count columnar and relational elements separately"
+  ],
+  why:"If a state is a valuation over the alphabet, alphabet size governs whether selection is tractable at all. A mature schema is roughly 80 tables × 15 columns; if most survive, no model can select meaningfully over the result and the design needs another mechanical stage.",
+  zones:[
+    ["good","under 10%","Selection is tractable. Design holds as specified."],
+    ["mid","10–25%","Workable, but pre-clustering before selection is probably required."],
+    ["bad","over 25%","Redesign. Type filtering is not the reduction mechanism assumed."]
+  ]},
+ {n:"E2",t:"selection coherence",
+  q:"Does the model produce a sensible state set over that alphabet?",
+  sub:"needs E1 · one model pass · hours",
+  method:[
+    "Hand the model alphabet.json and profile.json — never the implementation",
+    "Ask for state selection and naming, nothing else",
+    "Read the resulting names as a human would",
+    "Re-run with a different seed and diff the two outputs"
+  ],
+  why:"This is the first test of whether selection-over-a-fixed-vocabulary actually works, as opposed to being a clean idea. The seed diff matters as much as the output: if two runs disagree substantially, states.json is not stable enough to key history against.",
+  zones:[
+    ["good","coherent + stable","Names a domain expert would recognise; two seeds mostly agree."],
+    ["mid","coherent, unstable","Right ideas, different groupings per run. Needs a canonicalisation step."],
+    ["bad","plausible nonsense","state_7, over-fine splits, or states nobody could act on. Selector is wrong."]
+  ]},
+ {n:"E3",t:"write density",
+  q:"What fraction of their existing tests produce a durable effect?",
+  sub:"the product thesis · needs a booted container · a day",
+  method:[
+    "Boot the repo with the logical-decoding overlay applied",
+    "Run their existing test suite with a replication slot attached",
+    "Attribute decoded writes to tests by serialised execution and time window",
+    "Exclude fixture and factory setup from the count — this is easy to get wrong"
+  ],
+  why:"This is the decorative-suite thesis measured for the first time, on somebody else's code. It has been asserted in three documents and never checked. It is also the single most saleable number in the product, and the one a skeptical buyer will attack first.",
+  zones:[
+    ["good","under 25%","Thesis holds hard. 'Your suite is thorough about the half that cannot hurt you.'"],
+    ["mid","25–50%","Real but softer. Pitch moves toward which effects are covered, not how few."],
+    ["bad","over 50%","Thesis is weaker than assumed on this repo. Check whether it is unusually integration-heavy before revising anything."]
+  ]},
+ {n:"E4",t:"decoding through the ORM",
+  q:"Does logical decoding survive Prisma or TypeORM connection handling?",
+  sub:"gates everything in §03 · a day",
+  method:[
+    "Attach a slot and confirm before/after values arrive for a known write",
+    "Check transaction boundaries group correctly under the ORM's pooling",
+    "Verify behaviour under a connection pool with concurrent test workers",
+    "Confirm the slot does not accumulate WAL when the consumer lags"
+  ],
+  why:"Open question 04 from the technical specification. The free-capture property — no instrumentation of their code — rests entirely on this working. If it does not, the fallback is per-stack instrumentation, which breaks the stack-agnostic claim and changes the cost model.",
+  zones:[
+    ["good","clean","Before/after values and transaction boundaries intact under pooling."],
+    ["mid","partial","Works but boundaries blur under concurrency. Serialise the suite and note the limit."],
+    ["bad","unreliable","§03 is invalid as written. Reopen the app-level versus infrastructure-level correlation fork."]
+  ]}
+];
+var cur=0,tabs=document.getElementById("expTabs");
+EXPS.forEach(function(e,i){
+  var b=document.createElement("button");
+  b.className="etab"+(i===0?" on":"");
+  b.innerHTML='<span class="en">'+e.n+'</span><span class="et">'+e.t+'</span>';
+  b.addEventListener("click",function(){cur=i;render();});
+  tabs.appendChild(b);
+});
+function render(){
+  var e=EXPS[cur];
+  Array.prototype.forEach.call(tabs.children,function(c,i){c.className="etab"+(i===cur?" on":"");});
+  document.getElementById("expQ").textContent=e.q;
+  document.getElementById("expSub").textContent=e.sub;
+  document.getElementById("expMethod").innerHTML=e.method.map(function(m){return "<li>"+m+"</li>";}).join("");
+  document.getElementById("expWhy").textContent=e.why;
+  document.getElementById("expZones").innerHTML=e.zones.map(function(z){
+    return '<div class="zone '+z[0]+'"><span class="z">'+z[1]+'</span><span>'+z[2]+'</span></div>';
+  }).join("");
+}
+render();
+
+var links=document.querySelectorAll(".rail a"),secs=document.querySelectorAll("main section");
+if("IntersectionObserver" in window){
+  var no=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        Array.prototype.forEach.call(links,function(l){
+          l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id);
+        });
+      }
+    });
+  },{rootMargin:"-10% 0px -75% 0px"});
+  Array.prototype.forEach.call(secs,function(s){no.observe(s);});
+}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Suite Sensitivity: cal.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Result · E3 · cal.com · measured 2026-09-23</p>
+    <h1>Where this suite reaches the database, 4 in 5 breaks go unnoticed</h1>
+    <p class="standfirst">cal.com is the repository the corpus designated for the E3 thesis, and the first target whose tests write to the database at all. 152 declared transitions were broken, one at a time, inside Postgres. The suite noticed 28. The headline is still withheld by the pre-registered rules — because 371 of the 523 transitions were never reached — and the reason is printed beside the number rather than instead of it.</p>
+    <div class="meta-row">
+      <div>Target<b>cal.com <code>54343aa</code></b></div>
+      <div>Suite<b>integration — 103 tests</b></div>
+      <div>Reached<b>152 of 523 transitions</b></div>
+      <div>Among reached<b>124 escaped · 28 killed</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The result</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>What breaks unnoticed</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>What gets caught</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The states</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>What the suite never saw</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Why it is still withheld</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>What this does not say</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>Reproducing it</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>The result</h2></div>
+      <div class="claim"><small>Among the transitions the suite reaches — not the headline</small>124 of 152 declared state transitions could be broken with every test still green: 81.58%.</div>
+      <p>That number is real, measured, and not the headline. The design's zone table was written before any data, and one of its withholding rules is that more than half of all mutations must not be unreached — otherwise the instrument has measured coverage and called it detection. Here 371 of 523 were unreached (70.94%). So the page prints the rate, prints <code>unreached</code> beside it, and does not bless it.</p>
+      <pre>suite-sensitivity — calcom · integration
+================================================================
+
+declared surface                        677  // alphabet elements
+  tables                                103
+  tables with a transition               96
+  mutable transitions                   523  // one operator each
+  declared states                        55  // anchored on 18 tables
+  states the suite can reach             38  // a test wrote to the anchor table
+
+  table                            transitions  tests reaching
+  EventType                                 58               5
+  users                                     24              68
+  OrganizationSettings                      21               0
+  Team                                      20              57
+  Booking                                   16               6
+  BookingReport                             16               0
+  Webhook                                   14               0
+  AttributeToUser                           10               0
+  CalAiPhoneNumber                          10               0
+  Credential                                 9               0
+  Host                                       9               0
+  SeatChangeLog                              9               0
+  WrongAssignmentReport                      9               0
+  CalVideoSettings                           8               0
+  DestinationCalendar                        8               0
+  OrganizationOnboarding                     8               0
+  Attribute                                  7               0
+  BookingAudit                               7               0
+  BookingReference                           7               9
+  CreditExpenseLog                           7               0
+  Membership                                 7               7
+  MonthlyProration                           7               0
+  OAuthClient                                7               0
+  Payment                                    7               0
+  SelectedCalendar                           7               0
+  Watchlist                                  7               0
+  AccessCode                                 6               0
+  Availability                               6               0
+  BookingDenormalized                        6               6
+  BookingTimeStatus                          6               0
+  BookingTimeStatusDenormalized              6               0
+  EventTypeTranslation                       6               0
+  OutOfOfficeEntry                           6               0
+  WatchlistAudit                             6               0
+  Agent                                      5               0
+  ApiKey                                     5               0
+  FilterSegment                              5               0
+  OrganizationBilling                        5               0
+  TeamBilling                                5               0
+  BookingInternalNote                        4               0
+  CalendarCacheEvent                         4               0
+  CreditBalance                              4               0
+  EventTypeCustomInput                       4               0
+  Feature                                    4              58
+  HostLocation                               4               0
+  IntegrationAttributeSync                   4               0
+  PlatformBilling                            4               0
+  PlatformOAuthClient                        4               0
+  Role                                       4               0
+  VerificationToken                          4               0
+  VerifiedEmail                              4               0
+  VerifiedNumber                             4               0
+  WebhookScheduledTriggers                   4               0
+  AssignmentReason                           3               0
+  Attendee                                   3               3
+  AttributeSyncFieldMapping                  3               0
+  DelegationCredential                       3               0
+  InstantMeetingToken                        3               0
+  OutOfOfficeReason                          3               0
+  TeamFeatures                               3              34
+  TempOrgRedirect                            3               0
+  UserFeatures                               3              16
+  UserFilterSegmentPreference                3               0
+  AccessToken                                2               0
+  AttributeOption                            2               0
+  AuditActor                                 2               0
+  BookingSeat                                2               0
+  DSyncData                                  2               0
+  DSyncTeamGroupMapping                      2               0
+  HostGroup                                  2               0
+  ManagedOrganization                        2               0
+  PlatformAuthorizationToken                 2               0
+  Profile                                    2               0
+  RefreshToken                               2               0
+  WatchlistEventAudit                        2               0
+  Account                                    1               0
+  App                                        1               0
+  AttributeSyncRule                          1               0
+  CalendarCache                              1               0
+  CreditPurchaseLog                          1               0
+  Feedback                                   1               0
+  HashedLink                                 1               0
+  InternalNotePreset                         1               0
+  NotificationsSubscriptions                 1               0
+  RateLimit                                  1               0
+  RolePermission                             1               0
+  Schedule                                   1               0
+  SecondaryEmail                             1               0
+  SelectedSlots                              1               0
+  Session                                    1               0
+  Tracking                                   1               0
+  TravelSchedule                             1               0
+  UserHolidaySettings                        1               0
+  UserPassword                               1               7
+  WorkspacePlatform                          1               0
+  avatars                                    1               0
+
+tests                                   103  // executed, unmodified suite
+  data layer mocked                       —  // not established
+  out of domain                           —  // not measured — needs layer 1
+  state-capable                           —  // not measured — see the note below
+  failed                                  0  // kept in the denominator (R8)
+
+wrote something                   88  85.44%  // layer 2 — of all executed
+crossed a declared boundary               —  // not computed: needs the state graph (R5)
+unattributable writes                    39  // real writes with no honest owner
+unexpressible writes                    165  // observed, no element describes them
+
+mutations planned                       523
+  applied                               152
+  invalid                                 0  // the operator raised — not a kill
+  killed                                 28
+  ESCAPED                               124  // ← the headline
+  unreached                             371  // no test went near the element
+
+flaky tests                               0  // 3 identical runs
+unstable write sets                       0  // same test, different writes
+
+effects with no observer          // counted, never folded into a ratio
+  http                                    —  // no observer in this run
+  queue                                   —  // no observer in this run
+  filesystem                              —  // no observer in this run
+
+----------------------------------------------------------------
+ESCAPE RATE: withheld
+  · 371 of 523 mutations were unreached (70.94%), over the 50% bound
+  among reached only — not a headline: 81.58% (124 of 152 escaped), beside 371 unreached
+zone: uninterpretable
+  No headline. The run does not support one, for the reasons above.
+
+notes
+  · state-capability was not measured in this round: layer 1's census is not yet reproducible from this repository, so the share above is taken over every executed test.
+  · 3 of 15 integration files fail at collection because they expect a seeded database; they produce no tests and are not in the denominator.
+  · packages/prisma/enums.ts was added as a re-export of the client generator's enums: prisma-enum-generator cannot run against the installed @prisma/generator-helper.
+  · unattributable writes touched Attendee, Availability, Booking, BookingDenormalized, BookingReference, Credential, EventType, Schedule, Task, Webhook, users — outside every test span, so owned by no test.
+  · 165 written columns are described by no element; the list, with how many tests wrote each, is in unexpressible.json.
+  · 207 elements carry no operator; the list, with a reason for each, is in mutation-plan.json.</pre>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>What breaks unnoticed</h2></div>
+      <p>Each mutation is a Postgres trigger derived from one alphabet element. It leaves the application untouched and the value legal — only the state transition breaks. A mutation <b>escaped</b> when all 103 tests stayed green with it installed.</p>
+      <table class="grid">
+        <tr><th>Mutation</th><th>What it means for the product</th></tr>
+        <tr><td><code>freeze:col:Booking.status</code></td><td>A booking's status can stop changing — a cancelled booking stays accepted, a pending one never confirms.</td></tr>
+        <tr><td><code>divert:col:Booking.status</code></td><td>A booking's status can be rewritten to a different legal status.</td></tr>
+        <tr><td><code>freeze:col:Booking.paid</code></td><td>A booking can fail to record that it was paid.</td></tr>
+        <tr><td><code>freeze:col:Membership.accepted</code></td><td>A team invitation can be accepted and the acceptance not stick.</td></tr>
+        <tr><td><code>freeze:col:Membership.role</code></td><td>A member's role can refuse to change — a demoted admin stays admin.</td></tr>
+        <tr><td><code>divert:col:Membership.role</code></td><td>A member's role change can land on a different role than requested.</td></tr>
+        <tr><td><code>freeze:col:users.locked</code></td><td>Locking a user account can silently fail.</td></tr>
+        <tr><td><code>freeze:col:Attendee.noShow</code></td><td>Marking an attendee as a no-show can silently fail.</td></tr>
+        <tr><td><code>freeze:col:EventType.hidden</code></td><td>Hiding an event type can silently fail.</td></tr>
+      </table>
+      <p>These are the failures an end user feels, and a green pipeline is supposed to prevent. Each one was installed, the unmodified suite run in full, and nothing failed.</p>
+
+      <h3>The pattern is in the operator, not the table</h3>
+      <table class="grid">
+        <tr><th>Operator</th><th>What it breaks</th><th>Killed</th><th>Escaped</th><th>Kill rate</th></tr>
+        <tr><td><code>drop</code></td><td>a child row silently isn't inserted</td><td class="num">15</td><td class="num">13</td><td class="num">54%</td></tr>
+        <tr><td><code>orphan</code></td><td>a foreign key is silently nulled on insert</td><td class="num">5</td><td class="num">16</td><td class="num">24%</td></tr>
+        <tr><td><code>freeze</code></td><td>a value silently refuses to change</td><td class="num">7</td><td class="num">81</td><td class="num">8%</td></tr>
+        <tr><td><code>divert</code></td><td>a value lands on a different legal value</td><td class="num">1</td><td class="num">14</td><td class="num">7%</td></tr>
+      </table>
+      <div class="tension">
+        <span class="tag">The finding in one line</span>
+        <p><b>This suite notices a row that is missing about half the time. It almost never notices a value that is wrong.</b></p>
+        <p>A test that inserts a booking and reads it back fails when the insert vanishes. A test that sets a booking to <code>cancelled</code> and asserts the call returned — rather than that the status is now <code>cancelled</code> — passes whether or not the status moved. <code>freeze</code> and <code>divert</code> together escaped 95 of 103 times.</p>
+      </div>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>What gets caught</h2></div>
+      <p>28 mutations were killed — at least one test that passed on all three clean runs failed with the mutation installed. The kill rule counts any previously-passing test, not only those that wrote to the mutated table; a test that only reads a frozen column and asserts on it is a detector too.</p>
+      <table class="grid">
+        <tr><th>Killed mutation</th><th>Tests that failed</th></tr>
+        <tr><td><code>divert:col:EventType.requiresCancellationReason</code></td><td class="num">1</td></tr>
+        <tr><td><code>drop:rel:Booking.id&lt;-Attendee.bookingId:cardinality</code></td><td class="num">8</td></tr>
+        <tr><td><code>drop:rel:Booking.id&lt;-BookingReference.bookingId:cardinality</code></td><td class="num">8</td></tr>
+        <tr><td><code>drop:rel:Credential.id&lt;-BookingReference.credentialId:cardinality</code></td><td class="num">8</td></tr>
+        <tr><td><code>drop:rel:EventType.id&lt;-Booking.eventTypeId:cardinality</code></td><td class="num">14</td></tr>
+        <tr><td><code>drop:rel:Feature.slug&lt;-TeamFeatures.featureId:cardinality</code></td><td class="num">24</td></tr>
+        <tr><td><code>drop:rel:Feature.slug&lt;-UserFeatures.featureId:cardinality</code></td><td class="num">11</td></tr>
+        <tr><td><code>drop:rel:Role.id&lt;-Membership.customRoleId:cardinality</code></td><td class="num">3</td></tr>
+        <tr><td><code>drop:rel:Team.id&lt;-Membership.teamId:cardinality</code></td><td class="num">3</td></tr>
+        <tr><td><code>drop:rel:Team.id&lt;-Team.parentId:cardinality</code></td><td class="num">24</td></tr>
+        <tr><td><code>drop:rel:Team.id&lt;-TeamFeatures.teamId:cardinality</code></td><td class="num">24</td></tr>
+        <tr><td><code>drop:rel:users.id&lt;-Booking.userId:cardinality</code></td><td class="num">23</td></tr>
+        <tr><td><i>16 further kills</i></td><td></td></tr>
+      </table>
+      <h3>By table</h3>
+      <table class="grid">
+        <tr><th>Table</th><th>Killed</th><th>Escaped</th></tr>
+        <tr><td>EventType</td><td class="num">3</td><td class="num">55</td></tr>
+        <tr><td>users</td><td class="num">1</td><td class="num">23</td></tr>
+        <tr><td>Team</td><td class="num">2</td><td class="num">18</td></tr>
+        <tr><td>Booking</td><td class="num">5</td><td class="num">11</td></tr>
+        <tr><td>Membership</td><td class="num">3</td><td class="num">4</td></tr>
+        <tr><td>BookingReference</td><td class="num">4</td><td class="num">3</td></tr>
+        <tr><td>BookingDenormalized</td><td class="num">0</td><td class="num">6</td></tr>
+        <tr><td>Feature</td><td class="num">1</td><td class="num">3</td></tr>
+        <tr><td>Attendee</td><td class="num">2</td><td class="num">1</td></tr>
+        <tr><td>TeamFeatures</td><td class="num">3</td><td class="num">0</td></tr>
+        <tr><td>UserFeatures</td><td class="num">3</td><td class="num">0</td></tr>
+        <tr><td>UserPassword</td><td class="num">1</td><td class="num">0</td></tr>
+      </table>
+      <p><code>EventType</code> carries the most reached transitions and the worst ratio: 55 escaped against 3 killed. The small feature-flag tables — <code>TeamFeatures</code>, <code>UserFeatures</code> — are the opposite: everything reached was caught, because their tests are about exactly those rows.</p>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>The states</h2></div>
+      <p>55 states were selected from the 677-element vocabulary alone — no source, no schema files, no tests — and grounded against it: <b>170 of 170 valuations legal</b>. They are anchored on 18 tables. <b>38 of 55</b> sit on a table some test wrote to; that is an upper bound on what the suite can enter, not a claim that it does.</p>
+      <table class="grid">
+        <tr><th>State the suite can reach</th><th>Anchor</th><th>Valuation</th></tr>
+        <tr><td><b>Booking request awaiting host confirmation</b></td><td>Booking</td><td><code>Booking.status=PENDING</code> · <code>Booking.eventTypeId=present</code></td></tr>
+        <tr><td><b>Confirmed booking</b></td><td>Booking</td><td><code>Booking.status=ACCEPTED</code> · <code>Booking.rescheduled=false</code></td></tr>
+        <tr><td><b>Booking held for host availability</b></td><td>Booking</td><td><code>Booking.status=AWAITING_HOST</code> · <code>Booking.eventTypeId=present</code></td></tr>
+        <tr><td><b>Booking request rejected by the host</b></td><td>Booking</td><td><code>Booking.status=REJECTED</code> · <code>Booking.rescheduled=false</code></td></tr>
+        <tr><td><b>Cancelled booking</b></td><td>Booking</td><td><code>Booking.status=CANCELLED</code> · <code>Booking.rescheduled=false</code></td></tr>
+        <tr><td><b>Booking rescheduled to a new time</b></td><td>Booking</td><td><code>Booking.status=CANCELLED</code> · <code>Booking.rescheduled=true</code></td></tr>
+        <tr><td><b>Booking awaiting payment</b></td><td>Booking</td><td><code>Booking.status=PENDING</code> · <code>Booking.paid=false</code></td></tr>
+        <tr><td><b>Paid booking</b></td><td>Booking</td><td><code>Booking.status=ACCEPTED</code> · <code>Booking.paid=true</code></td></tr>
+        <tr><td><b>Seated group booking</b></td><td>Booking</td><td><code>Booking.status=ACCEPTED</code> · <code>Booking.id&lt;-BookingSeat.bookingId:cardinality=many</code></td></tr>
+        <tr><td><b>Booking reassigned to another host</b></td><td>Booking</td><td><code>Booking.status=ACCEPTED</code> · <code>Booking.reassignById=present</code></td></tr>
+        <tr><td><i>28 further</i></td><td></td><td></td></tr>
+      </table>
+      <table class="grid">
+        <tr><th>State no test goes near</th><th>Anchor</th><th>Valuation</th></tr>
+        <tr><td><b>Organization onboarding in progress</b></td><td>OrganizationOnboarding</td><td><code>OrganizationOnboarding.isComplete=false</code> · <code>OrganizationOnboarding.organizationId=absent</code></td></tr>
+        <tr><td><b>Organization onboarding complete</b></td><td>OrganizationOnboarding</td><td><code>OrganizationOnboarding.isComplete=true</code> · <code>OrganizationOnboarding.organizationId=present</code></td></tr>
+        <tr><td><b>Unbilled seat addition</b></td><td>SeatChangeLog</td><td><code>SeatChangeLog.changeType=ADDITION</code> · <code>SeatChangeLog.processedInProrationId=absent</code></td></tr>
+        <tr><td><b>Proration charged</b></td><td>MonthlyProration</td><td><code>MonthlyProration.status=CHARGED</code> · <code>MonthlyProration.id&lt;-SeatChangeLog.processedInProrationId:cardinality=many</code></td></tr>
+        <tr><td><b>Successful booking payment</b></td><td>Payment</td><td><code>Payment.success=true</code> · <code>Payment.refunded=false</code></td></tr>
+        <tr><td><b>Refunded payment</b></td><td>Payment</td><td><code>Payment.refunded=true</code> · <code>Payment.success=true</code></td></tr>
+        <tr><td><b>Card held without capture</b></td><td>Payment</td><td><code>Payment.paymentOption=HOLD</code> · <code>Payment.success=false</code></td></tr>
+        <tr><td><b>Booking report awaiting review</b></td><td>BookingReport</td><td><code>BookingReport.status=PENDING</code> · <code>BookingReport.systemStatus=PENDING</code></td></tr>
+        <tr><td><b>Reported booker blocked</b></td><td>BookingReport</td><td><code>BookingReport.status=BLOCKED</code> · <code>BookingReport.systemStatus=BLOCKED</code></td></tr>
+        <tr><td><b>Globally blocked domain</b></td><td>Watchlist</td><td><code>Watchlist.type=DOMAIN</code> · <code>Watchlist.action=BLOCK</code></td></tr>
+        <tr><td><i>7 further</i></td><td></td><td></td></tr>
+      </table>
+    </section>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>What the suite never saw</h2></div>
+      <h3>371 transitions on 84 tables no test reaches</h3>
+      <p>The suite's 88 writing tests wrote 403 rows to 14 tables — 12 of the 96 that carry a declared transition, plus two join and task tables that carry none. Everything else — payments, webhooks, credentials, organisation billing and onboarding — carries declared transitions this suite never exercises. Those 371 are <code>unreached</code>, and they are never counted as escapes: "your tests do not check this" and "your tests never go near this" are different findings.</p>
+      <h3>165 written columns the vocabulary cannot describe</h3>
+      <p>R4's list, produced in the same run. These are columns the tests <i>did</i> write that no alphabet element describes — timestamps, free text, numerics without a declared boundary. A mutation cannot be derived for them, so a break there is invisible to this instrument by construction. The list is its map of its own blind spot.</p>
+      <table class="grid">
+        <tr><th>Table</th><th>Unexpressible columns</th><th>Examples</th></tr>
+        <tr><td>Booking</td><td class="num">40</td><td><code>cancellationReason</code>, <code>cancelledBy</code>, <code>createdAt</code>, <code>createdAt</code>, …</td></tr>
+        <tr><td>users</td><td class="num">35</td><td><code>appTheme</code>, <code>avatarUrl</code>, <code>backupCodes</code>, <code>bio</code>, …</td></tr>
+        <tr><td>Team</td><td class="num">22</td><td><code>appIconLogo</code>, <code>appLogo</code>, <code>bannerUrl</code>, <code>bio</code>, …</td></tr>
+        <tr><td>EventType</td><td class="num">14</td><td><code>afterEventBuffer</code>, <code>beforeEventBuffer</code>, <code>createdAt</code>, <code>currency</code>, …</td></tr>
+        <tr><td>BookingDenormalized</td><td class="num">13</td><td><code>createdAt</code>, <code>endTime</code>, <code>eventLength</code>, <code>eventTypeId</code>, …</td></tr>
+        <tr><td>BookingReference</td><td class="num">10</td><td><code>externalCalendarId</code>, <code>meetingId</code>, <code>meetingId</code>, <code>meetingPassword</code>, …</td></tr>
+        <tr><td>Feature</td><td class="num">8</td><td><code>createdAt</code>, <code>createdAt</code>, <code>description</code>, <code>description</code>, …</td></tr>
+        <tr><td>Task</td><td class="num">7</td><td><code>attempts</code>, <code>createdAt</code>, <code>maxAttempts</code>, <code>payload</code>, …</td></tr>
+        <tr><td>TeamFeatures</td><td class="num">6</td><td><code>assignedAt</code>, <code>assignedAt</code>, <code>assignedBy</code>, <code>assignedBy</code>, …</td></tr>
+        <tr><td>UserFeatures</td><td class="num">6</td><td><code>assignedAt</code>, <code>assignedAt</code>, <code>assignedBy</code>, <code>assignedBy</code>, …</td></tr>
+        <tr><td>Membership</td><td class="num">2</td><td><code>createdAt</code>, <code>updatedAt</code></td></tr>
+        <tr><td>UserPassword</td><td class="num">2</td><td><code>hash</code>, <code>hash</code></td></tr>
+      </table>
+      <h3>39 unattributable writes</h3>
+      <p>Writes outside every test's span, owned by no test: they touch <code>Booking</code>, <code>users</code>, <code>EventType</code>, <code>Schedule</code> and seven more. They come from suite-level <code>beforeAll</code> fixtures, which run before any test's span opens. They are counted and never assigned to whichever test ran next.</p>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Why it is still withheld</h2></div>
+      <p>The zone table was fixed before the data: 60%+ the thesis holds hard, 30–60% mixed, under 30% weakened — and <b>uninterpretable</b> when more than half of all mutations are unreached. 81.58% would sit in the top zone. But at 70.94% unreached, reading it as the suite's detection rate would mean reading a coverage fact as a detection fact, which is the error the rule exists to stop.</p>
+      <p>The threshold was not moved after seeing the number, and will not be. The honest reading of this run is two-part: <b>this suite reaches about 29% of cal.com's declared transitions, and of those it reaches, it detects about 1 break in 5.</b></p>
+      <p>One correction was made during the run and is recorded here because it could only move the result in one direction: the first kill rule counted only tests that had written to the mutated table. The design's rule is any previously-passing test. All 152 verdicts were recomputed from the recorded outcomes; two moved from escaped to killed. 81.58% is after that correction.</p>
+      <p>A second correction changed no verdict here but is recorded because it could have: tests that <i>vanish</i> under a mutation — a broken <code>beforeAll</code> takes its file down before any test reports — were not being counted as failures. Five mutations lost tests this way; all five also had logged failures and were already kills. Their killer counts now include the vanished tests.</p>
+    </section>
+
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>What this does not say</h2></div>
+      <ul>
+        <li><b>Not a verdict on cal.com's testing as a whole.</b> This is the integration suite — 103 tests. The unit suite runs against an in-memory Prisma fake (<code>prismock</code>) and was not measured; nor were its end-to-end tests.</li>
+        <li><b>Not that the escaped transitions are broken in production.</b> They are unguarded by this suite. Whether they are guarded elsewhere was not measured.</li>
+        <li><b>Not a comparison with formbricks.</b> formbricks' unit suite reached nothing; cal.com's integration suite reached 29%. Different suites of different kinds, and neither number is a property of the product.</li>
+        <li><b>Not complete.</b> 3 of 15 integration files fail at collection because they expect a seeded database; they contributed no tests. Seeding would add them.</li>
+      </ul>
+    </section>
+
+    <section id="s7">
+      <div class="sec-head"><span class="sec-num">07</span><h2>Reproducing it</h2></div>
+      <pre><span class="c"># three clean passes, every reachable mutation, the verdicts, the report</span>
+QARTH_TARGET=calcom bun run scripts/e3-pilot.ts clean 3
+QARTH_TARGET=calcom bun run scripts/e3-pilot.ts mutate 0
+QARTH_TARGET=calcom bun run scripts/e3-recompute-verdicts.ts
+QARTH_TARGET=calcom bun run scripts/e3-pilot.ts report</pre>
+      <p>Two changes to the target's tree, both build artifacts and neither a test: the Prisma client was generated with its <code>enums</code> generator replaced by a re-export (<code>prisma-enum-generator</code> cannot run against the installed <code>@prisma/generator-helper</code>), and a <code>.env</code> points the suite at the sandbox. The schema is cal.com's own 595 migrations, applied in order and checked against the alphabet census.</p>
+      <p>Across 155 passes every emitted marker was decoded. One pass — the <code>users→Booking</code> drop, whose mutation broke a fixture — carried 9 broken markers: when a <code>beforeEach</code> threw, the hook closed a teardown span over an open setup span. The hook now closes whichever span is actually open; that mutation was re-run with the fix, produced 0 broken markers, and kept its verdict. Findings and corrections carry their verdicts in <a href="../../Plans/Tech/experiments/stategraphs/e3-review-02.html">e3-review-02</a>; cite through <a href="../../Plans/Tech/experiments/stategraphs/index.html">the index</a>.</p>
+    </section>
+
+    <footer>
+      <p>E3 · suite sensitivity · cal.com <code>54343aa</code> · measured 2026-09-23<br>
+      Companions: <a href="E3-suite-sensitivity-formbricks.html">formbricks</a> · <a href="E3-corpus-reach.html">corpus reach</a></p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

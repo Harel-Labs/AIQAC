@@ -20,7 +20,11 @@ import { spawn } from "node:child_process";
 const IMAGE = "postgres:15";
 const CONTAINER = "qarth-mutation-operator-smoke";
 
-function run(command: string, args: readonly string[], stdin?: string): Promise<{ code: number; out: string; err: string }> {
+function run(
+  command: string,
+  args: readonly string[],
+  stdin?: string,
+): Promise<{ code: number; out: string; err: string }> {
   return new Promise((resolve) => {
     const child = spawn(command, [...args], { stdio: ["pipe", "pipe", "pipe"] });
     let out = "";
@@ -38,7 +42,21 @@ function run(command: string, args: readonly string[], stdin?: string): Promise<
 async function psql(sql: string): Promise<{ ok: boolean; out: string; err: string }> {
   const result = await run(
     "docker",
-    ["exec", "-i", CONTAINER, "psql", "-U", "postgres", "-d", "postgres", "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1"],
+    [
+      "exec",
+      "-i",
+      CONTAINER,
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-q",
+      "-At",
+      "-v",
+      "ON_ERROR_STOP=1",
+    ],
     sql,
   );
   return { ok: result.code === 0, out: result.out.trim(), err: result.err.trim() };
@@ -65,7 +83,9 @@ async function apply(mutation: Mutation): Promise<void> {
   }
 }
 
-const columnar = (o: Partial<ColumnarElement> & Pick<ColumnarElement, "subkind" | "table" | "column" | "values">): ColumnarElement => ({
+const columnar = (
+  o: Partial<ColumnarElement> & Pick<ColumnarElement, "subkind" | "table" | "column" | "values">,
+): ColumnarElement => ({
   id: `col:${o.table}.${o.column}`,
   source: "smoke",
   derivedFrom: null,
@@ -78,7 +98,15 @@ const columnar = (o: Partial<ColumnarElement> & Pick<ColumnarElement, "subkind" 
 async function main(): Promise<void> {
   await run("docker", ["rm", "-f", CONTAINER]);
   console.log(`starting ${IMAGE}…`);
-  const started = await run("docker", ["run", "-d", "--name", CONTAINER, "-e", "POSTGRES_PASSWORD=smoke", IMAGE]);
+  const started = await run("docker", [
+    "run",
+    "-d",
+    "--name",
+    CONTAINER,
+    "-e",
+    "POSTGRES_PASSWORD=smoke",
+    IMAGE,
+  ]);
   if (started.code !== 0) {
     throw new Error(`docker run failed: ${started.err.trim()}`);
   }
@@ -104,9 +132,24 @@ async function main(): Promise<void> {
     throw new Error(`schema setup failed: ${setup.err}`);
   }
 
-  const status = columnar({ subkind: "enum", table: "Survey", column: "status", values: ["draft", "inProgress", "paused"] });
-  const isDraft = columnar({ subkind: "boolean", table: "Survey", column: "isDraft", values: ["false", "true"] });
-  const createdBy = columnar({ subkind: "nullable_fk", table: "Chart", column: "createdBy", values: ["absent", "present"] });
+  const status = columnar({
+    subkind: "enum",
+    table: "Survey",
+    column: "status",
+    values: ["draft", "inProgress", "paused"],
+  });
+  const isDraft = columnar({
+    subkind: "boolean",
+    table: "Survey",
+    column: "isDraft",
+    values: ["false", "true"],
+  });
+  const createdBy = columnar({
+    subkind: "nullable_fk",
+    table: "Chart",
+    column: "createdBy",
+    values: ["absent", "present"],
+  });
   const edge: RelationalElement = {
     id: "rel:Survey.id<-Response.surveyId:cardinality",
     source: "smoke",
@@ -126,7 +169,11 @@ async function main(): Promise<void> {
     await apply(freeze);
     const update = await psql(`UPDATE "Survey" SET status = 'inProgress' WHERE id = 1`);
     check("the update is accepted, not refused", update.ok, true);
-    check("and the value did not move", (await psql(`SELECT status FROM "Survey" WHERE id = 1`)).out, "draft");
+    check(
+      "and the value did not move",
+      (await psql(`SELECT status FROM "Survey" WHERE id = 1`)).out,
+      "draft",
+    );
     await psql(freeze.remove);
   }
 
@@ -134,8 +181,16 @@ async function main(): Promise<void> {
   const flag = operatorFor(isDraft).mutation;
   if (flag !== null) {
     await apply(flag);
-    check("the update is accepted", (await psql(`UPDATE "Survey" SET "isDraft" = false WHERE id = 1`)).ok, true);
-    check("and the flag is still true", (await psql(`SELECT "isDraft" FROM "Survey" WHERE id = 1`)).out, "t");
+    check(
+      "the update is accepted",
+      (await psql(`UPDATE "Survey" SET "isDraft" = false WHERE id = 1`)).ok,
+      true,
+    );
+    check(
+      "and the flag is still true",
+      (await psql(`SELECT "isDraft" FROM "Survey" WHERE id = 1`)).out,
+      "t",
+    );
     await psql(flag.remove);
   }
 
@@ -145,7 +200,11 @@ async function main(): Promise<void> {
     await apply(divert);
     const update = await psql(`UPDATE "Survey" SET status = 'inProgress' WHERE id = 1`);
     check("the update is accepted — the domain was not violated", update.ok, true);
-    check("and it landed on the next declared value instead", (await psql(`SELECT status FROM "Survey" WHERE id = 1`)).out, "paused");
+    check(
+      "and it landed on the next declared value instead",
+      (await psql(`SELECT status FROM "Survey" WHERE id = 1`)).out,
+      "paused",
+    );
     await psql(divert.remove);
   }
 
@@ -154,7 +213,11 @@ async function main(): Promise<void> {
   if (orphan !== null) {
     await apply(orphan);
     check("the insert is accepted", (await psql(`INSERT INTO "Chart" VALUES (1, 7)`)).ok, true);
-    check("and the parent link is gone", (await psql(`SELECT coalesce("createdBy"::text, 'NULL') FROM "Chart" WHERE id = 1`)).out, "NULL");
+    check(
+      "and the parent link is gone",
+      (await psql(`SELECT coalesce("createdBy"::text, 'NULL') FROM "Chart" WHERE id = 1`)).out,
+      "NULL",
+    );
     await psql(orphan.remove);
   }
 
@@ -162,15 +225,35 @@ async function main(): Promise<void> {
   const drop = operatorFor(edge).mutation;
   if (drop !== null) {
     await apply(drop);
-    check("the insert reports success", (await psql(`INSERT INTO "Response" VALUES (1, 1)`)).ok, true);
+    check(
+      "the insert reports success",
+      (await psql(`INSERT INTO "Response" VALUES (1, 1)`)).ok,
+      true,
+    );
     check("and the row is not there", (await psql(`SELECT count(*) FROM "Response"`)).out, "0");
-    check("a child row without the edge still lands", (await psql(`INSERT INTO "Response" VALUES (2, NULL)`)).ok, true);
-    check("so the blast radius is the edge, not the table", (await psql(`SELECT count(*) FROM "Response"`)).out, "1");
+    check(
+      "a child row without the edge still lands",
+      (await psql(`INSERT INTO "Response" VALUES (2, NULL)`)).ok,
+      true,
+    );
+    check(
+      "so the blast radius is the edge, not the table",
+      (await psql(`SELECT count(*) FROM "Response"`)).out,
+      "1",
+    );
     await psql(drop.remove);
   }
 
   console.log("\nafterwards");
-  check("every trigger removed itself", (await psql(`SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'qarth_mut_%'`)).out, "0");
+  check(
+    "every trigger removed itself",
+    (
+      await psql(
+        `SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'qarth_mut_%'`,
+      )
+    ).out,
+    "0",
+  );
 }
 
 try {

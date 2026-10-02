@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { assertShellSafeSql } from "#src/docker.ts";
-import { checkReplicaIdentity, COUNT_NOT_FULL_SQL, SET_REPLICA_IDENTITY_SQL } from "#src/replica.ts";
+import {
+  checkReplicaIdentity,
+  COUNT_NOT_FULL_SQL,
+  SET_REPLICA_IDENTITY_SQL,
+} from "#src/replica.ts";
 
 describe("assertShellSafeSql", () => {
   test("both replica-identity statements survive sh -c untouched", () => {

@@ -11,15 +11,15 @@ import { psqlJson } from "#src/psql.ts";
  */
 
 export const CATALOG_SQL = [
-  "SELECT coalesce(json_agg(t ORDER BY t.\"table\" COLLATE \"C\"), '[]'::json) FROM (",
-  "  SELECT c.relname AS \"table\",",
+  'SELECT coalesce(json_agg(t ORDER BY t."table" COLLATE "C"), \'[]\'::json) FROM (',
+  '  SELECT c.relname AS "table",',
   "    (SELECT json_agg(a.attname ORDER BY a.attnum) FROM pg_attribute a",
   "      WHERE a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped) AS columns,",
   "    coalesce((SELECT json_agg(a.attname ORDER BY k.ord) FROM pg_index i",
   "      CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)",
   "      JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum",
   "      WHERE i.indrelid = c.oid AND i.indisprimary), '[]'::json) AS \"primaryKey\",",
-  "    c.relreplident::text AS \"replicaIdentity\"",
+  '    c.relreplident::text AS "replicaIdentity"',
   "  FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace",
   "  WHERE n.nspname = 'public' AND c.relkind = 'r'",
   ") t;",
@@ -36,7 +36,10 @@ export const catalogTableSchema = z.strictObject({
 });
 export type CatalogTable = z.infer<typeof catalogTableSchema>;
 
-export async function readCatalog(files: readonly string[], service: string): Promise<readonly CatalogTable[]> {
+export async function readCatalog(
+  files: readonly string[],
+  service: string,
+): Promise<readonly CatalogTable[]> {
   return psqlJson(files, service, CATALOG_SQL, z.array(catalogTableSchema));
 }
 
@@ -49,11 +52,19 @@ export async function readCensusCounts(
   files: readonly string[],
   service: string,
 ): Promise<{ readonly tables: number; readonly enums: number }> {
-  return psqlJson(files, service, CENSUS_SQL, z.strictObject({ tables: z.number().int(), enums: z.number().int() }));
+  return psqlJson(
+    files,
+    service,
+    CENSUS_SQL,
+    z.strictObject({ tables: z.number().int(), enums: z.number().int() }),
+  );
 }
 
 export const SERVER_VERSION_SQL = "SELECT to_json(current_setting('server_version'));";
 
-export async function readServerVersion(files: readonly string[], service: string): Promise<string> {
+export async function readServerVersion(
+  files: readonly string[],
+  service: string,
+): Promise<string> {
   return psqlJson(files, service, SERVER_VERSION_SQL, z.string());
 }

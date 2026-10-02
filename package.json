@@ -18,7 +18,7 @@
     "verify:layers": "bun run scripts/verify-layers.ts",
     "verify:conventions": "bun run scripts/verify-conventions.ts",
     "verify:determinism": "bun run scripts/verify-determinism.ts",
-    "verify": "bun run typecheck && bun run lint && bun run test && bun run verify:layers && bun run verify:conventions && bun run verify:determinism",
+    "verify": "bun run typecheck && bun run lint && bun run format:check && bun run test && bun run verify:layers && bun run verify:conventions && bun run verify:determinism",
     "qarth": "bun run packages/cli/src/index.ts"
   },
   "devDependencies": {

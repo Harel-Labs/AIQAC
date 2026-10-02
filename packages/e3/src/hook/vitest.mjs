@@ -66,7 +66,9 @@ try {
 function bodyOf(runner, test) {
   const fn = getFn ?? runner.constructor.getTestFn;
   if (typeof fn !== "function") {
-    throw new Error("this vitest exposes no way to read a test's function; the body span cannot be marked");
+    throw new Error(
+      "this vitest exposes no way to read a test's function; the body span cannot be marked",
+    );
   }
   return fn(test);
 }
@@ -112,7 +114,9 @@ export default class QarthMarkerRunner extends BaseRunner {
       );
     }
     if (this.config.sequence?.concurrent === true) {
-      throw new Error("qarth markers require sequence.concurrent: false — concurrent tests inside one file interleave");
+      throw new Error(
+        "qarth markers require sequence.concurrent: false — concurrent tests inside one file interleave",
+      );
     }
     await super.onBeforeRunFiles?.(files);
   }

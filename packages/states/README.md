@@ -9,15 +9,15 @@ arms' prompts, the grounding gate, the canonicaliser, and the seed comparator.
 
 ## What it owns
 
-| File               | Owns                                                                       |
-| ------------------ | -------------------------------------------------------------------------- |
-| `schema.ts`        | `qarth.dev/states/1`, plus `ElementView` — the vocabulary shape it needs   |
-| `prompts.ts`       | `states.select` (E2a, guided) and `states.naive` (E2n, control)            |
-| `ground.ts`        | every valuation names a real element and a legal value. Must be 100%.      |
-| `canonicalize.ts`  | fold derived elements onto their base, coarsen, sort                        |
-| `compare.ts`       | Jaccard, exact/partial match, symmetric F1, pairwise agreement              |
-| `posthoc.ts`       | best-effort grounding of naive prose. Heuristic, and labelled as such.      |
-| `rename.ts`        | the memorisation control                                                    |
+| File              | Owns                                                                     |
+| ----------------- | ------------------------------------------------------------------------ |
+| `schema.ts`       | `qarth.dev/states/1`, plus `ElementView` — the vocabulary shape it needs |
+| `prompts.ts`      | `states.select` (E2a, guided) and `states.naive` (E2n, control)          |
+| `ground.ts`       | every valuation names a real element and a legal value. Must be 100%.    |
+| `canonicalize.ts` | fold derived elements onto their base, coarsen, sort                     |
+| `compare.ts`      | Jaccard, exact/partial match, symmetric F1, pairwise agreement           |
+| `posthoc.ts`      | best-effort grounding of naive prose. Heuristic, and labelled as such.   |
+| `rename.ts`       | the memorisation control                                                 |
 
 ## The two arms
 

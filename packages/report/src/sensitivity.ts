@@ -175,7 +175,9 @@ export function zoneOf(body: SensitivityBody): ZoneReading {
   const withheld: string[] = [];
 
   if (tests.executed > 0 && basisPoints(tests.flaky, tests.executed) > FLAKY_LIMIT_BP) {
-    withheld.push(`flaky rate is ${percent(basisPoints(tests.flaky, tests.executed))}, over the 10% bound`);
+    withheld.push(
+      `flaky rate is ${percent(basisPoints(tests.flaky, tests.executed))}, over the 10% bound`,
+    );
   }
   // Over every mutation considered, not over the applied ones. An unreached
   // mutation is by definition one that was never applied, so dividing it by the
@@ -187,7 +189,9 @@ export function zoneOf(body: SensitivityBody): ZoneReading {
     );
   }
   if (valid < MINIMUM_VALID_MUTATIONS) {
-    withheld.push(`${String(valid)} valid mutations applied, under the floor of ${String(MINIMUM_VALID_MUTATIONS)}`);
+    withheld.push(
+      `${String(valid)} valid mutations applied, under the floor of ${String(MINIMUM_VALID_MUTATIONS)}`,
+    );
   }
   if (writes.unexpressible === null) {
     withheld.push("the unexpressible list was not produced in this run (R4)");

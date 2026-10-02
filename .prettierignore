@@ -4,3 +4,8 @@ experimental/
 Plans/
 .claude/
 bun.lock
+
+# Linked git worktrees live on disk under here but are not part of this
+# checkout — git itself already skips them, but Prettier walks the filesystem
+# with no such awareness and will otherwise reformat another worktree's files.
+.kilo/

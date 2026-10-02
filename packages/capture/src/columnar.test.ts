@@ -46,21 +46,36 @@ const AMOUNT: ColumnarSpec = {
 
 describe("readColumnar", () => {
   test("an enum reads its declared value", () => {
-    expect(readColumnar(STATUS, { status: "PENDING" })).toEqual({ kind: "value", value: "PENDING" });
+    expect(readColumnar(STATUS, { status: "PENDING" })).toEqual({
+      kind: "value",
+      value: "PENDING",
+    });
   });
 
   test("an enum value the schema never declared is reported, not dropped", () => {
-    expect(readColumnar(STATUS, { status: "ARCHIVED" })).toEqual({ kind: "out-of-vocabulary", raw: "ARCHIVED" });
+    expect(readColumnar(STATUS, { status: "ARCHIVED" })).toEqual({
+      kind: "out-of-vocabulary",
+      raw: "ARCHIVED",
+    });
   });
 
   test("a NULL enum is outside the declared set", () => {
-    expect(readColumnar(STATUS, { status: null })).toEqual({ kind: "out-of-vocabulary", raw: null });
+    expect(readColumnar(STATUS, { status: null })).toEqual({
+      kind: "out-of-vocabulary",
+      raw: null,
+    });
   });
 
   test("a boolean accepts both decoder spellings, and nothing else", () => {
     expect(readColumnar(INSERTED, { inserted: "t" })).toEqual({ kind: "value", value: "true" });
-    expect(readColumnar(INSERTED, { inserted: "false" })).toEqual({ kind: "value", value: "false" });
-    expect(readColumnar(INSERTED, { inserted: "yes" })).toEqual({ kind: "out-of-vocabulary", raw: "yes" });
+    expect(readColumnar(INSERTED, { inserted: "false" })).toEqual({
+      kind: "value",
+      value: "false",
+    });
+    expect(readColumnar(INSERTED, { inserted: "yes" })).toEqual({
+      kind: "out-of-vocabulary",
+      raw: "yes",
+    });
   });
 
   test("a nullable foreign key is absent or present", () => {
@@ -69,11 +84,17 @@ describe("readColumnar", () => {
   });
 
   test("an enum-set element reads membership of its one member", () => {
-    expect(readColumnar(ADMIN, { roles: "{USER,ADMIN}" })).toEqual({ kind: "value", value: "present" });
+    expect(readColumnar(ADMIN, { roles: "{USER,ADMIN}" })).toEqual({
+      kind: "value",
+      value: "present",
+    });
     expect(readColumnar(ADMIN, { roles: "{USER}" })).toEqual({ kind: "value", value: "absent" });
     expect(readColumnar(ADMIN, { roles: "{}" })).toEqual({ kind: "value", value: "absent" });
     expect(readColumnar(ADMIN, { roles: null })).toEqual({ kind: "value", value: "absent" });
-    expect(readColumnar(ADMIN, { roles: "ADMIN" })).toEqual({ kind: "out-of-vocabulary", raw: "ADMIN" });
+    expect(readColumnar(ADMIN, { roles: "ADMIN" })).toEqual({
+      kind: "out-of-vocabulary",
+      raw: "ADMIN",
+    });
   });
 
   test("a numeric element is unevaluated rather than bucketed", () => {

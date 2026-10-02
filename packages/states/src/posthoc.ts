@@ -20,8 +20,28 @@ import type { ElementView, NaiveBody } from "#src/schema.ts";
 
 const MIN_OVERLAP = 2;
 const STOP = new Set([
-  "col", "rel", "inv", "the", "a", "an", "is", "of", "to", "and", "or", "in",
-  "id", "at", "by", "for", "with", "has", "not", "no", "state", "status",
+  "col",
+  "rel",
+  "inv",
+  "the",
+  "a",
+  "an",
+  "is",
+  "of",
+  "to",
+  "and",
+  "or",
+  "in",
+  "id",
+  "at",
+  "by",
+  "for",
+  "with",
+  "has",
+  "not",
+  "no",
+  "state",
+  "status",
 ]);
 
 /** `col:Document.status` → `document`, `status`. Splits camelCase and snake_case. */

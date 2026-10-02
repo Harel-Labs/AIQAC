@@ -18,7 +18,16 @@ import { planMutations, verdictOf, type MutationOutcome } from "@qarth/mutation"
 import { renderSensitivity, sensitivityBodySchema } from "@qarth/report";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanRunOf, failedAgainst, loadPass, OUTPUT_DIR as OUT, psql, runPass, TARGET_CONFIG, TARGET_NAME } from "./e3-pilot-pass.ts";
+import {
+  cleanRunOf,
+  failedAgainst,
+  loadPass,
+  OUTPUT_DIR as OUT,
+  psql,
+  runPass,
+  TARGET_CONFIG,
+  TARGET_NAME,
+} from "./e3-pilot-pass.ts";
 import type { UnexpressibleEntry } from "./e3-pilot-writes.ts";
 
 const ROOT = join(import.meta.dir, "..");
@@ -32,7 +41,9 @@ interface AlphabetBody {
 }
 
 function alphabetBody(): AlphabetBody {
-  return JSON.parse(readFileSync(join(ROOT, `experimental/runs/${TARGET_NAME}/alphabet.json`), "utf8")).body;
+  return JSON.parse(
+    readFileSync(join(ROOT, `experimental/runs/${TARGET_NAME}/alphabet.json`), "utf8"),
+  ).body;
 }
 
 function alphabetElements(): ReturnType<typeof planMutations> {
@@ -58,7 +69,6 @@ function mockedDataLayerCount(executed: number): number | null {
   return /vi\.mock\(\s*"@formbricks\/database/.test(source) ? executed : null;
 }
 
-
 const [command, argument] = process.argv.slice(2);
 
 if (command === "run") {
@@ -70,7 +80,9 @@ if (command === "run") {
   }
   const passes = Array.from({ length: runs }, (_, i) => loadPass(`clean-${String(i + 1)}`));
   const clean = cleanRunOf(passes);
-  console.log(`\nflaky across ${String(runs)} runs: ${String(clean.flaky.size)} of ${String(passes[0]?.tests.length ?? 0)}`);
+  console.log(
+    `\nflaky across ${String(runs)} runs: ${String(clean.flaky.size)} of ${String(passes[0]?.tests.length ?? 0)}`,
+  );
   console.log(`tables written by any test: ${String(clean.wroteTable.size)}`);
 } else if (command === "mutate") {
   const limit = Number(argument ?? "0");
@@ -79,7 +91,9 @@ if (command === "run") {
   const clean = cleanRunOf(passes);
   const reachable = plan.mutations.filter((m) => (clean.wroteTable.get(m.table)?.size ?? 0) > 0);
   const chosen = limit > 0 ? reachable.slice(0, limit) : reachable;
-  console.log(`${String(plan.mutations.length)} planned · ${String(reachable.length)} reach a table some test wrote · applying ${String(chosen.length)}`);
+  console.log(
+    `${String(plan.mutations.length)} planned · ${String(reachable.length)} reach a table some test wrote · applying ${String(chosen.length)}`,
+  );
 
   const outcomes: MutationOutcome[] = [];
   for (const [index, mutation] of chosen.entries()) {
@@ -98,11 +112,20 @@ if (command === "run") {
     }
     const failed = pass === null ? new Set<string>() : failedAgainst(clean, pass);
     outcomes.push(
-      verdictOf(mutation, clean, applyError === undefined ? { mutation: mutation.id, failed } : { mutation: mutation.id, failed, applyError }),
+      verdictOf(
+        mutation,
+        clean,
+        applyError === undefined
+          ? { mutation: mutation.id, failed }
+          : { mutation: mutation.id, failed, applyError },
+      ),
     );
     console.log(`  ${mutation.id} → ${outcomes[outcomes.length - 1]?.verdict ?? ""}`);
   }
-  writeFileSync(join(OUT, "mutations.json"), `${JSON.stringify({ planned: plan.mutations.length, inapplicable: plan.inapplicable.length, outcomes }, null, 2)}\n`);
+  writeFileSync(
+    join(OUT, "mutations.json"),
+    `${JSON.stringify({ planned: plan.mutations.length, inapplicable: plan.inapplicable.length, outcomes }, null, 2)}\n`,
+  );
 } else if (command === "mutate-one") {
   // One mutation by id, under its own label — for re-checking a single verdict
   // after the harness changed, without rerunning the whole loop.
@@ -114,20 +137,29 @@ if (command === "run") {
   try {
     const pass = await runPass(`recheck-${mutation.operator}`);
     const clean = cleanRunOf([1, 2, 3].map((i) => loadPass(`clean-${String(i)}`)));
-    const outcome = verdictOf(mutation, clean, { mutation: mutation.id, failed: failedAgainst(clean, pass) });
-    console.log(`${mutation.id} → ${outcome.verdict} · ${String(outcome.killedBy.length)} killers · ${String(pass.brokenMarkers.length)} broken markers`);
+    const outcome = verdictOf(mutation, clean, {
+      mutation: mutation.id,
+      failed: failedAgainst(clean, pass),
+    });
+    console.log(
+      `${mutation.id} → ${outcome.verdict} · ${String(outcome.killedBy.length)} killers · ${String(pass.brokenMarkers.length)} broken markers`,
+    );
   } finally {
     await psql(mutation.remove);
   }
 } else if (command === "report") {
   report();
 } else {
-  console.error("usage: e3-pilot.ts run <label> | clean <R> | mutate <n> | mutate-one <id> | report");
+  console.error(
+    "usage: e3-pilot.ts run <label> | clean <R> | mutate <n> | mutate-one <id> | report",
+  );
   process.exit(1);
 }
 
 function report(): void {
-  const passes = [1, 2, 3].filter((i) => existsSync(join(OUT, `clean-${String(i)}.pass.json`))).map((i) => loadPass(`clean-${String(i)}`));
+  const passes = [1, 2, 3]
+    .filter((i) => existsSync(join(OUT, `clean-${String(i)}.pass.json`)))
+    .map((i) => loadPass(`clean-${String(i)}`));
   const first = passes[0];
   if (first === undefined) {
     throw new Error("no clean pass on disk — run `clean` first");
@@ -142,7 +174,8 @@ function report(): void {
   const mutations: { outcomes: MutationOutcome[] } = existsSync(mutationFile)
     ? JSON.parse(readFileSync(mutationFile, "utf8"))
     : { outcomes: [] };
-  const count = (verdict: string): number => mutations.outcomes.filter((o) => o.verdict === verdict).length;
+  const count = (verdict: string): number =>
+    mutations.outcomes.filter((o) => o.verdict === verdict).length;
   const wrote = new Set(passes.flatMap((p) => p.writesByTest.map((w) => w.testId)));
 
   // R4, unioned across the clean passes. A pass without the field predates the
@@ -160,7 +193,10 @@ function report(): void {
       merged.set(key, seen === undefined || entry.tests > seen.tests ? entry : seen);
     }
     unexpressible = [...merged.values()].sort(
-      (a, b) => byteCompare(a.table, b.table) || byteCompare(a.column, b.column) || byteCompare(a.verb, b.verb),
+      (a, b) =>
+        byteCompare(a.table, b.table) ||
+        byteCompare(a.column, b.column) ||
+        byteCompare(a.verb, b.verb),
     );
   }
 
@@ -180,14 +216,21 @@ function report(): void {
     }
   }
   const declaredByTable = [...byTable]
-    .map(([table, mutations]) => ({ table, mutations, reachedBy: reachedPerTable.get(table)?.size ?? 0 }))
+    .map(([table, mutations]) => ({
+      table,
+      mutations,
+      reachedBy: reachedPerTable.get(table)?.size ?? 0,
+    }))
     .sort((a, b) => b.mutations - a.mutations || byteCompare(a.table, b.table));
 
   // The declared states, when a grounded selection exists for this target. A
   // state is reachable by this suite only if some test body wrote to the table
   // it is anchored on — which is a necessary condition, not a sufficient one,
   // and is therefore an upper bound.
-  const statesPath = join(ROOT, `experimental/runs/${TARGET_NAME}/states-${TARGET_NAME}-seed1.json`);
+  const statesPath = join(
+    ROOT,
+    `experimental/runs/${TARGET_NAME}/states-${TARGET_NAME}-seed1.json`,
+  );
   let statesBlock: { declared: number; anchorTables: number; reachable: number } | null = null;
   if (existsSync(statesPath)) {
     const selection = JSON.parse(readFileSync(statesPath, "utf8")).body;
@@ -203,7 +246,9 @@ function report(): void {
     statesBlock = {
       declared: selection.states.length,
       anchorTables: new Set(anchors.filter((a: string | null) => a !== null)).size,
-      reachable: anchors.filter((a: string | null) => a !== null && (reachedPerTable.get(a)?.size ?? 0) > 0).length,
+      reachable: anchors.filter(
+        (a: string | null) => a !== null && (reachedPerTable.get(a)?.size ?? 0) > 0,
+      ).length,
     };
   }
 
@@ -252,16 +297,24 @@ function report(): void {
     notes: [
       `state-capability was not measured in this round: layer 1's census is not yet reproducible from this repository, so the share above is taken over every executed test.`,
       ...(mockedTests !== null
-        ? [`every executed test runs under a setup that mocks the data layer — declared in the target's own configuration, not inferred from the absence of writes.`]
+        ? [
+            `every executed test runs under a setup that mocks the data layer — declared in the target's own configuration, not inferred from the absence of writes.`,
+          ]
         : wrote.size === 0
-          ? [`no data-layer mock was found in the suite's setup, so "wrote nothing" is unexplained.`]
+          ? [
+              `no data-layer mock was found in the suite's setup, so "wrote nothing" is unexplained.`,
+            ]
           : []),
       ...TARGET_CONFIG.established,
       ...((first.unattributableTables ?? []).length > 0
-        ? [`unattributable writes touched ${(first.unattributableTables ?? []).join(", ")} — outside every test span, so owned by no test.`]
+        ? [
+            `unattributable writes touched ${(first.unattributableTables ?? []).join(", ")} — outside every test span, so owned by no test.`,
+          ]
         : []),
       ...(unexpressible !== null && unexpressible.length > 0
-        ? [`${String(unexpressible.length)} written columns are described by no element; the list, with how many tests wrote each, is in unexpressible.json.`]
+        ? [
+            `${String(unexpressible.length)} written columns are described by no element; the list, with how many tests wrote each, is in unexpressible.json.`,
+          ]
         : []),
       `${String(plan.inapplicable.length)} elements carry no operator; the list, with a reason for each, is in mutation-plan.json.`,
     ],
@@ -276,7 +329,10 @@ function report(): void {
     join(OUT, "mutation-plan.json"),
     `${JSON.stringify({ mutations: plan.mutations.map((m) => ({ id: m.id, operator: m.operator, table: m.table })), inapplicable: plan.inapplicable }, null, 2)}\n`,
   );
-  writeFileSync(join(OUT, `suite-sensitivity.${TARGET_NAME}.json`), `${JSON.stringify(body, null, 2)}\n`);
+  writeFileSync(
+    join(OUT, `suite-sensitivity.${TARGET_NAME}.json`),
+    `${JSON.stringify(body, null, 2)}\n`,
+  );
   const page = renderSensitivity(body);
   writeFileSync(join(OUT, `suite-sensitivity.${TARGET_NAME}.txt`), page);
   console.log(page);

@@ -27,7 +27,8 @@ export function stderrOf(error: unknown): string {
  * `CanonicalError` instead of reporting the coded outcome it should. Mirrors
  * `@qarth/core`'s own marker list exactly, because that's the list that throws.
  */
-const ABSOLUTE_PATH = /\/(?:Users|home|root|private|var\/folders|tmp|opt\/homebrew|usr\/local)\/\S*/g;
+const ABSOLUTE_PATH =
+  /\/(?:Users|home|root|private|var\/folders|tmp|opt\/homebrew|usr\/local)\/\S*/g;
 
 export function redactPaths(text: string): string {
   return text.replace(ABSOLUTE_PATH, "<path>");

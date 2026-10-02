@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { checkServerFinal, md5Password, ScramError, scramClientFinal, scramClientFirst } from "#src/hook/scram.ts";
+import {
+  checkServerFinal,
+  md5Password,
+  ScramError,
+  scramClientFinal,
+  scramClientFirst,
+} from "#src/hook/scram.ts";
 
 /**
  * RFC 7677 §3, verbatim.
@@ -13,7 +19,8 @@ const RFC = {
   username: "user",
   password: "pencil",
   clientNonce: "rOprNGfwEbeRWgbNEkqO",
-  serverFirst: "r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096",
+  serverFirst:
+    "r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096",
   clientFinal:
     "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ=",
   serverFinal: "v=6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4=",
@@ -52,8 +59,12 @@ describe("what SCRAM refuses", () => {
   const first = scramClientFirst("clientnonce");
 
   test("a server nonce that does not extend ours — the replay the check exists for", () => {
-    expect(() => scramClientFinal("p", first, "r=somethingelse,s=c2FsdA==,i=4096")).toThrow(ScramError);
-    expect(() => scramClientFinal("p", first, "r=clientnonce,s=c2FsdA==,i=4096")).toThrow(ScramError);
+    expect(() => scramClientFinal("p", first, "r=somethingelse,s=c2FsdA==,i=4096")).toThrow(
+      ScramError,
+    );
+    expect(() => scramClientFinal("p", first, "r=clientnonce,s=c2FsdA==,i=4096")).toThrow(
+      ScramError,
+    );
   });
 
   test("a server-first message missing the salt or the iteration count", () => {

@@ -9,21 +9,21 @@ state transition**, inside the database, and measures the product.
 
 ## What it owns
 
-| File            | Owns                                                                  |
-| --------------- | ----------------------------------------------------------------------- |
-| `sql.ts`        | Identifier and literal quoting, deterministic trigger names, install/remove |
-| `operators.ts`  | The five operators, and which element shape each one attacks             |
-| `plan.ts`       | Alphabet → plan, and the verdict rules                                   |
+| File           | Owns                                                                        |
+| -------------- | --------------------------------------------------------------------------- |
+| `sql.ts`       | Identifier and literal quoting, deterministic trigger names, install/remove |
+| `operators.ts` | The five operators, and which element shape each one attacks                |
+| `plan.ts`      | Alphabet → plan, and the verdict rules                                      |
 
 ## The operators
 
-| Operator | Element                      | Mechanism                                             |
-| -------- | ---------------------------- | ------------------------------------------------------- |
-| `freeze` | `col:T.c` enum or boolean    | `BEFORE UPDATE` restoring `OLD.c` — the transition is silently refused |
-| `divert` | `col:T.c` enum               | rewrites to the next **declared** value, wrapping        |
-| `stale`  | `col:T.c` numeric            | the value is pinned to its previous state                |
-| `orphan` | `col:T.c` nullable FK        | the key is nulled on insert, so the parent never moves   |
-| `drop`   | `rel:P.pc<-C.cc`             | the child insert carrying the edge is suppressed         |
+| Operator | Element                   | Mechanism                                                              |
+| -------- | ------------------------- | ---------------------------------------------------------------------- |
+| `freeze` | `col:T.c` enum or boolean | `BEFORE UPDATE` restoring `OLD.c` — the transition is silently refused |
+| `divert` | `col:T.c` enum            | rewrites to the next **declared** value, wrapping                      |
+| `stale`  | `col:T.c` numeric         | the value is pinned to its previous state                              |
+| `orphan` | `col:T.c` nullable FK     | the key is nulled on insert, so the parent never moves                 |
+| `drop`   | `rel:P.pc<-C.cc`          | the child insert carrying the edge is suppressed                       |
 
 Every one is checked against a live server by
 `scripts/mutation-operator-smoke.ts`, two-sidedly: the statement must **not**

@@ -5,7 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { detectDeterministic } from "#src/deterministic.ts";
 
-async function fixture(pkg: unknown, extraFiles: Readonly<Record<string, string>> = {}): Promise<{
+async function fixture(
+  pkg: unknown,
+  extraFiles: Readonly<Record<string, string>> = {},
+): Promise<{
   path: string;
   cleanup: () => Promise<void>;
 }> {

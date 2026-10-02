@@ -63,7 +63,9 @@ export function assignZone(input: ZoneInput): ZoneReading {
       unreliable.push(`${String(check.missingBefore)} UPDATE/DELETE with no prior row under FULL`);
     }
     if (check.mismatches.length > 0) {
-      unreliable.push(`${String(check.mismatches.length)} prior row(s) disagree with the row as last known`);
+      unreliable.push(
+        `${String(check.mismatches.length)} prior row(s) disagree with the row as last known`,
+      );
     }
   }
 
@@ -77,18 +79,28 @@ export function assignZone(input: ZoneInput): ZoneReading {
   listed("committed transaction(s) lost", c.lost, unreliable);
   listed("failed transaction(s) decoded", c.phantom, unreliable);
   listed("transaction(s) with a different row count decoded", c.rowMismatches, unreliable);
-  listed("table total(s) disagreeing with count(*)", c.totals.filter((t) => t.decoded !== t.counted), unreliable);
+  listed(
+    "table total(s) disagreeing with count(*)",
+    c.totals.filter((t) => t.decoded !== t.counted),
+    unreliable,
+  );
   listed("split transaction(s)", c.split, partial);
   listed("round(s) decoded out of worker order", c.orderViolations, partial);
 
   if (input.decodeErrors > 0) {
-    unassigned.push(`${String(input.decodeErrors)} transaction(s) could not be decoded — unread is unmeasured`);
+    unassigned.push(
+      `${String(input.decodeErrors)} transaction(s) could not be decoded — unread is unmeasured`,
+    );
   }
   if (!input.lag.fell) {
-    unassigned.push("retention did not fall once consumed — a condition of clean that §10 assigns to no other zone");
+    unassigned.push(
+      "retention did not fall once consumed — a condition of clean that §10 assigns to no other zone",
+    );
   }
   if (!input.sigintDropped) {
-    unassigned.push("the slot survived SIGINT — a condition of clean that §10 assigns to no other zone");
+    unassigned.push(
+      "the slot survived SIGINT — a condition of clean that §10 assigns to no other zone",
+    );
   }
 
   if (unreliable.length > 0) {
@@ -97,7 +109,9 @@ export function assignZone(input: ZoneInput): ZoneReading {
   if (unassigned.length > 0) {
     return { zone: null, reasons: [...unassigned, ...partial] };
   }
-  return partial.length > 0 ? { zone: "partial", reasons: partial } : { zone: "clean", reasons: [] };
+  return partial.length > 0
+    ? { zone: "partial", reasons: partial }
+    : { zone: "clean", reasons: [] };
 }
 
 /** E4's verdict across targets: the worse zone, and no verdict while any target has none. */

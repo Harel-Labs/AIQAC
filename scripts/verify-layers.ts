@@ -253,7 +253,9 @@ if (selfTest) {
     process.exit(1);
   }
   if (!viaImport) {
-    console.error("verify:layers self-test FAILED — a planted schema->model source import was missed");
+    console.error(
+      "verify:layers self-test FAILED — a planted schema->model source import was missed",
+    );
     process.exit(1);
   }
   console.log("verify:layers self-test ok — both planted model edges were caught");

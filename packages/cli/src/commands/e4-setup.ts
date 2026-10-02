@@ -109,7 +109,11 @@ export async function runSetup(o: SetupOptions): Promise<E4Environment> {
   const sandbox = await setupStep("boot", async () => {
     const booted = await boot({ repo: o.repo });
     o.held.sandbox = booted;
-    if (booted.body.outcome !== "ready" || booted.workspace === null || booted.body.databaseService === null) {
+    if (
+      booted.body.outcome !== "ready" ||
+      booted.workspace === null ||
+      booted.body.databaseService === null
+    ) {
       const failed = booted.body.stages.find((s) => s.outcome !== "ready");
       const where = failed === undefined ? "" : ` at ${failed.stage}: ${failed.detail}`;
       throw new SetupFailure("boot", `${booted.body.outcome}${where}`);

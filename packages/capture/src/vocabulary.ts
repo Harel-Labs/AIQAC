@@ -61,7 +61,9 @@ export class MissingPrimaryKeyError extends Error {
   readonly table: string;
 
   constructor(table: string) {
-    super(`no primary key known for ${table} — a row change cannot be folded onto an instance without one`);
+    super(
+      `no primary key known for ${table} — a row change cannot be folded onto an instance without one`,
+    );
     this.name = "MissingPrimaryKeyError";
     this.table = table;
   }

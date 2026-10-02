@@ -9,7 +9,7 @@ The headline it exists to carry, stated so it can lose:
 
 ## What it owns
 
-| File             | Owns                                                        |
+| File             | Owns                                                          |
 | ---------------- | ------------------------------------------------------------- |
 | `sensitivity.ts` | The artifact schema, the zones, and what withholds a headline |
 | `render.ts`      | The page — and the three rules it obeys                       |
@@ -46,5 +46,5 @@ the reasons, not the first one found:
   that differed between two renders of one artifact would be a second source of
   truth.
 - **No recomputation.** Numbers arrive already measured. This package decides
-  what may be *said* about them, not what they are.
+  what may be _said_ about them, not what they are.
 - **No float arithmetic.** Ratios are basis points; `percent` renders them.

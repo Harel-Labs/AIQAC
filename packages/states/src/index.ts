@@ -42,12 +42,7 @@ export {
   type PairwiseResult,
 } from "#src/compare.ts";
 
-export {
-  matchNaiveStates,
-  tokenise,
-  type PosthocMatch,
-  type PosthocResult,
-} from "#src/posthoc.ts";
+export { matchNaiveStates, tokenise, type PosthocMatch, type PosthocResult } from "#src/posthoc.ts";
 
 export {
   applyRenaming,
@@ -59,11 +54,7 @@ export {
   type RenamingMap,
 } from "#src/rename.ts";
 
-export {
-  DOCUMENSO_DECOY_IDS,
-  DOCUMENSO_DECOY_TABLES,
-  DOCUMENSO_DECOYS,
-} from "#src/decoys.ts";
+export { DOCUMENSO_DECOY_IDS, DOCUMENSO_DECOY_TABLES, DOCUMENSO_DECOYS } from "#src/decoys.ts";
 
 export {
   buildSelectionPayload,

@@ -152,9 +152,9 @@ describe("NAIVE_PROMPT", () => {
   });
 
   test("a changed slice is a changed hash", () => {
-    expect(naiveInputHash({ ...input, routes: [...input.routes, "DELETE /documents/:id"] })).not.toBe(
-      naiveInputHash(input),
-    );
+    expect(
+      naiveInputHash({ ...input, routes: [...input.routes, "DELETE /documents/:id"] }),
+    ).not.toBe(naiveInputHash(input));
   });
 
   test("the two arms are distinct prompts", () => {

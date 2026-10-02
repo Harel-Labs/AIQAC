@@ -1,5 +1,12 @@
 import type { ColumnarElement, Element, RelationalElement } from "@qarth/alphabet";
-import { installSql, quoteIdent, quoteLiteral, removeSql, triggerName, type TriggerSpec } from "#src/sql.ts";
+import {
+  installSql,
+  quoteIdent,
+  quoteLiteral,
+  removeSql,
+  triggerName,
+  type TriggerSpec,
+} from "#src/sql.ts";
 
 /**
  * The five operators, each derived from an alphabet element.
@@ -33,7 +40,11 @@ export interface Inapplicable {
   readonly reason: string;
 }
 
-function mutationOf(operator: MutationOperator, element: Element, spec: Omit<TriggerSpec, "name" | "comment">): Mutation {
+function mutationOf(
+  operator: MutationOperator,
+  element: Element,
+  spec: Omit<TriggerSpec, "name" | "comment">,
+): Mutation {
   const name = triggerName(operator, element.id);
   const full: TriggerSpec = {
     ...spec,
@@ -65,7 +76,8 @@ function freezeBody(column: string): string {
 function divertBody(column: string, values: readonly string[]): string {
   const target = quoteIdent(column);
   const arms = values.map(
-    (value, index) => `    WHEN ${quoteLiteral(value)} THEN ${quoteLiteral(values[(index + 1) % values.length] ?? value)}`,
+    (value, index) =>
+      `    WHEN ${quoteLiteral(value)} THEN ${quoteLiteral(values[(index + 1) % values.length] ?? value)}`,
   );
   return [
     `  NEW.${target} := CASE NEW.${target}::text`,
@@ -154,7 +166,9 @@ export function operatorFor(element: Element): OperatorResult {
   }
   if (element.kind === "columnar") {
     const result = columnarMutation(element);
-    return Array.isArray(result) ? { mutation: null, inapplicable: result } : { mutation: result, inapplicable: [] };
+    return Array.isArray(result)
+      ? { mutation: null, inapplicable: result }
+      : { mutation: result, inapplicable: [] };
   }
   if (element.kind === "relational") {
     return { mutation: relationalMutation(element), inapplicable: [] };

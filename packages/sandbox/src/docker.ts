@@ -224,7 +224,11 @@ export function assertShellSafeSql(sql: string): void {
 }
 
 /** One statement, as the container's own POSTGRES_USER. Trimmed stdout. */
-export async function psqlText(files: readonly string[], service: string, sql: string): Promise<string> {
+export async function psqlText(
+  files: readonly string[],
+  service: string,
+  sql: string,
+): Promise<string> {
   assertShellSafeSql(sql);
   const out = await compose(
     files,

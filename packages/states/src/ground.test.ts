@@ -5,7 +5,11 @@ import { statesBodySchema, type ElementView } from "#src/schema.ts";
 const ELEMENTS: ElementView[] = [
   { id: "col:Document.status", values: ["DRAFT", "PENDING", "COMPLETED"], derivedFrom: null },
   { id: "col:Document.deletedAt", values: ["null", "set"], derivedFrom: null },
-  { id: "rel:Document.id<-Recipient.documentId:cardinality", values: ["zero", "one", "many"], derivedFrom: null },
+  {
+    id: "rel:Document.id<-Recipient.documentId:cardinality",
+    values: ["zero", "one", "many"],
+    derivedFrom: null,
+  },
 ];
 
 const DECOYS = ["col:Document.escrowState", "col:Document.notarisedAt"];

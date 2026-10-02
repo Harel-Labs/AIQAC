@@ -44,6 +44,12 @@ export default tseslint.config(
       "experimental/**",
       "Plans/**",
       "**/*.d.ts",
+      // Linked git worktrees under here are a separate checkout that git
+      // itself already skips. ESLint has no such awareness and will otherwise
+      // walk into one, re-lint its files under a path that doesn't match any
+      // of the package-scoped overrides below, and flag files that are
+      // correctly exempted at their real location.
+      ".kilo/**",
     ],
   },
 

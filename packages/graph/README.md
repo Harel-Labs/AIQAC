@@ -16,8 +16,8 @@ allowlisted to `@qarth/core` and `@qarth/capture`.
 | --------------- | ------------------------------------------------------------------------ |
 | `views.ts`      | `StateView` and `TestRecord`, structural — states arrive without a model |
 | `project.ts`    | Entered / exited / unevaluable per transition; the observed state edges  |
-| `candidates.ts` | The hypothesised arm, enumerated from the schema                          |
-| `arms.ts`       | Produced, hypothesised-only and observed-only changes                     |
+| `candidates.ts` | The hypothesised arm, enumerated from the schema                         |
+| `arms.ts`       | Produced, hypothesised-only and observed-only changes                    |
 | `density.ts`    | N, M, K, and a verdict per test                                          |
 | `graph.ts`      | `qarth.dev/graph/1`, sort keys enforced, and `assembleGraph`             |
 

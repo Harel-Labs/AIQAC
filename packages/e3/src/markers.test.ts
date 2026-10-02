@@ -1,6 +1,12 @@
 import { parseMarker, MARKER_PREFIX as CAPTURE_PREFIX } from "@qarth/capture";
 import { describe, expect, test } from "bun:test";
-import { emitSql, MARKER_PREFIX, MarkerError, quoteLiteral, renderMarker } from "#src/hook/markers.ts";
+import {
+  emitSql,
+  MARKER_PREFIX,
+  MarkerError,
+  quoteLiteral,
+  renderMarker,
+} from "#src/hook/markers.ts";
 
 /**
  * The emitter and the reader are two implementations of one grammar, and this
@@ -57,7 +63,9 @@ describe("the statement that carries it", () => {
   test("the escaped literal still parses back to the id it came from", () => {
     const id = "name with ' quote";
     const sql = emitSql(renderMarker("end", "teardown", id));
-    const content = sql.slice(sql.indexOf(", '", sql.indexOf("'qarth'")) + 3, -2).replaceAll("''", "'");
+    const content = sql
+      .slice(sql.indexOf(", '", sql.indexOf("'qarth'")) + 3, -2)
+      .replaceAll("''", "'");
     expect(parseMarker(content)).toEqual({ kind: "end", span: "teardown", testId: id });
   });
 });

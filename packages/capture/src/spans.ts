@@ -90,7 +90,9 @@ export function attributeSpans(transactions: readonly DecodedTransaction[]): Att
       }
       const marker = parseMarker(message.content);
       if (marker === null) {
-        brokenMarkers.push(`unreadable marker ${JSON.stringify(message.content)} in ${transaction.xid}`);
+        brokenMarkers.push(
+          `unreadable marker ${JSON.stringify(message.content)} in ${transaction.xid}`,
+        );
         continue;
       }
       if (!message.transactional) {
@@ -107,7 +109,9 @@ export function attributeSpans(transactions: readonly DecodedTransaction[]): Att
         }
         open = marker;
       } else if (open === null || open.testId !== marker.testId || open.span !== marker.span) {
-        brokenMarkers.push(`end ${place(marker)} closes ${open === null ? "nothing" : place(open)}`);
+        brokenMarkers.push(
+          `end ${place(marker)} closes ${open === null ? "nothing" : place(open)}`,
+        );
         open = null;
       } else {
         open = null;

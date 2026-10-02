@@ -5,14 +5,30 @@ import type { StateView } from "#src/views.ts";
 
 const STATUS = "col:Envelope.status";
 const WRITE = [{ table: "Envelope", column: "status", verb: "update" }] as const;
-const PENDING: StateView = { key: "k:pending", name: "Pending", valuations: [{ element: STATUS, value: "PENDING" }] };
+const PENDING: StateView = {
+  key: "k:pending",
+  name: "Pending",
+  valuations: [{ element: STATUS, value: "PENDING" }],
+};
 
-const TESTS = [{ testId: "a-decorative" }, { testId: "b-resave" }, { testId: "c-changes" }, { testId: "d-setup-only" }];
+const TESTS = [
+  { testId: "a-decorative" },
+  { testId: "b-resave" },
+  { testId: "c-changes" },
+  { testId: "d-setup-only" },
+];
 
 const TRANSITIONS = [
-  transition("b-resave", [{ element: STATUS, before: "DRAFT", after: "DRAFT" }], { writes: [...WRITE] }),
-  transition("c-changes", [{ element: STATUS, before: "DRAFT", after: "PENDING" }], { writes: [...WRITE] }),
-  transition("d-setup-only", [{ element: STATUS, before: "DRAFT", after: "PENDING" }], { writes: [...WRITE], span: "setup" }),
+  transition("b-resave", [{ element: STATUS, before: "DRAFT", after: "DRAFT" }], {
+    writes: [...WRITE],
+  }),
+  transition("c-changes", [{ element: STATUS, before: "DRAFT", after: "PENDING" }], {
+    writes: [...WRITE],
+  }),
+  transition("d-setup-only", [{ element: STATUS, before: "DRAFT", after: "PENDING" }], {
+    writes: [...WRITE],
+    span: "setup",
+  }),
 ];
 
 describe("writeDensity", () => {
@@ -48,7 +64,9 @@ describe("writeDensity", () => {
   // not decorative. Collapsing the two overstates the headline.
   test("an effect without a valuation change is kept apart from no effect", () => {
     const { perTest } = writeDensity(TESTS, TRANSITIONS, null);
-    expect(perTest.find((t) => t.testId === "b-resave")?.verdict).toBe("effect-without-valuation-change");
+    expect(perTest.find((t) => t.testId === "b-resave")?.verdict).toBe(
+      "effect-without-valuation-change",
+    );
   });
 
   test("a test whose only effects were inferred is excluded from M and counted apart", () => {

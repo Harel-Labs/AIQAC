@@ -18,7 +18,13 @@ export {
   type WriteDensity,
 } from "#src/density.ts";
 
-export { assembleGraph, GRAPH_ARTIFACT, graphBodySchema, type GraphBody, type GraphInput } from "#src/graph.ts";
+export {
+  assembleGraph,
+  GRAPH_ARTIFACT,
+  graphBodySchema,
+  type GraphBody,
+  type GraphInput,
+} from "#src/graph.ts";
 
 export {
   compareEdges,

@@ -48,15 +48,24 @@ export interface MeasureContext {
 }
 
 export function decodingCatalogOf(catalog: readonly CatalogTable[]): DecodingCatalog {
-  return new Map(catalog.map((t) => [t.table, { columns: t.columns, replicaFull: t.replicaIdentity === "f" }]));
+  return new Map(
+    catalog.map((t) => [t.table, { columns: t.columns, replicaFull: t.replicaIdentity === "f" }]),
+  );
 }
 
-export function primaryKeysOf(catalog: readonly CatalogTable[]): ReadonlyMap<string, readonly string[]> {
-  return new Map(catalog.filter((t) => t.primaryKey.length > 0).map((t) => [t.table, t.primaryKey]));
+export function primaryKeysOf(
+  catalog: readonly CatalogTable[],
+): ReadonlyMap<string, readonly string[]> {
+  return new Map(
+    catalog.filter((t) => t.primaryKey.length > 0).map((t) => [t.table, t.primaryKey]),
+  );
 }
 
 /** A framing error means the stream itself is unreadable and throws; one bad transaction is recorded and skipped. */
-function decode(rows: readonly DecodedRow[], catalog: DecodingCatalog): { transactions: DecodedTransaction[]; errors: DecodeError[] } {
+function decode(
+  rows: readonly DecodedRow[],
+  catalog: DecodingCatalog,
+): { transactions: DecodedTransaction[]; errors: DecodeError[] } {
   const transactions: DecodedTransaction[] = [];
   const errors: DecodeError[] = [];
   for (const framed of frameTransactions(rows)) {
@@ -71,13 +80,17 @@ function decode(rows: readonly DecodedRow[], catalog: DecodingCatalog): { transa
   return { transactions, errors };
 }
 
-function tablesOf(catalog: readonly CatalogTable[]): { table: string; columns: readonly string[] }[] {
+function tablesOf(
+  catalog: readonly CatalogTable[],
+): { table: string; columns: readonly string[] }[] {
   return catalog.map((t) => ({ table: t.table, columns: t.columns }));
 }
 
 function edgesOf(vocabulary: Vocabulary): { childTable: string; childColumn: string }[] {
   return vocabulary.elements.flatMap((e) =>
-    e.kind === "relational" && e.subkind === "fk_cardinality" ? [{ childTable: e.childTable, childColumn: e.childColumn }] : [],
+    e.kind === "relational" && e.subkind === "fk_cardinality"
+      ? [{ childTable: e.childTable, childColumn: e.childColumn }]
+      : [],
   );
 }
 
@@ -91,12 +104,19 @@ export async function measureWrites(ctx: MeasureContext): Promise<WritesMeasurem
   const { files, service, catalog } = ctx;
   const edges = edgesOf(ctx.vocabulary);
   // Taken after the slot exists and before anything writes (§03 step 6).
-  const baselineRows = await setupStep("baseline", () => readTableRows(files, service, tablesOf(catalog)));
+  const baselineRows = await setupStep("baseline", () =>
+    readTableRows(files, service, tablesOf(catalog)),
+  );
   const baselineCounts = await setupStep("baseline", () => readChildCounts(files, service, edges));
 
   await setupStep("probe-run", () => ctx.probe.phase(["writes"]));
-  const raw = await setupStep("probe-run", () => ctx.probe.report("writes.json", writesReportSchema));
-  const report = { ...raw, operations: raw.operations.map((o) => ({ ...o, detail: redactPaths(o.detail) })) };
+  const raw = await setupStep("probe-run", () =>
+    ctx.probe.report("writes.json", writesReportSchema),
+  );
+  const report = {
+    ...raw,
+    operations: raw.operations.map((o) => ({ ...o, detail: redactPaths(o.detail) })),
+  };
 
   const { transactions, errors } = decode(await ctx.slot.consume(), decodingCatalogOf(catalog));
   const index = indexByTag(transactions);
@@ -126,15 +146,23 @@ export async function measureWrites(ctx: MeasureContext): Promise<WritesMeasurem
   };
 }
 
-export async function measureConcurrency(ctx: MeasureContext, rounds: number): Promise<Measured["concurrency"]> {
+export async function measureConcurrency(
+  ctx: MeasureContext,
+  rounds: number,
+): Promise<Measured["concurrency"]> {
   const { files, service, catalog } = ctx;
   const tables = catalog.map((t) => t.table);
   const rowsBefore = await readTableRows(files, service, tablesOf(catalog));
   const countsBefore = await readTableCounts(files, service, tables);
 
   await setupStep("probe-run", () => ctx.probe.phase(["concurrency", rounds], 1_800_000));
-  const raw = await setupStep("probe-run", () => ctx.probe.report("concurrency.json", concurrencyReportSchema));
-  const report = { ...raw, transactions: raw.transactions.map((t) => ({ ...t, detail: redactPaths(t.detail) })) };
+  const raw = await setupStep("probe-run", () =>
+    ctx.probe.report("concurrency.json", concurrencyReportSchema),
+  );
+  const report = {
+    ...raw,
+    transactions: raw.transactions.map((t) => ({ ...t, detail: redactPaths(t.detail) })),
+  };
 
   const { transactions, errors } = decode(await ctx.slot.consume(), decodingCatalogOf(catalog));
   const index = indexByTag(transactions);

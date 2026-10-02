@@ -5,10 +5,10 @@ proposed one is real.
 
 ## What it owns
 
-| Module            | Owns                                                          |
-| ------------------ | -------------------------------------------------------------- |
+| Module             | Owns                                                            |
+| ------------------ | --------------------------------------------------------------- |
 | `deterministic.ts` | The rules-only arm: `packageManager`/lockfile/`engines`/scripts |
-| `grounding.ts`     | Validates any proposed command against the repo's real state   |
+| `grounding.ts`     | Validates any proposed command against the repo's real state    |
 
 ## The deterministic arm is a floor, not the product
 
@@ -21,8 +21,8 @@ not where the model arm's code goes — see the next section.
 ## Why there is no model here, and never will be
 
 `scripts/verify-layers.ts` declares `"@qarth/detect": ["@qarth/core"]` under
-the comment *"Deterministic tier. Unreachable from any model, by
-construction."* — one of the two non-negotiable invariants in `CLAUDE.md`:
+the comment _"Deterministic tier. Unreachable from any model, by
+construction."_ — one of the two non-negotiable invariants in `CLAUDE.md`:
 detection output is the dataset, and a model reachable from detection means
 a corpus scan measures the prompt instead of the world.
 
@@ -38,7 +38,7 @@ package stays core-only regardless of what gets built on top of it.
 A command that fails because the repository genuinely has no migration
 system, and a command that fails because something invented one, are
 opposite findings — one about the corpus, one about the instrument.
-`groundCommand()` runs *before* execution and answers only "does this
+`groundCommand()` runs _before_ execution and answers only "does this
 resolve", so the two never get coded the same way downstream.
 
 ## Known limitation, recorded rather than patched around

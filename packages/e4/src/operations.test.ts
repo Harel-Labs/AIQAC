@@ -4,7 +4,13 @@ import { KNOWN_WRITES, knownWritesFor, type OperationReport } from "#src/known-w
 import { countUntagged, evaluateOperations, unexpectedGroups, verdictOf } from "#src/operations.ts";
 import { indexByTag, tag } from "#src/tags.ts";
 
-const ran = (id: string, rows: number, calls = 1): OperationReport => ({ id, status: "ran", calls, rows, detail: "" });
+const ran = (id: string, rows: number, calls = 1): OperationReport => ({
+  id,
+  status: "ran",
+  calls,
+  rows,
+  detail: "",
+});
 
 describe("verdictOf", () => {
   test("names the failure, not just that there was one", () => {
@@ -22,11 +28,19 @@ describe("evaluateOperations", () => {
   const transactions = [
     tx("100", insert("Recipient", { id: "1", name: tag("W1", 0) })),
     tx("101", insert("Envelope", { id: "e", title: tag("W4", 0) })),
-    tx("102", insert("Recipient", { id: "2", name: tag("W4", 1) }), insert("Recipient", { id: "3", name: tag("W4", 2) })),
+    tx(
+      "102",
+      insert("Recipient", { id: "2", name: tag("W4", 1) }),
+      insert("Recipient", { id: "3", name: tag("W4", 2) }),
+    ),
     tx("103", insert("Recipient", { id: "4", name: tag("W7", 0) })),
     tx("104", insert("Recipient", { id: "5", name: tag("W7", 1) })),
     tx("105", insert("Recipient", { id: "6", name: tag("W10", 0) })),
-    tx("106", insert("Recipient", { id: "7", name: tag("W8", 0) }), insert("Recipient", { id: "8", name: tag("W8", 1) })),
+    tx(
+      "106",
+      insert("Recipient", { id: "7", name: tag("W8", 0) }),
+      insert("Recipient", { id: "8", name: tag("W8", 1) }),
+    ),
     tx("107", remove("Recipient", { id: "9", name: "untagged fixture" })),
   ];
   const index = indexByTag(transactions);
@@ -40,24 +54,45 @@ describe("evaluateOperations", () => {
     { id: "W3", status: "failed", calls: 0, rows: 0, detail: "boom" },
     ran("W12", 1),
   ];
-  const results = new Map(evaluateOperations(knownWritesFor("documenso"), reports, index).map((r) => [r.id, r]));
+  const results = new Map(
+    evaluateOperations(knownWritesFor("documenso"), reports, index).map((r) => [r.id, r]),
+  );
 
   test("a match, a split unit of work, and calls merged into fewer xids", () => {
     expect(results.get("W1")?.verdict).toBe("match");
     expect(results.get("W4")).toMatchObject({ expectedXids: 1, observedXids: 2, verdict: "split" });
-    expect(results.get("W7")).toMatchObject({ expectedXids: 3, observedXids: 2, verdict: "merged" });
+    expect(results.get("W7")).toMatchObject({
+      expectedXids: 3,
+      observedXids: 2,
+      verdict: "merged",
+    });
   });
 
   test("an aborted transaction that decoded, rows short, and a write that vanished", () => {
-    expect(results.get("W10")).toMatchObject({ expectedXids: 0, expectedRows: 0, verdict: "decoded-aborted" });
-    expect(results.get("W8")).toMatchObject({ expectedRows: 3, observedRows: 2, verdict: "rows-mismatch" });
+    expect(results.get("W10")).toMatchObject({
+      expectedXids: 0,
+      expectedRows: 0,
+      verdict: "decoded-aborted",
+    });
+    expect(results.get("W8")).toMatchObject({
+      expectedRows: 3,
+      observedRows: 2,
+      verdict: "rows-mismatch",
+    });
     expect(results.get("W12")?.verdict).toBe("lost");
   });
 
   test("unsupported is recorded, never substituted; a failure or a silence is not-run", () => {
-    expect(results.get("W9a")).toMatchObject({ verdict: "unsupported", expectedXids: null, detail: "no $kysely" });
+    expect(results.get("W9a")).toMatchObject({
+      verdict: "unsupported",
+      expectedXids: null,
+      detail: "no $kysely",
+    });
     expect(results.get("W3")?.verdict).toBe("not-run");
-    expect(results.get("W2")).toMatchObject({ verdict: "not-run", detail: "not reported by the probe" });
+    expect(results.get("W2")).toMatchObject({
+      verdict: "not-run",
+      detail: "not reported by the probe",
+    });
   });
 
   test("W10 that did not throw has not measured anything", () => {

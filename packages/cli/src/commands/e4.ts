@@ -70,7 +70,12 @@ function parse(argv: readonly string[]): Options | null {
   if (repo === undefined || out === undefined || Object.values(options).some(Number.isNaN)) {
     return null;
   }
-  return { repo: resolve(repo), out: resolve(out), alphabet: resolve(flags.get("alphabet") ?? join(out, "alphabet.json")), ...options };
+  return {
+    repo: resolve(repo),
+    out: resolve(out),
+    alphabet: resolve(flags.get("alphabet") ?? join(out, "alphabet.json")),
+    ...options,
+  };
 }
 
 export async function e4Command(argv: readonly string[]): Promise<number> {
@@ -84,7 +89,9 @@ export async function e4Command(argv: readonly string[]): Promise<number> {
   }
   const target = PROBE_TARGETS.get(basename(options.repo));
   if (target === undefined) {
-    console.error(`no E4 probe for ${basename(options.repo)} — round 1 covers ${[...PROBE_TARGETS.keys()].join(", ")}`);
+    console.error(
+      `no E4 probe for ${basename(options.repo)} — round 1 covers ${[...PROBE_TARGETS.keys()].join(", ")}`,
+    );
     return 64;
   }
   const violation = corpusViolation(options.out);
@@ -95,7 +102,9 @@ export async function e4Command(argv: readonly string[]): Promise<number> {
 
   const startedAt = Date.now();
   const recorder = new InputRecorder(options.repo);
-  const alphabet = alphabetBodySchema.parse((await readEnvelope(options.alphabet, ALPHABET_ARTIFACT)).body);
+  const alphabet = alphabetBodySchema.parse(
+    (await readEnvelope(options.alphabet, ALPHABET_ARTIFACT)).body,
+  );
   const loaded = await loadFromRepo(options.repo, recorder);
   if (loaded === null) {
     console.error(`no schema found in ${options.repo}`);

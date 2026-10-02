@@ -188,7 +188,10 @@ export function zoneOf(body: SensitivityBody): ZoneReading {
   // Over every mutation considered, not over the applied ones. An unreached
   // mutation is by definition one that was never applied, so dividing it by the
   // applied count compares a set with its own complement and can exceed 100%.
-  const considered = valid + mutations.unreached;
+  // Every mutation that reached a decision about the suite. Not `valid +
+  // unreached`: since round 03 an applied mutation that never fired is
+  // unreached, so it sits in both and was counted twice.
+  const considered = mutations.killed + mutations.escaped + mutations.unreached;
   if (considered > 0 && basisPoints(mutations.unreached, considered) > UNREACHED_LIMIT_BP) {
     withheld.push(
       `${String(mutations.unreached)} of ${String(considered)} mutations were unreached (${percent(basisPoints(mutations.unreached, considered))}), over the 50% bound`,

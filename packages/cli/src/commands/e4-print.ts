@@ -31,12 +31,20 @@ export function printE4(body: E4Body): void {
     const xids = `${String(op.observedXids)}/${op.expectedXids === null ? "—" : String(op.expectedXids)} xid`;
     const rows = `${String(op.observedRows)}/${op.expectedRows === null ? "—" : String(op.expectedRows)} rows`;
     const detail = op.detail === "" ? "" : `  ${op.detail.split("\n")[0] ?? ""}`;
-    console.log(`  ${op.id.padEnd(4)} ${op.verdict.padEnd(15)} ${xids.padEnd(9)} ${rows.padEnd(10)}${detail}`.trimEnd());
+    console.log(
+      `  ${op.id.padEnd(4)} ${op.verdict.padEnd(15)} ${xids.padEnd(9)} ${rows.padEnd(10)}${detail}`.trimEnd(),
+    );
   }
   const untagged = writes.untagged.map((u) => `${u.table} ${u.op} ×${String(u.count)}`).join(", ");
-  console.log(`  untagged  ${untagged === "" ? "none" : untagged}; ambiguous ${String(writes.ambiguous)}`);
-  const toast = writes.toast.map((t) => `${t.table}.${t.column} ${String(t.resolved)} resolved/${String(t.unresolved)} not`);
-  console.log(`  toast     ${toast.length === 0 ? "no unchanged-toast-datum seen" : toast.join(", ")}`);
+  console.log(
+    `  untagged  ${untagged === "" ? "none" : untagged}; ambiguous ${String(writes.ambiguous)}`,
+  );
+  const toast = writes.toast.map(
+    (t) => `${t.table}.${t.column} ${String(t.resolved)} resolved/${String(t.unresolved)} not`,
+  );
+  console.log(
+    `  toast     ${toast.length === 0 ? "no unchanged-toast-datum seen" : toast.join(", ")}`,
+  );
 
   const images = (label: string, i: typeof writes.images): string =>
     `${label} ${String(i.complete)}/${String(i.checked)} complete, ${String(i.mismatches.length)} mismatched, ` +
@@ -55,13 +63,17 @@ export function printE4(body: E4Body): void {
     `lag         ${String(lag.bytesPer1kWrites)} bytes retained per 1k writes over ${String(lag.samples.length)} samples; ` +
       `${lag.fell ? "fell" : "did not fall"} once consumed (${String(lag.consumed.retainedBytes)} bytes)`,
   );
-  console.log(`sigint      slot ${sigint.dropped ? "dropped" : "LEFT BEHIND"} (exit ${String(sigint.exitCode)})`);
+  console.log(
+    `sigint      slot ${sigint.dropped ? "dropped" : "LEFT BEHIND"} (exit ${String(sigint.exitCode)})`,
+  );
   console.log(
     `capture     ${String(capture.transactions)} transactions → ${String(capture.transitions)} transitions; ` +
       `${String(capture.errors.length)} errors, ${String(capture.countMismatches.length)} count mismatches, ` +
       `${String(capture.mirrorMismatches.length)} mirror mismatches, ${String(capture.extraInstances)} extra instances`,
   );
   for (const error of capture.errors.slice(0, 5)) {
-    console.log(`            · ${error.xid} [${error.groups.join(",")}] ${error.error}: ${error.message}`);
+    console.log(
+      `            · ${error.xid} [${error.groups.join(",")}] ${error.error}: ${error.message}`,
+    );
   }
 }

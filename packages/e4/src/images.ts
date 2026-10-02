@@ -32,7 +32,13 @@ export const imageCheckSchema = z.strictObject({
       /** Known columns the prior row did not carry. */
       missing: z.array(z.string()),
       /** sort key: column. Values truncated for display. */
-      differing: z.array(z.strictObject({ column: z.string(), decoded: z.string().nullable(), known: z.string().nullable() })),
+      differing: z.array(
+        z.strictObject({
+          column: z.string(),
+          decoded: z.string().nullable(),
+          known: z.string().nullable(),
+        }),
+      ),
     }),
   ),
 });
@@ -67,7 +73,13 @@ export function checkPriorImages(
     }
   }
 
-  const result: ImageCheck = { checked: 0, complete: 0, unverifiable: 0, missingBefore: 0, mismatches: [] };
+  const result: ImageCheck = {
+    checked: 0,
+    complete: 0,
+    unverifiable: 0,
+    missingBefore: 0,
+    mismatches: [],
+  };
   for (const transaction of transactions) {
     for (const change of transaction.changes) {
       const columns = pk(change.table);
@@ -82,15 +94,28 @@ export function checkPriorImages(
           } else {
             result.checked += 1;
             const before = change.before;
-            const missing = Object.keys(prior).filter((c) => !Object.hasOwn(before, c)).sort();
+            const missing = Object.keys(prior)
+              .filter((c) => !Object.hasOwn(before, c))
+              .sort();
             const differing = Object.keys(prior)
               .filter((c) => Object.hasOwn(before, c) && before[c] !== prior[c])
               .sort()
-              .map((column) => ({ column, decoded: shown(before[column]), known: shown(prior[column]) }));
+              .map((column) => ({
+                column,
+                decoded: shown(before[column]),
+                known: shown(prior[column]),
+              }));
             if (missing.length === 0 && differing.length === 0) {
               result.complete += 1;
             } else {
-              result.mismatches.push({ xid: transaction.xid, table: change.table, op: change.op, instance: key, missing, differing });
+              result.mismatches.push({
+                xid: transaction.xid,
+                table: change.table,
+                op: change.op,
+                instance: key,
+                missing,
+                differing,
+              });
             }
             known.delete(key);
           }

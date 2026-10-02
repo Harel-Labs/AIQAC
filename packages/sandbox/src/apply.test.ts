@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MigrationPlanError, migrationAtLine, planMigrations, renderMigrationScript } from "#src/apply.ts";
+import {
+  MigrationPlanError,
+  migrationAtLine,
+  planMigrations,
+  renderMigrationScript,
+} from "#src/apply.ts";
 
 async function repo(layout: Record<string, string>): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "qarth-apply-"));

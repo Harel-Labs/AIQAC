@@ -178,4 +178,3 @@ export const alphabetBodySchema = z.strictObject({
 export type AlphabetBody = z.infer<typeof alphabetBodySchema>;
 
 export const ALPHABET_ARTIFACT = "qarth.dev/alphabet/1";
-

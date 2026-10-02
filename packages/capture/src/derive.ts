@@ -1,5 +1,12 @@
 import { byteCompare } from "@qarth/core";
-import { foldMove, foldRow, instanceMapKey, parentInstanceKey, type CountFold, type RowFold } from "#src/fold.ts";
+import {
+  foldMove,
+  foldRow,
+  instanceMapKey,
+  parentInstanceKey,
+  type CountFold,
+  type RowFold,
+} from "#src/fold.ts";
 import type { InstanceMirror } from "#src/mirror.ts";
 import type { RelationalCounts } from "#src/relational.ts";
 import { checkImages, columnValue, type Row, type RowChange } from "#src/row.ts";
@@ -10,7 +17,12 @@ import {
   deltasOf,
   type DerivedTransition,
 } from "#src/transitions.ts";
-import { readRelational, readRowScoped, type InstanceImages, type ValuationSink } from "#src/valuation.ts";
+import {
+  readRelational,
+  readRowScoped,
+  type InstanceImages,
+  type ValuationSink,
+} from "#src/valuation.ts";
 import type { ColumnarSpec, InvariantSpec, RelationalSpec, Vocabulary } from "#src/vocabulary.ts";
 
 /**
@@ -26,7 +38,9 @@ import type { ColumnarSpec, InvariantSpec, RelationalSpec, Vocabulary } from "#s
 
 export class MixedTransactionError extends Error {
   constructor(expected: string, found: string) {
-    super(`deriveTransitions takes one transaction at a time: expected ${expected}, found ${found}`);
+    super(
+      `deriveTransitions takes one transaction at a time: expected ${expected}, found ${found}`,
+    );
     this.name = "MixedTransactionError";
   }
 }
@@ -39,7 +53,10 @@ interface Instance {
   readonly via: { readonly column: string; readonly value: string } | null;
 }
 
-function collectInstances(rows: ReadonlyMap<string, RowFold>, moves: ReadonlyMap<string, CountFold>): Instance[] {
+function collectInstances(
+  rows: ReadonlyMap<string, RowFold>,
+  moves: ReadonlyMap<string, CountFold>,
+): Instance[] {
   const instances = new Map<string, Instance>();
   for (const fold of rows.values()) {
     instances.set(instanceMapKey(fold.table, fold.instanceKey), {
@@ -75,7 +92,9 @@ export function deriveTransitions(
     return [];
   }
   const relations = vocabulary.elements.filter((e): e is RelationalSpec => e.kind === "relational");
-  const rowScoped = vocabulary.elements.filter((e): e is ColumnarSpec | InvariantSpec => e.kind !== "relational");
+  const rowScoped = vocabulary.elements.filter(
+    (e): e is ColumnarSpec | InvariantSpec => e.kind !== "relational",
+  );
 
   const rows = new Map<string, RowFold>();
   const moves = new Map<string, CountFold>();
@@ -102,7 +121,9 @@ export function deriveTransitions(
     const images: InstanceImages | null =
       instance.row === null ? null : { before: instance.row.before, after: instance.row.after };
     const mirrored: Row | null =
-      images === null && tableRowScoped.length > 0 ? mirror.require(table, instance.instanceKey) : null;
+      images === null && tableRowScoped.length > 0
+        ? mirror.require(table, instance.instanceKey)
+        : null;
 
     const sink: ValuationSink = { valuations: new Map(), outOfVocabulary: new Map() };
     if (images !== null) {
@@ -131,7 +152,11 @@ export function deriveTransitions(
       writes: instance.row === null ? [] : [...instance.row.writes.values()].sort(compareWrites),
       outOfVocabulary: [...sink.outOfVocabulary.values()].sort(compareOutOfVocabulary),
     };
-    if (deltasOf(transition).length > 0 || transition.writes.length > 0 || transition.outOfVocabulary.length > 0) {
+    if (
+      deltasOf(transition).length > 0 ||
+      transition.writes.length > 0 ||
+      transition.outOfVocabulary.length > 0
+    ) {
       transitions.push(transition);
     }
   }
@@ -143,6 +168,7 @@ export function deriveTransitions(
   }
 
   return transitions.sort(
-    (a, b) => byteCompare(a.anchorTable, b.anchorTable) || byteCompare(a.instanceKey, b.instanceKey),
+    (a, b) =>
+      byteCompare(a.anchorTable, b.anchorTable) || byteCompare(a.instanceKey, b.instanceKey),
   );
 }

@@ -5,21 +5,21 @@ something to read. Overlay only — the target's compose is never edited.
 
 ## What it owns
 
-| Module           | Owns                                                     |
-| ---------------- | --------------------------------------------------------- |
-| `outcome.ts`     | The boot failure taxonomy, written before any boot         |
-| `workspace.ts`   | A disposable copy of the target                            |
-| `compose.ts`     | The resolution ladder, and finding the database in it      |
-| `overlay.ts`     | The overlay, and the `!override` that makes it work        |
-| `env.ts`         | `.env` synthesis from the target's own examples            |
-| `diagnostics.ts` | Reading `stderr`, classifying an `up` failure, redacting paths |
-| `docker.ts`      | The `docker` calls themselves — compose, and `run` for install/migrate |
-| `guard.ts`       | The corpus-mutation guard — see below                      |
-| `migrate.ts`     | Phase A: install/migrate/verify — see below                |
+| Module           | Owns                                                                       |
+| ---------------- | -------------------------------------------------------------------------- |
+| `outcome.ts`     | The boot failure taxonomy, written before any boot                         |
+| `workspace.ts`   | A disposable copy of the target                                            |
+| `compose.ts`     | The resolution ladder, and finding the database in it                      |
+| `overlay.ts`     | The overlay, and the `!override` that makes it work                        |
+| `env.ts`         | `.env` synthesis from the target's own examples                            |
+| `diagnostics.ts` | Reading `stderr`, classifying an `up` failure, redacting paths             |
+| `docker.ts`      | The `docker` calls themselves — compose, and `run` for install/migrate     |
+| `guard.ts`       | The corpus-mutation guard — see below                                      |
+| `migrate.ts`     | Phase A: install/migrate/verify — see below                                |
 | `replica.ts`     | REPLICA IDENTITY FULL, set after migrate and verified by query — see below |
-| `boot.ts`        | The stage pipeline: sequencing, teardown, the taxonomy      |
-| `psql.ts`        | SQL on stdin, and which database inside the container it is asked of |
-| `slot.ts`        | One replication slot's lifecycle: create, peek, consume, drop on exit |
+| `boot.ts`        | The stage pipeline: sequencing, teardown, the taxonomy                     |
+| `psql.ts`        | SQL on stdin, and which database inside the container it is asked of       |
+| `slot.ts`        | One replication slot's lifecycle: create, peek, consume, drop on exit      |
 
 Every module above has unit tests except the parts of `boot.ts`/`docker.ts`
 that shell out to `docker compose`/`docker run` — those need a running daemon

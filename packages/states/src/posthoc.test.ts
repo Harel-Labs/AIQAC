@@ -58,10 +58,7 @@ describe("matchNaiveStates", () => {
   });
 
   test("a single shared token is below the threshold", () => {
-    const result = matchNaiveStates(
-      naive([{ name: "document", description: "" }]),
-      ELEMENTS,
-    );
+    const result = matchNaiveStates(naive([{ name: "document", description: "" }]), ELEMENTS);
     expect(result.matches[0]?.resolved).toBe(false);
   });
 

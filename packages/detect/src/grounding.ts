@@ -29,7 +29,10 @@ interface PackageJson {
   readonly scripts?: Readonly<Record<string, string>>;
 }
 
-async function readScripts(repo: string, recorder: InputRecorder): Promise<Readonly<Record<string, string>>> {
+async function readScripts(
+  repo: string,
+  recorder: InputRecorder,
+): Promise<Readonly<Record<string, string>>> {
   const path = join(repo, "package.json");
   try {
     const text = await readFile(path, "utf8");

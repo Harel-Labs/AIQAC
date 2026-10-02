@@ -12,17 +12,17 @@ tier, allowlisted to `@qarth/core` and `@qarth/capture`.
 
 ## What it owns
 
-| File              | Owns                                                                         |
-| ----------------- | ---------------------------------------------------------------------------- |
-| `known-writes.ts` | §04's W1–W12 expectations as data, and the schemas a probe's report must meet |
-| `tags.ts`         | `qarth-e4:<group>:<n>` run tags, and indexing decoded changes by them         |
-| `operations.ts`   | A verdict per known write: match, split, merged, lost, decoded-aborted, …     |
-| `images.ts`       | Prior rows against the row as last known, from the baseline or the stream     |
+| File              | Owns                                                                           |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `known-writes.ts` | §04's W1–W12 expectations as data, and the schemas a probe's report must meet  |
+| `tags.ts`         | `qarth-e4:<group>:<n>` run tags, and indexing decoded changes by them          |
+| `operations.ts`   | A verdict per known write: match, split, merged, lost, decoded-aborted, …      |
+| `images.ts`       | Prior rows against the row as last known, from the baseline or the stream      |
 | `concurrency.ts`  | §05: split, merged, lost, phantom, worker order, row totals against `count(*)` |
-| `lag.ts`          | §06: retained bytes per thousand writes, and whether retention fell           |
-| `capture-pass.ts` | §08: the stream through `deriveTransitions`, compared with the database       |
+| `lag.ts`          | §06: retained bytes per thousand writes, and whether retention fell            |
+| `capture-pass.ts` | §08: the stream through `deriveTransitions`, compared with the database        |
 | `zone.ts`         | §10's zones as a function, and the worse-of-two verdict                        |
-| `result.ts`       | `qarth.dev/e4/1`                                                             |
+| `result.ts`       | `qarth.dev/e4/1`                                                               |
 
 The probes that write through each target's ORM are not TypeScript in this
 workspace. They run inside a node container against the target's generated
@@ -54,13 +54,13 @@ the same. `unreliable` still wins over both.
 
 ## `probe/`
 
-| File                        | What                                                           |
-| --------------------------- | -------------------------------------------------------------- |
-| `main.mjs`                  | Phases: `setup`, `writes`, `concurrency <rounds>`, `bulk <batch> <rows>` |
-| `harness.mjs`               | Tags, operation outcomes, pinned-version reading               |
-| `documenso.mjs`             | Prisma 6.19 engine client, their Kysely extension wiring, W1–W12 |
-| `formbricks.mjs`            | Prisma 7.8 over `@prisma/adapter-pg`, their pool options, W1–W12 |
-| `<target>.package.json`     | The lockfile-pinned versions (§02) the probe installs            |
+| File                    | What                                                                     |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `main.mjs`              | Phases: `setup`, `writes`, `concurrency <rounds>`, `bulk <batch> <rows>` |
+| `harness.mjs`           | Tags, operation outcomes, pinned-version reading                         |
+| `documenso.mjs`         | Prisma 6.19 engine client, their Kysely extension wiring, W1–W12         |
+| `formbricks.mjs`        | Prisma 7.8 over `@prisma/adapter-pg`, their pool options, W1–W12         |
+| `<target>.package.json` | The lockfile-pinned versions (§02) the probe installs                    |
 
 Each reproduces the target's own client construction where the protocol says
 so, and nothing else of the application.

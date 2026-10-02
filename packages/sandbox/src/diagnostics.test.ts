@@ -43,7 +43,8 @@ describe("redactPaths", () => {
     // Left unredacted, this exact line crashes `qarth migrate` via
     // @qarth/core's absolute-path guard instead of reporting a coded
     // failure — found on the first real install failure this stage ever hit.
-    const line = "npm error A complete log of this run can be found in: /root/.npm/_logs/2026-08-30T06_07_21_937Z-debug-0.log";
+    const line =
+      "npm error A complete log of this run can be found in: /root/.npm/_logs/2026-08-30T06_07_21_937Z-debug-0.log";
     expect(redactPaths(line)).toBe("npm error A complete log of this run can be found in: <path>");
   });
 

@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { canonicaliseStates } from "#src/canonicalize.ts";
-import { compareRuns, contradicts, isPartialMatch, jaccard, pairwiseAgreement } from "#src/compare.ts";
+import {
+  compareRuns,
+  contradicts,
+  isPartialMatch,
+  jaccard,
+  pairwiseAgreement,
+} from "#src/compare.ts";
 import { statesBodySchema, type ElementView } from "#src/schema.ts";
 
 const ELEMENTS: ElementView[] = [
@@ -113,9 +119,7 @@ describe("compareRuns", () => {
       ],
     });
     const canonical = canonicaliseStates(body, ELEMENTS);
-    expect(canonical[0]?.extension).toEqual([
-      { element: "col:Document.status", value: "DRAFT" },
-    ]);
+    expect(canonical[0]?.extension).toEqual([{ element: "col:Document.status", value: "DRAFT" }]);
     expect(compareRuns(canonical, DRAFT).agreement).toBeGreaterThan(0);
   });
 

@@ -14,7 +14,11 @@ const OUT_FOR_SIGNATURE: StateView = {
     { element: CARDINALITY, value: "many" },
   ],
 };
-const DRAFT: StateView = { key: "k:draft", name: "Draft", valuations: [{ element: STATUS, value: "DRAFT" }] };
+const DRAFT: StateView = {
+  key: "k:draft",
+  name: "Draft",
+  valuations: [{ element: STATUS, value: "DRAFT" }],
+};
 const FIELD_INSERTED: StateView = {
   key: "k:field",
   name: "Field filled",
@@ -55,7 +59,11 @@ describe("projectTransition", () => {
 
   test("a state about another table is skipped", () => {
     const t = transition("t1", [{ element: STATUS, before: "DRAFT", after: "PENDING" }]);
-    expect(projectTransition(t, [FIELD_INSERTED])).toEqual({ entered: [], exited: [], unevaluable: [] });
+    expect(projectTransition(t, [FIELD_INSERTED])).toEqual({
+      entered: [],
+      exited: [],
+      unevaluable: [],
+    });
   });
 
   test("a row appearing enters the states it satisfies", () => {
@@ -85,6 +93,8 @@ describe("observedEdges", () => {
   });
 
   test("setup-span transitions are not edges", () => {
-    expect(observedEdges([transition("t1", move, { span: "setup" })], [OUT_FOR_SIGNATURE, DRAFT])).toEqual([]);
+    expect(
+      observedEdges([transition("t1", move, { span: "setup" })], [OUT_FOR_SIGNATURE, DRAFT]),
+    ).toEqual([]);
   });
 });

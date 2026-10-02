@@ -11,7 +11,12 @@
  * every column whose value an update changed. A delete removes a row rather
  * than writing a column, and is left to the relational elements.
  */
-import { unexpressibleWrites, type AttributedStream, type CaptureElement, type Vocabulary } from "@qarth/capture";
+import {
+  unexpressibleWrites,
+  type AttributedStream,
+  type CaptureElement,
+  type Vocabulary,
+} from "@qarth/capture";
 import { byteCompare } from "@qarth/core";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -41,14 +46,23 @@ export function parsePrimaryKeys(raw: string): Map<string, readonly string[]> {
   return new Map(Object.entries(parsed));
 }
 
-export function loadVocabulary(root: string, target: string, primaryKeys: ReadonlyMap<string, readonly string[]>): Vocabulary {
-  const body = JSON.parse(readFileSync(join(root, `experimental/runs/${target}/alphabet.json`), "utf8")).body;
+export function loadVocabulary(
+  root: string,
+  target: string,
+  primaryKeys: ReadonlyMap<string, readonly string[]>,
+): Vocabulary {
+  const body = JSON.parse(
+    readFileSync(join(root, `experimental/runs/${target}/alphabet.json`), "utf8"),
+  ).body;
   const elements: CaptureElement[] = [...body.columnar, ...body.relational, ...body.invariant];
   return { elements, primaryKeys };
 }
 
 /** sort key: table, then column, then verb, byte-wise. */
-export function unexpressibleOf(stream: AttributedStream, vocabulary: Vocabulary): UnexpressibleEntry[] {
+export function unexpressibleOf(
+  stream: AttributedStream,
+  vocabulary: Vocabulary,
+): UnexpressibleEntry[] {
   const testsByWrite = new Map<string, Set<string>>();
   const writes: { table: string; column: string; verb: "insert" | "update" | "delete" }[] = [];
 
@@ -63,7 +77,9 @@ export function unexpressibleOf(stream: AttributedStream, vocabulary: Vocabulary
               .filter(([, value]) => value !== null)
               .map(([column]) => column)
           : change.op === "update"
-            ? Object.keys(change.after ?? {}).filter((column) => change.before?.[column] !== change.after?.[column])
+            ? Object.keys(change.after ?? {}).filter(
+                (column) => change.before?.[column] !== change.after?.[column],
+              )
             : [];
       for (const column of columns) {
         const key = `${change.table} ${column} ${change.op}`;
@@ -82,5 +98,10 @@ export function unexpressibleOf(stream: AttributedStream, vocabulary: Vocabulary
       verb: write.verb,
       tests: testsByWrite.get(`${write.table} ${write.column} ${write.verb}`)?.size ?? 0,
     }))
-    .sort((a, b) => byteCompare(a.table, b.table) || byteCompare(a.column, b.column) || byteCompare(a.verb, b.verb));
+    .sort(
+      (a, b) =>
+        byteCompare(a.table, b.table) ||
+        byteCompare(a.column, b.column) ||
+        byteCompare(a.verb, b.verb),
+    );
 }

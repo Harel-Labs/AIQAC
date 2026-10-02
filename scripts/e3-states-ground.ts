@@ -16,7 +16,13 @@
  *   bun run scripts/e3-states-ground.ts <selection.json> <target>
  */
 import { sha256 } from "@qarth/core";
-import { groundingPasses, groundStates, statesBodySchema, STATES_ARTIFACT, type ElementView } from "@qarth/states";
+import {
+  groundingPasses,
+  groundStates,
+  statesBodySchema,
+  STATES_ARTIFACT,
+  type ElementView,
+} from "@qarth/states";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -41,7 +47,9 @@ const elements: ElementView[] = [...alphabet.columnar, ...alphabet.relational].m
 const states = statesBodySchema.parse(JSON.parse(readFileSync(selectionPath, "utf8")));
 const result = groundStates(states, elements);
 
-console.log(`${String(states.states.length)} states · ${String(result.grounded)}/${String(result.total)} valuations grounded`);
+console.log(
+  `${String(states.states.length)} states · ${String(result.grounded)}/${String(result.total)} valuations grounded`,
+);
 if (result.violations.length > 0) {
   const byKind = new Map<string, number>();
   for (const violation of result.violations) {
@@ -49,7 +57,9 @@ if (result.violations.length > 0) {
   }
   console.log(`violations: ${[...byKind].map(([k, n]) => `${k} ${String(n)}`).join(", ")}`);
   for (const violation of result.violations.slice(0, 10)) {
-    console.log(`  ${violation.kind}: ${violation.stateName} — ${violation.element}=${violation.value}`);
+    console.log(
+      `  ${violation.kind}: ${violation.stateName} — ${violation.element}=${violation.value}`,
+    );
   }
 }
 
@@ -66,7 +76,13 @@ const elementText = elements.map((e) => `${e.id}  [${e.values.join(", ")}]`).joi
 const artifact = {
   body: states,
   inputs: {
-    files: [{ hash: sha256(readFileSync(alphabetPath, "utf8")), mode: "read", path: `experimental/runs/${target}/alphabet.json` }],
+    files: [
+      {
+        hash: sha256(readFileSync(alphabetPath, "utf8")),
+        mode: "read",
+        path: `experimental/runs/${target}/alphabet.json`,
+      },
+    ],
   },
   producer: "scripts/e3-states-ground.ts@0.0.01",
   provenance: {

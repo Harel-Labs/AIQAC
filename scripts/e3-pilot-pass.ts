@@ -9,16 +9,25 @@
  * The suite is never modified (R8): the hook is copied beside it and a second
  * vitest config imports theirs.
  */
-import { attributeSpans, decodeTransaction, frameTransactions, testWrites, type DecodingCatalog } from "@qarth/capture";
+import {
+  attributeSpans,
+  decodeTransaction,
+  frameTransactions,
+  testWrites,
+  type DecodingCatalog,
+} from "@qarth/capture";
 import { HOOK_DIR, HOOK_SOURCES, renderVitestConfig } from "@qarth/e3";
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CleanRun } from "@qarth/mutation";
-import { loadVocabulary, parsePrimaryKeys, PRIMARY_KEYS_SQL, unexpressibleOf, type UnexpressibleEntry } from "./e3-pilot-writes.ts";
+import {
+  loadVocabulary,
+  parsePrimaryKeys,
+  PRIMARY_KEYS_SQL,
+  unexpressibleOf,
+  type UnexpressibleEntry,
+} from "./e3-pilot-writes.ts";
 import { TARGET_CONFIG, TARGET_NAME } from "./e3-targets.ts";
-
-export { TARGET_CONFIG, TARGET_NAME };
 
 const ROOT = join(import.meta.dir, "..");
 
@@ -31,7 +40,11 @@ const OUT = join(ROOT, ".qarth/runs/e3", TARGET_NAME);
 const CONTAINER = target.container;
 const SLOT = target.slot;
 
-function sh(command: string, args: readonly string[], options: { cwd?: string; env?: Record<string, string>; stdin?: string } = {}): Promise<{ code: number; out: string; err: string }> {
+function sh(
+  command: string,
+  args: readonly string[],
+  options: { cwd?: string; env?: Record<string, string>; stdin?: string } = {},
+): Promise<{ code: number; out: string; err: string }> {
   return new Promise((resolve) => {
     const child = spawn(command, [...args], {
       stdio: ["pipe", "pipe", "pipe"],
@@ -51,7 +64,25 @@ function sh(command: string, args: readonly string[], options: { cwd?: string; e
 }
 
 export async function psql(sql: string): Promise<string> {
-  const result = await sh("docker", ["exec", "-i", CONTAINER, "psql", "-U", "postgres", "-d", target.database, "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1"], { stdin: sql });
+  const result = await sh(
+    "docker",
+    [
+      "exec",
+      "-i",
+      CONTAINER,
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      target.database,
+      "-X",
+      "-q",
+      "-At",
+      "-v",
+      "ON_ERROR_STOP=1",
+    ],
+    { stdin: sql },
+  );
   if (result.code !== 0) {
     throw new Error(`psql failed: ${result.err.trim().slice(0, 400)}`);
   }
@@ -90,7 +121,12 @@ export interface PassResult {
   readonly markers: number;
   readonly decodedMarkers: number;
   readonly brokenMarkers: string[];
-  readonly writesByTest: { testId: string; tables: string[]; bodyRows: number; fixtureRows: number }[];
+  readonly writesByTest: {
+    testId: string;
+    tables: string[];
+    bodyRows: number;
+    fixtureRows: number;
+  }[];
   readonly unattributable: number;
   // Optional because passes recorded before these existed are still on disk,
   // and a reader must see "absent" rather than a default that looks measured.
@@ -137,16 +173,32 @@ export async function runPass(label: string, filters: readonly string[] = []): P
     writeFileSync(path, "");
   }
   // Drain anything the last pass left, so this pass reads only its own writes.
-  await psql(`SELECT count(*) FROM pg_logical_slot_get_changes('${SLOT}', NULL, NULL, 'include-xids', '1', 'skip-empty-xacts', '1')`);
+  await psql(
+    `SELECT count(*) FROM pg_logical_slot_get_changes('${SLOT}', NULL, NULL, 'include-xids', '1', 'skip-empty-xacts', '1')`,
+  );
 
   const url = `postgres://postgres:${target.password}@127.0.0.1:${await port()}/${target.database}`;
   const started = Date.now();
   const suite = await sh(
     join(TARGET, "node_modules/.bin/dotenv"),
-    ["-e", join(TARGET, ".env"), "--", join(TARGET, "node_modules/.bin/vitest"), "run", "--config", "vitest.qarth.config.mts", ...filters],
+    [
+      "-e",
+      join(TARGET, ".env"),
+      "--",
+      join(TARGET, "node_modules/.bin/vitest"),
+      "run",
+      "--config",
+      "vitest.qarth.config.mts",
+      ...filters,
+    ],
     {
       cwd: WEB,
-      env: { ...target.suiteEnv, QARTH_MARKER_URL: url, QARTH_MARKER_LOG: markerLog, QARTH_OUTCOME_LOG: outcomeLog },
+      env: {
+        ...target.suiteEnv,
+        QARTH_MARKER_URL: url,
+        QARTH_MARKER_LOG: markerLog,
+        QARTH_OUTCOME_LOG: outcomeLog,
+      },
     },
   );
   const seconds = Math.round((Date.now() - started) / 1000);
@@ -159,22 +211,41 @@ export async function runPass(label: string, filters: readonly string[] = []): P
   `);
   const rows: { xid: string; data: string }[] = JSON.parse(raw);
   const catalogForPass = await decodingCatalogOnce();
-  const decoded = frameTransactions(rows).map((framed) => decodeTransaction(framed, catalogForPass));
+  const decoded = frameTransactions(rows).map((framed) =>
+    decodeTransaction(framed, catalogForPass),
+  );
   const stream = attributeSpans(decoded);
   const writes = testWrites(stream);
-  const vocabulary = loadVocabulary(ROOT, TARGET_NAME, parsePrimaryKeys(await psql(PRIMARY_KEYS_SQL)));
+  const vocabulary = loadVocabulary(
+    ROOT,
+    TARGET_NAME,
+    parsePrimaryKeys(await psql(PRIMARY_KEYS_SQL)),
+  );
 
   const result: PassResult = {
     label,
-    tests: outcomes.map((o) => ({ id: String(o["testId"]), name: String(o["name"]), state: String(o["state"]) })),
+    tests: outcomes.map((o) => ({
+      id: String(o["testId"]),
+      name: String(o["name"]),
+      state: String(o["state"]),
+    })),
     markers: markers.length,
     decodedMarkers: decoded.flatMap((t) => t.messages).length,
     brokenMarkers: [...stream.brokenMarkers],
     writesByTest: writes
       .filter((w) => w.bodyRows > 0 || w.fixtureRows > 0)
-      .map((w) => ({ testId: w.testId, tables: [...w.tables], bodyRows: w.bodyRows, fixtureRows: w.fixtureRows })),
+      .map((w) => ({
+        testId: w.testId,
+        tables: [...w.tables],
+        bodyRows: w.bodyRows,
+        fixtureRows: w.fixtureRows,
+      })),
     unattributable: stream.unattributable.length,
-    unattributableTables: [...new Set(stream.unattributable.flatMap((t) => [...t.changes.map((c) => c.table), ...t.truncated]))].sort(),
+    unattributableTables: [
+      ...new Set(
+        stream.unattributable.flatMap((t) => [...t.changes.map((c) => c.table), ...t.truncated]),
+      ),
+    ].sort(),
     unexpressible: unexpressibleOf(stream, vocabulary),
     suiteExit: suite.code,
   };
@@ -184,7 +255,9 @@ export async function runPass(label: string, filters: readonly string[] = []): P
       `${String(result.writesByTest.length)} tests wrote · ${String(result.unattributable)} unattributable · exit ${String(suite.code)}`,
   );
   if (result.brokenMarkers.length > 0) {
-    console.log(`  broken markers: ${String(result.brokenMarkers.length)} — ${result.brokenMarkers.slice(0, 3).join("; ")}`);
+    console.log(
+      `  broken markers: ${String(result.brokenMarkers.length)} — ${result.brokenMarkers.slice(0, 3).join("; ")}`,
+    );
   }
   return result;
 }
@@ -199,56 +272,6 @@ function readLines(path: string): Record<string, unknown>[] {
     .map((line): Record<string, unknown> => JSON.parse(line));
 }
 
-export function loadPass(label: string): PassResult {
-  return JSON.parse(readFileSync(join(OUT, `${label}.pass.json`), "utf8"));
-}
-
-
-/**
- * Tests that passed clean and do not pass under the mutation — including the
- * ones that vanished.
- *
- * A mutation that breaks a `beforeAll` takes its whole file down, and those
- * tests never reach the outcome log. Counting only logged failures scored such
- * a mutation `escaped` while CI was red. The clean runs are deterministic (the
- * same tests, every time), so a test missing from a mutant pass is missing
- * because of the mutation.
- */
-export function failedAgainst(clean: CleanRun, pass: PassResult): Set<string> {
-  const passed = new Set(pass.tests.filter((t) => t.state === "pass").map((t) => t.id));
-  return new Set([...clean.passed].filter((id) => !passed.has(id)));
-}
-
-/**
- * What several identical passes say together: who passed every time, whose
- * outcome moved, and which tables each test wrote.
- */
-export function cleanRunOf(passes: readonly PassResult[]): CleanRun & { flaky: Set<string> } {
-  const states = new Map<string, Set<string>>();
-  const writeSets = new Map<string, Set<string>>();
-  for (const pass of passes) {
-    for (const test of pass.tests) {
-      const seen = states.get(test.id) ?? new Set<string>();
-      seen.add(test.state);
-      states.set(test.id, seen);
-    }
-    for (const write of pass.writesByTest) {
-      const seen = writeSets.get(write.testId) ?? new Set<string>();
-      seen.add(`${write.tables.join(",")}|${String(write.bodyRows)}`);
-      writeSets.set(write.testId, seen);
-    }
-  }
-  const flaky = new Set([...states].filter(([, seen]) => seen.size > 1).map(([id]) => id));
-  const passed = new Set([...states].filter(([, seen]) => seen.size === 1 && seen.has("pass")).map(([id]) => id));
-  const wroteTable = new Map<string, Set<string>>();
-  for (const pass of passes) {
-    for (const write of pass.writesByTest) {
-      for (const table of write.tables) {
-        const tests = wroteTable.get(table) ?? new Set<string>();
-        tests.add(write.testId);
-        wroteTable.set(table, tests);
-      }
-    }
-  }
-  return { passed, flaky, wroteTable };
-}
+// loadPass, failedAgainst and cleanRunOf moved to e3-pass-analysis.ts: they
+// read PassResult records already on disk and never touch docker, postgres,
+// or the target's suite, which is the line this file otherwise draws.

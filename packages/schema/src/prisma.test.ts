@@ -145,7 +145,10 @@ enum LinkKind {
     expect(perFile.columns.filter((c) => c.foreignKey !== null)).toHaveLength(0);
 
     const scope = {
-      enumNames: new Set([...collectPrismaNames(LINK).enumNames, ...collectPrismaNames(USER).enumNames]),
+      enumNames: new Set([
+        ...collectPrismaNames(LINK).enumNames,
+        ...collectPrismaNames(USER).enumNames,
+      ]),
       modelNames: new Set([
         ...collectPrismaNames(LINK).modelNames,
         ...collectPrismaNames(USER).modelNames,

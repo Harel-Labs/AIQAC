@@ -131,7 +131,10 @@ describe("a constraint dies with its column", () => {
   test("dropping a column the CHECK does not name leaves it alone", () => {
     const facts = replayMigrations([
       ADDED,
-      { path: "migrations/0002_other/migration.sql", text: `ALTER TABLE "Recipient" DROP COLUMN "note";` },
+      {
+        path: "migrations/0002_other/migration.sql",
+        text: `ALTER TABLE "Recipient" DROP COLUMN "note";`,
+      },
     ]);
     expect(facts.constraints).toHaveLength(1);
   });
@@ -139,13 +142,19 @@ describe("a constraint dies with its column", () => {
   test("a drop on another table leaves it alone", () => {
     const facts = replayMigrations([
       ADDED,
-      { path: "migrations/0002_field/migration.sql", text: `ALTER TABLE "Field" DROP COLUMN "documentId";` },
+      {
+        path: "migrations/0002_field/migration.sql",
+        text: `ALTER TABLE "Field" DROP COLUMN "documentId";`,
+      },
     ]);
     expect(facts.constraints).toHaveLength(1);
   });
 
   test("DROP TABLE takes every constraint on it", () => {
-    const facts = replayMigrations([ADDED, { path: "migrations/0002_gone/migration.sql", text: `DROP TABLE "Recipient";` }]);
+    const facts = replayMigrations([
+      ADDED,
+      { path: "migrations/0002_gone/migration.sql", text: `DROP TABLE "Recipient";` },
+    ]);
     expect(facts.constraints).toHaveLength(0);
   });
 });

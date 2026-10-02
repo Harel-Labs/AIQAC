@@ -42,7 +42,14 @@ const PRIMARY_KEYS = new Map([
 
 const VOCABULARY: Vocabulary = {
   elements: [
-    { kind: "columnar", id: STATUS, subkind: "enum", table: "Envelope", column: "status", values: ["DRAFT", "PENDING", "COMPLETED"] },
+    {
+      kind: "columnar",
+      id: STATUS,
+      subkind: "enum",
+      table: "Envelope",
+      column: "status",
+      values: ["DRAFT", "PENDING", "COMPLETED"],
+    },
     {
       kind: "columnar",
       id: "col:Recipient.signingStatus",
@@ -59,15 +66,29 @@ const VOCABULARY: Vocabulary = {
 const E1 = JSON.stringify([["id", "e1"]]);
 
 function addRecipient(id: string, txId = "tx1"): RowChange {
-  return { txId, table: "Recipient", op: "insert", before: null, after: { id, envelopeId: "e1", signingStatus: "NOT_SIGNED" } };
+  return {
+    txId,
+    table: "Recipient",
+    op: "insert",
+    before: null,
+    after: { id, envelopeId: "e1", signingStatus: "NOT_SIGNED" },
+  };
 }
 
 function envelopeStatus(from: string, to: string, txId = "tx1"): RowChange {
-  return { txId, table: "Envelope", op: "update", before: { id: "e1", status: from }, after: { id: "e1", status: to } };
+  return {
+    txId,
+    table: "Envelope",
+    op: "update",
+    before: { id: "e1", status: from },
+    after: { id: "e1", status: to },
+  };
 }
 
 function oneRecipient(): RelationalCounts {
-  return new RelationalCounts([{ childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", count: 1 }]);
+  return new RelationalCounts([
+    { childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", count: 1 },
+  ]);
 }
 
 function mirrorWith(status: string): InstanceMirror {
@@ -97,7 +118,12 @@ describe("deriveTransitions", () => {
 
   test("a parent the mirror never saw throws rather than reading as an empty row", () => {
     expect(() =>
-      deriveTransitions([addRecipient("r1")], VOCABULARY, new RelationalCounts(), new InstanceMirror(VOCABULARY)),
+      deriveTransitions(
+        [addRecipient("r1")],
+        VOCABULARY,
+        new RelationalCounts(),
+        new InstanceMirror(VOCABULARY),
+      ),
     ).toThrow(UnseededInstanceError);
   });
 
@@ -130,16 +156,28 @@ describe("deriveTransitions", () => {
   });
 
   test("a written row carries its unchanged anchored elements, and deltasOf keeps only what moved", () => {
-    const [envelope] = deriveTransitions([envelopeStatus("DRAFT", "PENDING")], VOCABULARY, oneRecipient(), mirrorWith("DRAFT"));
+    const [envelope] = deriveTransitions(
+      [envelopeStatus("DRAFT", "PENDING")],
+      VOCABULARY,
+      oneRecipient(),
+      mirrorWith("DRAFT"),
+    );
     expect(envelope?.valuations.map((v) => v.element)).toEqual([STATUS, CARDINALITY, EXISTENCE]);
-    expect(envelope === undefined ? [] : deltasOf(envelope)).toEqual([{ element: STATUS, before: "DRAFT", after: "PENDING" }]);
+    expect(envelope === undefined ? [] : deltasOf(envelope)).toEqual([
+      { element: STATUS, before: "DRAFT", after: "PENDING" },
+    ]);
   });
 
   test("an inserted row has no before-side value", () => {
-    const recipient = deriveTransitions([addRecipient("r1")], VOCABULARY, new RelationalCounts(), mirrorWith("DRAFT")).find(
-      (t) => t.anchorTable === "Recipient",
-    );
-    expect(recipient?.valuations).toEqual([{ element: "col:Recipient.signingStatus", before: null, after: "NOT_SIGNED" }]);
+    const recipient = deriveTransitions(
+      [addRecipient("r1")],
+      VOCABULARY,
+      new RelationalCounts(),
+      mirrorWith("DRAFT"),
+    ).find((t) => t.anchorTable === "Recipient");
+    expect(recipient?.valuations).toEqual([
+      { element: "col:Recipient.signingStatus", before: null, after: "NOT_SIGNED" },
+    ]);
     expect(recipient?.writes.map((w) => w.column)).toEqual(["envelopeId", "id", "signingStatus"]);
   });
 
@@ -150,7 +188,9 @@ describe("deriveTransitions", () => {
       oneRecipient(),
       mirrorWith("DRAFT"),
     );
-    expect(envelope === undefined ? [] : deltasOf(envelope)).toEqual([{ element: STATUS, before: "DRAFT", after: "COMPLETED" }]);
+    expect(envelope === undefined ? [] : deltasOf(envelope)).toEqual([
+      { element: STATUS, before: "DRAFT", after: "COMPLETED" },
+    ]);
   });
 
   // E3's M−K bucket: it wrote, and no modelled valuation changed.
@@ -170,27 +210,52 @@ describe("deriveTransitions", () => {
     const mirror = mirrorWith("DRAFT");
     deriveTransitions([envelopeStatus("DRAFT", "PENDING", "tx1")], VOCABULARY, counts, mirror);
     const [envelope] = deriveTransitions([addRecipient("r2", "tx2")], VOCABULARY, counts, mirror);
-    expect(envelope?.valuations[0]).toEqual({ element: STATUS, before: "PENDING", after: "PENDING" });
+    expect(envelope?.valuations[0]).toEqual({
+      element: STATUS,
+      before: "PENDING",
+      after: "PENDING",
+    });
   });
 
   test("a deleted row leaves the mirror", () => {
     const counts = new RelationalCounts();
     const mirror = mirrorWith("DRAFT");
-    const removal: RowChange = { txId: "tx1", table: "Envelope", op: "delete", before: { id: "e1", status: "DRAFT" }, after: null };
+    const removal: RowChange = {
+      txId: "tx1",
+      table: "Envelope",
+      op: "delete",
+      before: { id: "e1", status: "DRAFT" },
+      after: null,
+    };
     const [gone] = deriveTransitions([removal], VOCABULARY, counts, mirror);
     expect(gone?.valuations).toContainEqual({ element: STATUS, before: "DRAFT", after: null });
-    expect(() => deriveTransitions([addRecipient("r1", "tx2")], VOCABULARY, counts, mirror)).toThrow(UnseededInstanceError);
+    expect(() =>
+      deriveTransitions([addRecipient("r1", "tx2")], VOCABULARY, counts, mirror),
+    ).toThrow(UnseededInstanceError);
   });
 
   test("a value outside the vocabulary is reported and left out of the valuations", () => {
-    const [envelope] = deriveTransitions([envelopeStatus("DRAFT", "ARCHIVED")], VOCABULARY, oneRecipient(), mirrorWith("DRAFT"));
+    const [envelope] = deriveTransitions(
+      [envelopeStatus("DRAFT", "ARCHIVED")],
+      VOCABULARY,
+      oneRecipient(),
+      mirrorWith("DRAFT"),
+    );
     expect(envelope?.outOfVocabulary).toEqual([{ element: STATUS, raw: "ARCHIVED" }]);
     expect(envelope?.valuations.map((v) => v.element)).toEqual([CARDINALITY, EXISTENCE]);
   });
 
   test("an update without a before-image throws", () => {
-    const blind: RowChange = { txId: "tx1", table: "Envelope", op: "update", before: null, after: { id: "e1", status: "PENDING" } };
-    expect(() => deriveTransitions([blind], VOCABULARY, oneRecipient(), mirrorWith("DRAFT"))).toThrow(MissingBeforeImageError);
+    const blind: RowChange = {
+      txId: "tx1",
+      table: "Envelope",
+      op: "update",
+      before: null,
+      after: { id: "e1", status: "PENDING" },
+    };
+    expect(() =>
+      deriveTransitions([blind], VOCABULARY, oneRecipient(), mirrorWith("DRAFT")),
+    ).toThrow(MissingBeforeImageError);
   });
 
   test("changes from two transactions are refused", () => {
@@ -205,8 +270,16 @@ describe("deriveTransitions", () => {
   });
 
   test("a table with no known primary key is refused", () => {
-    const unknown: RowChange = { txId: "tx1", table: "Signature", op: "insert", before: null, after: { id: "s1" } };
-    expect(() => deriveTransitions([unknown], VOCABULARY, oneRecipient(), mirrorWith("DRAFT"))).toThrow(MissingPrimaryKeyError);
+    const unknown: RowChange = {
+      txId: "tx1",
+      table: "Signature",
+      op: "insert",
+      before: null,
+      after: { id: "s1" },
+    };
+    expect(() =>
+      deriveTransitions([unknown], VOCABULARY, oneRecipient(), mirrorWith("DRAFT")),
+    ).toThrow(MissingPrimaryKeyError);
   });
 
   test("no changes, no transitions", () => {

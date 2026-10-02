@@ -15,7 +15,8 @@ describe("referencedEnvFiles", () => {
     // The list-item pattern requires something before the extension (it is
     // built for paths like `apps/web/.env`, not a bare `.env` in that
     // position) — formbricks' own layout, which is what this guards against.
-    const text = "services:\n  web:\n    env_file:\n      - apps/web/.env\n      - apps/web/.env.local\n";
+    const text =
+      "services:\n  web:\n    env_file:\n      - apps/web/.env\n      - apps/web/.env.local\n";
     expect(referencedEnvFiles(text)).toEqual(["apps/web/.env", "apps/web/.env.local"]);
   });
 

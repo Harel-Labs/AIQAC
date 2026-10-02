@@ -8,7 +8,12 @@ import {
   writeArtifact,
   type Artifact,
 } from "@qarth/core";
-import { DETECTION_ARTIFACT, detectDeterministic, groundCommand, type DetectionBody } from "@qarth/detect";
+import {
+  DETECTION_ARTIFACT,
+  detectDeterministic,
+  groundCommand,
+  type DetectionBody,
+} from "@qarth/detect";
 import {
   boot,
   MIGRATE_ARTIFACT,
@@ -56,7 +61,9 @@ function parse(argv: readonly string[]): Options | null {
  * rather than silently skipped forever.
  */
 function ledgerFor(origin: string, migrationCount: number): VerifyInput["ledger"] {
-  return origin === "prisma" ? { table: "_prisma_migrations", expectedCount: migrationCount } : null;
+  return origin === "prisma"
+    ? { table: "_prisma_migrations", expectedCount: migrationCount }
+    : null;
 }
 
 export async function migrateCommand(argv: readonly string[]): Promise<number> {
@@ -88,18 +95,26 @@ export async function migrateCommand(argv: readonly string[]): Promise<number> {
 
   const detection = await detectDeterministic(options.repo, recorder);
   const installGrounding =
-    detection.install === null ? null : await groundCommand(options.repo, detection.install, recorder);
+    detection.install === null
+      ? null
+      : await groundCommand(options.repo, detection.install, recorder);
   const migrateGrounding =
-    detection.migrate === null ? null : await groundCommand(options.repo, detection.migrate, recorder);
+    detection.migrate === null
+      ? null
+      : await groundCommand(options.repo, detection.migrate, recorder);
 
   // A free correctness check on our own output: the deterministic arm only
   // ever proposes commands it read directly out of the repo, so an
   // ungrounded proposal here is a bug in the arm, not a corpus finding.
   if (installGrounding?.grounded === false) {
-    console.error(`internal: deterministic arm proposed an ungrounded install command: ${installGrounding.reason}`);
+    console.error(
+      `internal: deterministic arm proposed an ungrounded install command: ${installGrounding.reason}`,
+    );
   }
   if (migrateGrounding?.grounded === false) {
-    console.error(`internal: deterministic arm proposed an ungrounded migrate command: ${migrateGrounding.reason}`);
+    console.error(
+      `internal: deterministic arm proposed an ungrounded migrate command: ${migrateGrounding.reason}`,
+    );
   }
 
   const verify: VerifyInput | null =
@@ -145,7 +160,9 @@ export async function migrateCommand(argv: readonly string[]): Promise<number> {
     provenance: { kind: "direct" },
     body: detectionBody,
   };
-  await writeArtifact(join(options.out, "detection.json"), detectionArtifact, { repoRoot: options.repo });
+  await writeArtifact(join(options.out, "detection.json"), detectionArtifact, {
+    repoRoot: options.repo,
+  });
 
   const migrateBody: MigrateBody = {
     install: detection.install,

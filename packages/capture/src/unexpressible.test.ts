@@ -44,15 +44,16 @@ function insert(column: string): Write {
 
 describe("unexpressibleWrites", () => {
   test("keeps only the columns no element, and no key, accounts for", () => {
-    const writes = ["id", "envelopeId", "signingStatus", "templateId", "email", "createdAt"].map(insert);
+    const writes = ["id", "envelopeId", "signingStatus", "templateId", "email", "createdAt"].map(
+      insert,
+    );
     expect(unexpressibleWrites(writes, VOCABULARY)).toEqual([insert("createdAt"), insert("email")]);
   });
 
   test("reports each write once, in sort order", () => {
-    expect(unexpressibleWrites([insert("email"), insert("email"), insert("createdAt")], VOCABULARY)).toEqual([
-      insert("createdAt"),
-      insert("email"),
-    ]);
+    expect(
+      unexpressibleWrites([insert("email"), insert("email"), insert("createdAt")], VOCABULARY),
+    ).toEqual([insert("createdAt"), insert("email")]);
   });
 
   test("a table with no elements at all is wholly unexpressible", () => {

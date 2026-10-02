@@ -30,7 +30,9 @@ export class MarkerError extends Error {
 
 export function renderMarker(kind: MarkerKind, span: Span, testId: string): string {
   if (testId === "" || testId.includes("\0")) {
-    throw new MarkerError(`test id is not usable as a marker: ${JSON.stringify(testId.slice(0, 40))}`);
+    throw new MarkerError(
+      `test id is not usable as a marker: ${JSON.stringify(testId.slice(0, 40))}`,
+    );
   }
   return `${kind}:${span}:${testId}`;
 }
@@ -88,7 +90,10 @@ export function openEmitter(options: EmitterOptions): MarkerEmitter {
     if (connection !== null) {
       return connection;
     }
-    opening ??= connect(target, options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs });
+    opening ??= connect(
+      target,
+      options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs },
+    );
     connection = await opening;
     return connection;
   };
@@ -101,7 +106,8 @@ export function openEmitter(options: EmitterOptions): MarkerEmitter {
       if (lsn === null || lsn === undefined) {
         throw new MarkerError(`emitting ${content} returned no LSN`);
       }
-      const emitted: EmittedMarker = name === undefined ? { lsn, kind, span, testId } : { lsn, kind, span, testId, name };
+      const emitted: EmittedMarker =
+        name === undefined ? { lsn, kind, span, testId } : { lsn, kind, span, testId, name };
       if (options.logPath !== undefined) {
         // Synchronous: the log's order is the emit order, and a crash mid-suite
         // leaves every marker that had already been emitted.

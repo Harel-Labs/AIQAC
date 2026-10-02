@@ -28,7 +28,10 @@ describe("what gets copied", () => {
 
 describe("the config qarth runs vitest with", () => {
   test("imports the target's own config rather than replacing it", () => {
-    const rendered = renderVitestConfig({ baseConfig: "./vitest.config.ts", runnerPath: "/w/hook/vitest.mjs" });
+    const rendered = renderVitestConfig({
+      baseConfig: "./vitest.config.ts",
+      runnerPath: "/w/hook/vitest.mjs",
+    });
     expect(rendered).toContain('import base from "./vitest.config.ts";');
     expect(rendered).toContain("mergeConfig(base, {");
     expect(rendered).toContain('runner: "/w/hook/vitest.mjs",');

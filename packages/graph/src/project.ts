@@ -80,8 +80,14 @@ export function compareEdges(a: ObservedEdge, b: ObservedEdge): number {
  * boundary, grouped by what it left and what it reached. Setup and teardown
  * build and dismantle the world; the edges are what test bodies did.
  */
-export function observedEdges(transitions: readonly Transition[], states: readonly StateView[]): ObservedEdge[] {
-  const edges = new Map<string, { anchorTable: string; exited: readonly string[]; entered: readonly string[]; count: number }>();
+export function observedEdges(
+  transitions: readonly Transition[],
+  states: readonly StateView[],
+): ObservedEdge[] {
+  const edges = new Map<
+    string,
+    { anchorTable: string; exited: readonly string[]; entered: readonly string[]; count: number }
+  >();
   for (const transition of transitions) {
     if (transition.span !== "body") {
       continue;

@@ -19,7 +19,16 @@ import { PsqlError, psqlScript } from "#src/psql.ts";
 
 export const MIGRATION_DIR = /^\d{14}_/;
 
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".turbo", ".qarth", "coverage"]);
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  ".next",
+  ".turbo",
+  ".qarth",
+  "coverage",
+]);
 const MAX_DEPTH = 6;
 
 export interface MigrationPlan {
@@ -84,7 +93,9 @@ export async function planMigrations(root: string): Promise<MigrationPlan> {
   }
   if (groups.length > 1) {
     const names = groups.map((g) => relative(root, g.directory)).sort(byteCompare);
-    throw new MigrationPlanError(`more than one migrations directory, refusing to guess: ${names.join(", ")}`);
+    throw new MigrationPlanError(
+      `more than one migrations directory, refusing to guess: ${names.join(", ")}`,
+    );
   }
   return {
     directory: relative(root, only.directory),
@@ -99,7 +110,9 @@ export interface RenderedScript {
   readonly starts: readonly { readonly name: string; readonly line: number }[];
 }
 
-export function renderMigrationScript(files: readonly { readonly name: string; readonly text: string }[]): RenderedScript {
+export function renderMigrationScript(
+  files: readonly { readonly name: string; readonly text: string }[],
+): RenderedScript {
   const parts: string[] = [];
   const starts: { name: string; line: number }[] = [];
   let line = 1;
@@ -130,7 +143,8 @@ export class MigrationApplyError extends Error {
   readonly migration: string | null;
 
   constructor(migration: string | null, stderr: string) {
-    const error = stderr.split("\n").find((l) => l.includes("ERROR")) ?? stderr.split("\n")[0] ?? "";
+    const error =
+      stderr.split("\n").find((l) => l.includes("ERROR")) ?? stderr.split("\n")[0] ?? "";
     super(`migration ${migration ?? "(unknown)"} failed: ${error.trim()}`);
     this.name = "MigrationApplyError";
     this.migration = migration;
@@ -138,7 +152,9 @@ export class MigrationApplyError extends Error {
 }
 
 /** Reads a plan's SQL in order. The caller records each file as an input before applying it. */
-export async function readMigrationTexts(plan: MigrationPlan): Promise<{ name: string; path: string; text: string }[]> {
+export async function readMigrationTexts(
+  plan: MigrationPlan,
+): Promise<{ name: string; path: string; text: string }[]> {
   const texts: { name: string; path: string; text: string }[] = [];
   for (const m of plan.sql) {
     texts.push({ ...m, text: await readFile(m.path, "utf8") });
@@ -157,7 +173,10 @@ export async function applyMigrations(
   } catch (error) {
     if (error instanceof PsqlError) {
       const at = /psql:<stdin>:(\d+):/.exec(error.stderr);
-      throw new MigrationApplyError(at?.[1] === undefined ? null : migrationAtLine(script, Number(at[1])), error.stderr);
+      throw new MigrationApplyError(
+        at?.[1] === undefined ? null : migrationAtLine(script, Number(at[1])),
+        error.stderr,
+      );
     }
     throw error;
   }

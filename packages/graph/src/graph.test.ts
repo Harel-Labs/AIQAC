@@ -5,13 +5,22 @@ import { assembleGraph, graphBodySchema } from "#src/graph.ts";
 
 const STATUS = "col:Envelope.status";
 const ELEMENTS: CaptureElement[] = [
-  { kind: "columnar", id: STATUS, subkind: "enum", table: "Envelope", column: "status", values: ["DRAFT", "PENDING"] },
+  {
+    kind: "columnar",
+    id: STATUS,
+    subkind: "enum",
+    table: "Envelope",
+    column: "status",
+    values: ["DRAFT", "PENDING"],
+  },
 ];
 const WRITES = [{ table: "Envelope", column: "status", verb: "update" as const }];
 
 const INPUT = {
   tests: [{ testId: "t1" }, { testId: "t2" }],
-  transitions: [transition("t1", [{ element: STATUS, before: "DRAFT", after: "PENDING" }], { writes: WRITES })],
+  transitions: [
+    transition("t1", [{ element: STATUS, before: "DRAFT", after: "PENDING" }], { writes: WRITES }),
+  ],
   elements: ELEMENTS,
 };
 
@@ -27,9 +36,13 @@ describe("assembleGraph", () => {
   test("adds observed edges when states are given", () => {
     const body = assembleGraph({
       ...INPUT,
-      states: [{ key: "k:pending", name: "Pending", valuations: [{ element: STATUS, value: "PENDING" }] }],
+      states: [
+        { key: "k:pending", name: "Pending", valuations: [{ element: STATUS, value: "PENDING" }] },
+      ],
     });
-    expect(body.observedEdges).toEqual([{ anchorTable: "Envelope", exited: [], entered: ["k:pending"], count: 1 }]);
+    expect(body.observedEdges).toEqual([
+      { anchorTable: "Envelope", exited: [], entered: ["k:pending"], count: 1 },
+    ]);
   });
 });
 
@@ -41,6 +54,8 @@ describe("graphBodySchema", () => {
 
   test("rejects a ratio that is not an integer — bodies carry no floats", () => {
     const body = assembleGraph({ ...INPUT, states: null });
-    expect(() => graphBodySchema.parse({ ...body, density: { ...body.density, wroteRatio: 0.5 } })).toThrow();
+    expect(() =>
+      graphBodySchema.parse({ ...body, density: { ...body.density, wroteRatio: 0.5 } }),
+    ).toThrow();
   });
 });

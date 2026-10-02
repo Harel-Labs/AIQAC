@@ -43,20 +43,33 @@ describe("isTwoColumnExclusiveArc", () => {
 
 describe("readInvariant", () => {
   test("holds when exactly one column is set", () => {
-    expect(readInvariant(ARC, { documentId: "d1", templateId: null })).toEqual({ kind: "value", value: "holds" });
+    expect(readInvariant(ARC, { documentId: "d1", templateId: null })).toEqual({
+      kind: "value",
+      value: "holds",
+    });
   });
 
   test("violated when both or neither are set", () => {
-    expect(readInvariant(ARC, { documentId: null, templateId: null })).toEqual({ kind: "value", value: "violated" });
-    expect(readInvariant(ARC, { documentId: "d1", templateId: "t1" })).toEqual({ kind: "value", value: "violated" });
+    expect(readInvariant(ARC, { documentId: null, templateId: null })).toEqual({
+      kind: "value",
+      value: "violated",
+    });
+    expect(readInvariant(ARC, { documentId: "d1", templateId: "t1" })).toEqual({
+      kind: "value",
+      value: "violated",
+    });
   });
 
   test("a check_xor whose expression is not an arc reads unknown instead of guessing", () => {
     const misfiled: InvariantSpec = {
       ...ARC,
-      expression: '("templateId" IS NULL AND "documentId" IS NULL) OR ("templateId" IS NOT NULL AND "documentId" IS NOT NULL)',
+      expression:
+        '("templateId" IS NULL AND "documentId" IS NULL) OR ("templateId" IS NOT NULL AND "documentId" IS NOT NULL)',
     };
-    expect(readInvariant(misfiled, { documentId: "d1", templateId: null })).toEqual({ kind: "value", value: "unknown" });
+    expect(readInvariant(misfiled, { documentId: "d1", templateId: null })).toEqual({
+      kind: "value",
+      value: "unknown",
+    });
   });
 
   test("check_expr and partial_unique read unknown", () => {

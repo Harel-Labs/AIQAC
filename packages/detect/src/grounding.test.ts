@@ -18,7 +18,11 @@ describe("groundCommand", () => {
   test("a real npm script is grounded", async () => {
     const f = await fixture({ "prisma:migrate-deploy": "prisma migrate deploy" });
     try {
-      const result = await groundCommand(f.path, "npm run prisma:migrate-deploy", new InputRecorder(f.path));
+      const result = await groundCommand(
+        f.path,
+        "npm run prisma:migrate-deploy",
+        new InputRecorder(f.path),
+      );
       expect(result.grounded).toBe(true);
     } finally {
       await f.cleanup();
@@ -31,7 +35,11 @@ describe("groundCommand", () => {
     // such script exists.
     const f = await fixture({ build: "tsc" });
     try {
-      const result = await groundCommand(f.path, "npm run db:migrate:deploy", new InputRecorder(f.path));
+      const result = await groundCommand(
+        f.path,
+        "npm run db:migrate:deploy",
+        new InputRecorder(f.path),
+      );
       expect(result.grounded).toBe(false);
       expect(result.reason).toContain("db:migrate:deploy");
     } finally {
@@ -81,7 +89,11 @@ describe("groundCommand", () => {
   test("an unknown bare binary is refused unless it resolves locally", async () => {
     const f = await fixture({});
     try {
-      const result = await groundCommand(f.path, "some-fictional-tool migrate", new InputRecorder(f.path));
+      const result = await groundCommand(
+        f.path,
+        "some-fictional-tool migrate",
+        new InputRecorder(f.path),
+      );
       expect(result.grounded).toBe(false);
     } finally {
       await f.cleanup();

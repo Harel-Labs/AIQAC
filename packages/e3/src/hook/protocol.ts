@@ -31,7 +31,10 @@ export function frameMessages(buffer: Buffer): { messages: Message[]; rest: Buff
 }
 
 export function startupMessage(user: string, database: string): Buffer {
-  const fields = Buffer.from(`user\0${user}\0database\0${database}\0client_encoding\0UTF8\0\0`, "utf8");
+  const fields = Buffer.from(
+    `user\0${user}\0database\0${database}\0client_encoding\0UTF8\0\0`,
+    "utf8",
+  );
   const message = Buffer.alloc(8 + fields.length);
   message.writeInt32BE(message.length, 0);
   message.writeInt32BE(196608, 4); // protocol 3.0

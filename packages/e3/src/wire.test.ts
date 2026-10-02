@@ -67,10 +67,18 @@ async function fakeServer(options: {
         if (message.type === "Q") {
           const sql = message.body.toString("utf8").replace(/\0$/, "");
           received.push(sql);
-          (options.answer ??
+          (
+            options.answer ??
             ((s: Socket) => {
-              s.write(Buffer.concat([row(["0/1A2B3C8"]), packet("C", Buffer.from("SELECT 1\0", "utf8")), READY]));
-            }))(socket, sql);
+              s.write(
+                Buffer.concat([
+                  row(["0/1A2B3C8"]),
+                  packet("C", Buffer.from("SELECT 1\0", "utf8")),
+                  READY,
+                ]),
+              );
+            })
+          )(socket, sql);
         }
       }
     });
@@ -80,7 +88,13 @@ async function fakeServer(options: {
   });
   const address = server.address() as AddressInfo;
   return {
-    target: { host: "127.0.0.1", port: address.port, user: "postgres", password: "secret", database: "app" },
+    target: {
+      host: "127.0.0.1",
+      port: address.port,
+      user: "postgres",
+      password: "secret",
+      database: "app",
+    },
     received,
     close: () => {
       server.close();
@@ -105,10 +119,12 @@ describe("a query and its answer", () => {
   test("connects, sends the statement, and reads the cell back", async () => {
     const server = await open({});
     const connection = await connect(server.target);
-    expect(await connection.query("SELECT pg_logical_emit_message(true, 'qarth', 'begin:body:t1')")).toEqual([
-      ["0/1A2B3C8"],
+    expect(
+      await connection.query("SELECT pg_logical_emit_message(true, 'qarth', 'begin:body:t1')"),
+    ).toEqual([["0/1A2B3C8"]]);
+    expect(server.received).toEqual([
+      "SELECT pg_logical_emit_message(true, 'qarth', 'begin:body:t1')",
     ]);
-    expect(server.received).toEqual(["SELECT pg_logical_emit_message(true, 'qarth', 'begin:body:t1')"]);
     await connection.end();
   });
 
@@ -137,7 +153,9 @@ describe("a query and its answer", () => {
       },
     });
     const connection = await connect(server.target);
-    await expect(connection.query("SELECT nope()")).rejects.toThrow(/42883: function does not exist/);
+    await expect(connection.query("SELECT nope()")).rejects.toThrow(
+      /42883: function does not exist/,
+    );
     // The connection survives its error: ReadyForQuery ended the exchange.
     expect(await connection.query("SELECT 1")).toEqual([]);
     await connection.end();
@@ -168,16 +186,22 @@ describe("authentication as the server asks for it", () => {
         socket.write(packet("R", int32(7))); // GSSAPI
       },
     });
-    await expect(connect(server.target, { timeoutMs: 2000 })).rejects.toThrow(/authentication method 7/);
+    await expect(connect(server.target, { timeoutMs: 2000 })).rejects.toThrow(
+      /authentication method 7/,
+    );
   });
 
   test("a SASL offer without SCRAM-SHA-256 is refused rather than guessed at", async () => {
     const server = await open({
       greet: (socket) => {
-        socket.write(packet("R", Buffer.concat([int32(10), Buffer.from("SCRAM-SHA-1\0\0", "utf8")])));
+        socket.write(
+          packet("R", Buffer.concat([int32(10), Buffer.from("SCRAM-SHA-1\0\0", "utf8")])),
+        );
       },
     });
-    await expect(connect(server.target, { timeoutMs: 2000 })).rejects.toThrow(/offers only SCRAM-SHA-1/);
+    await expect(connect(server.target, { timeoutMs: 2000 })).rejects.toThrow(
+      /offers only SCRAM-SHA-1/,
+    );
   });
 
   test("a server that never answers times out instead of hanging the suite", async () => {
@@ -186,7 +210,9 @@ describe("authentication as the server asks for it", () => {
         /* silence */
       },
     });
-    await expect(connect(server.target, { timeoutMs: 150 })).rejects.toThrow(/did not answer within 150ms/);
+    await expect(connect(server.target, { timeoutMs: 150 })).rejects.toThrow(
+      /did not answer within 150ms/,
+    );
   });
 });
 
@@ -196,14 +222,19 @@ describe("framing", () => {
     const split = frameMessages(whole.subarray(0, whole.length - 2));
     expect(split.messages.map((m) => m.type)).toEqual(["R"]);
     expect(split.rest.length).toBe(READY.length - 2);
-    expect(frameMessages(Buffer.concat([split.rest, whole.subarray(whole.length - 2)])).messages[0]?.type).toBe("Z");
+    expect(
+      frameMessages(Buffer.concat([split.rest, whole.subarray(whole.length - 2)])).messages[0]
+        ?.type,
+    ).toBe("Z");
   });
 
   test("a startup packet carries no type byte, and a query does", () => {
     const startup = startupMessage("postgres", "app");
     expect(startup.readInt32BE(0)).toBe(startup.length);
     expect(startup.readInt32BE(4)).toBe(196608);
-    expect(startup.toString("utf8", 8)).toBe("user\0postgres\0database\0app\0client_encoding\0UTF8\0\0");
+    expect(startup.toString("utf8", 8)).toBe(
+      "user\0postgres\0database\0app\0client_encoding\0UTF8\0\0",
+    );
 
     const query = textMessage("Q", "SELECT 1");
     expect(String.fromCharCode(query[0] ?? 0)).toBe("Q");
@@ -223,7 +254,10 @@ describe("the connection string", () => {
   });
 
   test("defaults the port and the user the way libpq does", () => {
-    expect(parseConnectionUrl("postgresql://localhost/app")).toMatchObject({ port: 5432, user: "postgres" });
+    expect(parseConnectionUrl("postgresql://localhost/app")).toMatchObject({
+      port: 5432,
+      user: "postgres",
+    });
   });
 
   test("refuses what it cannot honour rather than connecting somewhere else", () => {

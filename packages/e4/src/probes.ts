@@ -40,7 +40,11 @@ export const PROBE_TARGETS: ReadonlyMap<string, ProbeTarget> = new Map([
       schema: "file",
       install: `${NPM_INSTALL} && npx prisma generate --schema schema/schema.prisma --generator client`,
       run: "node main.mjs",
-      urlVariables: ["NEXT_PRIVATE_DATABASE_URL", "NEXT_PRIVATE_DIRECT_DATABASE_URL", "DATABASE_URL"],
+      urlVariables: [
+        "NEXT_PRIVATE_DATABASE_URL",
+        "NEXT_PRIVATE_DIRECT_DATABASE_URL",
+        "DATABASE_URL",
+      ],
     },
   ],
   [

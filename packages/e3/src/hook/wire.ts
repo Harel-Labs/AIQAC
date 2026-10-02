@@ -10,7 +10,13 @@ import {
   textMessage,
   type Message,
 } from "./protocol.ts";
-import { checkServerFinal, md5Password, scramClientFinal, scramClientFirst, type ScramFirst } from "./scram.ts";
+import {
+  checkServerFinal,
+  md5Password,
+  scramClientFinal,
+  scramClientFirst,
+  type ScramFirst,
+} from "./scram.ts";
 
 /**
  * Enough of the Postgres v3 wire protocol to say one sentence and hear the
@@ -112,7 +118,11 @@ export interface Connection {
   end(): Promise<void>;
 }
 
-async function authenticate(inbox: Inbox, send: (data: Buffer) => void, target: PostgresTarget): Promise<void> {
+async function authenticate(
+  inbox: Inbox,
+  send: (data: Buffer) => void,
+  target: PostgresTarget,
+): Promise<void> {
   let scram: { first: ScramFirst; serverSignature?: string } | null = null;
 
   for (;;) {
@@ -164,7 +174,10 @@ export interface ConnectOptions {
   readonly timeoutMs?: number;
 }
 
-export async function connect(target: PostgresTarget, options: ConnectOptions = {}): Promise<Connection> {
+export async function connect(
+  target: PostgresTarget,
+  options: ConnectOptions = {},
+): Promise<Connection> {
   const timeoutMs = options.timeoutMs ?? 10_000;
   const inbox = new Inbox();
   const socket: Socket = createConnection({ host: target.host, port: target.port });
@@ -173,7 +186,9 @@ export async function connect(target: PostgresTarget, options: ConnectOptions = 
     inbox.push(chunk);
   });
   socket.on("error", (error: Error) => {
-    inbox.fail(new WireError(`connection to ${target.host}:${String(target.port)} failed: ${error.message}`));
+    inbox.fail(
+      new WireError(`connection to ${target.host}:${String(target.port)} failed: ${error.message}`),
+    );
   });
   socket.on("close", () => {
     inbox.fail(new WireError("connection closed"));

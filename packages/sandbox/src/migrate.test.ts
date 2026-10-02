@@ -57,7 +57,9 @@ describe("classifyInstallFailure", () => {
     expect(classifyInstallFailure('Unsupported engine "node"')).toBe("install-node-version");
   });
   test("registry hiccup", () => {
-    expect(classifyInstallFailure("npm ERR! network 429 Too Many Requests")).toBe("registry-transient");
+    expect(classifyInstallFailure("npm ERR! network 429 Too Many Requests")).toBe(
+      "registry-transient",
+    );
   });
   test("anything unrecognised falls back to lockfile drift rather than inventing a category", () => {
     expect(classifyInstallFailure("something entirely unexpected")).toBe("install-lockfile-drift");
@@ -85,10 +87,14 @@ describe("classifyInstallFailure", () => {
 
 describe("classifyMigrateFailure", () => {
   test("command not found", () => {
-    expect(classifyMigrateFailure("sh: prisma: command not found")).toBe("migrate-command-not-found");
+    expect(classifyMigrateFailure("sh: prisma: command not found")).toBe(
+      "migrate-command-not-found",
+    );
   });
   test("anything else is a plain migrate failure", () => {
-    expect(classifyMigrateFailure("Error: P3009 migrate found failed migrations")).toBe("migrate-failed");
+    expect(classifyMigrateFailure("Error: P3009 migrate found failed migrations")).toBe(
+      "migrate-failed",
+    );
   });
 });
 

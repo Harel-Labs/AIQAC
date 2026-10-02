@@ -27,7 +27,10 @@ export interface Arms {
   readonly observedOnly: readonly Candidate[];
 }
 
-export function pairArms(transitions: readonly Transition[], candidates: readonly Candidate[]): Arms {
+export function pairArms(
+  transitions: readonly Transition[],
+  candidates: readonly Candidate[],
+): Arms {
   const counts = new Map<string, number>();
   const observed = new Map<string, Candidate>();
   for (const transition of transitions) {
@@ -35,7 +38,11 @@ export function pairArms(transitions: readonly Transition[], candidates: readonl
       continue;
     }
     for (const delta of deltasOf(transition)) {
-      const change: Candidate = { element: delta.element, before: delta.before, after: delta.after };
+      const change: Candidate = {
+        element: delta.element,
+        before: delta.before,
+        after: delta.after,
+      };
       const key = candidateKey(change);
       observed.set(key, change);
       counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -53,7 +60,9 @@ export function pairArms(transitions: readonly Transition[], candidates: readonl
       produced.push({ candidate, count });
     }
   }
-  const observedOnly = [...observed].filter(([key]) => !hypothesised.has(key)).map(([, change]) => change);
+  const observedOnly = [...observed]
+    .filter(([key]) => !hypothesised.has(key))
+    .map(([, change]) => change);
 
   return {
     produced: produced.sort((a, b) => compareCandidates(a.candidate, b.candidate)),

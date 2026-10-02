@@ -39,7 +39,8 @@ export function databaseUrl() {
 }
 
 /** An ORM may rethrow a callback's error or wrap it; match on name as well as identity. */
-const is = (error, Kind) => error instanceof Kind || error?.name === Kind.name || error?.cause?.name === Kind.name;
+const is = (error, Kind) =>
+  error instanceof Kind || error?.name === Kind.name || error?.cause?.name === Kind.name;
 
 export async function runOperation(op) {
   try {
@@ -47,11 +48,23 @@ export async function runOperation(op) {
     return { id: op.id, status: "ran", calls, rows, detail: "" };
   } catch (error) {
     if (is(error, ExpectedAbort)) {
-      return { id: op.id, status: "threw-as-expected", calls: error.calls ?? 1, rows: error.rows ?? 0, detail: "" };
+      return {
+        id: op.id,
+        status: "threw-as-expected",
+        calls: error.calls ?? 1,
+        rows: error.rows ?? 0,
+        detail: "",
+      };
     }
     if (is(error, Unsupported)) {
       return { id: op.id, status: "unsupported", calls: 0, rows: 0, detail: String(error.message) };
     }
-    return { id: op.id, status: "failed", calls: 0, rows: 0, detail: String(error?.message ?? error).slice(0, 500) };
+    return {
+      id: op.id,
+      status: "failed",
+      calls: 0,
+      rows: 0,
+      detail: String(error?.message ?? error).slice(0, 500),
+    };
   }
 }

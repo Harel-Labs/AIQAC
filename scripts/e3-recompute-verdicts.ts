@@ -18,11 +18,15 @@
 import { planMutations, verdictOf, type MutationOutcome } from "@qarth/mutation";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanRunOf, failedAgainst, loadPass, OUTPUT_DIR as OUT, TARGET_NAME } from "./e3-pilot-pass.ts";
+import { cleanRunOf, failedAgainst, loadPass } from "./e3-pass-analysis.ts";
+import { OUTPUT_DIR as OUT } from "./e3-pilot-pass.ts";
+import { TARGET_NAME } from "./e3-targets.ts";
 
 const ROOT = join(import.meta.dir, "..");
 
-const alphabet = JSON.parse(readFileSync(join(ROOT, `experimental/runs/${TARGET_NAME}/alphabet.json`), "utf8")).body;
+const alphabet = JSON.parse(
+  readFileSync(join(ROOT, `experimental/runs/${TARGET_NAME}/alphabet.json`), "utf8"),
+).body;
 const plan = planMutations([...alphabet.columnar, ...alphabet.relational, ...alphabet.invariant]);
 
 const cleanPasses = [1, 2, 3]
@@ -49,10 +53,16 @@ for (const [index, mutation] of chosen.entries()) {
 }
 
 const previous = existsSync(join(OUT, "mutations.json"))
-  ? (JSON.parse(readFileSync(join(OUT, "mutations.json"), "utf8")) as { outcomes: MutationOutcome[] }).outcomes
+  ? (
+      JSON.parse(readFileSync(join(OUT, "mutations.json"), "utf8")) as {
+        outcomes: MutationOutcome[];
+      }
+    ).outcomes
   : [];
 const before = new Map(previous.map((o) => [o.mutation, o.verdict]));
-const changed = outcomes.filter((o) => before.has(o.mutation) && before.get(o.mutation) !== o.verdict);
+const changed = outcomes.filter(
+  (o) => before.has(o.mutation) && before.get(o.mutation) !== o.verdict,
+);
 
 writeFileSync(
   join(OUT, "mutations.json"),
@@ -60,8 +70,12 @@ writeFileSync(
 );
 
 const count = (v: string): number => outcomes.filter((o) => o.verdict === v).length;
-console.log(`${String(outcomes.length)} verdicts recomputed · ${String(missing)} mutant passes missing`);
-console.log(`killed ${String(count("killed"))} · escaped ${String(count("escaped"))} · unreached ${String(count("unreached"))} · invalid ${String(count("invalid"))}`);
+console.log(
+  `${String(outcomes.length)} verdicts recomputed · ${String(missing)} mutant passes missing`,
+);
+console.log(
+  `killed ${String(count("killed"))} · escaped ${String(count("escaped"))} · unreached ${String(count("unreached"))} · invalid ${String(count("invalid"))}`,
+);
 console.log(`${String(changed.length)} verdicts changed by the corrected rule`);
 for (const o of changed.slice(0, 20)) {
   console.log(`  ${o.mutation}: ${before.get(o.mutation) ?? "?"} → ${o.verdict}`);

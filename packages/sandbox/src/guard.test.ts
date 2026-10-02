@@ -70,7 +70,12 @@ describe("checkCorpusGuard", () => {
     try {
       const before = await gitSnapshot(repo.path);
       const result = await checkCorpusGuard(repo.path, before);
-      expect(result).toEqual({ stage: "guard", outcome: "ready", durationMs: result.durationMs, detail: "" });
+      expect(result).toEqual({
+        stage: "guard",
+        outcome: "ready",
+        durationMs: result.durationMs,
+        detail: "",
+      });
     } finally {
       await repo.cleanup();
     }

@@ -18,7 +18,8 @@ const [phase, targetName, ...args] = process.argv.slice(2);
 const target = await import(`./${targetName}.mjs`);
 const out = new URL("./out/", import.meta.url);
 mkdirSync(out, { recursive: true });
-const write = (name, value) => writeFileSync(new URL(name, out), `${JSON.stringify(value, null, 1)}\n`);
+const write = (name, value) =>
+  writeFileSync(new URL(name, out), `${JSON.stringify(value, null, 1)}\n`);
 const read = (name) => JSON.parse(readFileSync(new URL(name, out), "utf8"));
 
 const db = target.connect();
@@ -63,7 +64,10 @@ try {
   } else if (phase === "bulk") {
     const fixtures = read("fixtures.json");
     const batch = Number(args[0]);
-    write(`bulk-${batch}.json`, { batch, rows: await target.bulk(db, fixtures, batch, Number(args[1])) });
+    write(`bulk-${batch}.json`, {
+      batch,
+      rows: await target.bulk(db, fixtures, batch, Number(args[1])),
+    });
   } else {
     throw new Error(`unknown phase ${phase}`);
   }

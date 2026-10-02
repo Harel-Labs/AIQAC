@@ -38,10 +38,14 @@ const R2 = { id: "2", envelopeId: "e1", name: tag("W1", 0) };
 
 const BASE: CapturePassInput = {
   vocabulary: VOCABULARY,
-  baselineCounts: [{ childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", count: 1 }],
+  baselineCounts: [
+    { childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", count: 1 },
+  ],
   baselineRows: [ENVELOPE, R1],
   transactions: [tx("10", insert("Recipient", R2))],
-  freshCounts: [{ childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", count: 2 }],
+  freshCounts: [
+    { childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", count: 2 },
+  ],
   freshRows: [ENVELOPE, R1, { table: "Recipient", row: R2 }],
 };
 
@@ -60,13 +64,26 @@ describe("runCapturePass", () => {
   test("a count, a row and an instance that disagree are each named", () => {
     const pass = runCapturePass({
       ...BASE,
-      freshCounts: [{ childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", count: 3 }],
-      freshRows: [{ table: "Envelope", row: { id: "e1", status: "PENDING" } }, { table: "Recipient", row: R2 }],
+      freshCounts: [
+        { childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", count: 3 },
+      ],
+      freshRows: [
+        { table: "Envelope", row: { id: "e1", status: "PENDING" } },
+        { table: "Recipient", row: R2 },
+      ],
     });
     expect(pass.countMismatches).toEqual([
-      { childTable: "Recipient", childColumn: "envelopeId", parentValue: "e1", derived: 2, counted: 3 },
+      {
+        childTable: "Recipient",
+        childColumn: "envelopeId",
+        parentValue: "e1",
+        derived: 2,
+        counted: 3,
+      },
     ]);
-    expect(pass.mirrorMismatches).toEqual([{ table: "Envelope", instanceKey: '[["id","e1"]]', kind: "differs", columns: ["status"] }]);
+    expect(pass.mirrorMismatches).toEqual([
+      { table: "Envelope", instanceKey: '[["id","e1"]]', kind: "differs", columns: ["status"] },
+    ]);
     expect(pass.extraInstances).toBe(1);
   });
 

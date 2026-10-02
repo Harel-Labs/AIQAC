@@ -13,7 +13,13 @@ import { fileURLToPath } from "node:url";
 export const HOOK_DIR = fileURLToPath(new URL("hook/", import.meta.url));
 
 /** Copied verbatim. `vitest.mjs` imports the rest by relative path, so the set travels together. */
-export const HOOK_SOURCES = ["vitest.mjs", "markers.ts", "wire.ts", "protocol.ts", "scram.ts"] as const;
+export const HOOK_SOURCES = [
+  "vitest.mjs",
+  "markers.ts",
+  "wire.ts",
+  "protocol.ts",
+  "scram.ts",
+] as const;
 
 export const MARKER_URL_VARIABLE = "QARTH_MARKER_URL";
 export const MARKER_LOG_VARIABLE = "QARTH_MARKER_LOG";

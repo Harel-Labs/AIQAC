@@ -18,7 +18,13 @@
  * Needs docker. Leaves nothing behind.
  */
 import { spawn } from "node:child_process";
-import { attributeSpans, decodeTransaction, frameTransactions, testWrites, type DecodingCatalog } from "@qarth/capture";
+import {
+  attributeSpans,
+  decodeTransaction,
+  frameTransactions,
+  testWrites,
+  type DecodingCatalog,
+} from "@qarth/capture";
 import { openEmitter } from "@qarth/e3";
 
 const IMAGE = "postgres:15";
@@ -26,7 +32,11 @@ const CONTAINER = "qarth-e3-marker-smoke";
 const SLOT = "qarth_e3_smoke";
 const PASSWORD = "smoke-secret";
 
-function run(command: string, args: readonly string[], stdin?: string): Promise<{ code: number; out: string; err: string }> {
+function run(
+  command: string,
+  args: readonly string[],
+  stdin?: string,
+): Promise<{ code: number; out: string; err: string }> {
   return new Promise((resolve) => {
     const child = spawn(command, [...args], { stdio: ["pipe", "pipe", "pipe"] });
     let out = "";
@@ -46,7 +56,21 @@ function run(command: string, args: readonly string[], stdin?: string): Promise<
 async function psql(sql: string): Promise<string> {
   const result = await run(
     "docker",
-    ["exec", "-i", CONTAINER, "psql", "-U", "postgres", "-d", "postgres", "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1"],
+    [
+      "exec",
+      "-i",
+      CONTAINER,
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-q",
+      "-At",
+      "-v",
+      "ON_ERROR_STOP=1",
+    ],
     sql,
   );
   if (result.code !== 0) {
@@ -80,10 +104,21 @@ async function main(): Promise<void> {
   await teardown();
   console.log(`starting ${IMAGE}…`);
   const started = await run("docker", [
-    "run", "-d", "--name", CONTAINER, "-p", "0:5432",
-    "-e", `POSTGRES_PASSWORD=${PASSWORD}`,
+    "run",
+    "-d",
+    "--name",
+    CONTAINER,
+    "-p",
+    "0:5432",
+    "-e",
+    `POSTGRES_PASSWORD=${PASSWORD}`,
     IMAGE,
-    "-c", "wal_level=logical", "-c", "max_replication_slots=4", "-c", "max_wal_senders=4",
+    "-c",
+    "wal_level=logical",
+    "-c",
+    "max_replication_slots=4",
+    "-c",
+    "max_wal_senders=4",
   ]);
   if (started.code !== 0) {
     throw new Error(`docker run failed: ${started.err.trim()}`);
@@ -112,9 +147,14 @@ async function main(): Promise<void> {
 
   // The hook's own connection — SCRAM-SHA-256 against a real server, which is
   // what postgres:15 asks for when POSTGRES_PASSWORD is set.
-  const emitter = openEmitter({ url: `postgres://postgres:${PASSWORD}@127.0.0.1:${String(port)}/postgres` });
+  const emitter = openEmitter({
+    url: `postgres://postgres:${PASSWORD}@127.0.0.1:${String(port)}/postgres`,
+  });
   const emitted: string[] = [];
-  const mark = async (kind: "begin" | "end", span: "setup" | "body" | "teardown"): Promise<void> => {
+  const mark = async (
+    kind: "begin" | "end",
+    span: "setup" | "body" | "teardown",
+  ): Promise<void> => {
     const marker = await emitter.emit(kind, span, "t1");
     emitted.push(marker.lsn);
   };
@@ -144,12 +184,18 @@ async function main(): Promise<void> {
   const catalog: DecodingCatalog = new Map([["t", { columns: ["id", "v"], replicaFull: true }]]);
   const transactions = frameTransactions(rows).map((framed) => decodeTransaction(framed, catalog));
 
-  console.log(`\n${String(rows.length)} slot rows, ${String(transactions.length)} transactions, ${String(emitted.length)} markers emitted\n`);
+  console.log(
+    `\n${String(rows.length)} slot rows, ${String(transactions.length)} transactions, ${String(emitted.length)} markers emitted\n`,
+  );
 
   const stream = attributeSpans(transactions);
   const [writes] = testWrites(stream);
 
-  check("every emitted marker was decoded", transactions.flatMap((t) => t.messages).length, emitted.length);
+  check(
+    "every emitted marker was decoded",
+    transactions.flatMap((t) => t.messages).length,
+    emitted.length,
+  );
   check("the run is interpretable", stream.brokenMarkers, []);
   check("one test was seen", stream.tests, ["t1"]);
   check("body rows are the two the body wrote", writes?.bodyRows, 2);

@@ -50,22 +50,45 @@ export function planMutations(elements: readonly Element[]): MutationPlan {
   };
 }
 
-export const MUTATION_VERDICTS = ["killed", "escaped", "unreached", "invalid"] as const;
+export const MUTATION_VERDICTS = ["killed", "escaped", "unreached", "invalid", "anomalous"] as const;
 export type MutationVerdict = (typeof MUTATION_VERDICTS)[number];
+
+/**
+ * Why a mutation was unreached — structured, because the reasons are different
+ * findings and a caller counts them rather than reading them.
+ */
+export const UNREACHED_REASONS = ["never-fired", "fixtures-only", "outside-spans-only", "failing-or-flaky-only"] as const;
+export type UnreachedReason = (typeof UNREACHED_REASONS)[number];
 
 export interface CleanRun {
   /** Test ids that passed on the unmutated run. Only these can decide a kill. */
   readonly passed: ReadonlySet<string>;
   /** Test ids whose outcome differed across the R identical runs. Excluded from kill decisions. */
   readonly flaky: ReadonlySet<string>;
-  /** Test ids whose body wrote to the mutated element's table, by table name. */
+  /**
+   * Test ids whose body wrote each table. A candidate prefilter only — a
+   * mutation on a table no test wrote cannot fire, so it need not be run. It
+   * decides no verdict: writing a table is not the same as firing a trigger on
+   * it (E3 round 03).
+   */
   readonly wroteTable: ReadonlyMap<string, ReadonlySet<string>>;
+}
+
+/** Where the trigger fired effectively — altered a row — during the mutant run. */
+export interface Fired {
+  /** Tests in whose body span it fired. */
+  readonly body: ReadonlySet<string>;
+  /** Tests in whose setup or teardown span it fired. */
+  readonly fixture: ReadonlySet<string>;
+  /** Fires outside every span — a `beforeAll`, a background job. */
+  readonly outside: number;
 }
 
 export interface MutantRun {
   readonly mutation: string;
-  /** Test ids that failed while the mutation was installed. */
+  /** Tests that passed clean and did not pass under the mutation, vanished ones included. */
   readonly failed: ReadonlySet<string>;
+  readonly fired: Fired;
   /** Set when applying the mutation itself raised — the operator was invalid, not the suite alert. */
   readonly applyError?: string;
 }
@@ -75,60 +98,80 @@ export interface MutationOutcome {
   readonly verdict: MutationVerdict;
   /** The tests that turned the verdict, sorted. Empty unless killed. */
   readonly killedBy: readonly string[];
+  /** Set exactly when the verdict is `unreached`. */
+  readonly unreachedBecause?: UnreachedReason;
   readonly reason: string;
 }
 
 /**
- * The verdict, in the order the design fixed.
+ * The verdict, in the order E3 round 03 pre-registered.
  *
- * `unreached` is decided before `escaped` and never folded into it: "your tests
- * do not check this" and "your tests never go near this" are different
- * findings, and collapsing them is how an instrument ends up measuring coverage
- * while claiming to measure detection.
+ * Reach is firing, not a written table. The round-02 rule asked whether any
+ * test wrote the mutated table, so a `BEFORE UPDATE` trigger on a table the
+ * suite only inserted into never ran, could not be noticed, and scored
+ * `escaped` — biased toward the thesis. Now a mutation is reached only when its
+ * trigger altered a row inside the body span of a clean test.
+ *
+ *   1 invalid    the trigger did not install
+ *   2 killed     it fired anywhere, and a clean test failed or vanished
+ *   3 anomalous  a clean test failed, and it never fired — not caused by it
+ *   4 escaped    it fired in the body of a clean test, and nothing failed
+ *   5 unreached  everything else, with the reason
+ *
+ * `unreached` and `escaped` are never folded together: "your tests do not check
+ * this" and "your tests never go near this" are different findings.
  */
 export function verdictOf(mutation: Mutation, clean: CleanRun, mutant: MutantRun): MutationOutcome {
   if (mutant.applyError !== undefined) {
+    return { mutation: mutation.id, verdict: "invalid", killedBy: [], reason: `the operator did not apply: ${mutant.applyError}` };
+  }
+
+  const cleanTest = (test: string): boolean => clean.passed.has(test) && !clean.flaky.has(test);
+  const { fired } = mutant;
+  const firedAnywhere = fired.body.size > 0 || fired.fixture.size > 0 || fired.outside > 0;
+  // Any clean test that fails is a detector — not only one that wrote the
+  // table. A test that reads a frozen column and asserts on it never writes.
+  const failedClean = [...clean.passed].filter((test) => cleanTest(test) && mutant.failed.has(test)).sort(byteCompare);
+
+  if (failedClean.length > 0 && firedAnywhere) {
     return {
       mutation: mutation.id,
-      verdict: "invalid",
+      verdict: "killed",
+      killedBy: failedClean,
+      reason: `fired, and ${String(failedClean.length)} previously-passing tests failed`,
+    };
+  }
+  if (failedClean.length > 0) {
+    return {
+      mutation: mutation.id,
+      verdict: "anomalous",
       killedBy: [],
-      reason: `the operator did not apply: ${mutant.applyError}`,
+      reason: `${String(failedClean.length)} previously-passing tests failed, but the trigger never altered a row`,
     };
   }
 
-  const reached = clean.wroteTable.get(mutation.table) ?? new Set<string>();
-  const eligible = [...reached].filter((test) => clean.passed.has(test) && !clean.flaky.has(test));
-  if (eligible.length === 0) {
+  const bodyClean = [...fired.body].filter(cleanTest);
+  if (bodyClean.length > 0) {
     return {
       mutation: mutation.id,
-      verdict: "unreached",
+      verdict: "escaped",
       killedBy: [],
-      reason:
-        reached.size === 0
-          ? `no test's body wrote to ${mutation.table}`
-          : `every test that wrote to ${mutation.table} was already failing or flaky`,
+      reason: `fired in the body of ${String(bodyClean.length)} passing tests, and the whole suite stayed green`,
     };
   }
 
-  // Any test that passed clean and now fails is a kill — not only one that
-  // wrote to the mutated table. Writing decides `unreached`; detecting does
-  // not require having written. A test that reads a frozen column and asserts
-  // on it never appears in the write set, and restricting kills to writers
-  // would count its failure as an escape.
-  const killedBy = [...clean.passed]
-    .filter((test) => !clean.flaky.has(test) && mutant.failed.has(test))
-    .sort(byteCompare);
-  return killedBy.length > 0
-    ? {
-        mutation: mutation.id,
-        verdict: "killed",
-        killedBy,
-        reason: `${String(killedBy.length)} previously-passing tests failed; ${String(eligible.length)} write to ${mutation.table}`,
-      }
-    : {
-        mutation: mutation.id,
-        verdict: "escaped",
-        killedBy: [],
-        reason: `${String(eligible.length)} tests wrote to ${mutation.table} and the whole suite stayed green`,
-      };
+  const because: UnreachedReason = !firedAnywhere
+    ? "never-fired"
+    : fired.body.size > 0
+      ? "failing-or-flaky-only"
+      : fired.fixture.size > 0
+        ? "fixtures-only"
+        : "outside-spans-only";
+  return {
+    mutation: mutation.id,
+    verdict: "unreached",
+    killedBy: [],
+    unreachedBecause: because,
+    reason: `unreached: ${because}`,
+  };
 }

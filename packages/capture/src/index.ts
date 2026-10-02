@@ -20,6 +20,7 @@ export {
   parseMarker,
   testWrites,
   type AttributedStream,
+  type SpannedMessage,
   type AttributedTransaction,
   type Marker,
   type TestWrites,

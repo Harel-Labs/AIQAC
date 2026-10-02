@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 External Review 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review · E3 · external · from Abhinav (with Claude Code) · internal</p>
+    <h1>The instrument holds. Its "reached" does not yet.</h1>
+    <p class="standfirst">A read of commits 89eb725..af024cd against e3-final-design, e3-review-01 and e3-review-02. Most of it stands. One defect, in the definition of reached, biases escapes upward in the same direction as the kill-rule defect round 02 already fixed, and it sits under the sharpest finding so far. This page also carries what the product side now needs from engineering, and a shortlist of next targets.</p>
+    <div class="meta-row">
+      <div>Status<b>review · 1 blocking defect</b></div>
+      <div>Reviews<b>af024cd · e3-final-design · e3-review-01 · e3-review-02</b></div>
+      <div>Test gate<b>not re-run (no bun on reviewer's machine)</b></div>
+      <div>Date<b>2026-09-24</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>What stands</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>Blocking: reached is per table</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Other open items</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>What the product needs next</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Next targets</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Order, and what not to build</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>What we do in parallel</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>What stands</h2></div>
+      <p class="lede">The rigor is the asset. Most of what the reviews claim, the code does.</p>
+      <table class="grid">
+        <tr><th>Claim</th><th>Check</th><th>Verdict</th></tr>
+        <tr><td>Zones as designed</td><td><code>report/src/sensitivity.ts</code> 159 to 208: 60/30 bands, flaky &gt;10%, unreached &gt;50% over all considered, &lt;20 valid, R4 absent, zero denominator. Matches e3-final-design section 08 exactly.</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>Kill rule, corrected</td><td><code>mutation/src/plan.ts</code> <code>verdictOf</code>: any clean-passing, non-flaky test that fails is a killer, not only table writers.</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>Unreached never folded into escaped</td><td>Decided before escaped; vanished mutations added to unreached in <code>e3-pilot.ts</code> 247.</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>Operators stay in domain</td><td>freeze and stale pin OLD, divert rotates declared values through text, orphan nulls a nullable FK, drop suppresses only the edge-carrying insert. Derived elements skipped to avoid double counting.</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>Mutation is deterministic tier</td><td>Renders SQL, executes none; layer rules updated in <code>verify-layers.ts</code>.</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>formbricks control</td><td>Suite passes with the database stopped; the committed page is newer than the untracked root copy (adds the 193 of 193 line).</td><td><span class="vd r">stands</span></td></tr>
+        <tr><td>Pre-registration</td><td>e3-final-design is dated 2026-09-22, results 2026-09-23, but both landed in one push. Timing rests on the document's own date.</td><td><span class="vd u">stands, unprovable</span></td></tr>
+      </table>
+      <p>Going forward: commit a design, and push it, before the first run it governs. A pushed commit hash with an earlier timestamp is the only pre-registration an outside reader can check.</p>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>Blocking: reached is per table, the design says per element</h2></div>
+
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">defect</span><span class="where">mutation/src/plan.ts · verdictOf</span><span class="ttl">A mutation that never fired can score as escaped</span></div>
+        <div class="finding-bd">
+          <p><strong>Design</strong> (e3-final-design, layer 3): "unreached if no test's span produced a write against that element at all."</p>
+          <p><strong>Code:</strong> <code>const reached = clean.wroteTable.get(mutation.table)</code>. Any test whose body wrote anything to the element's table makes the mutation reachable, and if nothing then fails, it is escaped.</p>
+          <p><strong>Failure scenario:</strong> <code>freeze</code> and <code>stale</code> install <code>BEFORE UPDATE</code>. A suite that only inserts into <code>Booking</code> makes <code>freeze:Booking.status</code> "reached". The trigger never fires, nothing can fail, the verdict is escaped. The same holds for <code>orphan</code> and <code>drop</code> when every insert already leaves the FK null: the trigger fires and changes nothing. <code>divert</code> is not exposed this way: it runs <code>BEFORE INSERT OR UPDATE</code> and rotates any declared value, so a test that inserts the enum does exercise it.</p>
+          <p><strong>Direction:</strong> toward escaped, which flatters the thesis. Round 02 already fixed one defect running this way (the killer restriction, 2 verdicts). This is the second.</p>
+          <p><strong>Exposure:</strong> the bias concentrates on freeze and stale, which fire only on UPDATE, so freeze's 8% kill rate is the number most at risk. divert's 7% is not explained by this defect, which is the part of "catches missing rows, not wrong values" most likely to survive. INFERENCE: the line may be partly the instrument; the operator split is not published until re-measured.</p>
+        </div>
+      </div>
+
+      <h3>Proposed fix</h3>
+      <ol class="body-list">
+        <li><strong>Fired, not written.</strong> Each trigger body emits <code>pg_logical_emit_message(false, 'qarth.fired', '&lt;mutation id&gt;')</code> before it alters <code>NEW</code>, and only when the alteration changes something (for freeze: <code>NEW.col IS DISTINCT FROM OLD.col</code>; for divert: the value is in the rotation; for orphan/drop: the FK is not null). Capture already reads markers and spans.</li>
+        <li><strong>Reached</strong> = the mutation fired inside the body span of at least one test that passed clean and is not flaky. Everything else is unreached, with the reason (never fired, fired only in setup, fired only in failing tests).</li>
+        <li><strong>Regression test</strong> in <code>plan.test.ts</code>: an insert-only writer against a freeze mutation must be <code>unreached</code>, not <code>escaped</code>.</li>
+        <li><strong>Rerun cal.com</strong> through <code>e3-recompute-verdicts.ts</code> where possible, then a full pass. Report the verdict movement per operator, the same way round 02 reported the two flipped verdicts.</li>
+      </ol>
+      <div class="tension">
+        <span class="tag">Tension</span>
+        <p>A per-element reach will raise the unreached share, already 70.94% and over the bound. That is the honest number: it says the suite never exercises most transitions, which is itself a finding about the suite and a direct input to the fix experiment in section 03.</p>
+      </div>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Other open items</h2></div>
+      <table class="grid">
+        <tr><th>Item</th><th>State</th><th>Ask</th></tr>
+        <tr><td>PR #1 findings</td><td><code>verify-layers.ts</code> 82 still grants <code>@qarth/cli</code> <code>["*"]</code>; <code>packages/core</code> untouched, so the evidence wall's private constructor is compile-time only (<code>Reflect.construct</code> path). 13 findings from 2026-08-13 open.</td><td>Close or explicitly defer each, in the PR thread.</td></tr>
+        <tr><td>Layer-1 census</td><td>Five-repo figures (81% of formbricks' data-layer tests mock it, 57.4% of n8n's cases other-effect only, 1 in 5 assertions is a call assertion) come from a scratch run.</td><td>Commit the script and its output. These are the most quotable numbers we have and none are reproducible.</td></tr>
+        <tr><td>State selector</td><td>48 and 55 states grounded 136/136 and 170/170 by an unpinned claude-code stand-in.</td><td>Pin model and prompt hash in the artifact, or label the states unpinned wherever shown.</td></tr>
+        <tr><td>Instrument cost</td><td>240 s against 46 s on formbricks; marker cost and single-worker cost still not separated.</td><td>One run with the hook off and <code>maxWorkers:1</code>.</td></tr>
+        <tr><td>Runner reach</td><td>Hook is vitest 1 to 4 only.</td><td>No jest work until a design partner needs it (see section 05).</td></tr>
+        <tr><td>formbricks integration suite</td><td>formbricks has a <code>.github/workflows/integration-tests.yml</code> (FACT, 2026-09-24). Round 01 measured only the mocked unit suite.</td><td>Measure it. It turns formbricks from "the mocked suite" into a two-sided result.</td></tr>
+      </table>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>What the product needs next</h2></div>
+      <p class="lede">The percentage is not the product. The list of escapes is.</p>
+      <p>Positioning we are converging on: HAREL tells a team whether their tests would catch a data bug, and then closes the gap with tests that are proven to. Test generation from scratch is Momentic's and KaneAI's ground; coverage-driven generation is Qodo's. A test that is accepted only if it kills a schema-derived mutation is ours. Three engineering pieces make that demonstrable.</p>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">new</span><span class="where">report</span><span class="ttl">A findings page, one row per escape</span></div>
+        <div class="finding-bd">
+          <p>Element, operator, what was changed in the database, the tests whose body touched it, the clean and mutant outcome, and one plain sentence: "status was frozen at PENDING on update; all 103 tests passed." Unreached listed separately as "no test exercises this". This is the artifact a maintainer or a buyer reads; the zone page stays for method.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">new</span><span class="where">proposed E6</span><span class="ttl">The fix experiment: can a generated test be proven to matter?</span></div>
+        <div class="finding-bd">
+          <p><strong>Question:</strong> of N escaped mutations, for how many can an agent write a test that passes on the clean database and fails with the mutation installed, without modifying application code?</p>
+          <p><strong>Setup:</strong> cal.com, after the reach fix. Pre-register N (proposal: 10, chosen by a fixed rule such as the first 10 escapes by element id), the model and prompt, the attempt budget per mutation, and the acceptance rule. Record rejected attempts too: tests that pass on both, tests that fail on both, tests that touch app code.</p>
+          <p><strong>Why it matters:</strong> it is the only number that answers "why not just ask Claude for more tests". It is also the demo.</p>
+        </div>
+      </div>
+
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">new</span><span class="where">pilot</span><span class="ttl">A run path on someone else's repository</span></div>
+        <div class="finding-bd">
+          <p>E5 stood up 0 of 2 repositories from their own commands. Design partners will not wait for that to be solved. Proposal: accept the target's own test database recipe (their docker-compose or CI service block plus their migrate command) as input, and document it as "bring your test database". Hand-held for the first five partners is fine.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Next targets</h2></div>
+      <p>Surveyed 2026-09-24 via the GitHub API: Prisma schema provider, vitest config and version, test file count, and whether CI starts Postgres for tests. These are screening signals, not boundary verdicts; each still needs the E5/R3 stand-up. Star counts are for maintainer-reach planning only.</p>
+      <table class="grid">
+        <tr><th>Repository</th><th>Signals (FACT)</th><th>Risk to the instrument</th><th>Tier</th></tr>
+        <tr class="hi"><td>formbricks (integration)</td><td>Existing target; <code>integration-tests.yml</code> in CI</td><td>Already stood up once</td><td><span class="vd r">A</span></td></tr>
+        <tr class="hi"><td>useplunk/plunk</td><td>Prisma/Postgres, vitest, CI runs tests against a <code>postgres:16</code> service with <code>DATABASE_URL</code>; 51 test files; 5.5k stars</td><td>Small suite; may fall under the 20-valid floor</td><td><span class="vd r">A</span></td></tr>
+        <tr class="hi"><td>teableio/teable</td><td>Prisma/Postgres, vitest 4.0, <code>vitest-e2e.global-setup.ts</code> in the NestJS backend; 1,366 test files; 21.8k stars</td><td>Creates user tables at runtime, which the alphabet cannot describe: expect a large unexpressible list (R4)</td><td><span class="vd r">A</span></td></tr>
+        <tr class="hi"><td>triggerdotdev/trigger.dev</td><td>Prisma/Postgres, vitest 4.1, an internal <code>testcontainers</code> package; 1,300 test files; 16.4k stars</td><td>Testcontainers start a database per test or file: one replication slot will not see them. Needs a slot-per-container mode or a pinned shared container</td><td><span class="vd u">A, with work</span></td></tr>
+        <tr><td>langfuse/langfuse</td><td>Prisma/Postgres, vitest 4.1, 362 test files, CI pipeline references Postgres; 35k stars</td><td>Much state lives in ClickHouse, outside the observed arm</td><td><span class="vd u">B</span></td></tr>
+        <tr><td>umami-software/umami</td><td>Prisma/Postgres, vitest 4.1, 154 test files; 39k stars</td><td>ClickHouse option; no DB service seen in CI</td><td><span class="vd u">B</span></td></tr>
+        <tr><td>hoppscotch/hoppscotch</td><td>Prisma/Postgres backend, vitest 4.1, 195 test files; 80.5k stars</td><td>No DB service seen in CI; backend tests may mock Prisma</td><td><span class="vd u">B</span></td></tr>
+        <tr><td>documenso/documenso</td><td>In corpus; vitest 4.0, 149 test files, 135 e2e-named</td><td>E5 install failure open; e2e is Playwright, out of hook scope</td><td><span class="vd u">B</span></td></tr>
+        <tr><td>civitai/civitai</td><td>Prisma/Postgres (6 schema files), vitest, 2,587 test files</td><td>Size; DB test status unknown</td><td><span class="vd u">B</span></td></tr>
+        <tr><td>Openpanel-dev/openpanel</td><td>Prisma/Postgres, vitest, 86 test files</td><td>ClickHouse for events</td><td><span class="vd u">B</span></td></tr>
+        <tr><td>baptisteArno/typebot.io</td><td>Prisma (Postgres and MySQL schemas), vitest, 102 test files</td><td>Dual provider; confirm Postgres path</td><td><span class="vd u">B</span></td></tr>
+        <tr><td>elie222/inbox-zero</td><td>Prisma/Postgres, vitest 4.1, 1,161 test files, Prisma mock library present</td><td>Likely a second formbricks: mocked. Useful as a control, not a sensitivity target</td><td><span class="vd o">control</span></td></tr>
+        <tr><td>lukevella/rallly</td><td>vitest 4.1, 113 test files; unit-test CI job only generates the client</td><td>Probably no DB tests</td><td><span class="vd o">control</span></td></tr>
+        <tr><td>papermark, postiz</td><td>Prisma/Postgres, zero test files</td><td>Nothing to measure</td><td><span class="vd e">out</span></td></tr>
+      </table>
+      <p>Proposal: stand up tier A in order (formbricks integration, plunk, teable), then trigger.dev once the slot question is settled. Tier B gets a layer-1 census only, committed, so the "how many tests even reach the database" number covers 10+ repositories rather than five.</p>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Order, and what not to build</h2></div>
+      <table class="grid">
+        <tr><th>#</th><th>Work</th><th>Unblocks</th></tr>
+        <tr><td>1</td><td>Fired-marker reach fix, regression test, cal.com rerun</td><td>Any public claim about operators</td></tr>
+        <tr><td>2</td><td>Findings page per escape</td><td>Maintainer outreach, landing page analyses</td></tr>
+        <tr><td>3</td><td>formbricks integration suite</td><td>formbricks public write-up</td></tr>
+        <tr><td>4</td><td>E6 fix experiment, pre-registered</td><td>Demo, accelerator applications</td></tr>
+        <tr><td>5</td><td>Tier A targets, layer-1 census committed across tier B</td><td>Multi-repo metrics</td></tr>
+        <tr><td>6</td><td>"Bring your test database" run path</td><td>Design-partner audits</td></tr>
+        <tr><td>7</td><td>PR #1 findings closed or deferred</td><td>Repo can go public</td></tr>
+      </table>
+      <p><strong>Not now:</strong> jest support, MySQL, a PR-check GitHub Action, an MCP verifier. Each waits for a partner who asks.</p>
+    </section>
+
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>What we do in parallel</h2></div>
+      <ul>
+        <li>Landing page: method, one analysis per repository in this format, withheld numbers shown as withheld, one call to action (audit your repo).</li>
+        <li>Maintainers first: formbricks and cal.com get their findings privately before anything is published. Nothing goes out without the maintainer having seen it.</li>
+        <li>Outreach: 30 teams on TypeScript, Prisma and Postgres, with real-database tests and a stateful domain; 5 discovery calls; 2 to 3 hand-held audits.</li>
+        <li>YC W27 application (deadline 2026-11-02) built only on numbers this repository can reproduce.</li>
+      </ul>
+      <p><strong>What we need from you:</strong> a yes or no on each number before it goes on a public page, and a date estimate for item 1.</p>
+    </section>
+
+    <footer>
+      <p>E3 external review 01 · 2026-09-24<br>
+      Reviews commits 89eb725..af024cd against <a href="e3-final-design.html">e3-final-design</a>, <a href="e3-review-01.html">e3-review-01</a> and <a href="e3-review-02.html">e3-review-02</a>, all unedited. <a href="index.html">Index</a></p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

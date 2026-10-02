@@ -19,7 +19,7 @@ function body(overrides: {
     states: { declared: 48, anchorTables: 25, reachable: 0 },
     tests: { executed: 100, outOfDomain: 40, stateCapable: 60, failed: 0, flaky: 0, unstableWriteSets: 0, runs: 3, mockedDataLayer: null, ...overrides.tests },
     writes: { wroteSomething: 30, crossedDeclaredBoundary: null, unattributable: 2, unexpressible: 0, ...overrides.writes },
-    mutations: { planned: 200, applied: 100, invalid: 0, killed: 20, escaped: 30, unreached: 50, ...overrides.mutations },
+    mutations: { planned: 200, applied: 100, invalid: 0, killed: 20, escaped: 30, unreached: 50, anomalous: 0, ...overrides.mutations },
     effects: { http: null, queue: null, filesystem: null },
     notes: [],
   });

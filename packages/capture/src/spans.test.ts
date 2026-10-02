@@ -141,6 +141,28 @@ describe("attributeSpans", () => {
   });
 });
 
+describe("messages that are not boundaries", () => {
+  test("are kept with the span open at their own position, even in a transaction that wrote nothing", () => {
+    // A mutation trigger reports firing in a transaction of its own; the write
+    // path would skip it as nobody's work.
+    const walk = attributeSpans([
+      tx({ messages: [begin("body", "t1")] }),
+      tx({ messages: [message("freeze:col:Booking.status", "qarth.fired", false)] }),
+      tx({ messages: [end("body", "t1"), begin("teardown", "t1")] }),
+      tx({ messages: [message("drop:x", "qarth.fired", false)] }),
+      tx({ messages: [end("teardown", "t1")] }),
+      tx({ messages: [message("orphan:y", "qarth.fired", false)] }),
+    ]);
+    expect(walk.messages).toEqual([
+      { prefix: "qarth.fired", content: "freeze:col:Booking.status", testId: "t1", span: "body" },
+      { prefix: "qarth.fired", content: "drop:x", testId: "t1", span: "teardown" },
+      { prefix: "qarth.fired", content: "orphan:y", testId: null, span: null },
+    ]);
+    // and none of them is a boundary, so none is a broken marker
+    expect(walk.brokenMarkers).toEqual([]);
+  });
+});
+
 describe("testWrites", () => {
   test("body rows count, setup and teardown rows are kept apart, and tables come from the body only", () => {
     const walk = attributeSpans([

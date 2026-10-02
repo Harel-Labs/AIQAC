@@ -1,5 +1,5 @@
 import type { ColumnarElement, Element, RelationalElement } from "@qarth/alphabet";
-import { installSql, quoteIdent, quoteLiteral, removeSql, triggerName, type TriggerSpec } from "#src/sql.ts";
+import { firedSql, installSql, quoteIdent, quoteLiteral, removeSql, triggerName, type TriggerSpec } from "#src/sql.ts";
 
 /**
  * The five operators, each derived from an alphabet element.
@@ -33,15 +33,23 @@ export interface Inapplicable {
   readonly reason: string;
 }
 
-function mutationOf(operator: MutationOperator, element: Element, spec: Omit<TriggerSpec, "name" | "comment">): Mutation {
+interface BodySpec extends Omit<TriggerSpec, "name" | "comment" | "body"> {
+  /** Built from the mutation's own id, which the body reports when it fires. */
+  readonly body: (mutationId: string) => string;
+}
+
+function mutationOf(operator: MutationOperator, element: Element, spec: BodySpec): Mutation {
+  const id = `${operator}:${element.id}`;
   const name = triggerName(operator, element.id);
   const full: TriggerSpec = {
-    ...spec,
+    table: spec.table,
+    event: spec.event,
+    body: spec.body(id),
     name,
     comment: `qarth ${operator} of ${element.id}`,
   };
   return {
-    id: `${operator}:${element.id}`,
+    id,
     operator,
     element: element.id,
     table: spec.table,
@@ -50,28 +58,60 @@ function mutationOf(operator: MutationOperator, element: Element, spec: Omit<Tri
   };
 }
 
-/** The transition is silently refused: the row is written, the value does not move. */
-function freezeBody(column: string): string {
-  return `  NEW.${quoteIdent(column)} := OLD.${quoteIdent(column)};\n  RETURN NEW;`;
+/**
+ * The transition is silently refused: the row is written, the value does not move.
+ *
+ * Reports firing only when the application actually tried to move the value.
+ * An update that leaves the column alone is not an attack on this element, and
+ * counting it as one is exactly how round 02 scored untouched mutations
+ * `escaped`.
+ */
+function freezeBody(column: string, id: string): string {
+  const c = quoteIdent(column);
+  return [
+    `  IF NEW.${c} IS DISTINCT FROM OLD.${c} THEN`,
+    `    ${firedSql(id)}`,
+    `    NEW.${c} := OLD.${c};`,
+    "  END IF;",
+    "  RETURN NEW;",
+  ].join("\n");
 }
 
 /**
  * Each declared value is rewritten to the next one, declaration order, wrapping.
  *
- * The cast through `text` is what keeps this inside the domain: the comparison
- * and the result are the column's own declared values, so the write succeeds and
- * the state it lands in is a legal one — a wrong state rather than an error.
+ * The cast through `text` keeps this inside the domain: the result is one of the
+ * column's own declared values, so the write succeeds and lands in a legal but
+ * wrong state.
+ *
+ * Round 03 narrows when it acts: on INSERT whenever a declared value is written,
+ * on UPDATE only when the application is changing this column. Round 02 rotated
+ * the column on every update, including ones that never touched it — rewriting
+ * state the application did not ask to change, which is not the declared
+ * transition. The nested IF is deliberate: `OLD` is unassigned on INSERT, and
+ * plpgsql does not promise to short-circuit an OR.
  */
-function divertBody(column: string, values: readonly string[]): string {
-  const target = quoteIdent(column);
+function divertBody(column: string, values: readonly string[], id: string): string {
+  const c = quoteIdent(column);
+  const inRotation = `NEW.${c}::text IN (${values.map(quoteLiteral).join(", ")})`;
   const arms = values.map(
-    (value, index) => `    WHEN ${quoteLiteral(value)} THEN ${quoteLiteral(values[(index + 1) % values.length] ?? value)}`,
+    (value, index) => `      WHEN ${quoteLiteral(value)} THEN ${quoteLiteral(values[(index + 1) % values.length] ?? value)}`,
   );
+  const rotate = [
+    `      ${firedSql(id)}`,
+    `      NEW.${c} := CASE NEW.${c}::text`,
+    ...arms.map((arm) => `  ${arm}`),
+    `        ELSE NEW.${c}::text`,
+    "      END;",
+  ];
   return [
-    `  NEW.${target} := CASE NEW.${target}::text`,
-    ...arms,
-    `    ELSE NEW.${target}::text`,
-    "  END;",
+    `  IF ${inRotation} THEN`,
+    "    IF TG_OP = 'INSERT' THEN",
+    ...rotate,
+    `    ELSIF NEW.${c} IS DISTINCT FROM OLD.${c} THEN`,
+    ...rotate,
+    "    END IF;",
+    "  END IF;",
     "  RETURN NEW;",
   ].join("\n");
 }
@@ -81,7 +121,7 @@ function columnarMutation(element: ColumnarElement): Mutation | Inapplicable[] {
     return mutationOf("freeze", element, {
       table: element.table,
       event: "BEFORE UPDATE",
-      body: freezeBody(element.column),
+      body: (id) => freezeBody(element.column, id),
     });
   }
   if (element.subkind === "numeric") {
@@ -91,14 +131,16 @@ function columnarMutation(element: ColumnarElement): Mutation | Inapplicable[] {
     return mutationOf("stale", element, {
       table: element.table,
       event: "BEFORE UPDATE",
-      body: freezeBody(element.column),
+      body: (id) => freezeBody(element.column, id),
     });
   }
   if (element.subkind === "nullable_fk") {
+    const c = quoteIdent(element.column);
+    // A key that is already null cannot be orphaned: no fire, nothing changed.
     return mutationOf("orphan", element, {
       table: element.table,
       event: "BEFORE INSERT",
-      body: `  NEW.${quoteIdent(element.column)} := NULL;\n  RETURN NEW;`,
+      body: (id) => `  IF NEW.${c} IS NOT NULL THEN\n    ${firedSql(id)}\n    NEW.${c} := NULL;\n  END IF;\n  RETURN NEW;`,
     });
   }
   return [
@@ -116,14 +158,14 @@ function columnarMutation(element: ColumnarElement): Mutation | Inapplicable[] {
  * Suppressing every insert into the child table would break rows that have
  * nothing to do with this element, and a kill would then say nothing about the
  * transition under test. The `IS NOT NULL` guard keeps the blast radius at the
- * edge the element names.
+ * edge the element names — and is also the only path on which it fires.
  */
 function relationalMutation(element: RelationalElement): Mutation {
   const child = quoteIdent(element.childColumn);
   return mutationOf("drop", element, {
     table: element.childTable,
     event: "BEFORE INSERT",
-    body: `  IF NEW.${child} IS NOT NULL THEN\n    RETURN NULL;\n  END IF;\n  RETURN NEW;`,
+    body: (id) => `  IF NEW.${child} IS NOT NULL THEN\n    ${firedSql(id)}\n    RETURN NULL;\n  END IF;\n  RETURN NEW;`,
   });
 }
 
@@ -188,6 +230,6 @@ export function divertFor(element: Element): Mutation | null {
   return mutationOf("divert", element, {
     table: element.table,
     event: "BEFORE INSERT OR UPDATE",
-    body: divertBody(element.column, element.values),
+    body: (id) => divertBody(element.column, element.values, id),
   });
 }

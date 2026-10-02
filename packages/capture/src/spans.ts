@@ -59,6 +59,24 @@ export interface AttributedStream {
    * on it.
    */
   readonly brokenMarkers: readonly string[];
+  /**
+   * Every message that is not a boundary, with the span open where it sat.
+   *
+   * Kept because a message can be the evidence rather than bookkeeping: a
+   * mutation trigger reports that it fired with one, in a transaction that
+   * otherwise wrote nothing and would be skipped as nobody's work. The span is
+   * the one open at the message's own position, not at its transaction's end.
+   * sort key: stream order.
+   */
+  readonly messages: readonly SpannedMessage[];
+}
+
+export interface SpannedMessage {
+  readonly prefix: string;
+  readonly content: string;
+  /** Null outside every span. */
+  readonly testId: string | null;
+  readonly span: Span | null;
 }
 
 function place(marker: Marker): string {
@@ -81,11 +99,18 @@ export function attributeSpans(transactions: readonly DecodedTransaction[]): Att
   const unattributable: DecodedTransaction[] = [];
   const tests: string[] = [];
   const brokenMarkers: string[] = [];
+  const messages: SpannedMessage[] = [];
   let open: Marker | null = null;
 
   for (const transaction of transactions) {
     for (const message of transaction.messages) {
       if (message.prefix !== MARKER_PREFIX) {
+        messages.push({
+          prefix: message.prefix,
+          content: message.content,
+          testId: open?.testId ?? null,
+          span: open?.span ?? null,
+        });
         continue;
       }
       const marker = parseMarker(message.content);
@@ -129,7 +154,7 @@ export function attributeSpans(transactions: readonly DecodedTransaction[]): Att
       });
     }
   }
-  return { attributed, unattributable, tests, brokenMarkers };
+  return { attributed, unattributable, tests, brokenMarkers, messages };
 }
 
 export interface TestWrites {

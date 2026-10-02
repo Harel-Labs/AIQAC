@@ -18,7 +18,7 @@
 import { planMutations, verdictOf, type MutationOutcome } from "@qarth/mutation";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanRunOf, failedAgainst, loadPass, OUTPUT_DIR as OUT, TARGET_NAME } from "./e3-pilot-pass.ts";
+import { cleanRunOf, failedAgainst, firedFor, loadPass, OUTPUT_DIR as OUT, TARGET_NAME } from "./e3-pilot-pass.ts";
 
 const ROOT = join(import.meta.dir, "..");
 
@@ -44,8 +44,15 @@ for (const [index, mutation] of chosen.entries()) {
     continue;
   }
   const pass = loadPass(label);
-  const failed = failedAgainst(clean, pass);
-  outcomes.push(verdictOf(mutation, clean, { mutation: mutation.id, failed }));
+  const fired = firedFor(pass, mutation.id);
+  if (fired === null) {
+    // Round 03: reach is firing, and a pass recorded before triggers reported
+    // firing carries no such signal. Treating its absence as "never fired"
+    // would turn every old verdict into `unreached` — a result, invented.
+    console.error(`${label} predates fired reporting; its verdicts cannot be recomputed under the round-03 rule — rerun the mutations`);
+    process.exit(1);
+  }
+  outcomes.push(verdictOf(mutation, clean, { mutation: mutation.id, failed: failedAgainst(clean, pass), fired }));
 }
 
 const previous = existsSync(join(OUT, "mutations.json"))

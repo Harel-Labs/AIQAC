@@ -14,7 +14,7 @@ import { HOOK_DIR, HOOK_SOURCES, renderVitestConfig } from "@qarth/e3";
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CleanRun } from "@qarth/mutation";
+import { FIRED_PREFIX, type CleanRun, type Fired } from "@qarth/mutation";
 import { loadVocabulary, parsePrimaryKeys, PRIMARY_KEYS_SQL, unexpressibleOf, type UnexpressibleEntry } from "./e3-pilot-writes.ts";
 import { TARGET_CONFIG, TARGET_NAME } from "./e3-targets.ts";
 
@@ -98,6 +98,12 @@ export interface PassResult {
   readonly unattributableTables?: string[];
   /** R4, produced in the same run. */
   readonly unexpressible?: UnexpressibleEntry[];
+  /**
+   * Every time a mutation trigger altered a row, with the span it sat in
+   * (round 03). Absent on passes recorded before triggers reported firing — and
+   * then reach cannot be decided from them.
+   */
+  readonly fired?: { mutation: string; testId: string | null; span: string | null }[];
   readonly suiteExit: number;
 }
 
@@ -176,6 +182,9 @@ export async function runPass(label: string, filters: readonly string[] = []): P
     unattributable: stream.unattributable.length,
     unattributableTables: [...new Set(stream.unattributable.flatMap((t) => [...t.changes.map((c) => c.table), ...t.truncated]))].sort(),
     unexpressible: unexpressibleOf(stream, vocabulary),
+    fired: stream.messages
+      .filter((m) => m.prefix === FIRED_PREFIX)
+      .map((m) => ({ mutation: m.content, testId: m.testId, span: m.span })),
     suiteExit: suite.code,
   };
   writeFileSync(join(OUT, `${label}.pass.json`), `${JSON.stringify(result, null, 2)}\n`);
@@ -214,6 +223,23 @@ export function loadPass(label: string): PassResult {
  * same tests, every time), so a test missing from a mutant pass is missing
  * because of the mutation.
  */
+/**
+ * Where one mutation fired in a pass, as the verdict reads it. Null when the
+ * pass predates fired reporting: reach cannot be decided, and pretending it was
+ * "never fired" would turn every old verdict into `unreached`.
+ */
+export function firedFor(pass: PassResult, mutationId: string): Fired | null {
+  if (pass.fired === undefined) {
+    return null;
+  }
+  const mine = pass.fired.filter((f) => f.mutation === mutationId);
+  return {
+    body: new Set(mine.filter((f) => f.span === "body" && f.testId !== null).map((f) => f.testId ?? "")),
+    fixture: new Set(mine.filter((f) => f.span !== null && f.span !== "body" && f.testId !== null).map((f) => f.testId ?? "")),
+    outside: mine.filter((f) => f.testId === null).length,
+  };
+}
+
 export function failedAgainst(clean: CleanRun, pass: PassResult): Set<string> {
   const passed = new Set(pass.tests.filter((t) => t.state === "pass").map((t) => t.id));
   return new Set([...clean.passed].filter((id) => !passed.has(id)));

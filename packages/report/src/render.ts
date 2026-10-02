@@ -111,6 +111,7 @@ export function renderSensitivity(body: SensitivityBody): string {
   out.push(line("mutations planned", String(mutations.planned)));
   out.push(line("  applied", String(mutations.applied)));
   out.push(line("  invalid", String(mutations.invalid), "the operator raised — not a kill"));
+  out.push(line("  anomalous", String(mutations.anomalous), "a test failed, the trigger never fired — not a kill"));
   out.push(line("  killed", String(mutations.killed)));
   // Rule 2: escaped and unreached are adjacent, always.
   out.push(line("  ESCAPED", String(mutations.escaped), "← the headline"));

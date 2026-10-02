@@ -18,13 +18,9 @@
 import { planMutations, verdictOf, type MutationOutcome } from "@qarth/mutation";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  cleanRunOf,
-  failedAgainst,
-  loadPass,
-  OUTPUT_DIR as OUT,
-  TARGET_NAME,
-} from "./e3-pilot-pass.ts";
+import { cleanRunOf, failedAgainst, loadPass } from "./e3-pass-analysis.ts";
+import { OUTPUT_DIR as OUT } from "./e3-pilot-pass.ts";
+import { TARGET_NAME } from "./e3-targets.ts";
 
 const ROOT = join(import.meta.dir, "..");
 

@@ -14,8 +14,9 @@ import { HOOK_DIR, HOOK_SOURCES, renderVitestConfig } from "@qarth/e3";
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { FIRED_PREFIX, type CleanRun, type Fired } from "@qarth/mutation";
+import { FIRED_PREFIX } from "@qarth/mutation";
 import { loadVocabulary, parsePrimaryKeys, PRIMARY_KEYS_SQL, unexpressibleOf, type UnexpressibleEntry } from "./e3-pilot-writes.ts";
+import { readStoreEvidence, type StoreEvidence } from "./e3-pilot-store.ts";
 import { TARGET_CONFIG, TARGET_NAME } from "./e3-targets.ts";
 
 export { TARGET_CONFIG, TARGET_NAME };
@@ -104,6 +105,8 @@ export interface PassResult {
    * then reach cannot be decided from them.
    */
   readonly fired?: { mutation: string; testId: string | null; span: string | null }[];
+  /** The in-memory arm only: which files built the store, and what it could not act on. */
+  readonly store?: StoreEvidence["store"];
   readonly suiteExit: number;
 }
 
@@ -129,36 +132,78 @@ function prepare(): void {
   }
   writeFileSync(
     join(WEB, "vitest.qarth.config.mts"),
-    renderVitestConfig({ baseConfig: target.baseConfig, runnerPath: "./qarth-hook/vitest.mjs" }),
+    renderVitestConfig({
+      baseConfig: target.baseConfig,
+      runnerPath: "./qarth-hook/vitest.mjs",
+      aliases: target.aliases.map((a) => ({ specifier: a.specifier, replacement: join(TARGET, a.replacement) })),
+    }),
   );
   mkdirSync(OUT, { recursive: true });
 }
 
-export async function runPass(label: string, filters: readonly string[] = []): Promise<PassResult> {
-  prepare();
-  const markerLog = join(OUT, `${label}.markers.jsonl`);
-  const outcomeLog = join(OUT, `${label}.outcomes.jsonl`);
-  for (const path of [markerLog, outcomeLog]) {
-    rmSync(path, { force: true });
-    writeFileSync(path, "");
-  }
-  // Drain anything the last pass left, so this pass reads only its own writes.
-  await psql(`SELECT count(*) FROM pg_logical_slot_get_changes('${SLOT}', NULL, NULL, 'include-xids', '1', 'skip-empty-xacts', '1')`);
+function fresh(path: string): string {
+  rmSync(path, { force: true });
+  writeFileSync(path, "");
+  return path;
+}
 
-  const url = `postgres://postgres:${target.password}@127.0.0.1:${await port()}/${target.database}`;
+/**
+ * One pass. Running the suite is the same for both arms; what differs is where
+ * the evidence comes from — the WAL through a slot, or the store shim's log.
+ * `env` carries what one pass needs beyond the target's own settings, such as
+ * the mutation the store shim applies.
+ */
+export async function runPass(label: string, filters: readonly string[] = [], env: Readonly<Record<string, string>> = {}): Promise<PassResult> {
+  prepare();
+  const outcomeLog = fresh(join(OUT, `${label}.outcomes.jsonl`));
+  const markerLog = fresh(join(OUT, `${label}.markers.jsonl`));
+  const storeLog = target.arm === "store" ? fresh(join(OUT, `${label}.store.jsonl`)) : null;
+
+  const armEnv: Record<string, string> = {};
+  if (storeLog === null) {
+    // Drain anything the last pass left, so this pass reads only its own writes.
+    await psql(`SELECT count(*) FROM pg_logical_slot_get_changes('${SLOT}', NULL, NULL, 'include-xids', '1', 'skip-empty-xacts', '1')`);
+    armEnv["QARTH_MARKER_URL"] = `postgres://postgres:${target.password}@127.0.0.1:${await port()}/${target.database}`;
+    armEnv["QARTH_MARKER_LOG"] = markerLog;
+  } else {
+    armEnv["QARTH_STORE_LOG"] = storeLog;
+  }
+
   const started = Date.now();
   const suite = await sh(
     join(TARGET, "node_modules/.bin/dotenv"),
-    ["-e", join(TARGET, ".env"), "--", join(TARGET, "node_modules/.bin/vitest"), "run", "--config", "vitest.qarth.config.mts", ...filters],
-    {
-      cwd: WEB,
-      env: { ...target.suiteEnv, QARTH_MARKER_URL: url, QARTH_MARKER_LOG: markerLog, QARTH_OUTCOME_LOG: outcomeLog },
-    },
+    [
+      "-e", join(TARGET, ".env"), "--", join(TARGET, "node_modules/.bin/vitest"), "run", "--config", "vitest.qarth.config.mts",
+      // The hook directory carries qarth's own parity test; it is never part
+      // of a measured pass unless named outright.
+      ...(filters.some((f) => f.includes("qarth-hook")) ? [] : ["--exclude", "qarth-hook/**"]),
+      ...filters,
+    ],
+    { cwd: WEB, env: { ...target.suiteEnv, ...armEnv, ...env, QARTH_OUTCOME_LOG: outcomeLog } },
   );
   const seconds = Math.round((Date.now() - started) / 1000);
+  const tests = readLines(outcomeLog).map((o) => ({ id: String(o["testId"]), name: String(o["name"]), state: String(o["state"]) }));
 
-  const markers = readLines(markerLog);
-  const outcomes = readLines(outcomeLog);
+  const result: PassResult = storeLog === null
+    ? { label, tests, suiteExit: suite.code, ...(await walEvidence(markerLog)) }
+    : { label, tests, suiteExit: suite.code, ...storeEvidence(storeLog) };
+  writeFileSync(join(OUT, `${label}.pass.json`), `${JSON.stringify(result, null, 2)}\n`);
+  console.log(
+    `${label}: ${String(tests.length)} tests in ${String(seconds)}s · ` +
+      (storeLog === null
+        ? `${String(result.markers)} markers emitted, ${String(result.decodedMarkers)} decoded · `
+        : `${String(result.store?.files.length ?? 0)} files built the store · `) +
+      `${String(result.writesByTest.length)} tests wrote · ${String(result.fired?.length ?? 0)} fires · exit ${String(suite.code)}`,
+  );
+  if (result.brokenMarkers.length > 0) {
+    console.log(`  broken markers: ${String(result.brokenMarkers.length)} — ${result.brokenMarkers.slice(0, 3).join("; ")}`);
+  }
+  return result;
+}
+
+type ArmEvidence = Omit<PassResult, "label" | "tests" | "suiteExit">;
+
+async function walEvidence(markerLog: string): Promise<ArmEvidence> {
   const raw = await psql(`
     SELECT coalesce(json_agg(json_build_object('xid', xid::text, 'data', data)), '[]')
     FROM pg_logical_slot_get_changes('${SLOT}', NULL, NULL, 'include-xids', '1', 'skip-empty-xacts', '1')
@@ -167,35 +212,25 @@ export async function runPass(label: string, filters: readonly string[] = []): P
   const catalogForPass = await decodingCatalogOnce();
   const decoded = frameTransactions(rows).map((framed) => decodeTransaction(framed, catalogForPass));
   const stream = attributeSpans(decoded);
-  const writes = testWrites(stream);
-  const vocabulary = loadVocabulary(ROOT, TARGET_NAME, parsePrimaryKeys(await psql(PRIMARY_KEYS_SQL)));
-
-  const result: PassResult = {
-    label,
-    tests: outcomes.map((o) => ({ id: String(o["testId"]), name: String(o["name"]), state: String(o["state"]) })),
-    markers: markers.length,
+  const vocabulary = loadVocabulary(ROOT, target.alphabet, parsePrimaryKeys(await psql(PRIMARY_KEYS_SQL)));
+  return {
+    markers: readLines(markerLog).length,
     decodedMarkers: decoded.flatMap((t) => t.messages).length,
     brokenMarkers: [...stream.brokenMarkers],
-    writesByTest: writes
+    writesByTest: testWrites(stream)
       .filter((w) => w.bodyRows > 0 || w.fixtureRows > 0)
       .map((w) => ({ testId: w.testId, tables: [...w.tables], bodyRows: w.bodyRows, fixtureRows: w.fixtureRows })),
     unattributable: stream.unattributable.length,
     unattributableTables: [...new Set(stream.unattributable.flatMap((t) => [...t.changes.map((c) => c.table), ...t.truncated]))].sort(),
     unexpressible: unexpressibleOf(stream, vocabulary),
-    fired: stream.messages
-      .filter((m) => m.prefix === FIRED_PREFIX)
-      .map((m) => ({ mutation: m.content, testId: m.testId, span: m.span })),
-    suiteExit: suite.code,
+    fired: stream.messages.filter((m) => m.prefix === FIRED_PREFIX).map((m) => ({ mutation: m.content, testId: m.testId, span: m.span })),
   };
-  writeFileSync(join(OUT, `${label}.pass.json`), `${JSON.stringify(result, null, 2)}\n`);
-  console.log(
-    `${label}: ${String(result.tests.length)} tests in ${String(seconds)}s · ${String(result.markers)} markers emitted, ${String(result.decodedMarkers)} decoded · ` +
-      `${String(result.writesByTest.length)} tests wrote · ${String(result.unattributable)} unattributable · exit ${String(suite.code)}`,
-  );
-  if (result.brokenMarkers.length > 0) {
-    console.log(`  broken markers: ${String(result.brokenMarkers.length)} — ${result.brokenMarkers.slice(0, 3).join("; ")}`);
-  }
-  return result;
+}
+
+/** No WAL, so no markers to count and nothing unattributable: every store write happens inside a span the runner announced. */
+function storeEvidence(storeLog: string): ArmEvidence {
+  const evidence = readStoreEvidence(storeLog);
+  return { markers: 0, decodedMarkers: 0, brokenMarkers: [], unattributable: 0, ...evidence };
 }
 
 function readLines(path: string): Record<string, unknown>[] {
@@ -223,58 +258,5 @@ export function loadPass(label: string): PassResult {
  * same tests, every time), so a test missing from a mutant pass is missing
  * because of the mutation.
  */
-/**
- * Where one mutation fired in a pass, as the verdict reads it. Null when the
- * pass predates fired reporting: reach cannot be decided, and pretending it was
- * "never fired" would turn every old verdict into `unreached`.
- */
-export function firedFor(pass: PassResult, mutationId: string): Fired | null {
-  if (pass.fired === undefined) {
-    return null;
-  }
-  const mine = pass.fired.filter((f) => f.mutation === mutationId);
-  return {
-    body: new Set(mine.filter((f) => f.span === "body" && f.testId !== null).map((f) => f.testId ?? "")),
-    fixture: new Set(mine.filter((f) => f.span !== null && f.span !== "body" && f.testId !== null).map((f) => f.testId ?? "")),
-    outside: mine.filter((f) => f.testId === null).length,
-  };
-}
 
-export function failedAgainst(clean: CleanRun, pass: PassResult): Set<string> {
-  const passed = new Set(pass.tests.filter((t) => t.state === "pass").map((t) => t.id));
-  return new Set([...clean.passed].filter((id) => !passed.has(id)));
-}
-
-/**
- * What several identical passes say together: who passed every time, whose
- * outcome moved, and which tables each test wrote.
- */
-export function cleanRunOf(passes: readonly PassResult[]): CleanRun & { flaky: Set<string> } {
-  const states = new Map<string, Set<string>>();
-  const writeSets = new Map<string, Set<string>>();
-  for (const pass of passes) {
-    for (const test of pass.tests) {
-      const seen = states.get(test.id) ?? new Set<string>();
-      seen.add(test.state);
-      states.set(test.id, seen);
-    }
-    for (const write of pass.writesByTest) {
-      const seen = writeSets.get(write.testId) ?? new Set<string>();
-      seen.add(`${write.tables.join(",")}|${String(write.bodyRows)}`);
-      writeSets.set(write.testId, seen);
-    }
-  }
-  const flaky = new Set([...states].filter(([, seen]) => seen.size > 1).map(([id]) => id));
-  const passed = new Set([...states].filter(([, seen]) => seen.size === 1 && seen.has("pass")).map(([id]) => id));
-  const wroteTable = new Map<string, Set<string>>();
-  for (const pass of passes) {
-    for (const write of pass.writesByTest) {
-      for (const table of write.tables) {
-        const tests = wroteTable.get(table) ?? new Set<string>();
-        tests.add(write.testId);
-        wroteTable.set(table, tests);
-      }
-    }
-  }
-  return { passed, flaky, wroteTable };
-}
+export { cleanRunOf, failedAgainst, firedFor } from "./e3-pilot-judge.ts";

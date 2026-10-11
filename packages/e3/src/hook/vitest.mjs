@@ -82,10 +82,39 @@ function nameOf(test) {
   return parts.join(" > ");
 }
 
-const emitter = openEmitter({
-  url: required(URL_VARIABLE),
-  ...(process.env[LOG_VARIABLE] === undefined ? {} : { logPath: process.env[LOG_VARIABLE] }),
-});
+/**
+ * The in-memory arm (E3 round 04) runs without a database: its writes are
+ * observed inside the store, so there is nothing to mark in a WAL. It announces
+ * itself by naming a store log; every other run still requires the database.
+ */
+const STORE_ARM = process.env.QARTH_STORE_LOG !== undefined;
+
+const emitter = STORE_ARM && process.env[URL_VARIABLE] === undefined
+  ? null
+  : openEmitter({
+      url: required(URL_VARIABLE),
+      ...(process.env[LOG_VARIABLE] === undefined ? {} : { logPath: process.env[LOG_VARIABLE] }),
+    });
+
+/**
+ * One boundary. The current span is published on globalThis before a begin and
+ * cleared after an end, so anything recording inside the test — the store shim
+ * — attributes to the span it actually sat in; the shim is told first on an end
+ * so its last diff still knows whose it is.
+ */
+async function mark(kind, span, test, name) {
+  const event = { kind, span, testId: test.id, file: test.file?.filepath ?? null };
+  if (kind === "begin") {
+    globalThis.__qarthSpan = { testId: test.id, span, file: event.file };
+    globalThis.__qarthOnSpan?.(event);
+  } else {
+    globalThis.__qarthOnSpan?.(event);
+    globalThis.__qarthSpan = null;
+  }
+  if (emitter !== null) {
+    await emitter.emit(kind, span, test.id, name);
+  }
+}
 
 export default class QarthMarkerRunner extends BaseRunner {
   /** test id → the span currently open for it. */
@@ -117,23 +146,29 @@ export default class QarthMarkerRunner extends BaseRunner {
     await super.onBeforeRunFiles?.(files);
   }
 
+  /** Which file a store built during collection belongs to — workers outlive files. */
+  onCollectStart(file) {
+    globalThis.__qarthCollecting = file.filepath;
+    return super.onCollectStart?.(file);
+  }
+
   async onBeforeTryTask(test, options) {
     await super.onBeforeTryTask?.(test, options);
     this.#openSpan.set(test.id, "setup");
-    await emitter.emit("begin", "setup", test.id, nameOf(test));
+    await mark("begin", "setup", test, nameOf(test));
   }
 
   async runTask(test) {
-    await emitter.emit("end", "setup", test.id);
-    await emitter.emit("begin", "body", test.id);
+    await mark("end", "setup", test);
+    await mark("begin", "body", test);
     this.#openSpan.set(test.id, "body");
     try {
       await bodyOf(this, test)();
     } finally {
       // A failing test still wrote what it wrote, and R8 keeps it in the
       // denominator — so its span closes exactly like a passing one's.
-      await emitter.emit("end", "body", test.id);
-      await emitter.emit("begin", "teardown", test.id);
+      await mark("end", "body", test);
+      await mark("begin", "teardown", test);
       this.#openSpan.set(test.id, "teardown");
     }
   }
@@ -150,7 +185,7 @@ export default class QarthMarkerRunner extends BaseRunner {
     const span = this.#openSpan.get(test.id);
     if (span !== undefined) {
       this.#openSpan.delete(test.id);
-      await emitter.emit("end", span, test.id);
+      await mark("end", span, test);
     }
   }
 
@@ -180,6 +215,6 @@ export default class QarthMarkerRunner extends BaseRunner {
 
   async onAfterRunFiles(files) {
     await super.onAfterRunFiles?.(files);
-    await emitter.close();
+    await emitter?.close();
   }
 }

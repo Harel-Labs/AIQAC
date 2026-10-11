@@ -18,11 +18,12 @@
 import { planMutations, verdictOf, type MutationOutcome } from "@qarth/mutation";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanRunOf, failedAgainst, firedFor, loadPass, OUTPUT_DIR as OUT, TARGET_NAME } from "./e3-pilot-pass.ts";
+import { cleanRunOf, failedAgainst, firedFor, loadPass, OUTPUT_DIR as OUT, TARGET_CONFIG } from "./e3-pilot-pass.ts";
+import { storeScope } from "./e3-pilot-store.ts";
 
 const ROOT = join(import.meta.dir, "..");
 
-const alphabet = JSON.parse(readFileSync(join(ROOT, `experimental/runs/${TARGET_NAME}/alphabet.json`), "utf8")).body;
+const alphabet = JSON.parse(readFileSync(join(ROOT, `experimental/runs/${TARGET_CONFIG.alphabet}/alphabet.json`), "utf8")).body;
 const plan = planMutations([...alphabet.columnar, ...alphabet.relational, ...alphabet.invariant]);
 
 const cleanPasses = [1, 2, 3]
@@ -52,7 +53,7 @@ for (const [index, mutation] of chosen.entries()) {
     console.error(`${label} predates fired reporting; its verdicts cannot be recomputed under the round-03 rule — rerun the mutations`);
     process.exit(1);
   }
-  outcomes.push(verdictOf(mutation, clean, { mutation: mutation.id, failed: failedAgainst(clean, pass), fired }));
+  outcomes.push(verdictOf(mutation, clean, { mutation: mutation.id, failed: failedAgainst(clean, pass, TARGET_CONFIG.arm === "store" ? storeScope(OUT) : null), fired }));
 }
 
 const previous = existsSync(join(OUT, "mutations.json"))

@@ -15,8 +15,9 @@
 import { verdictOf, type MutationOutcome } from "@qarth/mutation";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanRunOf, failedAgainst, firedFor, loadPass, OUTPUT_DIR as OUT, psql, runPass, type PassResult } from "./e3-pilot-pass.ts";
+import { cleanRunOf, failedAgainst, firedFor, loadPass, OUTPUT_DIR as OUT, psql, runPass, TARGET_CONFIG, type PassResult } from "./e3-pilot-pass.ts";
 import { alphabetElements, report } from "./e3-pilot-report.ts";
+import { storeScope } from "./e3-pilot-store.ts";
 
 const [command, argument] = process.argv.slice(2);
 
@@ -58,28 +59,7 @@ if (command === "run") {
       console.log(`  ${mutation.id} → ${outcome.verdict} (from disk)`);
       continue;
     }
-    // A kill cannot be caught, so a trigger can outlive the run that installed
-    // it. Every later pass would then run against two mutations. Refuse.
-    const leftover = await psql(`SELECT string_agg(tgname, ', ') FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'qarth_mut_%'`);
-    if (leftover !== "") {
-      throw new Error(`a mutation trigger is still installed (${leftover}) — remove it before resuming`);
-    }
-    let applyError: string | undefined;
-    try {
-      await psql(mutation.install);
-    } catch (error) {
-      applyError = error instanceof Error ? error.message.slice(0, 200) : String(error);
-    }
-    let pass: PassResult | null = null;
-    try {
-      pass = applyError === undefined ? await runPass(label) : null;
-    } finally {
-      try {
-        await psql(mutation.remove);
-      } catch {
-        /* removal of something that never applied */
-      }
-    }
+    const { pass, applyError } = await applyAndRun(mutation, label);
     writeFileSync(idFile, `${mutation.id}\n`);
     const outcome = judge(mutation, clean, pass, applyError);
     outcomes.push(outcome);
@@ -93,17 +73,16 @@ if (command === "run") {
   if (mutation === undefined) {
     throw new Error(`no planned mutation ${argument ?? "(none given)"}`);
   }
-  await psql(mutation.install);
-  try {
-    const pass = await runPass(`recheck-${mutation.operator}`);
+  const { pass, applyError } = await applyAndRun(mutation, `recheck-${mutation.operator}`);
+  if (pass === null) {
+    console.log(`${mutation.id} → invalid · ${applyError ?? ""}`);
+  } else {
     const outcome = judge(mutation, allClean(), pass, undefined);
     console.log(
       `${mutation.id} → ${outcome.verdict}${outcome.unreachedBecause === undefined ? "" : ` (${outcome.unreachedBecause})`} · ` +
         `${String(outcome.killedBy.length)} killers · ${String(pass.fired?.filter((f) => f.mutation === mutation.id).length ?? 0)} fires · ` +
         `${String(pass.brokenMarkers.length)} broken markers`,
     );
-  } finally {
-    await psql(mutation.remove);
   }
 } else if (command === "report") {
   report();
@@ -130,5 +109,43 @@ function judge(
   if (fired === null) {
     throw new Error(`${pass.label} has no fired record — it predates round 03 and cannot decide reach`);
   }
-  return verdictOf(mutation, clean, { mutation: mutation.id, failed: failedAgainst(clean, pass), fired });
+  return verdictOf(mutation, clean, { mutation: mutation.id, failed: failedAgainst(clean, pass, TARGET_CONFIG.arm === "store" ? storeScope(OUT) : null), fired });
+}
+
+/**
+ * Apply one mutation, take one pass, and leave nothing behind — per arm.
+ *
+ * wal:   a trigger installed in the sandbox, refused if one is already there
+ *        (a kill cannot be caught, so a trigger can outlive its run), and
+ *        removed even when the pass throws.
+ * store: nothing to install; the spec travels to the store shim in the pass's
+ *        environment and dies with the process. Only the files that built the
+ *        store in clean-1 run — the rule e3-round-04-plan §02 fixed in advance.
+ */
+async function applyAndRun(
+  mutation: ReturnType<typeof alphabetElements>["mutations"][number],
+  label: string,
+): Promise<{ pass: PassResult | null; applyError: string | undefined }> {
+  if (TARGET_CONFIG.arm === "store") {
+    const files = loadPass("clean-1").store?.files ?? [];
+    if (files.length === 0) {
+      throw new Error("clean-1 records no file that built the store — nothing a store mutation could affect");
+    }
+    const env = { QARTH_STORE_MUTATION: JSON.stringify({ id: mutation.id, spec: mutation.spec }) };
+    return { pass: await runPass(label, files, env), applyError: undefined };
+  }
+  const leftover = await psql(`SELECT string_agg(tgname, ', ') FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'qarth_mut_%'`);
+  if (leftover !== "") {
+    throw new Error(`a mutation trigger is still installed (${leftover}) — remove it before resuming`);
+  }
+  try {
+    await psql(mutation.install);
+  } catch (error) {
+    return { pass: null, applyError: error instanceof Error ? error.message.slice(0, 200) : String(error) };
+  }
+  try {
+    return { pass: await runPass(label), applyError: undefined };
+  } finally {
+    await psql(mutation.remove);
+  }
 }

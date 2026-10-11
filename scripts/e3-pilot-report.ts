@@ -24,7 +24,7 @@ interface AlphabetBody {
 }
 
 function alphabetBody(): AlphabetBody {
-  return JSON.parse(readFileSync(join(ROOT, `experimental/runs/${TARGET_NAME}/alphabet.json`), "utf8")).body;
+  return JSON.parse(readFileSync(join(ROOT, `experimental/runs/${TARGET_CONFIG.alphabet}/alphabet.json`), "utf8")).body;
 }
 
 export function alphabetElements(): ReturnType<typeof planMutations> {
@@ -112,7 +112,7 @@ export function report(): void {
   // state is reachable by this suite only if some test body wrote to the table
   // it is anchored on — which is a necessary condition, not a sufficient one,
   // and is therefore an upper bound.
-  const statesPath = join(ROOT, `experimental/runs/${TARGET_NAME}/states-${TARGET_NAME}-seed1.json`);
+  const statesPath = join(ROOT, `experimental/runs/${TARGET_CONFIG.alphabet}/states-${TARGET_CONFIG.alphabet}-seed1.json`);
   let statesBlock: { declared: number; anchorTables: number; reachable: number } | null = null;
   if (existsSync(statesPath)) {
     const selection = JSON.parse(readFileSync(statesPath, "utf8")).body;

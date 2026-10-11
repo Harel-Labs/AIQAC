@@ -157,6 +157,37 @@ describe("the plan", () => {
   });
 });
 
+describe("every mutation carries a structured spec (round 04)", () => {
+  // The in-memory arm cannot run SQL; it needs to know what to break as data.
+  test("a columnar operator names its table, column and declared values, physically", () => {
+    const element = columnar({ subkind: "enum" });
+    expect(operatorFor(element).mutation?.spec).toEqual({
+      operator: "freeze",
+      table: "Survey",
+      column: "status",
+      values: ["draft", "inProgress", "paused"],
+    });
+    expect(divertFor(element)?.spec.operator).toBe("divert");
+  });
+
+  test("drop names the child table and the foreign key column, not the parent", () => {
+    expect(operatorFor(relational()).mutation?.spec).toEqual({
+      operator: "drop",
+      table: "Response",
+      column: "surveyId",
+      values: ["zero", "one", "many"],
+    });
+  });
+
+  test("the spec agrees with the trigger it describes", () => {
+    for (const element of [columnar({ subkind: "enum" }), relational(), columnar({ subkind: "nullable_fk", column: "createdBy", table: "Chart" })]) {
+      const m = operatorFor(element).mutation;
+      expect(m?.spec.table).toBe(m?.table ?? "");
+      expect(m?.install).toContain(`"${m?.spec.column ?? ""}"`);
+    }
+  });
+});
+
 describe("firing is reported only where the row changes (round 03)", () => {
   const fires = (install: string | undefined, id: string): boolean =>
     install?.includes(`pg_logical_emit_message(false, 'qarth.fired', '${id}')`) ?? false;
@@ -195,6 +226,7 @@ describe("the verdict", () => {
     table: "Survey",
     install: "",
     remove: "",
+    spec: { operator: "freeze" as const, table: "Survey", column: "status", values: [] },
   };
   const clean = (passed: string[], flaky: string[] = []): CleanRun => ({
     passed: new Set(passed),

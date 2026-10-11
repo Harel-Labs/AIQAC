@@ -5,6 +5,7 @@ export {
   type Inapplicable,
   type Mutation,
   type MutationOperator,
+  type MutationSpec,
   type OperatorResult,
 } from "#src/operators.ts";
 

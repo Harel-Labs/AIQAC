@@ -17,6 +17,7 @@ const FREEZE: Mutation = {
   table: "Booking",
   install: "",
   remove: "",
+  spec: { operator: "freeze", table: "Booking", column: "status", values: [] },
 };
 
 const DROP: Mutation = {
@@ -26,6 +27,7 @@ const DROP: Mutation = {
   table: "Attendee",
   install: "",
   remove: "",
+  spec: { operator: "drop", table: "Attendee", column: "bookingId", values: [] },
 };
 
 /** t1 and t2 passed every clean run and both wrote the table — the round-02 rule called that "reached". */

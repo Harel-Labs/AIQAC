@@ -24,6 +24,22 @@ export interface Mutation {
   readonly table: string;
   readonly install: string;
   readonly remove: string;
+  /**
+   * What to break, as data rather than SQL — for an arm that cannot run SQL
+   * (E3 round 04: the in-memory store). Physical names, as the alphabet holds
+   * them; the store arm maps them to its own spelling.
+   */
+  readonly spec: MutationSpec;
+}
+
+export interface MutationSpec {
+  readonly operator: MutationOperator;
+  /** As `Mutation.table`: the child table for a relational operator. */
+  readonly table: string;
+  /** The column the trigger acts on — the foreign key for orphan and drop. */
+  readonly column: string;
+  /** The element's declared values, in declaration order. */
+  readonly values: readonly string[];
 }
 
 /** An operator that has no element to attack, kept rather than dropped. */
@@ -55,6 +71,12 @@ function mutationOf(operator: MutationOperator, element: Element, spec: BodySpec
     table: spec.table,
     install: installSql(full),
     remove: removeSql(full),
+    spec: {
+      operator,
+      table: spec.table,
+      column: element.kind === "relational" ? element.childColumn : element.kind === "columnar" ? element.column : "",
+      values: element.values,
+    },
   };
 }
 

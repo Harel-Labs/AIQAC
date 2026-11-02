@@ -114,13 +114,13 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
 <header class="masthead">
   <div class="masthead-inner">
     <p class="eyebrow">Implementation status · v0.0.01 · internal</p>
-    <h1>The observed arm decodes; nothing drives it yet</h1>
-    <p class="standfirst">Thirteen packages, 12,475 lines, 443 tests. Five repositories have measured vocabularies, both Prisma targets boot with logical decoding on, and E4 has shown decoding hands back what their ORMs wrote — whole, one transaction per unit of work, on Prisma 6 and 7. Capture turns that stream into transitions that agree with the database. Nothing yet runs a suite against it, and no target has stood up by its own commands.</p>
+    <h1>The observed arm decodes, and a suite now runs against it</h1>
+    <p class="standfirst">Sixteen packages, 15,552 lines, 572 tests. Five repositories have measured vocabularies, both Prisma targets boot with logical decoding on, and E4 has shown decoding hands back what their ORMs wrote — whole, one transaction per unit of work, on Prisma 6 and 7. E3 has since run a real suite against a watched database: cal.com's integration suite, 88 of its 103 tests writing, every mutation broken inside the database rather than in the source. The headline is still withheld, and the reason is the finding.</p>
     <div class="meta-row">
-      <div>Packages<b>13 · 12 of 16 planned, plus e4</b></div>
+      <div>Packages<b>16 · every planned directory present</b></div>
       <div>Corpus<b>7 repos · 2 comparable</b></div>
-      <div>Experiments<b>E1 · E4 · R1 · E2 partial · E5-A partial · E3 not</b></div>
-      <div>Revision<b>2026-09-21</b></div>
+      <div>Experiments<b>E1 · E4 · R1 · E2 partial · E5-A partial · E3 rounds 01–04</b></div>
+      <div>Revision<b>2026-11-02</b></div>
     </div>
   </div>
 </header>
@@ -146,22 +146,22 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
   <!-- 00 -->
   <section id="s0">
     <div class="sec-head"><span class="sec-num">00</span><h2>Where the build is</h2></div>
-    <p class="lede">The deterministic half of the pipeline works and has produced numbers. A model proposes states over them. The observed half now decodes real writes correctly and turns them into transitions — and has nothing yet to drive it.</p>
+    <p class="lede">The deterministic half of the pipeline works and has produced numbers. A model proposes states over them. The observed half decodes real writes correctly, turns them into transitions, and has now been driven by a real test suite — which found that the suite it measured reaches only 8% of what it claims to test.</p>
 
-    <p>v0.0.01 exists to answer two questions: can an arbitrary repository be stood up cold, and does its test suite ever change state. The first still has no answer — both targets boot, but neither has reached <code>ready</code> through its own install and migrate commands. The second is one layer closer: decoding a write works, so what is missing is a suite running against a watched database.</p>
+    <p>v0.0.01 exists to answer two questions: can an arbitrary repository be stood up cold, and does its test suite ever change state. The second now has its first answer, and it is not the flattering one. The first still has none: both Prisma targets boot, but neither has reached <code>ready</code> through its own install and migrate commands — E3's cal.com run reached a migrated database by applying its own 595 migrations, not by standing the target up through the generic path.</p>
 
     <div class="claim">
       <small>The honest summary, revised</small>
-      A state graph is states plus transitions. E2 produced states; R1 defines the observed transition; E4 shows decoding carries ORM writes intact, and capture derives transitions from them that match the database row for row. Nothing yet runs a suite, and nothing proposes a hypothesised transition.
+      A state graph is states plus transitions. E2 produced states; R1 defines the observed transition; E4 shows decoding carries ORM writes intact, and capture derives transitions from them that match the database row for row. E3 ran a suite against that machinery: of the transitions the suite reaches, 13 of 42 break with every test still green. Nothing yet proposes a hypothesised transition.
     </div>
 
-    <p>That changed by more than the last revision did. The previous sentence ended <em>"Nothing yet decodes a real write."</em> It now decodes 230 concurrent transactions per target without a split, a merge or a loss — and the first real input to capture found two defects the declarative half had carried since E1, both invisible to every count.</p>
+    <p>That changed by more than the last revision did. The previous sentence ended <em>"Nothing yet decodes a real write."</em> It now decodes 230 concurrent transactions per target without a split, a merge or a loss — and the first real input to capture found two defects the declarative half had carried since E1, both invisible to every count. Since then a suite has run against the same stream, and the second thing it found was that the instrument's own headline had been counting mutations that never fired.</p>
 
     <p>What has been produced is a working instrument for the declarative half, a verified decoding path for the observed half, a corpus that pushes back, and the artifacts recording what each found — including five rounds of E1 review in which three of four published values for the headline ratio were withdrawn, and a fourth is still unexplained.</p>
 
     <div class="tension">
       <span class="tag">Read §06 before quoting §02</span>
-      <p>Four figures in this document have moved since they were published elsewhere. formbricks' survival ratio changed because of an extractor fix; documenso's changed for a reason nobody has established; documenso's element and CHECK counts changed because E4 found two phantom constraints; and eleven formbricks elements were renamed to the columns they actually are. Each is recorded rather than silently replaced.</p>
+      <p>Five figures in this document have moved since they were published elsewhere. formbricks' survival ratio changed because of an extractor fix; documenso's changed for a reason nobody has established; documenso's element and CHECK counts changed because E4 found two phantom constraints; eleven formbricks elements were renamed to the columns they actually are; and E3's escape rate fell from 81.58% to 30.95% when reach was redefined to mean the mutation actually fired. Each is recorded rather than silently replaced.</p>
     </div>
   </section>
 
@@ -212,9 +212,9 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
 
           <path class="w-line-todo" d="M322 173 L358 173"/><polygon points="364,173 356,169 356,177" fill="#878E97"/>
 
-          <rect class="w-todo" x="364" y="150" width="130" height="46" rx="2"/>
-          <text class="w-lbl" x="376" y="170" fill="#878E97">runner</text>
-          <text class="w-sm" x="376" y="186">per-test bounds</text>
+          <rect class="w-partial" x="364" y="150" width="130" height="46" rx="2"/>
+          <text class="w-lbl" x="376" y="170">runner</text>
+          <text class="w-sm" x="376" y="186">E3 marker hook</text>
 
           <path class="w-line-todo" d="M494 173 L560 173"/><polygon points="566,173 558,169 558,177" fill="#878E97"/>
 
@@ -243,30 +243,35 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
           <text class="w-lbl" x="320" y="274" fill="#878E97">detect</text>
           <text class="w-sm" x="320" y="289">tier 0 verdicts</text>
 
-          <text class="w-sm" x="20" y="320">Two arms: one built end to end, one that decodes and waits for a runner. The diff between them is what the product sells.</text>
+          <text class="w-sm" x="20" y="320">Two arms: one built end to end, one that decodes and has now been driven by one suite. The diff between them is what the product sells.</text>
         </svg>
       </div>
-      <figcaption><b>Fig. 1 — The declarative arm runs; the observed arm decodes, with nothing yet driving it.</b> <code>install · migrate</code> is amber: built, and no target has reached <code>ready</code> through its own commands — E4 reached a migrated database by applying migration SQL directly. <code>model</code> is amber because the only installed model is too small to interpret an E2 failure from.</figcaption>
+      <figcaption><b>Fig. 1 — The declarative arm runs; the observed arm decodes, and one suite now drives it.</b> <code>install · migrate</code> is amber: built, and no target has reached <code>ready</code> through its own commands — E4 reached a migrated database by applying migration SQL directly, and E3 by applying cal.com's own 595 migrations. <code>runner</code> is amber because E3's marker hook supplies per-test boundaries for one suite through a target-specific path, while the generic runner does not exist. <code>model</code> is amber because the only installed model is too small to interpret an E2 failure from.</figcaption>
     </figure>
 
     <table class="grid">
       <thead><tr><th>Package</th><th class="num">lines</th><th>Owns</th><th>State</th></tr></thead>
       <tbody>
         <tr><td>@qarth/core</td><td class="num">861</td><td>canonical JSON, artifact envelope, evidence brands, <code>openRun()</code>, <code>basisPoints()</code></td><td><span class="st on">solid</span></td></tr>
-        <tr><td>@qarth/schema</td><td class="num">1504</td><td>SchemaFacts IR, Prisma adapter (split-schema aware, both <code>@map</code> spellings), TypeORM via compiler API, CHECK replay that honours a dropped column</td><td><span class="st on">solid</span></td></tr>
-        <tr><td>@qarth/alphabet</td><td class="num">798</td><td>four element types, two metrics, zones, diagnostics</td><td><span class="st on">solid</span></td></tr>
-        <tr><td>@qarth/sandbox</td><td class="num">2244</td><td>workspace, compose ladder, overlay, boot, install/migrate/verify, replica identity, taxonomy; migration applier, catalog and baselines, slot lifecycle, an ordered interrupt stack, SQL on stdin</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/schema</td><td class="num">1507</td><td>SchemaFacts IR, Prisma adapter (split-schema aware, both <code>@map</code> spellings), TypeORM via compiler API, CHECK replay that honours a dropped column</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/alphabet</td><td class="num">797</td><td>four element types, two metrics, zones, diagnostics</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/sandbox</td><td class="num">2384</td><td>workspace, compose ladder, overlay, boot, install/migrate/verify, replica identity, taxonomy; migration applier, catalog and baselines, slot lifecycle, an ordered interrupt stack, SQL on stdin</td><td><span class="st on">solid</span></td></tr>
         <tr><td>@qarth/model</td><td class="num">631</td><td>Ollama + OpenRouter, prompt registry, <code>run(promptId, input)</code></td><td><span class="st part">unexercised</span></td></tr>
-        <tr><td>@qarth/states</td><td class="num">996</td><td>E2a + E2n prompts (selection v2), grounding incl. single-table rule, canonicalisation, comparator, decoys, renaming</td><td><span class="st part">1 seed, v1 pilot</span></td></tr>
-        <tr><td>@qarth/capture</td><td class="num">1566</td><td><code>test_decoding</code> parser and transaction framing, <code>transitions.json</code> with whole-instance valuations, instance mirror, relational counts, per-transaction derivation, unexpressible list</td><td><span class="st on">verified — E4</span></td></tr>
-        <tr><td>@qarth/graph</td><td class="num">550</td><td>the diff: state projection, schema candidates, arms, write density and a verdict per test, <code>graph.json</code> — owner assigned in <a href="Bootstrap/qarth-repository-bootstrap-review-01.html">bootstrap review 01</a></td><td><span class="st part">pure, pre-M04</span></td></tr>
-        <tr><td>@qarth/e4</td><td class="num">1067</td><td>E4's evaluation — W1–W12 as data, tag matching, prior-image check, concurrency, lag, capture pass, zones, <code>e4.json</code>; ORM probes for two targets</td><td><span class="st on">run — clean</span></td></tr>
-        <tr><td>@qarth/detect</td><td class="num">322</td><td>tier-0 verdicts, model-free by allowlist</td><td><span class="st on">solid</span></td></tr>
-        <tr><td>@qarth/cli</td><td class="num">1831</td><td><code>alphabet</code> · <code>boot</code> · <code>migrate</code> · <code>model</code> · <code>states render|ingest</code> · <code>e4</code> · <code>doctor</code></td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/states</td><td class="num">1009</td><td>E2a + E2n prompts (selection v2), grounding incl. single-table rule, canonicalisation, comparator, decoys, renaming</td><td><span class="st part">1 seed, v1 pilot</span></td></tr>
+        <tr><td>@qarth/capture</td><td class="num">1992</td><td><code>test_decoding</code> parser and transaction framing, <code>transitions.json</code> with whole-instance valuations, instance mirror, relational counts, per-transaction derivation, unexpressible list, marker spans</td><td><span class="st on">verified — E4</span></td></tr>
+        <tr><td>@qarth/graph</td><td class="num">613</td><td>the diff: state projection, schema candidates, arms, write density and a verdict per test, <code>graph.json</code> — owner assigned in <a href="Bootstrap/qarth-repository-bootstrap-review-01.html">bootstrap review 01</a></td><td><span class="st part">pure, pre-M04</span></td></tr>
+        <tr><td>@qarth/e4</td><td class="num">1284</td><td>E4's evaluation — W1–W12 as data, tag matching, prior-image check, concurrency, lag, capture pass, zones, <code>e4.json</code>; ORM probes for two targets</td><td><span class="st on">run — clean</span></td></tr>
+        <tr><td>@qarth/detect</td><td class="num">328</td><td>tier-0 verdicts, model-free by allowlist</td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/cli</td><td class="num">1929</td><td><code>alphabet</code> · <code>boot</code> · <code>migrate</code> · <code>model</code> · <code>states render|ingest</code> · <code>e4</code> · <code>doctor</code></td><td><span class="st on">solid</span></td></tr>
+        <tr><td>@qarth/e3</td><td class="num">981</td><td>the emitter side of E3's per-test boundaries — <code>pg_logical_emit_message</code> markers, the marker protocol, scoping and write capture, and the in-memory store arm</td><td><span class="st on">built · R01–R03 measured</span></td></tr>
+        <tr><td>@qarth/mutation</td><td class="num">655</td><td>one Postgres trigger per declared state transition, and the verdict rules for what a suite's reaction means</td><td><span class="st on">built · R02–R04 run</span></td></tr>
+        <tr><td>@qarth/report</td><td class="num">476</td><td>the sensitivity report — the artifact schema, the zones, and what withholds a headline</td><td><span class="st on">built · R03 published</span></td></tr>
         <tr><td>@qarth/driver</td><td class="num">70</td><td>interface only, deliberately</td><td><span class="st off">typed hole</span></td></tr>
         <tr><td>@qarth/fixtures</td><td class="num">35</td><td>paths and expected values</td><td><span class="st off">stub</span></td></tr>
       </tbody>
     </table>
+
+    <p class="figcaption"><b>How the counts were taken.</b> Lines are <code>.ts</code> files under each package's <code>src/</code>, excluding <code>*.test.ts</code>: <code>find packages/&lt;p&gt;/src -name '*.ts' ! -name '*.test.ts' -exec cat {} + | wc -l</code>. Tests are the cases <code>bun test ./packages</code> reports — 572 across 69 files, 561 passing and 11 skipped. Both were re-measured at commit <code>edc7ac6</code> rather than copied from the previous revision, and the command is written down here so the next revision can re-run it.</p>
 
     <h3>The invariants, made mechanical</h3>
     <p>The two disciplines the whole design rests on are build failures rather than prose:</p>
@@ -298,6 +303,7 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <p><b>documenso 228 → 226 elements, 165 → 163 independent, CHECK 2 → 0.</b> Found by E4's capture pass: both CHECKs constrained <code>documentId</code>, which a later migration drops — and Postgres drops a CHECK with its column. The replay kept them. <b>11 formbricks elements renamed</b> to their physical columns: <code>@map(name: "x")</code> was never matched. formbricks' counts did not move at all; only the identities were wrong. <a href="experiments/stategraphs/e4-review-02.html#s3">e4 review 02 §03</a></p>
       <p><b>formbricks 15.50% → 16.46%</b>, and 160 → 167 independent elements. Cause established: the Prisma parser resolved <code>modelNames</code> per file, so relations pointing into a second schema file were dropped. formbricks splits across two; dub splits across thirty and lost 163 of 191 relations. documenso is a single file and is unaffected, which is exactly why the bug survived — the first target could not exhibit it.</p>
       <p><b>dub is measured but still out of boundary.</b> MySQL with <code>relationMode = "prisma"</code>, so its foreign keys are client-side fictions with no database constraint behind them, and it has no migration history to answer the CHECK question. Included as a Prisma data point, not a Postgres one.</p>
+      <p><b>E3's escape rate moved 81.58% → 30.95% between rounds 02 and 03.</b> Not a rough version of the same figure: round 02 counted a mutation as reached even when its trigger never fired, so 108 of its 124 "escapes" were mutations the suite could not have noticed. Round 03 redefined reach as firing inside a clean test's body, pre-registered in <a href="experiments/stategraphs/e3-round-03-plan.html">e3 round 03 plan</a>. Reached 152 → 42; killed/escaped 28/124 → 29/13; unreached 70.94% → 91.94%; unexpressible columns 0 → 165, a hardcoded zero corrected. Six instrument defects were fixed in round 02 itself. <a href="experiments/stategraphs/e3-review-03.html">e3 review 03</a></p>
     </div>
 
     <p>Read as Prisma schemas rather than as Postgres targets, the three band at <b>16.46% · 17.59% · 18.69%</b> — which is evidence the survival ratio is a property of Prisma schemas. It is not yet evidence about schemas in general, and the two TypeORM rows cannot speak to it while their relational half is unextractable by construction.</p>
@@ -314,6 +320,19 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
 
     <h4>Two metrics, never blended</h4>
     <p>Column survival is a fraction and its zones apply to it. Element count is a count and the tractability zones apply to that, read against the <strong>independent</strong> figure — documenso's 226 elements include 63 determined by another 63, so 163 is what governs. Conflating the two produced three wrong published values before the unit change was noticed.</p>
+
+    <h3>E3 — a suite against a watched database</h3>
+    <p>The headline question is fixed: of the state transitions a suite actually reaches, what fraction break with every test still green? Four rounds, each one correcting the last.</p>
+    <table class="grid">
+      <thead><tr><th>Round</th><th>Target</th><th>What was measured</th><th>Outcome</th><th>Artifact</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>formbricks</td><td>8,013 unit tests, 48,078 markers emitted and 48,078 decoded</td><td><b>0 tests wrote anything</b> — the suite passes with the database stopped. 193 mutations planned, none applied, so <b>the headline was withheld</b>: no denominator</td><td><a href="experiments/stategraphs/e3-review-01.html">e3 review 01</a></td></tr>
+        <tr><td>02</td><td>cal.com</td><td>103 integration tests, 88 of them writing 403 rows over 14 tables; 523 mutations planned</td><td>152 reached, 28 killed / 124 escaped (<b>81.58%</b>), 371 unreached (70.94%) — <b>not a headline</b>, because 70.94% unreached is over the pre-registered bound</td><td><a href="experiments/stategraphs/e3-review-02.html">e3 review 02</a></td></tr>
+        <tr><td>03</td><td>cal.com</td><td>the same suite and the same 152 candidates, re-measured under the firing-based reach pre-registered before the run</td><td><b>42 of 523 reached</b> (8%); of those, 29 caught / 13 escaped (<b>30.95%</b>); 479 of 521 unreached (91.94%). 108 of round 02's 124 escapes never fired</td><td><a href="experiments/stategraphs/e3-review-03.html">e3 review 03</a> · <code>E3-suite-sensitivity-calcom-round03.html</code></td></tr>
+        <tr><td>04</td><td>cal.com unit, in-memory store</td><td>the round-03 operators applied inside <code>prismock</code>, writes observed by snapshot diff at span boundaries, judged by the unchanged verdict rule</td><td><b>Planned and run; not published.</b> 244 applied, 66 killed, 33 escaped, 145 never fired; 352 of 470 elements exercised by neither arm. No review and no result page exist yet</td><td><a href="experiments/stategraphs/e3-round-04-plan.html">e3 round 04 plan</a> · commit <code>f2d4424</code></td></tr>
+      </tbody>
+    </table>
+    <p>The headline remains withheld, and for a different reason than in round 01: now there <em>is</em> a denominator — 13 of the 42 transitions the suite reaches break with every test green — but 92% of the declared surface is never exercised at all. The three denominators are never blended: 13 of 42 reached, not 13 of 523 declared; the round-04 union is 470 elements again, not 523.</p>
   </section>
 
   <!-- 03 -->
@@ -368,13 +387,13 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
       <thead><tr><th>Missing</th><th>Blocks</th></tr></thead>
       <tbody>
         <tr class="hi"><td>route reachability</td><td><b>Real hypotheses.</b> <code>@qarth/graph</code> owns the diff and hypothesises from the schema alone, so its observed-only arm is empty by construction. Narrowing candidates to what a route can reach needs routes extracted — <code>structural.json</code> declares them and nothing populates them — and a package with a tier nobody has decided.</td></tr>
-        <tr class="hi"><td>a <code>ready</code> target</td><td><b>Everything observed downstream.</b> No repository has stood up through its own install and migrate commands. E4 reached a migrated database around that; a suite cannot be run around it. <a href="experiments/stategraphs/e5-round-03-plan.html">E5 round 03 plan</a></td></tr>
-        <tr class="hi"><td>runner markers</td><td><b>Per-test attribution of observed transitions.</b> Decoding, the slot, both baselines and derivation now run and agree with the database (E4); what is missing is a test for each transaction to belong to.</td></tr>
+        <tr class="hi"><td>a <code>ready</code> target</td><td><b>The corpus-wide install/migrate rate.</b> No repository has stood up through the generic install and migrate commands. E3 came closer than anything before it — cal.com's database was migrated from its own 595 migrations, checked against the census, and a suite was run against it — but the target-specific path was taken, so the generic stage is still unexercised. <a href="experiments/stategraphs/e5-round-03-plan.html">E5 round 03 plan</a></td></tr>
+        <tr class="hi"><td>runner markers</td><td><b>Per-test attribution of observed transitions.</b> Decoding, the slot, both baselines and derivation now run and agree with the database (E4); what is missing is a test for each transaction to belong to. E3's marker hook and span attribution now supply this for one suite — as a package under E3, not as the generic runner.</td></tr>
         <tr><td>E5 Phase B</td><td>The static-versus-catalog diff, both directions. Can begin now for Prisma targets, decoupled the way E4 was.</td></tr>
         <tr><td>@qarth/runner</td><td>Per-test boundaries, and therefore the decorative verdict.</td></tr>
         <tr><td>@qarth/attribute</td><td>Which action caused a write. Its provenance kind decides whether E3's number is quotable — see §06.</td></tr>
         <tr><td>@qarth/profile</td><td>E2b, and the assessment pass.</td></tr>
-        <tr><td>mutation · report · store</td><td>E3's score, the deliverable HTML, run history.</td></tr>
+        <tr><td>store</td><td>Run history and the rebuildable index. E3's in-memory store arm exists as a package now, but the store package itself does not.</td></tr>
         <tr><td>TypeORM relations</td><td>n8n and twenty both have <b>0</b> relational elements against documenso's 126. Deliberate — the extractor will not guess an implicit FK column — but <code>@JoinColumn({ name })</code> is <em>declared</em> and could be resolved without touching the membership rule.</td></tr>
         <tr><td>E2 round 2</td><td>Three seeds through <code>@qarth/model</code>, plus E2n and the renaming control. Everything E2 measures about <em>stability</em> is still unexercised.</td></tr>
         
@@ -385,7 +404,7 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
   <!-- 05 -->
   <section id="s5">
     <div class="sec-head"><span class="sec-num">05</span><h2>The path ahead</h2></div>
-    <p class="lede">Ordered by what invalidates what. E4 is answered, which moves the observed arm's blocker from decoding to standing a target up.</p>
+    <p class="lede">Ordered by what invalidates what. E4 is answered and E3 has run a suite, so the observed arm's blocker is no longer decoding — it is standing a target up through the generic path, and then publishing what the suite run found.</p>
 
     <ol class="step">
       <li>
@@ -410,8 +429,13 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
       </li>
       <li>
         <b>@qarth/runner + @qarth/capture</b>
-        <span>Per-test boundaries via <code>pg_logical_emit_message</code>. E4 says decoding works, and capture's decoder, slot lifecycle and derivation are built and agree with the database — so the runner is now the next build on the observed arm, and it needs a target that stands up by its own commands.</span>
-        <span class="gate"><b>Gate</b>"N tests, M produced a durable write, K produced a valuation change" — three numbers, not one. The decorative-suite thesis, measured for the first time. Requirements in <a href="experiments/stategraphs/e3-requirements.html">E3 requirements</a>.</span>
+        <span>Per-test boundaries via <code>pg_logical_emit_message</code>. E4 says decoding works, and capture's decoder, slot lifecycle and derivation are built and agree with the database — so the runner is now the next build on the observed arm, and it needs a target that stands up by its own commands. E3's marker hook does this for one suite today; the generic runner is the same grammar without a target attached.</span>
+        <span class="gate"><b>Gate</b>"N tests, M produced a durable write, K produced a valuation change" — three numbers, not one. <b>Partly met</b>: E3 measured exactly these on cal.com (103 tests, 88 writing, 15 writing to tables no test covers), on one suite, through a target-specific path. Requirements in <a href="experiments/stategraphs/e3-requirements.html">E3 requirements</a>.</span>
+      </li>
+      <li>
+        <b>Publish round 04 <span class="st part">run, unpublished</span></b>
+        <span>The in-memory store arm ran — 244 applied, 66 killed, 33 escaped, 145 never fired — and the union with the database arm leaves 352 of 470 elements exercised by neither. Those numbers live in a commit message. A review artifact and a result page do not exist, so nothing here is quotable until they do.</span>
+        <span class="gate"><b>Gate</b>Round 04's own gate: the union reported per element, never one blended rate, and both instrument defects named. Ticket E3-6.</span>
       </li>
       <li>
         <b>The diff</b>
@@ -435,7 +459,7 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
         <tr><td>02</td><td><b>Adapters overfit to n=1, and it happened twice.</b> The Prisma path assumed documenso's filename and directory, and a 53-model repository came back unreadable. It then assumed documenso's <em>single-file layout</em>, and dub silently resolved 28 of 191 relations while looking healthy. Both were invisible until a repo with a different shape arrived.</td></tr>
         <tr class="hi"><td>06</td><td><b>A partial extraction is not flat, so <code>flat-alphabet</code> cannot see it.</b> The diagnostic catches an extractor producing nothing. It does not catch one producing a quarter, which is the more likely failure and the one that reads as a healthy number.</td></tr>
         <tr class="hi"><td>07</td><td><b>State-graph under-coverage inflates E3 in the flattering direction.</b> A bloat verdict means "this test crossed no boundary", which is sound only if the graph holds the boundaries that matter. E2 used 2 of 127 relational elements — so a test attaching a recipient crosses <code>rel:Envelope.id&lt;-Recipient.envelopeId:cardinality</code>, finds no modelled boundary, and scores as bloat. The bias is systematic, and it manufactures the product's headline claim.</td></tr>
-        <tr><td>08</td><td><b>A published figure drifted with nothing recording it.</b> documenso measured 17.79% / 87 / 229 in review 04 and measures 17.59% / 86 / 228 today at the same SHA. Cause not established. Every number in §02 is current-build and none should be read against a review-04 figure until this resolves.</td></tr>
+        <tr><td>08</td><td><b>A published figure drifted with nothing recording it.</b> documenso measured 17.79% / 87 / 229 in review 04 and measures 17.59% / 86 / 228 today at the same SHA. Cause not established. Every number in §02 is current-build and none should be read against a review-04 figure until this resolves. This has now happened twice: E3's escape rate moved 81.58% → 30.95% between rounds 02 and 03 — this time the cause is recorded, but the pattern is the same, and a figure that moves by half needs its reason read before it is quoted.</td></tr>
         <tr><td>09</td><td><b>Resolved by E4.</b> Capture's evaluators were built before E4, against the milestone order. E4 came back clean on both targets and §08's pass agreed with the database exactly, so the evaluators and their input both survive.</td></tr>
         <tr><td>10</td><td><b>Resolved.</b> Replica identity had been verified on PG 14 only. E4 ran the stage on <code>postgres:15</code> and pgvector pg18, left no table short of FULL on either, and every prior image arrived complete.</td></tr>
         <tr><td>11</td><td><b>The hypothesised arm cannot yet be wrong about the code.</b> Schema candidates come from the alphabet capture reads, so every legal observed change is already hypothesised. Only "legal changes no test produced" carries information until route reachability exists; nothing else in the arms should be quoted as a finding.</td></tr>
@@ -443,6 +467,8 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
         <tr class="hi"><td>13</td><td><b>Infrastructure loss reads as corpus failure.</b> Docker Desktop stopped three times during E4. A run during one outage coded both targets <code>up-failed</code> — the code for a repository that cannot boot — and overwrote a measured result. In a sweep that inflates the corpus failure rate and destroys the runs that worked. <a href="experiments/stategraphs/e5-round-03-plan.html#s3">E5 plan pointers 03 and 09</a></td></tr>
         <tr class="hi"><td>14</td><td><b>Every verify check is a count, and counts cannot see names.</b> formbricks' census matched 53/53 and 29/29 while 11 elements named columns that do not exist. <a href="experiments/stategraphs/e5-round-03-plan.html#s4">E5 plan pointer 04</a></td></tr>
         <tr><td>15</td><td><b>E4 is one run per target.</b> Clean, and not repeated; nothing has measured its variance.</td></tr>
+        <tr class="hi"><td>16</td><td><b>Round 04's numbers have no review behind them.</b> 244 applied, 66 killed, 33 escaped and 145 never fired exist in a commit message and nowhere else. Until <code>e3-review-04.html</code> exists, they are a run, not a measurement, and this page records them as such.</td></tr>
+        <tr class="hi"><td>17</td><td><b>The escape rate is measured against a denominator the suite did not choose.</b> 13 of 42 reached is a real number, but 92% of the declared surface is never exercised — so the suite is not wrong about the transitions it reaches, it is silent about the rest. Reporting the 30.95% without the 91.94% would be the same flattering bias risk 07 describes, arriving one layer up.</td></tr>
         <tr><td>03</td><td><b>The only local model is 3.2B.</b> Too small for an E2 failure to distinguish a wrong mechanism from an undersized model. E2 must run as a sweep and produce a minimum-viable-model statement.</td></tr>
         <tr><td>04</td><td><b>Install is most of booting.</b> The static path was advertised as needing no boot; it needs an install, which shares every failure mode with one. That narrows the gap between the cheap path and the expensive one.</td></tr>
         <tr><td>05</td><td><b>Seed 1 of E2 is not reproducible from its identity.</b> Generated through a terminal outside <code>@qarth/model</code>, recorded <code>external-cli/claude-code@unpinned</code>. It is an observation, not a measurement.</td></tr>
@@ -456,7 +482,7 @@ formbricks   ready   <span class="s">pgvector/pgvector:pg18</span>   127.0.0.1:5
     </div>
 
     <footer>
-      <p>Implementation status as of 2026-09-21. 13 packages, 12,475 lines of source, 443 tests, verify green.<br>
+      <p>Implementation status as of 2026-11-02. 16 packages, 15,552 lines of source, 572 tests, verify green — measured at commit <code>edc7ac6</code>.<br>
       Measurements route through Plans/Tech/experiments/stategraphs/index.html, which carries the contested claims. Three of four published values for E1's headline ratio were withdrawn, a fourth has drifted unexplained, and all remain visible.<br>
       This document is a status page and is revised in place. Where a measurement moved, the move and its cause are recorded rather than the old value replaced — §02 and risk 08.</p>
     </footer>

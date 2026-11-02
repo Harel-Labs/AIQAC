@@ -152,7 +152,10 @@ export function parsePrismaSchema(text: string, source: string, scope?: PrismaNa
           reason: "enum value",
         });
       } else {
-        enumValues.push(value);
+        // Physical, like table and column names: `@map` renames the label the
+        // database stores, and a value the database never holds cannot be
+        // matched in a WAL image or a trigger.
+        enumValues.push(MAP_ATTR.exec(line)?.[1] ?? value);
       }
       continue;
     }

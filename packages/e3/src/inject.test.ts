@@ -66,3 +66,34 @@ describe("the environment the hook reads", () => {
     });
   });
 });
+
+describe("aliases — the in-memory arm's shim (round 04)", () => {
+  test("are matched exactly, so a nearby specifier is never redirected", () => {
+    const rendered = renderVitestConfig({
+      baseConfig: "./vitest.config.mts",
+      runnerPath: "./qarth-hook/vitest.mjs",
+      aliases: [
+        { specifier: "prismock/build/main/lib/client", replacement: "/w/qarth-hook/prismock.mjs" },
+        {
+          specifier: "qarth-prismock-real",
+          replacement: "/w/node_modules/prismock/build/main/lib/client.js",
+        },
+      ],
+    });
+    expect(rendered).toContain(
+      `{ find: /^prismock\\/build\\/main\\/lib\\/client$/, replacement: "/w/qarth-hook/prismock.mjs" },`,
+    );
+    expect(rendered).toContain(
+      `{ find: /^qarth-prismock-real$/, replacement: "/w/node_modules/prismock/build/main/lib/client.js" },`,
+    );
+    const pattern = /^prismock\/build\/main\/lib\/client$/;
+    expect(pattern.test("prismock/build/main/lib/client")).toBe(true);
+    expect(pattern.test("prismock/build/main/lib/client-extra")).toBe(false);
+  });
+
+  test("are absent when none are given — the database arm's config is unchanged", () => {
+    expect(renderVitestConfig({ baseConfig: null, runnerPath: "./r.mjs" })).not.toContain(
+      "resolve:",
+    );
+  });
+});

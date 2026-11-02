@@ -1,25 +1,59 @@
-#!/usr/bin/env bun
 /**
- * Renders suite-sensitivity from whatever E3 passes and mutation outcomes are
- * already on disk — a pure function of `.qarth/runs/e3/<target>/`, run by
- * `e3-pilot.ts report`.
+ * The suite-sensitivity report for one target, built from what is on disk.
+ *
+ * Split from the command file so the harness that takes passes and the code
+ * that decides what they mean together can each be read whole.
  */
 import { byteCompare } from "@qarth/core";
 import { anchorTableOf } from "@qarth/states";
-import { type MutationOutcome } from "@qarth/mutation";
+import { planMutations, type MutationOutcome } from "@qarth/mutation";
 import { renderSensitivity, sensitivityBodySchema } from "@qarth/report";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { alphabetBody, alphabetElements, mockedDataLayerCount } from "./e3-alphabet.ts";
-import { cleanRunOf, loadPass } from "./e3-pass-analysis.ts";
-import { OUTPUT_DIR as OUT } from "./e3-pilot-pass.ts";
-import type { UnexpressibleEntry } from "./e3-pilot-writes.ts";
+import { cleanRunOf, loadPass, OUTPUT_DIR as OUT } from "./e3-pilot-pass.ts";
 import { TARGET_CONFIG, TARGET_NAME } from "./e3-targets.ts";
+import type { UnexpressibleEntry } from "./e3-pilot-writes.ts";
 
 const ROOT = join(import.meta.dir, "..");
 const SUITE = TARGET_CONFIG.suite;
 
-export function renderReport(): void {
+interface AlphabetBody {
+  readonly columnar: readonly never[];
+  readonly relational: readonly never[];
+  readonly invariant: readonly never[];
+  readonly census: { readonly tables: number };
+}
+
+function alphabetBody(): AlphabetBody {
+  return JSON.parse(
+    readFileSync(join(ROOT, `experimental/runs/${TARGET_CONFIG.alphabet}/alphabet.json`), "utf8"),
+  ).body;
+}
+
+export function alphabetElements(): ReturnType<typeof planMutations> {
+  const body = alphabetBody();
+  return planMutations([...body.columnar, ...body.relational, ...body.invariant]);
+}
+
+/**
+ * Tests whose data layer is a fake, read out of the target's own configuration
+ * rather than inferred from the absence of writes.
+ *
+ * The unit config loads one setup file for every test file it runs, so a mock
+ * of the database module there applies to the whole suite. Returns null when no
+ * such mock is declared — then "did not write" has not been explained and must
+ * not be reported as though it had.
+ */
+function mockedDataLayerCount(executed: number): number | null {
+  const setup = join(ROOT, TARGET_CONFIG.cwd, "vitestSetup.ts");
+  if (!existsSync(setup)) {
+    return null;
+  }
+  const source = readFileSync(setup, "utf8");
+  return /vi\.mock\(\s*"@formbricks\/database/.test(source) ? executed : null;
+}
+
+export function report(): void {
   const passes = [1, 2, 3]
     .filter((i) => existsSync(join(OUT, `clean-${String(i)}.pass.json`)))
     .map((i) => loadPass(`clean-${String(i)}`));
@@ -92,7 +126,7 @@ export function renderReport(): void {
   // and is therefore an upper bound.
   const statesPath = join(
     ROOT,
-    `experimental/runs/${TARGET_NAME}/states-${TARGET_NAME}-seed1.json`,
+    `experimental/runs/${TARGET_CONFIG.alphabet}/states-${TARGET_CONFIG.alphabet}-seed1.json`,
   );
   let statesBlock: { declared: number; anchorTables: number; reachable: number } | null = null;
   if (existsSync(statesPath)) {
@@ -153,6 +187,7 @@ export function renderReport(): void {
       killed: count("killed"),
       escaped: count("escaped"),
       unreached: count("unreached") + (plan.mutations.length - mutations.outcomes.length),
+      anomalous: count("anomalous"),
     },
     effects: { http: null, queue: null, filesystem: null },
     // Only what was established for this target. A note carried over from
@@ -179,6 +214,7 @@ export function renderReport(): void {
             `${String(unexpressible.length)} written columns are described by no element; the list, with how many tests wrote each, is in unexpressible.json.`,
           ]
         : []),
+      ...unreachedNote(mutations.outcomes, plan.mutations.length - mutations.outcomes.length),
       `${String(plan.inapplicable.length)} elements carry no operator; the list, with a reason for each, is in mutation-plan.json.`,
     ],
   });
@@ -199,4 +235,21 @@ export function renderReport(): void {
   const page = renderSensitivity(body);
   writeFileSync(join(OUT, `suite-sensitivity.${TARGET_NAME}.txt`), page);
   console.log(page);
+}
+
+/** Why the unreached were unreached — different findings, counted apart (round 03). */
+function unreachedNote(outcomes: readonly MutationOutcome[], notRun: number): string[] {
+  const counts = new Map<string, number>();
+  for (const o of outcomes) {
+    if (o.unreachedBecause !== undefined) {
+      counts.set(o.unreachedBecause, (counts.get(o.unreachedBecause) ?? 0) + 1);
+    }
+  }
+  if (counts.size === 0) {
+    return [];
+  }
+  const parts = [...counts].map(([reason, n]) => `${String(n)} ${reason}`);
+  return [
+    `unreached, by reason: ${String(notRun)} on a table no test wrote · ${parts.join(" · ")}.`,
+  ];
 }

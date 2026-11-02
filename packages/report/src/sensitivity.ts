@@ -111,8 +111,14 @@ export const mutationsSchema = z.strictObject({
   invalid: z.number().int().nonnegative(),
   killed: z.number().int().nonnegative(),
   escaped: z.number().int().nonnegative(),
-  /** No test's body wrote against the element. Reported apart, never folded into escaped. */
+  /** The trigger never altered a row in a clean test's body. Reported apart, never folded into escaped. */
   unreached: z.number().int().nonnegative(),
+  /**
+   * A clean test failed while the trigger never altered a row — so the failure
+   * was not caused by the mutation. Counted and listed, and excluded from both
+   * sides of the rate (E3 round 03).
+   */
+  anomalous: z.number().int().nonnegative(),
 });
 
 /**
@@ -171,7 +177,9 @@ const MINIMUM_VALID_MUTATIONS = 20;
 export function zoneOf(body: SensitivityBody): ZoneReading {
   const { mutations, tests, writes } = body;
   const reached = mutations.killed + mutations.escaped;
-  const valid = mutations.applied - mutations.invalid;
+  // Anomalous mutations applied cleanly but decided nothing, so they are not
+  // valid evidence either way.
+  const valid = mutations.applied - mutations.invalid - mutations.anomalous;
   const withheld: string[] = [];
 
   if (tests.executed > 0 && basisPoints(tests.flaky, tests.executed) > FLAKY_LIMIT_BP) {
@@ -182,7 +190,10 @@ export function zoneOf(body: SensitivityBody): ZoneReading {
   // Over every mutation considered, not over the applied ones. An unreached
   // mutation is by definition one that was never applied, so dividing it by the
   // applied count compares a set with its own complement and can exceed 100%.
-  const considered = valid + mutations.unreached;
+  // Every mutation that reached a decision about the suite. Not `valid +
+  // unreached`: since round 03 an applied mutation that never fired is
+  // unreached, so it sits in both and was counted twice.
+  const considered = mutations.killed + mutations.escaped + mutations.unreached;
   if (considered > 0 && basisPoints(mutations.unreached, considered) > UNREACHED_LIMIT_BP) {
     withheld.push(
       `${String(mutations.unreached)} of ${String(considered)} mutations were unreached (${percent(basisPoints(mutations.unreached, considered))}), over the 50% bound`,

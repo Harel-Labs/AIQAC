@@ -39,13 +39,36 @@
       "Bash(bc)",
       "Bash(rm -rf /tmp/qa-f)",
       "Bash(rm -rf /tmp/qa-d && qarth alphabet experimental/dataset/documenso --out /tmp/qa-d 2>&1 | sed -n '/METRIC 1/,$p')",
-      "Bash(qarth boot *)"
+      "Bash(qarth boot *)",
+      "Bash(git push *)",
+      "Bash(git fetch *)",
+      "Bash(gh repo *)",
+      "Bash(gh auth *)",
+      "Bash(git -C experimental/dataset/documenso status --porcelain)",
+      "Bash(docker info *)",
+      "Bash(echo \"---exit:$?---\")",
+      "Bash(echo \"clean: $?\")",
+      "Bash(echo \"clean-exit:$?\")",
+      "Bash(git add *)",
+      "Bash(bun add *)",
+      "Bash(python3 -m json.tool)",
+      "Bash(bun -e ' *)",
+      "Bash(docker run *)",
+      "Bash(echo \"exit code: $?\")",
+      "Read(//private/var/folders/94/8jzz4l7x15lf_hlk8nqycnqm0000gn/T/qarth-ws-DspofH/target/**)",
+      "Bash(docker compose *)",
+      "Bash(docker pull *)",
+      "Bash(xargs -r docker inspect --format '{{.Name}} {{range .Mounts}}{{.Source}}{{end}}')",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d['body']['boot']['stages'], indent=2\\)\\)\")",
+      "Bash(rm -rf /private/tmp/claude-501/-Users-deadbytes-Documents-AIQAC/d21620cf-062b-43b2-9a16-2321ecad25d1/scratchpad/qarth-migrate-out /private/tmp/claude-501/-Users-deadbytes-Documents-AIQAC/d21620cf-062b-43b2-9a16-2321ecad25d1/scratchpad/qarth-migrate-fb /private/tmp/claude-501/-Users-deadbytes-Documents-AIQAC/d21620cf-062b-43b2-9a16-2321ecad25d1/scratchpad/qarth-migrate-fb2 /private/tmp/claude-501/-Users-deadbytes-Documents-AIQAC/d21620cf-062b-43b2-9a16-2321ecad25d1/scratchpad/qarth-migrate-fb3 /private/tmp/claude-501/-Users-deadbytes-Documents-AIQAC/d21620cf-062b-43b2-9a16-2321ecad25d1/scratchpad/*.log)",
+      "Bash(git commit -m ' *)"
     ],
     "additionalDirectories": [
       "/Users/deadbytes/Documents/AIQAC/Plans/Tech",
       "/tmp",
       "/private/tmp/qa-d",
-      "/private/tmp/qa-n"
+      "/private/tmp/qa-n",
+      "/private/var/folders/94/8jzz4l7x15lf_hlk8nqycnqm0000gn/T/qarth-ws-DspofH"
     ]
   }
 }

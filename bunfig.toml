@@ -12,3 +12,9 @@ linker = "isolated"
 # executes other people's test suites — which runs `bun install` inside clones
 # that are pinned to a SHA for reproducibility.
 root = "./packages"
+
+# Files under a package's src/hook/ are copied into a target and run by the
+# target's own runner against the target's own dependencies — the store parity
+# test imports vitest and @prisma/internals, neither of which exists here.
+# They are run where they belong (scripts/e3-store-parity.ts), not by bun.
+pathIgnorePatterns = ["**/src/hook/**"]

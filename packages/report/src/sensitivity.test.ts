@@ -44,6 +44,7 @@ function body(
       killed: 20,
       escaped: 30,
       unreached: 50,
+      anomalous: 0,
       ...overrides.mutations,
     },
     effects: { http: null, queue: null, filesystem: null },
@@ -104,6 +105,27 @@ describe("what withholds the headline", () => {
     );
     expect(reading.withheld).toEqual([]);
     expect(reading.escapeRate).toBe(5000);
+  });
+
+  test("an applied mutation that never fired is unreached once, not twice", () => {
+    // Round 03: 152 applied, 108 of them never fired; 371 more never applied.
+    // Considered is 29 + 13 + 479 = 521, not (152 - 2) + 479 = 629.
+    const reading = zoneOf(
+      body({
+        mutations: {
+          planned: 523,
+          applied: 152,
+          invalid: 0,
+          anomalous: 2,
+          killed: 29,
+          escaped: 13,
+          unreached: 479,
+        },
+      }),
+    );
+    expect(
+      reading.withheld.some((r) => r.includes("479 of 521 mutations were unreached (91.94%)")),
+    ).toBe(true);
   });
 
   test("fewer than 20 valid mutations", () => {

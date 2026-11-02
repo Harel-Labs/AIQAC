@@ -37,6 +37,26 @@ export function triggerName(operator: string, elementId: string): string {
   return `qarth_mut_${operator}_${stem}_${digest.slice(0, 8)}`;
 }
 
+/**
+ * The prefix a trigger reports firing under.
+ *
+ * Distinct from the runner's `qarth` boundary prefix, so capture neither
+ * treats a fire as a span boundary nor flags it as a broken marker.
+ */
+export const FIRED_PREFIX = "qarth.fired";
+
+/**
+ * How a trigger says it altered a row (E3 round 03).
+ *
+ * Non-transactional on purpose: a fire inside a transaction that later rolls
+ * back is still a fire — the test may already have seen the altered row
+ * through `RETURNING`. Emitted only on the path that changes something, so its
+ * presence means the mutation took effect, not merely that the trigger ran.
+ */
+export function firedSql(mutationId: string): string {
+  return `PERFORM pg_logical_emit_message(false, ${quoteLiteral(FIRED_PREFIX)}, ${quoteLiteral(mutationId)});`;
+}
+
 export const TRIGGER_EVENTS = [
   "BEFORE INSERT",
   "BEFORE UPDATE",

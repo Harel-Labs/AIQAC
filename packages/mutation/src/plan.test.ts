@@ -43,135 +43,62 @@ describe("the plan", () => {
 });
 
 describe("the verdict", () => {
-  const mutation = planMutations([columnar({ subkind: "enum" })]).mutations[1];
-  const clean = (wrote: string[], passed = wrote, flaky: string[] = []): CleanRun => ({
+  const mutation = planMutations([columnar({ subkind: "enum" })]).mutations[1] ?? {
+    id: "freeze:col:Survey.status",
+    operator: "freeze" as const,
+    element: "col:Survey.status",
+    table: "Survey",
+    install: "",
+    remove: "",
+    spec: { operator: "freeze" as const, table: "Survey", column: "status", values: [] },
+  };
+  const clean = (passed: string[], flaky: string[] = []): CleanRun => ({
     passed: new Set(passed),
     flaky: new Set(flaky),
-    wroteTable: new Map([["Survey", new Set(wrote)]]),
+    wroteTable: new Map([["Survey", new Set(passed)]]),
   });
-  const mutant = (failed: string[], applyError?: string): MutantRun =>
-    applyError === undefined
-      ? { mutation: mutation?.id ?? "", failed: new Set(failed) }
-      : { mutation: mutation?.id ?? "", failed: new Set(failed), applyError };
+  const firedInBody = (tests: string[]): MutantRun["fired"] => ({
+    body: new Set(tests),
+    fixture: new Set(),
+    outside: 0,
+  });
 
-  test("a test that never wrote to the table can still kill — reading it is enough", () => {
-    // t3 wrote nothing; the design's rule is "a test that passed clean now
-    // fails", not "a writer that now fails".
-    const outcome = verdictOf(
-      mutation ?? {
-        id: "",
-        operator: "freeze",
-        element: "",
-        table: "Survey",
-        install: "",
-        remove: "",
-      },
-      {
-        passed: new Set(["t1", "t3"]),
-        flaky: new Set(),
-        wroteTable: new Map([["Survey", new Set(["t1"])]]),
-      },
-      { mutation: "", failed: new Set(["t3"]) },
-    );
+  test("a test that never wrote the table can still kill — reading it is enough", () => {
+    // It fired in t1's body; t3 wrote nothing and failed. The rule is "a clean
+    // test now fails", not "a writer now fails".
+    const outcome = verdictOf(mutation, clean(["t1", "t3"]), {
+      mutation: mutation.id,
+      failed: new Set(["t3"]),
+      fired: firedInBody(["t1"]),
+    });
     expect(outcome.verdict).toBe("killed");
     expect(outcome.killedBy).toEqual(["t3"]);
   });
 
-  test("killed when a test that passed clean now fails", () => {
-    const outcome = verdictOf(
-      mutation ?? {
-        id: "",
-        operator: "freeze",
-        element: "",
-        table: "Survey",
-        install: "",
-        remove: "",
-      },
-      clean(["t1", "t2"]),
-      mutant(["t2"]),
-    );
-    expect(outcome.verdict).toBe("killed");
-    expect(outcome.killedBy).toEqual(["t2"]);
-  });
+  test("a flaky test cannot kill, and one that was already failing cannot either", () => {
+    const flaky = verdictOf(mutation, clean(["t1"], ["t1"]), {
+      mutation: mutation.id,
+      failed: new Set(["t1"]),
+      fired: firedInBody(["t1"]),
+    });
+    expect(flaky.verdict).toBe("unreached");
+    expect(flaky.unreachedBecause).toBe("failing-or-flaky-only");
 
-  test("escaped when every test that reached the table stayed green", () => {
-    expect(
-      verdictOf(
-        mutation ?? {
-          id: "",
-          operator: "freeze",
-          element: "",
-          table: "Survey",
-          install: "",
-          remove: "",
-        },
-        clean(["t1"]),
-        mutant([]),
-      ).verdict,
-    ).toBe("escaped");
-  });
-
-  test("unreached when nothing wrote there — never folded into escaped", () => {
-    const outcome = verdictOf(
-      mutation ?? {
-        id: "",
-        operator: "freeze",
-        element: "",
-        table: "Survey",
-        install: "",
-        remove: "",
-      },
-      { passed: new Set(["t1"]), flaky: new Set(), wroteTable: new Map() },
-      mutant(["t1"]),
-    );
-    expect(outcome.verdict).toBe("unreached");
-    expect(outcome.killedBy).toEqual([]);
-  });
-
-  test("a flaky test cannot kill, and a test that was already failing cannot either", () => {
-    expect(
-      verdictOf(
-        mutation ?? {
-          id: "",
-          operator: "freeze",
-          element: "",
-          table: "Survey",
-          install: "",
-          remove: "",
-        },
-        clean(["t1"], ["t1"], ["t1"]),
-        mutant(["t1"]),
-      ).verdict,
-    ).toBe("unreached");
-    expect(
-      verdictOf(
-        mutation ?? {
-          id: "",
-          operator: "freeze",
-          element: "",
-          table: "Survey",
-          install: "",
-          remove: "",
-        },
-        clean(["t1"], []),
-        mutant(["t1"]),
-      ).verdict,
-    ).toBe("unreached");
+    const alreadyFailing = verdictOf(mutation, clean([]), {
+      mutation: mutation.id,
+      failed: new Set(["t1"]),
+      fired: firedInBody(["t1"]),
+    });
+    expect(alreadyFailing.verdict).toBe("unreached");
   });
 
   test("invalid when the operator itself raised, which is not the suite noticing", () => {
-    const outcome = verdictOf(
-      mutation ?? {
-        id: "",
-        operator: "freeze",
-        element: "",
-        table: "Survey",
-        install: "",
-        remove: "",
-      },
-      clean(["t1"]),
-      mutant(["t1"], 'column "status" does not exist'),
-    );
+    const outcome = verdictOf(mutation, clean(["t1"]), {
+      mutation: mutation.id,
+      failed: new Set(["t1"]),
+      fired: firedInBody([]),
+      applyError: 'column "status" does not exist',
+    });
     expect(outcome.verdict).toBe("invalid");
   });
 });

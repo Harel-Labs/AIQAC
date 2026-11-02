@@ -97,6 +97,17 @@ describe("parsePrismaSchema", () => {
     expect(facts.enums[0]?.values).toEqual(["DRAFT", "PENDING", "COMPLETED"]);
   });
 
+  test("an enum value is its physical label — @map renames it, in both spellings", () => {
+    // cal.com's BookingStatus stores `pending`, not `PENDING`. A value the
+    // database never holds can never be matched: E3 round 03 found divert
+    // silently inert on every such enum.
+    const mapped = parsePrismaSchema(
+      `enum BookingStatus {\n  PENDING  @map("pending")\n  ACCEPTED @map(name: "accepted")\n  REJECTED\n}\n`,
+      "schema.prisma",
+    );
+    expect(mapped.enums[0]?.values).toEqual(["pending", "accepted", "REJECTED"]);
+  });
+
   test("collects unique constraints from both @unique and @@unique", () => {
     expect(facts.constraints.map((c) => c.name).sort()).toEqual([
       "Document_ownerId_status_unique",

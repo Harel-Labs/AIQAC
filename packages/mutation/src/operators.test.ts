@@ -99,3 +99,74 @@ describe("what gets no operator, and says so", () => {
     expect(operatorFor(invariant).inapplicable[0]?.reason).toContain("has not designed");
   });
 });
+
+describe("every mutation carries a structured spec (round 04)", () => {
+  // The in-memory arm cannot run SQL; it needs to know what to break as data.
+  test("a columnar operator names its table, column and declared values, physically", () => {
+    const element = columnar({ subkind: "enum" });
+    expect(operatorFor(element).mutation?.spec).toEqual({
+      operator: "freeze",
+      table: "Survey",
+      column: "status",
+      values: ["draft", "inProgress", "paused"],
+    });
+    expect(divertFor(element)?.spec.operator).toBe("divert");
+  });
+
+  test("drop names the child table and the foreign key column, not the parent", () => {
+    expect(operatorFor(relational()).mutation?.spec).toEqual({
+      operator: "drop",
+      table: "Response",
+      column: "surveyId",
+      values: ["zero", "one", "many"],
+    });
+  });
+
+  test("the spec agrees with the trigger it describes", () => {
+    for (const element of [
+      columnar({ subkind: "enum" }),
+      relational(),
+      columnar({ subkind: "nullable_fk", column: "createdBy", table: "Chart" }),
+    ]) {
+      const m = operatorFor(element).mutation;
+      expect(m?.spec.table).toBe(m?.table ?? "");
+      expect(m?.install).toContain(`"${m?.spec.column ?? ""}"`);
+    }
+  });
+});
+
+describe("firing is reported only where the row changes (round 03)", () => {
+  const fires = (install: string | undefined, id: string): boolean =>
+    install?.includes(`pg_logical_emit_message(false, 'qarth.fired', '${id}')`) ?? false;
+
+  test("freeze reports inside the guard that the application tried to move the value", () => {
+    const m = operatorFor(columnar({ subkind: "enum" })).mutation;
+    expect(fires(m?.install, "freeze:col:Survey.status")).toBe(true);
+    const guard = m?.install.indexOf('IF NEW."status" IS DISTINCT FROM OLD."status" THEN') ?? -1;
+    const report = m?.install.indexOf("pg_logical_emit_message") ?? -1;
+    expect(guard).toBeGreaterThan(-1);
+    expect(report).toBeGreaterThan(guard);
+  });
+
+  test("divert acts on INSERT, and on UPDATE only when this column is changing", () => {
+    const install = divertFor(columnar({ subkind: "enum" }))?.install ?? "";
+    expect(install).toContain(`IF NEW."status"::text IN ('draft', 'inProgress', 'paused') THEN`);
+    expect(install).toContain("IF TG_OP = 'INSERT' THEN");
+    expect(install).toContain('ELSIF NEW."status" IS DISTINCT FROM OLD."status" THEN');
+    // no unconditional rotation outside the guards
+    expect(install.split("\n").find((l) => l.startsWith('  NEW."status" :='))).toBeUndefined();
+  });
+
+  test("orphan and drop report only when the key is not already null", () => {
+    const orphan = operatorFor(
+      columnar({ subkind: "nullable_fk", column: "createdBy", table: "Chart" }),
+    ).mutation;
+    expect(orphan?.install).toMatch(
+      /IF NEW\."createdBy" IS NOT NULL THEN\n\s+PERFORM pg_logical_emit_message/,
+    );
+    const drop = operatorFor(relational()).mutation;
+    expect(drop?.install).toMatch(
+      /IF NEW\."surveyId" IS NOT NULL THEN\n\s+PERFORM pg_logical_emit_message/,
+    );
+  });
+});

@@ -19,6 +19,9 @@ export const HOOK_SOURCES = [
   "wire.ts",
   "protocol.ts",
   "scram.ts",
+  "prismock.mjs",
+  "store-operators.ts",
+  "store-parity.test.mjs",
 ] as const;
 
 export const MARKER_URL_VARIABLE = "QARTH_MARKER_URL";
@@ -29,6 +32,18 @@ export interface VitestInjection {
   readonly baseConfig: string | null;
   /** Where `vitest.mjs` landed in the workspace. */
   readonly runnerPath: string;
+  /**
+   * Import specifiers redirected for this run, matched exactly. The in-memory
+   * arm uses this to put its shim between the target and prismock without
+   * editing the file that imports it.
+   */
+  readonly aliases?: readonly { readonly specifier: string; readonly replacement: string }[];
+}
+
+/** A regex literal matching the specifier and nothing longer or shorter. */
+function exactly(specifier: string): string {
+  const escaped = specifier.replace(/[.*+?^${}()|[\]\\/]/g, (character) => `\\${character}`);
+  return `/^${escaped}$/`;
 }
 
 /**
@@ -51,6 +66,18 @@ export function renderVitestConfig(injection: VitestInjection): string {
   lines.push(
     "",
     `export default mergeConfig(${injection.baseConfig === null ? "{}" : "base"}, {`,
+    ...((injection.aliases ?? []).length === 0
+      ? []
+      : [
+          "  resolve: {",
+          "    alias: [",
+          ...(injection.aliases ?? []).map(
+            (a) =>
+              `      { find: ${exactly(a.specifier)}, replacement: ${JSON.stringify(a.replacement)} },`,
+          ),
+          "    ],",
+          "  },",
+        ]),
     "  test: {",
     `    runner: ${JSON.stringify(injection.runnerPath)},`,
     "    fileParallelism: false,",

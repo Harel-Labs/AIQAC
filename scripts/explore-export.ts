@@ -39,7 +39,13 @@ interface RawAlphabet {
   readonly inputs: { readonly git: { readonly sha: string } };
 }
 interface RawStates {
-  readonly body: { readonly states: readonly { name: string; rationale: string; valuations: readonly { element: string; value: string }[] }[] };
+  readonly body: {
+    readonly states: readonly {
+      name: string;
+      rationale: string;
+      valuations: readonly { element: string; value: string }[];
+    }[];
+  };
   readonly provenance: { readonly kind: string; readonly modelId?: string };
 }
 interface RawOutcome {
@@ -99,18 +105,45 @@ interface TargetSpec {
 }
 
 const TARGETS: readonly TargetSpec[] = [
-  { name: "calcom", role: "E3 thesis repository", dbRun: "calcom", storeRun: "calcom-unit", planRun: "calcom", note: "Database arm: integration suite against Postgres triggers (round 03 firing-based reach). Store arm: unit suite against prismock (round 04)." },
-  { name: "formbricks", role: "target (E3 pilot)", planRun: "formbricks", note: "The apps/web unit suite mocks the data layer globally: 8,013 tests, 0 wrote anything, 193 mutations planned and none reached." },
-  { name: "documenso", role: "target (E1 · E2 · E4)", note: "Not an E3 target: its write density is bimodal (9 unit tests touch no database, 125 Playwright specs all touch it)." },
+  {
+    name: "calcom",
+    role: "E3 thesis repository",
+    dbRun: "calcom",
+    storeRun: "calcom-unit",
+    planRun: "calcom",
+    note: "Database arm: integration suite against Postgres triggers (round 03 firing-based reach). Store arm: unit suite against prismock (round 04).",
+  },
+  {
+    name: "formbricks",
+    role: "target (E3 pilot)",
+    planRun: "formbricks",
+    note: "The apps/web unit suite mocks the data layer globally: 8,013 tests, 0 wrote anything, 193 mutations planned and none reached.",
+  },
+  {
+    name: "documenso",
+    role: "target (E1 · E2 · E4)",
+    note: "Not an E3 target: its write density is bimodal (9 unit tests touch no database, 125 Playwright specs all touch it).",
+  },
 ];
 
 const build = (spec: TargetSpec): Record<string, unknown> => {
   const alphabet = readJson<RawAlphabet>(join(RUNS, spec.name, "alphabet.json"));
   const states = readJson<RawStates>(join(RUNS, spec.name, `states-${spec.name}-seed1.json`));
   const elements = [...alphabet.body.columnar, ...alphabet.body.relational]
-    .map((e) => ({ id: e.id, k: e.kind, sk: e.subkind, t: tableOf(e), v: e.values, src: e.source, ind: e.derivedFrom === null ? 1 : 0 }))
+    .map((e) => ({
+      id: e.id,
+      k: e.kind,
+      sk: e.subkind,
+      t: tableOf(e),
+      v: e.values,
+      src: e.source,
+      ind: e.derivedFrom === null ? 1 : 0,
+    }))
     .sort((a, b) => byText(a.id, b.id));
-  const plan = spec.planRun === undefined ? null : readJson<RawPlan>(join(E3, spec.planRun, "mutation-plan.json"));
+  const plan =
+    spec.planRun === undefined
+      ? null
+      : readJson<RawPlan>(join(E3, spec.planRun, "mutation-plan.json"));
   const db = spec.dbRun === undefined ? null : arm(join(E3, spec.dbRun, "mutations.json"));
   const store = spec.storeRun === undefined ? null : arm(join(E3, spec.storeRun, "mutations.json"));
   return {
@@ -122,15 +155,26 @@ const build = (spec: TargetSpec): Record<string, unknown> => {
     census: alphabet.body.census,
     elements,
     states: {
-      provenance: states.provenance.kind === "model" ? (states.provenance.modelId ?? "model") : states.provenance.kind,
-      list: states.body.states.map((s) => ({ n: s.name, r: s.rationale, v: s.valuations.map((x) => [x.element, x.value]) })),
+      provenance:
+        states.provenance.kind === "model"
+          ? (states.provenance.modelId ?? "model")
+          : states.provenance.kind,
+      list: states.body.states.map((s) => ({
+        n: s.name,
+        r: s.rationale,
+        v: s.valuations.map((x) => [x.element, x.value]),
+      })),
     },
     mutations:
       plan === null
         ? null
         : {
-            planned: plan.mutations.map((m) => [m.operator, elementOf(m.id), m.table]).sort((a, b) => byText(a[1] + a[0], b[1] + b[0])),
-            inapplicable: plan.inapplicable.map((i) => [i.operator, i.element, i.reason]).sort((a, b) => byText(a[1] + a[0], b[1] + b[0])),
+            planned: plan.mutations
+              .map((m) => [m.operator, elementOf(m.id), m.table] as const)
+              .sort((a, b) => byText(a[1] + a[0], b[1] + b[0])),
+            inapplicable: plan.inapplicable
+              .map((i) => [i.operator, i.element, i.reason] as const)
+              .sort((a, b) => byText(a[1] + a[0], b[1] + b[0])),
             db,
             store,
           },
@@ -145,7 +189,13 @@ const json = JSON.stringify(payload).replaceAll("</", "<\\/");
 writeFileSync(join(OUT, "qarth-explorer.html"), template.replace("/*__DATA__*/null", json));
 
 for (const t of payload) {
-  const m = t["mutations"] as { planned: unknown[]; db: ArmOutcome[] | null; store: ArmOutcome[] | null } | null;
-  console.log(`${String(t["name"]).padEnd(11)} elements ${(t["elements"] as unknown[]).length}  states ${((t["states"] as { list: unknown[] }).list).length}  planned ${m?.planned.length ?? "-"}  db ${m?.db?.length ?? "-"}  store ${m?.store?.length ?? "-"}`);
+  const m = t["mutations"] as {
+    planned: unknown[];
+    db: ArmOutcome[] | null;
+    store: ArmOutcome[] | null;
+  } | null;
+  console.log(
+    `${String(t["name"]).padEnd(11)} elements ${(t["elements"] as unknown[]).length}  states ${(t["states"] as { list: unknown[] }).list.length}  planned ${m?.planned.length ?? "-"}  db ${m?.db?.length ?? "-"}  store ${m?.store?.length ?? "-"}`,
+  );
 }
 console.log(`wrote ${join(OUT, "qarth-explorer.html")}`);

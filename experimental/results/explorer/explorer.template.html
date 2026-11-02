@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qarth Explorer</title>
+<style>
+/* Layout: header with target switch and census, four tabs. The Map is one picture of the whole alphabet whose colour answers a question;
+   the other tabs are the same data as lists. Offline on purpose: no network, system fonts. One look: olive on off-white. */
+:root{
+  --bg:#f5f4ee; --surface:#fbfbf7; --sunk:#ecebe2; --text:#23261c; --muted:#6a6d5d; --faint:#8f9180; --line:#dddcd0; --line-strong:#c9c8b8;
+  --accent:#55652b; --accent-ink:#3f4c1d; --accent-soft:#e5e8d4;
+  --killed:#4b6a2e; --escaped:#9a402f; --mixed:#b07d1c; --anom:#6b5079; --unreached:#c3c2b2; --invalid:#3d6275;
+  --both:#4b6a2e; --dbonly:#3d6275; --storeonly:#b07d1c; --neither:#c3c2b2;
+  --display:Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.55 var(--sans)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+code,.mono{font:12px/1.4 var(--mono)}
+code{background:var(--sunk);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit;color:inherit}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.in{max-width:1280px;margin:0 auto;padding-inline:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:12px 4px}
+.brand{font:500 18px/1 var(--display)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.role{color:var(--faint);font-size:12.5px}
+.census{display:flex;flex-wrap:wrap;gap:6px 22px;padding-block:6px 10px}
+.census div{min-width:0}
+.census b{display:block;font:500 20px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.census span{font-size:11.5px;color:var(--faint)}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent)}
+main{max-width:1280px;margin:0 auto;padding:20px 16px 80px}
+.page[hidden]{display:none}
+h2{font:500 21px/1.25 var(--display);margin:0 0 6px}
+h3{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin:20px 0 8px;font-weight:600}
+p{margin:0 0 10px;max-width:78ch}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin:10px 0;max-width:900px;font-size:13.5px}
+.note.warn{background:#f0e8d2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row input,.row select{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;min-width:0}
+.row input{flex:1 1 200px}
+
+/* map */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin:6px 0 12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tb{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 9px;min-width:0}
+.tb h4{margin:0 0 6px;font:600 12px/1.2 var(--mono);display:flex;gap:6px;justify-content:space-between;overflow-wrap:anywhere}
+.tb h4 span{color:var(--faint);font-weight:400}
+.cells{display:flex;flex-wrap:wrap;gap:3px}
+.c{width:13px;height:13px;border-radius:3px;border:1px solid transparent;padding:0;cursor:pointer;background:var(--unreached)}
+.c.der{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,transparent 2px 4px)}
+.c.none{background:transparent;border-color:var(--line-strong)}
+.c.dim{opacity:.18}
+.c.sel{outline:2px solid var(--text);outline-offset:1px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.detail{position:sticky;top:130px;max-height:calc(100vh - 150px);overflow:auto}
+@media (max-width:980px){.detail{position:static;max-height:none}}
+.detail h4{margin:0 0 4px;font:600 13px/1.3 var(--mono);overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:90px minmax(0,1fr);gap:3px 10px;font-size:13px;margin:8px 0}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-block;font:500 11.5px/1 var(--sans);padding:4px 7px;border-radius:999px;background:var(--sunk);color:var(--muted);border:0;cursor:default}
+button.chip{cursor:pointer}
+button.chip:hover{background:var(--accent-soft)}
+.v{display:inline-flex;align-items:center;gap:5px;font-size:12.5px}
+.v i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+/* tables */
+.tw{overflow-x:auto;margin:8px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px/1.3 var(--mono);color:var(--faint);white-space:nowrap;position:sticky;top:0;background:var(--bg)}
+td.el{font:12px/1.4 var(--mono);overflow-wrap:anywhere;min-width:200px}
+td.mc{text-align:center;padding-inline:6px}
+tbody tr.r{cursor:pointer}
+tbody tr.r:hover td{background:var(--sunk)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle}
+.dot.hollow{background:transparent;border:1.5px solid var(--line-strong)}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--sunk);margin:6px 0}
+.stack span{display:block;height:100%}
+.arms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:10px 0}
+.arms .panel b{font-size:13px}
+.arms .panel .s{font-size:12.5px;color:var(--muted)}
+
+/* states */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.sc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;min-width:0}
+.sc h4{margin:0 0 3px;font:600 14px/1.3 var(--sans)}
+.sc .rs{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.sc .tbl{font:11.5px/1 var(--mono);color:var(--accent);margin-bottom:4px}
+.graph{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;overflow:auto}
+.graph svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.ok{color:var(--killed);font-weight:600}.bad{color:var(--escaped);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><span class="brand">qarth explorer</span><div class="seg" id="targets"></div><span class="role" id="role"></span></div>
+  <div class="census" id="census"></div>
+  <nav role="tablist" id="tabs"></nav>
+</div></header>
+<main>
+  <section class="page" id="pg-map"></section>
+  <section class="page" id="pg-states" hidden></section>
+  <section class="page" id="pg-mut" hidden></section>
+  <section class="page" id="pg-checks" hidden></section>
+</main>
+
+<script>
+(() => {
+"use strict";
+const DATA = /*__DATA__*/null;
+if (!DATA) { document.body.innerHTML = "<p style='padding:24px'>No data inlined. Run <code>bun run scripts/explore-export.ts</code>.</p>"; return; }
+
+const $ = (s, e = document) => e.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S = { t: 0, tab: "map", mode: "kind", sel: null, q: "", tbl: "", mf: "", mo: "", mt: "" };
+const VERDICTS = ["killed","escaped","anomalous","unreached","invalid"];
+const VC = { killed:"var(--killed)", escaped:"var(--escaped)", mixed:"var(--mixed)", anomalous:"var(--anom)", unreached:"var(--unreached)", invalid:"var(--invalid)" };
+const UC = { both:"var(--both)", dbonly:"var(--dbonly)", storeonly:"var(--storeonly)", neither:"var(--neither)" };
+const UL = { both:"Observed by both arms", dbonly:"Database arm only", storeonly:"Store arm only", neither:"Neither arm observed it" };
+const KC = ["#55652b","#3d6275","#b07d1c","#6b5079","#9a402f","#4b8a7a","#8a6a4a","#7a7a3a"];
+
+/* ---------- indexes, built once per target ---------- */
+const cache = new Map();
+function index(t) {
+  if (cache.has(t.name)) return cache.get(t.name);
+  const el = new Map(t.elements.map(e => [e.id, e]));
+  const subkinds = [...new Set(t.elements.map(e => e.sk))].sort();
+  const stateIdx = new Map();   // element -> [state indexes]
+  t.states.list.forEach((s, i) => s.v.forEach(([e]) => { if (!stateIdx.has(e)) stateIdx.set(e, []); if (!stateIdx.get(e).includes(i)) stateIdx.get(e).push(i); }));
+  const m = t.mutations, mut = new Map(); // element -> {ops:{op:{db,store,inap,planned}}}
+  const ops = new Set();
+  const slot = (e, o) => { ops.add(o); if (!mut.has(e)) mut.set(e, {}); const x = mut.get(e); if (!x[o]) x[o] = {}; return x[o]; };
+  if (m) {
+    m.planned.forEach(([o, e]) => { slot(e, o).planned = true; });
+    m.inapplicable.forEach(([o, e, why]) => { slot(e, o).inap = why; });
+    ["db", "store"].forEach(a => (m[a] || []).forEach(x => { slot(x.el, x.op)[a] = x; }));
+  }
+  const reached = (e, a) => Object.values(mut.get(e) || {}).some(c => c[a] && (c[a].verdict === "killed" || c[a].verdict === "escaped"));
+  const planned = e => Object.values(mut.get(e) || {}).some(c => c.planned);
+  const unionOf = e => { if (!planned(e)) return null; const d = reached(e, "db"), s = reached(e, "store"); return d && s ? "both" : d ? "dbonly" : s ? "storeonly" : "neither"; };
+  const armVerdict = (e, a) => { const vs = Object.values(mut.get(e) || {}).map(c => c[a] && c[a].verdict).filter(Boolean); if (!vs.length) return null;
+    const k = vs.includes("killed"), x = vs.includes("escaped"); if (k && x) return "mixed"; if (x) return "escaped"; if (k) return "killed";
+    return ["anomalous","invalid","unreached"].find(v => vs.includes(v)); };
+  const anchor = new Map(); // state index -> table
+  t.states.list.forEach((s, i) => { const f = el.get(s.v[0] && s.v[0][0]); anchor.set(i, f ? f.t : "?"); });
+  const x = { el, subkinds, stateIdx, mut, ops: [...ops].sort(), reached, planned, unionOf, armVerdict, anchor };
+  cache.set(t.name, x); return x;
+}
+const T = () => DATA[S.t];
+
+/* ---------- header ---------- */
+const pc = bp => (bp / 100).toFixed(2) + "%";
+function renderHead() {
+  const t = T(), c = t.census;
+  $("#targets").innerHTML = DATA.map((d, i) => `<button data-t="${i}" aria-pressed="${i === S.t}">${esc(d.name)}</button>`).join("");
+  $("#role").textContent = `${t.role} · pinned ${t.sha.slice(0, 9)} · alphabet fidelity ${t.fidelity}`;
+  const f = [[c.totalElements, "elements"], [c.independentElements, "independent"], [c.tables, "tables"], [pc(c.survivingColumnRatio), "column survival"], [t.states.list.length, "states"], [t.mutations ? t.mutations.planned.length : "–", "mutations planned"]];
+  $("#census").innerHTML = f.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  $("#tabs").innerHTML = [["map", "Map"], ["states", "States"], ["mut", "Mutations"], ["checks", "Checks and corrections"]]
+    .map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}</button>`).join("");
+}
+
+/* ---------- map ---------- */
+const MODES = [["kind", "Kind"], ["states", "Used by a state"], ["union", "Mutation reach (both arms)"], ["db", "Database arm verdict"], ["store", "Store arm verdict"]];
+function colour(e, X) {
+  const t = T();
+  if (S.mode === "kind") return [KC[X.subkinds.indexOf(e.sk) % KC.length], false];
+  if (S.mode === "states") return X.stateIdx.has(e.id) ? ["var(--accent)", false] : ["var(--unreached)", false];
+  if (S.mode === "union") { const u = X.unionOf(e.id); return u ? [UC[u], false] : [null, true]; }
+  const v = X.armVerdict(e.id, S.mode);
+  if (!t.mutations || (S.mode === "store" && !t.mutations.store) || (S.mode === "db" && !t.mutations.db)) return [null, true];
+  return v ? [VC[v], false] : [null, true];
+}
+function legendFor(X) {
+  const t = T(); let items = [];
+  if (S.mode === "kind") items = X.subkinds.map((k, i) => [KC[i % KC.length], k]);
+  if (S.mode === "states") items = [["var(--accent)", "used by at least one state"], ["var(--unreached)", "used by no state"]];
+  if (S.mode === "union") items = Object.keys(UL).map(k => [UC[k], UL[k]]);
+  if (S.mode === "db" || S.mode === "store") items = [["var(--killed)", "killed"], ["var(--escaped)", "escaped"], ["var(--mixed)", "killed and escaped"], ["var(--anom)", "anomalous"], ["var(--unreached)", "never fired"]];
+  const extra = (S.mode === "union" || S.mode === "db" || S.mode === "store") ? `<span><i style="border:1px solid var(--line-strong)"></i>no outcome recorded</span>` : "";
+  return items.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("") + extra + `<span><i style="background:repeating-linear-gradient(135deg,#999 0 2px,#ddd 2px 4px)"></i>derived (not independent)</span>`;
+}
+function renderMap() {
+  const t = T(), X = index(t), q = S.q.toLowerCase();
+  const groups = new Map(); t.elements.forEach(e => { if (!groups.has(e.t)) groups.set(e.t, []); groups.get(e.t).push(e); });
+  const names = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length || (a < b ? -1 : 1));
+  const modeOk = !((S.mode === "db" && !(t.mutations && t.mutations.db)) || (S.mode === "store" && !(t.mutations && t.mutations.store)) || (S.mode === "union" && !t.mutations));
+  const sel = S.sel && X.el.get(S.sel);
+  $("#pg-map").innerHTML = `
+    <h2>Every element in ${esc(t.name)}, one square each</h2>
+    <p>Squares are grouped by table. Relational elements sit with their parent table, because that is where a relational change lands. Change the colouring to ask a different question of the same picture.</p>
+    <div class="row">
+      <select id="mode" aria-label="Colour by">${MODES.map(([k, l]) => `<option value="${k}" ${S.mode === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <input id="q" type="search" placeholder="Find an element, e.g. Booking.status" value="${esc(S.q)}" aria-label="Find an element">
+      <select id="tbl" aria-label="Table"><option value="">All ${names.length} tables</option>${names.slice().sort().map(n => `<option ${S.tbl === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+    </div>
+    ${modeOk ? "" : `<div class="note warn">${esc(t.name)} has no ${S.mode === "union" ? "mutation" : S.mode + "-arm"} outcomes. Squares are left empty rather than coloured as unreached. ${esc(t.note)}</div>`}
+    <div class="legend">${legendFor(X)}</div>
+    <div class="layout"><div class="tables">${names.filter(n => !S.tbl || n === S.tbl).map(n => {
+      const es = groups.get(n);
+      return `<div class="tb"><h4>${esc(n)}<span>${es.length}</span></h4><div class="cells">${es.map(e => {
+        const [c, none] = colour(e, X), hit = !q || e.id.toLowerCase().includes(q);
+        return `<button class="c ${e.ind ? "" : "der"} ${none || !modeOk ? "none" : ""} ${hit ? "" : "dim"} ${S.sel === e.id ? "sel" : ""}" data-el="${esc(e.id)}" title="${esc(e.id)}" style="${c && modeOk ? `background-color:${c}` : ""}" aria-label="${esc(e.id)}"></button>`;
+      }).join("")}</div></div>`;
+    }).join("")}</div>
+    <aside class="panel detail" id="detail">${sel ? detail(sel, X) : `<p style="color:var(--muted)">Select a square to see the element, the states that use it, and what each mutation did to it.</p>${summaryText(X)}`}</aside></div>`;
+}
+function summaryText(X) {
+  const t = T(), used = t.elements.filter(e => X.stateIdx.has(e.id)).length;
+  const col = t.elements.filter(e => e.k === "columnar"), rel = t.elements.filter(e => e.k === "relational");
+  const u = a => a.filter(e => X.stateIdx.has(e.id)).length;
+  return `<h3>State coverage</h3><p>${used} of ${t.elements.length} elements appear in a state. Columnar ${u(col)} of ${col.length}; relational ${u(rel)} of ${rel.length}.</p>
+    <p style="font-size:12.5px;color:var(--muted)">Under-coverage inflates E3 in the flattering direction: an element no state names can never be reported as a boundary.</p>`;
+}
+const vdot = v => v ? `<span class="v"><i style="background:${VC[v] || "var(--unreached)"}"></i>${esc(v)}</span>` : `<span class="v" style="color:var(--faint)"><i style="border:1.5px solid var(--line-strong)"></i>no outcome</span>`;
+function detail(e, X) {
+  const t = T(), sidx = X.stateIdx.get(e.id) || [], mm = X.mut.get(e.id) || {};
+  const ops = Object.keys(mm).sort();
+  return `<h4>${esc(e.id)}</h4>
+    <dl class="kv"><dt>Kind</dt><dd>${esc(e.k)} · ${esc(e.sk)}</dd><dt>Table</dt><dd>${esc(e.t)}</dd><dt>Values</dt><dd>${e.v.map(esc).join(", ")}</dd>
+    <dt>Independent</dt><dd>${e.ind ? "yes" : "no, derived from another element"}</dd><dt>Source</dt><dd>${esc(e.src)}</dd></dl>
+    <h3>States using it (${sidx.length})</h3>
+    ${sidx.length ? `<div class="chips">${sidx.map(i => `<button class="chip" data-state="${i}">${esc(t.states.list[i].n)}</button>`).join("")}</div>` : `<p style="color:var(--muted)">No state names this element.</p>`}
+    <h3>Mutations</h3>
+    ${!t.mutations ? `<p style="color:var(--muted)">No E3 data for this target.</p>` : ops.length ? `<table><thead><tr><th>operator</th>${t.mutations.db ? "<th>database</th>" : ""}${t.mutations.store ? "<th>store</th>" : ""}</tr></thead><tbody>${ops.map(o => { const c = mm[o];
+      const cell = a => c.inap ? `<span title="${esc(c.inap)}" style="color:var(--faint)">n/a</span>` : vdot(c[a] && c[a].verdict) + (c[a] && c[a].killedBy ? ` <span class="role">${c[a].killedBy} failed</span>` : "");
+      return `<tr><td class="mono">${o}</td>${t.mutations.db ? `<td>${cell("db")}</td>` : ""}${t.mutations.store ? `<td>${cell("store")}</td>` : ""}</tr>`; }).join("")}</tbody></table>
+      ${ops.filter(o => mm[o].inap).map(o => `<p style="font-size:12px;color:var(--muted)"><b>${o}</b> not applicable: ${esc(mm[o].inap)}</p>`).join("")}` : `<p style="color:var(--muted)">No operator attacks this element.</p>`}`;
+}
+
+/* ---------- states ---------- */
+function graphSvg(X) {
+  const t = T(), n = t.states.list.length, W = 560, R = 210, cx = W / 2, cy = W / 2;
+  const order = t.states.list.map((s, i) => i).sort((a, b) => (X.anchor.get(a) < X.anchor.get(b) ? -1 : X.anchor.get(a) > X.anchor.get(b) ? 1 : a - b));
+  const pos = new Map(order.map((si, k) => { const a = (k / n) * 2 * Math.PI - Math.PI / 2; return [si, [cx + R * Math.cos(a), cy + R * Math.sin(a), a]]; }));
+  const w = new Map();
+  X.stateIdx.forEach(ss => { for (let i = 0; i < ss.length; i++) for (let j = i + 1; j < ss.length; j++) { const k = Math.min(ss[i], ss[j]) + "-" + Math.max(ss[i], ss[j]); w.set(k, (w.get(k) || 0) + 1); } });
+  const tables = [...new Set(order.map(i => X.anchor.get(i)))];
+  const hue = tb => KC[tables.indexOf(tb) % KC.length];
+  const edges = [...w].map(([k, c]) => { const [a, b] = k.split("-").map(Number), p = pos.get(a), q = pos.get(b);
+    return `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} Q${cx} ${cy} ${q[0].toFixed(1)} ${q[1].toFixed(1)}" fill="none" stroke="var(--accent)" stroke-opacity="${Math.min(.5, .08 + c * .07)}" stroke-width="${Math.min(3, .6 + c * .4)}"/>`; }).join("");
+  const nodes = order.map(si => { const p = pos.get(si), lx = cx + (R + 16) * Math.cos(p[2]), ly = cy + (R + 16) * Math.sin(p[2]);
+    return `<g data-state="${si}" style="cursor:pointer"><title>${esc(t.states.list[si].n)} · ${esc(X.anchor.get(si))}</title><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7" fill="${hue(X.anchor.get(si))}"/>
+      <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="9.5" text-anchor="middle" dominant-baseline="middle" fill="currentColor">${si + 1}</text></g>`; }).join("");
+  const key = tables.map(tb => `<span style="margin-right:10px"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${hue(tb)};margin-right:4px"></i>${esc(tb)}</span>`).join("");
+  return `<div class="graph"><svg viewBox="0 0 ${W} ${W}" width="${W}" role="img" aria-label="States as nodes around a circle, linked when they share an element"><g color="#23261c">${edges}${nodes}</g></svg></div><div class="legend" style="margin-top:8px">${key}</div>`;
+}
+function renderStates() {
+  const t = T(), X = index(t), L = t.states.list, ext = /unpinned|external/.test(t.states.provenance);
+  const tablesOf = [...new Set(L.map((s, i) => X.anchor.get(i)))].sort();
+  $("#pg-states").innerHTML = `
+    <h2>${L.length} states over ${esc(t.name)}</h2>
+    <div class="note">States are model output (<code>${esc(t.states.provenance)}</code>)${ext ? ". Seed 1 is external and unpinned: an observation, not a measurement." : "."} Each state is about one table; its elements are checked against the alphabet before it is kept.</div>
+    <div class="note warn"><b>These edges are not transitions.</b> A link here means two states name the same element. E2 proposes no edges, and observed transitions need the runner (ticket R1) and the diff (X2). Until then this is a map of where states overlap, not a state machine.</div>
+    ${summaryText(X)}
+    <h3>Overlap graph</h3>${graphSvg(X)}
+    <h3>All states</h3>
+    <div class="row"><select id="stbl" aria-label="Anchor table"><option value="">All anchor tables</option>${tablesOf.map(a => `<option ${S.tbl === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
+    <div class="cards">${L.map((s, i) => ({ s, i })).filter(({ i }) => !S.tbl || X.anchor.get(i) === S.tbl).map(({ s, i }) => `<div class="sc" id="st-${i}"><div class="tbl">${i + 1} · ${esc(X.anchor.get(i))}</div><h4>${esc(s.n)}</h4><p class="rs">${esc(s.r)}</p>
+      <div class="chips">${s.v.map(([e, v]) => `<button class="chip" data-el="${esc(e)}" data-go="1" title="${esc(e)}">${esc(e.replace(/^(col|rel):/, ""))} = ${esc(v)}</button>`).join("")}</div></div>`).join("")}</div>`;
+}
+
+/* ---------- mutations ---------- */
+function armStats(list) {
+  const c = {}; list.forEach(o => { c[o.verdict] = (c[o.verdict] || 0) + 1; }); return c;
+}
+function stackOf(c, n) { return `<div class="stack">${VERDICTS.map(v => c[v] ? `<span style="width:${100 * c[v] / n}%;background:${VC[v]}" title="${v}: ${c[v]}"></span>` : "").join("")}</div>`; }
+function renderMut() {
+  const t = T(), X = index(t), m = t.mutations;
+  if (!m) { $("#pg-mut").innerHTML = `<h2>No mutation data for ${esc(t.name)}</h2><div class="note warn">${esc(t.note)}</div>`; return; }
+  const P = m.planned.length, I = m.inapplicable.length;
+  const armBox = (a, label) => { if (!m[a]) return `<div class="panel"><b>${label}</b><p class="s">No outcomes for this target. ${a === "db" ? esc(t.note) : "The store arm exists only for cal.com."}</p></div>`;
+    const c = armStats(m[a]), reachedN = (c.killed || 0) + (c.escaped || 0);
+    return `<div class="panel"><b>${label}</b>${stackOf(c, m[a].length)}<p class="s">${m[a].length} outcomes of ${P} planned · killed ${c.killed || 0} · escaped ${c.escaped || 0} · anomalous ${c.anomalous || 0} · never fired ${c.unreached || 0}</p>
+      <p class="s">Reached (killed or escaped): ${reachedN} of ${P} planned. Unreached by this measure: ${(100 * (P - reachedN) / P).toFixed(2)}%.</p></div>`; };
+  const els = [...X.mut.keys()].sort();
+  const uc = {}; els.forEach(e => { const u = X.unionOf(e); if (u) uc[u] = (uc[u] || 0) + 1; });
+  const total = Object.values(uc).reduce((a, b) => a + b, 0);
+  const rows = els.filter(e => {
+    const u = X.unionOf(e), x = X.el.get(e);
+    if (S.mf && u !== S.mf) return false;
+    if (S.mt && (!x || x.t !== S.mt)) return false;
+    if (S.mo && !(X.mut.get(e)[S.mo])) return false;
+    if (S.q && !e.toLowerCase().includes(S.q.toLowerCase())) return false;
+    return true; });
+  const tbls = [...new Set(els.map(e => (X.el.get(e) || {}).t).filter(Boolean))].sort();
+  const cell = (e, o, a) => { const c = X.mut.get(e)[o]; if (!c) return `<td class="mc"></td>`;
+    if (c.inap && !c[a]) return `<td class="mc" title="${esc(c.inap)}" style="color:var(--faint)">–</td>`;
+    if (!m[a]) return `<td class="mc"></td>`;
+    const v = c[a] && c[a].verdict; return `<td class="mc" title="${esc(o + " · " + (v || "planned, no outcome recorded") + (c[a] && c[a].why ? " · " + c[a].why : ""))}">${v ? `<span class="dot" style="background:${VC[v]}"></span>` : c.planned ? `<span class="dot hollow"></span>` : ""}</td>`; };
+  const arms = ["db", "store"].filter(a => m[a]);
+  $("#pg-mut").innerHTML = `
+    <h2>What each mutation did, per element and operator</h2>
+    <p>A mutation breaks one declared element in one way. <b>Killed</b>: it fired and a clean test failed. <b>Escaped</b>: it fired in a clean test's body and nothing failed. <b>Never fired</b>: no test made it change anything, so it says nothing about the suite.</p>
+    <div class="arms">${armBox("db", "Database arm · Postgres triggers")}${armBox("store", "Store arm · in-memory Prisma")}</div>
+    ${m.db && m.store ? `<div class="panel" style="margin-bottom:12px"><b>Per-element union</b> <span class="role">${total} elements carry a mutation; ${I} operator/element pairs are inapplicable</span>
+      <div class="stack">${Object.keys(UL).map(k => uc[k] ? `<span style="width:${100 * uc[k] / total}%;background:${UC[k]}" title="${UL[k]}: ${uc[k]}"></span>` : "").join("")}</div>
+      <div class="legend">${Object.keys(UL).map(k => `<span><i style="background:${UC[k]}"></i>${UL[k]}: <b>${uc[k] || 0}</b> (${(100 * (uc[k] || 0) / total).toFixed(1)}%)</span>`).join("")}</div></div>
+      <div class="note warn"><b>The two arms are never blended into one rate.</b> They are different suites against different stores. Only their reach is unioned. The only sentence the neither group supports is "no arm observed a transition on this element", not "never exercised": stub-based tests and in-memory variables are not measured.</div>` : ""}
+    <div class="row"><input id="q" type="search" placeholder="Filter elements" value="${esc(S.q)}" aria-label="Filter elements">
+      ${m.db && m.store ? `<select id="mf" aria-label="Union class"><option value="">All classes</option>${Object.keys(UL).map(k => `<option value="${k}" ${S.mf === k ? "selected" : ""}>${UL[k]}</option>`).join("")}</select>` : ""}
+      <select id="mo" aria-label="Operator"><option value="">All operators</option>${X.ops.map(o => `<option ${S.mo === o ? "selected" : ""}>${o}</option>`).join("")}</select>
+      <select id="mt" aria-label="Table"><option value="">All tables</option>${tbls.map(a => `<option ${S.mt === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+      <span class="role">${rows.length} of ${els.length} elements</span></div>
+    <div class="legend">${VERDICTS.map(v => `<span><i style="background:${VC[v]}"></i>${v === "unreached" ? "never fired" : v}</span>`).join("")}<span><i style="border:1.5px solid var(--line-strong)"></i>planned, no outcome recorded</span><span>– not applicable</span></div>
+    <div class="tw"><table><thead><tr><th>element</th>${X.ops.map(o => arms.map(a => `<th title="${a === "db" ? "database arm" : "store arm"}">${o}${arms.length > 1 ? (a === "db" ? " · db" : " · store") : ""}</th>`).join("")).join("")}</tr></thead>
+      <tbody>${rows.map(e => `<tr class="r" data-el="${esc(e)}" data-go="1"><td class="el">${esc(e)}</td>${X.ops.map(o => arms.map(a => cell(e, o, a)).join("")).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ---------- checks ---------- */
+const PUBLISHED = {
+  documenso: [["Elements", 226, "implementation-status §02 (after e4-review-02 §03)", t => t.census.totalElements], ["Independent elements", 163, "implementation-status §02", t => t.census.independentElements], ["Column survival", "17.59%", "implementation-status §02", t => pc(t.census.survivingColumnRatio)], ["States", 41, "e2-review-01", t => t.states.list.length]],
+  formbricks: [["Elements", 254, "implementation-status §02", t => t.census.totalElements], ["Independent elements", 167, "implementation-status §02", t => t.census.independentElements], ["Column survival", "16.46%", "implementation-status §02", t => pc(t.census.survivingColumnRatio)], ["States", 48, "index, e3-review-01", t => t.states.list.length], ["State valuations grounded", 136, "index, e3-review-01 (136/136)", t => t.states.list.reduce((a, s) => a + s.v.length, 0)], ["Mutations planned", 193, "index, e3-review-01", t => t.mutations.planned.length]],
+  calcom: [["States", 55, "index, e3-review-02", t => t.states.list.length], ["State valuations grounded", 170, "index, e3-review-03 (170/170)", t => t.states.list.reduce((a, s) => a + s.v.length, 0)], ["Mutations planned", 523, "index, e3-review-02", t => t.mutations.planned.length],
+    ["Database arm: killed", 29, "index, e3-review-03", t => armStats(t.mutations.db).killed || 0], ["Database arm: escaped", 13, "index, e3-review-03", t => armStats(t.mutations.db).escaped || 0],
+    ["Store arm: killed", 66, "round 04 (chats/OVERVIEW.md; e3-review-04 not yet published)", t => armStats(t.mutations.store).killed || 0], ["Store arm: escaped", 33, "same", t => armStats(t.mutations.store).escaped || 0], ["Store arm: never fired", 145, "same", t => armStats(t.mutations.store).unreached || 0],
+    ["Union: both arms", 22, "same", t => unionCount(t, "both")], ["Union: database only", 20, "same", t => unionCount(t, "dbonly")], ["Union: store only", 76, "same", t => unionCount(t, "storeonly")], ["Union: neither", 352, "same", t => unionCount(t, "neither")],
+    ["Unreached share, database arm", "91.94%", "index, e3-review-03 (denominator not stated there)", t => { const c = armStats(t.mutations.db), r = (c.killed || 0) + (c.escaped || 0), P = t.mutations.planned.length; return (100 * (P - r) / P).toFixed(2) + "%"; }]],
+};
+function unionCount(t, k) { const X = index(t); return [...X.mut.keys()].filter(e => X.unionOf(e) === k).length; }
+const CORR = {
+  documenso: ["17.79% · 87 · 229 (e1-review-03, review-04) → 17.59% · 86 · 228 at the same SHA. Cause not established; no review asserts one.", "228 elements · 165 independent · 2 CHECK → 226 · 163 · 0. Both CHECKs constrained a column a later migration drops, and Postgres drops a CHECK with its column (e4-review-02 §03).", "Withdrawn and not to be reused: 17.53%, 17.38%, 20.65% (e1-review-03)."],
+  formbricks: ["15.50% · 243 elements → 16.46% · 254 · 167 independent. A parser fix: relations into a second schema file were dropped. E1 review 05 is owed.", "Eleven element names were Prisma field names, not physical columns (@map(name:) unmatched). Renamed in place; the count did not move (e4-review-02 §03)."],
+  calcom: ["No entry in the experiments index covers this target's alphabet figures (677 elements, 501 independent). They are shown from the artifact and have not been through a review.", "Round 02's 81.58% escape rate is withdrawn (e3-review-03). 108 of its 124 escapes never fired. Nothing in this explorer computes it.", "Round 03's sentence 'the suite exercises 8%' measured the instrument, not the suite. The word is 'observed' (e3-round-04-plan §00)."],
+};
+function renderChecks() {
+  const t = T(), rows = (PUBLISHED[t.name] || []).map(([l, p, src, f]) => { let r; try { r = f(t); } catch (e) { r = "n/a"; } return { l, p, src, r, ok: String(r) === String(p) }; });
+  const bad = rows.filter(r => !r.ok).length;
+  $("#pg-checks").innerHTML = `
+    <h2>Does this page agree with what was published?</h2>
+    <p>Each row compares a figure from the experiments index or the status page with the same figure recomputed from the data inlined here. A mismatch is shown, not smoothed over.</p>
+    <div class="note ${bad ? "warn" : ""}">${rows.length} figures checked for ${esc(t.name)}: ${rows.length - bad} agree, ${bad} differ.</div>
+    <div class="tw"><table><thead><tr><th>figure</th><th>published</th><th>recomputed here</th><th></th><th>where published</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.l)}</td><td class="mono">${esc(r.p)}</td><td class="mono">${esc(r.r)}</td><td class="${r.ok ? "ok" : "bad"}">${r.ok ? "agrees" : "differs"}</td><td class="role">${esc(r.src)}</td></tr>`).join("")}</tbody></table></div>
+    ${rows.some(r => !r.ok) ? `<p style="font-size:13px;color:var(--muted)">A difference is a prompt to look, not a verdict. The published page may define the figure differently (for example, its denominator).</p>` : ""}
+    <h3>Corrections that apply to ${esc(t.name)}</h3>
+    <ul>${(CORR[t.name] || ["None recorded."]).map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+    <p class="role">Corrections are quoted from Plans/Tech/experiments/stategraphs/index.html. A result cited without checking there is cited without its corrections.</p>
+    <h3>What is not in this explorer yet</h3>
+    <ul><li>Suite-observed transitions and the diff arms: they need the runner (R1) and the diff (X2).</li><li>Documenso and formbricks mutation outcomes: documenso is not an E3 target, and formbricks reached nothing.</li><li>Round 04 is not yet published as a review; its figures are quoted from chats/OVERVIEW.md.</li></ul>`;
+}
+
+/* ---------- wiring ---------- */
+const R = { map: renderMap, states: renderStates, mut: renderMut, checks: renderChecks };
+function show() {
+  renderHead();
+  document.querySelectorAll(".page").forEach(p => { p.hidden = p.id !== "pg-" + S.tab; });
+  R[S.tab]();
+}
+document.addEventListener("click", e => {
+  const g = (sel) => e.target.closest(sel);
+  if (g("[data-t]")) { S.t = +g("[data-t]").dataset.t; S.sel = null; S.q = ""; S.tbl = ""; S.mf = S.mo = S.mt = ""; return show(); }
+  if (g("[data-tab]")) { S.tab = g("[data-tab]").dataset.tab; S.q = ""; S.tbl = ""; return show(); }
+  if (g("[data-state]")) { S.tab = "states"; S.tbl = ""; show(); const n = $("#st-" + g("[data-state]").dataset.state); if (n) { n.scrollIntoView({ block: "center" }); n.style.outline = "2px solid var(--accent)"; } return; }
+  if (g("[data-el]")) { S.sel = g("[data-el]").dataset.el; if (g("[data-go]")) { S.tab = "map"; S.q = ""; S.tbl = ""; S.mode = S.mode; show(); const c = $(".c.sel"); if (c) c.scrollIntoView({ block: "center" }); return; } renderMap(); }
+});
+document.addEventListener("input", e => {
+  const id = e.target.id; if (!id) return;
+  const keep = id === "q" ? e.target.selectionStart : null;
+  if (id === "mode") S.mode = e.target.value; else if (id === "q") S.q = e.target.value; else if (id === "tbl" || id === "stbl") S.tbl = e.target.value;
+  else if (id === "mf") S.mf = e.target.value; else if (id === "mo") S.mo = e.target.value; else if (id === "mt") S.mt = e.target.value; else return;
+  R[S.tab](); if (id === "q") { const q = $("#q"); if (q) { q.focus(); q.setSelectionRange(keep, keep); } }
+});
+show();
+})();
+</script>
+</body>
+</html>

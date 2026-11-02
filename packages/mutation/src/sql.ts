@@ -28,7 +28,10 @@ export function quoteLiteral(text: string): string {
  * it can be read back out of the database rather than guessed at.
  */
 export function triggerName(operator: string, elementId: string): string {
-  const stem = elementId.replaceAll(/[^A-Za-z0-9]+/g, "_").slice(0, 32).replace(/_+$/, "");
+  const stem = elementId
+    .replaceAll(/[^A-Za-z0-9]+/g, "_")
+    .slice(0, 32)
+    .replace(/_+$/, "");
   // `sha256()` returns `sha256:<hex>`; only the hex belongs in an identifier.
   const digest = sha256(`${operator}:${elementId}`).split(":").at(-1) ?? "";
   return `qarth_mut_${operator}_${stem}_${digest.slice(0, 8)}`;
@@ -54,7 +57,11 @@ export function firedSql(mutationId: string): string {
   return `PERFORM pg_logical_emit_message(false, ${quoteLiteral(FIRED_PREFIX)}, ${quoteLiteral(mutationId)});`;
 }
 
-export const TRIGGER_EVENTS =["BEFORE INSERT", "BEFORE UPDATE", "BEFORE INSERT OR UPDATE"] as const;
+export const TRIGGER_EVENTS = [
+  "BEFORE INSERT",
+  "BEFORE UPDATE",
+  "BEFORE INSERT OR UPDATE",
+] as const;
 export type TriggerEvent = (typeof TRIGGER_EVENTS)[number];
 
 export interface TriggerSpec {

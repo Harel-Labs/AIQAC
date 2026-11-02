@@ -2,11 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { renderSensitivity } from "#src/render.ts";
 import { percent, sensitivityBodySchema, zoneOf, type SensitivityBody } from "#src/sensitivity.ts";
 
-function body(overrides: {
-  tests?: Partial<SensitivityBody["tests"]>;
-  writes?: Partial<SensitivityBody["writes"]>;
-  mutations?: Partial<SensitivityBody["mutations"]>;
-} = {}): SensitivityBody {
+function body(
+  overrides: {
+    tests?: Partial<SensitivityBody["tests"]>;
+    writes?: Partial<SensitivityBody["writes"]>;
+    mutations?: Partial<SensitivityBody["mutations"]>;
+  } = {},
+): SensitivityBody {
   return sensitivityBodySchema.parse({
     target: "formbricks",
     suite: "apps/web unit",
@@ -17,9 +19,34 @@ function body(overrides: {
       byTable: [{ table: "Survey", mutations: 19, reachedBy: 0 }],
     },
     states: { declared: 48, anchorTables: 25, reachable: 0 },
-    tests: { executed: 100, outOfDomain: 40, stateCapable: 60, failed: 0, flaky: 0, unstableWriteSets: 0, runs: 3, mockedDataLayer: null, ...overrides.tests },
-    writes: { wroteSomething: 30, crossedDeclaredBoundary: null, unattributable: 2, unexpressible: 0, ...overrides.writes },
-    mutations: { planned: 200, applied: 100, invalid: 0, killed: 20, escaped: 30, unreached: 50, anomalous: 0, ...overrides.mutations },
+    tests: {
+      executed: 100,
+      outOfDomain: 40,
+      stateCapable: 60,
+      failed: 0,
+      flaky: 0,
+      unstableWriteSets: 0,
+      runs: 3,
+      mockedDataLayer: null,
+      ...overrides.tests,
+    },
+    writes: {
+      wroteSomething: 30,
+      crossedDeclaredBoundary: null,
+      unattributable: 2,
+      unexpressible: 0,
+      ...overrides.writes,
+    },
+    mutations: {
+      planned: 200,
+      applied: 100,
+      invalid: 0,
+      killed: 20,
+      escaped: 30,
+      unreached: 50,
+      anomalous: 0,
+      ...overrides.mutations,
+    },
     effects: { http: null, queue: null, filesystem: null },
     notes: [],
   });
@@ -63,7 +90,9 @@ describe("what withholds the headline", () => {
   });
 
   test("more than half of all mutations unreached — the instrument measured coverage", () => {
-    const reading = zoneOf(body({ mutations: { applied: 49, invalid: 0, killed: 20, escaped: 29, unreached: 51 } }));
+    const reading = zoneOf(
+      body({ mutations: { applied: 49, invalid: 0, killed: 20, escaped: 29, unreached: 51 } }),
+    );
     expect(reading.withheld.some((r) => r.includes("unreached"))).toBe(true);
   });
 
@@ -71,7 +100,9 @@ describe("what withholds the headline", () => {
     // 40 unreached against 60 applied is 40% of the 100 considered — under the
     // bound. Divided by the applied count it would read 66% and withhold a
     // headline the design says is publishable.
-    const reading = zoneOf(body({ mutations: { applied: 60, invalid: 0, killed: 30, escaped: 30, unreached: 40 } }));
+    const reading = zoneOf(
+      body({ mutations: { applied: 60, invalid: 0, killed: 30, escaped: 30, unreached: 40 } }),
+    );
     expect(reading.withheld).toEqual([]);
     expect(reading.escapeRate).toBe(5000);
   });
@@ -80,13 +111,27 @@ describe("what withholds the headline", () => {
     // Round 03: 152 applied, 108 of them never fired; 371 more never applied.
     // Considered is 29 + 13 + 479 = 521, not (152 - 2) + 479 = 629.
     const reading = zoneOf(
-      body({ mutations: { planned: 523, applied: 152, invalid: 0, anomalous: 2, killed: 29, escaped: 13, unreached: 479 } }),
+      body({
+        mutations: {
+          planned: 523,
+          applied: 152,
+          invalid: 0,
+          anomalous: 2,
+          killed: 29,
+          escaped: 13,
+          unreached: 479,
+        },
+      }),
     );
-    expect(reading.withheld.some((r) => r.includes("479 of 521 mutations were unreached (91.94%)"))).toBe(true);
+    expect(
+      reading.withheld.some((r) => r.includes("479 of 521 mutations were unreached (91.94%)")),
+    ).toBe(true);
   });
 
   test("fewer than 20 valid mutations", () => {
-    const reading = zoneOf(body({ mutations: { applied: 25, invalid: 6, killed: 10, escaped: 9, unreached: 0 } }));
+    const reading = zoneOf(
+      body({ mutations: { applied: 25, invalid: 6, killed: 10, escaped: 9, unreached: 0 } }),
+    );
     expect(reading.withheld[0]).toContain("19 valid mutations");
   });
 
@@ -146,7 +191,9 @@ describe("the page", () => {
   });
 
   test("never prints the escape rate without unreached beside it", () => {
-    const page = renderSensitivity(body({ mutations: { killed: 20, escaped: 30, unreached: 10, applied: 60 } }));
+    const page = renderSensitivity(
+      body({ mutations: { killed: 20, escaped: 30, unreached: 10, applied: 60 } }),
+    );
     const rateLine = page.split("\n").findIndex((l) => l.startsWith("ESCAPE RATE:"));
     expect(page.split("\n")[rateLine + 1]).toContain("unreached");
   });
@@ -160,10 +207,21 @@ describe("the page", () => {
 
   test("a withheld headline still shows the reached-set rate, labelled and beside unreached", () => {
     const page = renderSensitivity(
-      body({ mutations: { planned: 523, applied: 152, invalid: 0, killed: 28, escaped: 124, unreached: 371 } }),
+      body({
+        mutations: {
+          planned: 523,
+          applied: 152,
+          invalid: 0,
+          killed: 28,
+          escaped: 124,
+          unreached: 371,
+        },
+      }),
     );
     expect(page).toContain("ESCAPE RATE: withheld");
-    expect(page).toContain("among reached only — not a headline: 81.58% (124 of 152 escaped), beside 371 unreached");
+    expect(page).toContain(
+      "among reached only — not a headline: 81.58% (124 of 152 escaped), beside 371 unreached",
+    );
   });
 
   test("an unobserved channel prints as unobserved, never as zero", () => {

@@ -20,7 +20,12 @@ export async function measureLag(
     if (state === null) {
       throw new Error(`slot ${slot.name} vanished while being sampled`);
     }
-    return { rows: written, retainedBytes: state.retainedBytes, walStatus: state.walStatus, safeWalSize: state.safeWalSize };
+    return {
+      rows: written,
+      retainedBytes: state.retainedBytes,
+      walStatus: state.walStatus,
+      safeWalSize: state.safeWalSize,
+    };
   };
 
   // Nothing consumes between samples: every bulk phase runs, then the slot is only asked its state.
@@ -29,7 +34,9 @@ export async function measureLag(
   for (let batch = 0; written < rows; batch += 1) {
     const n = Math.min(batchSize, rows - written);
     await setupStep("probe-run", () => probe.phase(["bulk", batch, n]));
-    const report = await setupStep("probe-run", () => probe.report(`bulk-${String(batch)}.json`, bulkReportSchema));
+    const report = await setupStep("probe-run", () =>
+      probe.report(`bulk-${String(batch)}.json`, bulkReportSchema),
+    );
     if (report.rows === 0) {
       throw new Error(`bulk batch ${String(batch)} wrote no rows`);
     }
@@ -58,9 +65,21 @@ export interface SigintResult {
  * ask a separate connection whether the slot is gone. Teardown destroys the
  * database, so checking after it would pass without the handler ever running.
  */
-export async function measureSigint(files: readonly string[], service: string): Promise<SigintResult> {
+export async function measureSigint(
+  files: readonly string[],
+  service: string,
+): Promise<SigintResult> {
   const cli = fileURLToPath(new URL("../index.ts", import.meta.url));
-  const args = [cli, "e4", "hold-slot", "--service", service, "--slot", SIGINT_SLOT, ...files.flatMap((f) => ["--file", f])];
+  const args = [
+    cli,
+    "e4",
+    "hold-slot",
+    "--service",
+    service,
+    "--slot",
+    SIGINT_SLOT,
+    ...files.flatMap((f) => ["--file", f]),
+  ];
   const child = spawn(process.execPath, args, { stdio: ["ignore", "pipe", "pipe"] });
   const exited = new Promise<number | null>((resolve) => child.on("exit", (code) => resolve(code)));
   let stderr = "";
@@ -92,7 +111,10 @@ export async function measureSigint(files: readonly string[], service: string): 
   }
 
   child.kill("SIGINT");
-  const exitCode = await Promise.race([exited, new Promise<null>((r) => setTimeout(() => r(null), 60_000))]);
+  const exitCode = await Promise.race([
+    exited,
+    new Promise<null>((r) => setTimeout(() => r(null), 60_000)),
+  ]);
   if (exitCode === null) {
     child.kill("SIGKILL");
   }

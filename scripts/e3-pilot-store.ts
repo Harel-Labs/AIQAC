@@ -25,7 +25,12 @@ interface StoreRecord {
 }
 
 export interface StoreEvidence {
-  readonly writesByTest: { testId: string; tables: string[]; bodyRows: number; fixtureRows: number }[];
+  readonly writesByTest: {
+    testId: string;
+    tables: string[];
+    bodyRows: number;
+    fixtureRows: number;
+  }[];
   readonly fired: { mutation: string; testId: string | null; span: string | null }[];
   readonly store: {
     /** Test files that built the in-memory store — the only files a mutation in it can affect. */
@@ -64,7 +69,12 @@ export function readStoreEvidence(path: string): StoreEvidence {
   return {
     writesByTest: [...perTest]
       .filter(([, acc]) => acc.bodyRows > 0 || acc.fixtureRows > 0)
-      .map(([testId, acc]) => ({ testId, tables: [...acc.tables].sort(), bodyRows: acc.bodyRows, fixtureRows: acc.fixtureRows })),
+      .map(([testId, acc]) => ({
+        testId,
+        tables: [...acc.tables].sort(),
+        bodyRows: acc.bodyRows,
+        fixtureRows: acc.fixtureRows,
+      })),
     fired: records
       .filter((r) => r.kind === "fired" && r.mutation !== undefined)
       .map((r) => ({ mutation: r.mutation ?? "", testId: r.testId, span: r.span })),
@@ -78,7 +88,9 @@ export function readStoreEvidence(path: string): StoreEvidence {
       unhandled: records
         .filter((r) => r.kind === "unhandled")
         .map((r) => ({ mutation: r.mutation ?? "", reason: r.reason ?? "", testId: r.testId })),
-      unresolved: [...new Set(records.filter((r) => r.kind === "unresolved").map((r) => r.mutation ?? ""))],
+      unresolved: [
+        ...new Set(records.filter((r) => r.kind === "unresolved").map((r) => r.mutation ?? "")),
+      ],
     },
   };
 }

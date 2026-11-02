@@ -9,14 +9,14 @@ meet — it renders here and parses there, so neither side can drift alone.
 
 ## What it owns
 
-| File               | Owns                                                                       |
-| ------------------ | --------------------------------------------------------------------------- |
+| File               | Owns                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
 | `inject.ts`        | How the hook reaches a target: what is copied, the generated vitest config, the two environment variables |
-| `hook/markers.ts`  | The grammar, the statement that carries it, and the emitter's connection    |
-| `hook/wire.ts`     | Connecting, authenticating, and one simple query at a time                  |
-| `hook/protocol.ts` | Postgres v3 messages as bytes — pure, so the framing is testable without a server |
-| `hook/scram.ts`    | SCRAM-SHA-256 and md5, checked against RFC 7677's published vector          |
-| `hook/vitest.mjs`  | The vitest runner that calls the emitter at the four span boundaries        |
+| `hook/markers.ts`  | The grammar, the statement that carries it, and the emitter's connection                                  |
+| `hook/wire.ts`     | Connecting, authenticating, and one simple query at a time                                                |
+| `hook/protocol.ts` | Postgres v3 messages as bytes — pure, so the framing is testable without a server                         |
+| `hook/scram.ts`    | SCRAM-SHA-256 and md5, checked against RFC 7677's published vector                                        |
+| `hook/vitest.mjs`  | The vitest runner that calls the emitter at the four span boundaries                                      |
 
 ## `src/hook/` is code that leaves
 
@@ -34,7 +34,7 @@ string the suite is already configured with.
 ## Why a runner and not a setup file
 
 A setup file can only register `beforeEach`/`afterEach`, and a root-level hook
-runs *first* among the beforeEach hooks and *last* among the afterEach ones.
+runs _first_ among the beforeEach hooks and _last_ among the afterEach ones.
 That brackets setup, body and teardown as a single span — and R7 counts body
 writes only, because fixture construction crosses boundaries constantly and says
 nothing about the assertion. So the requirement is unsatisfiable from a setup

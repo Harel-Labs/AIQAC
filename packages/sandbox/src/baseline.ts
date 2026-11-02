@@ -91,7 +91,9 @@ export function tableCountsSql(tables: readonly string[]): string | null {
     return null;
   }
   return aggregate(
-    tables.map((t) => `SELECT ${quoteLiteral(t)} AS "table", count(*)::int AS count FROM ${quoteIdent(t)}`),
+    tables.map(
+      (t) => `SELECT ${quoteLiteral(t)} AS "table", count(*)::int AS count FROM ${quoteIdent(t)}`,
+    ),
   );
 }
 
@@ -105,7 +107,10 @@ const tableRowSchema = z.strictObject({
   table: z.string(),
   row: z.record(z.string(), z.string().nullable()),
 });
-const tableCountSchema = z.strictObject({ table: z.string(), count: z.number().int().nonnegative() });
+const tableCountSchema = z.strictObject({
+  table: z.string(),
+  count: z.number().int().nonnegative(),
+});
 
 export async function readChildCounts(
   files: readonly string[],

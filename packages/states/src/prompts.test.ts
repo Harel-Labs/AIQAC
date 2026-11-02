@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 import {
   buildSelectionPayload,
@@ -21,6 +21,9 @@ import type { ElementView } from "#src/schema.ts";
  */
 const ALPHABET_PATH = new URL("../../../experimental/runs/documenso/alphabet.json", import.meta.url)
   .pathname;
+// Gitignored run output (experimental/runs/), not committed — skip rather than
+// fail where nobody has run `qarth alphabet` against documenso locally.
+const HAS_ALPHABET = existsSync(ALPHABET_PATH);
 
 const elementRow = z.object({
   id: z.string(),
@@ -48,7 +51,7 @@ function loadDocumenso(): ElementView[] {
 const DECOYS = DOCUMENSO_DECOYS;
 
 describe("buildSelectionPayload", () => {
-  test("decoys are id-ordered among the real elements, not appended", () => {
+  test.skipIf(!HAS_ALPHABET)("decoys are id-ordered among the real elements, not appended", () => {
     const elements = loadDocumenso();
     const payload = buildSelectionPayload(elements, DECOYS);
     expect(payload).toHaveLength(elements.length + DECOYS.length);
@@ -61,12 +64,14 @@ describe("buildSelectionPayload", () => {
   });
 });
 
-describe("SELECTION_PROMPT", () => {
-  const elements = loadDocumenso();
-  const rendered = SELECTION_PROMPT.render({
-    elements: buildSelectionPayload(elements, DECOYS),
-    renaming: null,
-  });
+// describe.skipIf only marks the tests below as skipped — it does not stop this
+// callback's own body from running during collection, so loadDocumenso() must
+// stay conditional too, or a missing dataset throws here before any test runs.
+describe.skipIf(!HAS_ALPHABET)("SELECTION_PROMPT", () => {
+  const elements = HAS_ALPHABET ? loadDocumenso() : [];
+  const rendered = HAS_ALPHABET
+    ? SELECTION_PROMPT.render({ elements: buildSelectionPayload(elements, DECOYS), renaming: null })
+    : "";
 
   test("renders the real alphabet", () => {
     expect(elements.length).toBeGreaterThan(200);
@@ -152,9 +157,9 @@ describe("NAIVE_PROMPT", () => {
   });
 
   test("a changed slice is a changed hash", () => {
-    expect(naiveInputHash({ ...input, routes: [...input.routes, "DELETE /documents/:id"] })).not.toBe(
-      naiveInputHash(input),
-    );
+    expect(
+      naiveInputHash({ ...input, routes: [...input.routes, "DELETE /documents/:id"] }),
+    ).not.toBe(naiveInputHash(input));
   });
 
   test("the two arms are distinct prompts", () => {

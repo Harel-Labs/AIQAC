@@ -32,7 +32,9 @@ export type TestVerdict = (typeof TEST_VERDICTS)[number];
 
 export class UnknownTestError extends Error {
   constructor(testId: string) {
-    super(`a transition is attributed to "${testId}", which the runner never reported — attribution and runner disagree`);
+    super(
+      `a transition is attributed to "${testId}", which the runner never reported — attribution and runner disagree`,
+    );
     this.name = "UnknownTestError";
   }
 }
@@ -78,7 +80,9 @@ export function writeDensity(
   const ids = new Set<string>();
   for (const test of tests) {
     if (ids.has(test.testId)) {
-      throw new Error(`the runner reported "${test.testId}" twice — a denominator with duplicates is not N`);
+      throw new Error(
+        `the runner reported "${test.testId}" twice — a denominator with duplicates is not N`,
+      );
     }
     ids.add(test.testId);
   }
@@ -110,7 +114,10 @@ export function writeDensity(
         const projection = projectTransition(t, states);
         return projection.entered.length > 0 || projection.exited.length > 0;
       });
-    const inferredOnly = !wrote && !changed && body.some((t) => t.attribution.provenance === "inferred" && hasEffect(t));
+    const inferredOnly =
+      !wrote &&
+      !changed &&
+      body.some((t) => t.attribution.provenance === "inferred" && hasEffect(t));
 
     wroteCount += wrote ? 1 : 0;
     changedCount += changed ? 1 : 0;

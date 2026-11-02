@@ -20,7 +20,21 @@ const CATALOG: DecodingCatalog = new Map([
   [
     'We"ird',
     {
-      columns: ["Key", "plain", "Mixed Col", "flags", "vbits", "f8", "big", "js", "jb", "ts", "arr", "earr", "note"],
+      columns: [
+        "Key",
+        "plain",
+        "Mixed Col",
+        "flags",
+        "vbits",
+        "f8",
+        "big",
+        "js",
+        "jb",
+        "ts",
+        "arr",
+        "earr",
+        "note",
+      ],
       replicaFull: true,
     },
   ],
@@ -48,7 +62,17 @@ function only(xid: string): ReturnType<typeof decodeTransaction>["changes"][numb
 
 describe("parseTestDecodingLine on real output", () => {
   test("frames every fixture row into nine transactions", () => {
-    expect(FRAMED.map((t) => t.xid)).toEqual(["753", "754", "755", "756", "757", "758", "759", "760", "761"]);
+    expect(FRAMED.map((t) => t.xid)).toEqual([
+      "753",
+      "754",
+      "755",
+      "756",
+      "757",
+      "758",
+      "759",
+      "760",
+      "761",
+    ]);
   });
 
   test("reads quoted identifiers, '' escapes, newlines, bit strings and bare numbers", () => {
@@ -65,8 +89,12 @@ describe("parseTestDecodingLine on real output", () => {
   });
 
   test("keeps nested array types whole", () => {
-    const line = parseTestDecodingLine(ROWS.find((r) => r.xid === "753" && r.data.startsWith("table"))?.data ?? "");
-    expect(line.kind === "change" && line.new?.find((c) => c.name === "earr")?.type).toBe('"Status"[]');
+    const line = parseTestDecodingLine(
+      ROWS.find((r) => r.xid === "753" && r.data.startsWith("table"))?.data ?? "",
+    );
+    expect(line.kind === "change" && line.new?.find((c) => c.name === "earr")?.type).toBe(
+      '"Status"[]',
+    );
   });
 });
 
@@ -74,7 +102,9 @@ describe("prior images", () => {
   test("under FULL, a NULL the plugin skipped is filled back as NULL", () => {
     const update = only("755");
     expect(update.before?.["plain"]).toBeNull();
-    expect(Object.keys(update.before ?? {}).sort()).toEqual([...(CATALOG.get('We"ird')?.columns ?? [])].sort());
+    expect(Object.keys(update.before ?? {}).sort()).toEqual(
+      [...(CATALOG.get('We"ird')?.columns ?? [])].sort(),
+    );
   });
 
   test("under DEFAULT, the prior row is the key alone and nothing is filled", () => {
@@ -100,13 +130,19 @@ describe("what is carried beside the changes", () => {
   });
 
   test("a marker keeps its flag, its prefix and a content full of colons", () => {
-    expect(parseTestDecodingLine("message: transactional: 1 prefix: qarth, sz: 14 content:begin:body:a:b")).toEqual({
+    expect(
+      parseTestDecodingLine(
+        "message: transactional: 1 prefix: qarth, sz: 14 content:begin:body:a:b",
+      ),
+    ).toEqual({
       kind: "message",
       transactional: true,
       prefix: "qarth",
       content: "begin:body:a:b",
     });
-    expect(parseTestDecodingLine("message: transactional: 0 prefix: qarth, sz: 3 content:end")).toMatchObject({
+    expect(
+      parseTestDecodingLine("message: transactional: 0 prefix: qarth, sz: 3 content:end"),
+    ).toMatchObject({
       transactional: false,
       content: "end",
     });
@@ -147,11 +183,15 @@ describe("what is refused", () => {
 
   test("frames without xids, and lines that are not the grammar", () => {
     expect(() => parseTestDecodingLine("BEGIN")).toThrow(DecodingParseError);
-    expect(() => parseTestDecodingLine("table public.t: INSERT: id[integer]:")).toThrow(DecodingParseError);
-    expect(() => parseTestDecodingLine("table public.t: UPDATE: old-key: id[integer]:1")).toThrow(DecodingParseError);
-    expect(() => parseTestDecodingLine("message: transactional: 2 prefix: x, sz: 1 content:y")).toThrow(
+    expect(() => parseTestDecodingLine("table public.t: INSERT: id[integer]:")).toThrow(
       DecodingParseError,
     );
+    expect(() => parseTestDecodingLine("table public.t: UPDATE: old-key: id[integer]:1")).toThrow(
+      DecodingParseError,
+    );
+    expect(() =>
+      parseTestDecodingLine("message: transactional: 2 prefix: x, sz: 1 content:y"),
+    ).toThrow(DecodingParseError);
   });
 
   test("a change outside a transaction, a mismatched COMMIT, and an unterminated one", () => {

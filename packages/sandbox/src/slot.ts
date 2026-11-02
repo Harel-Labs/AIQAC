@@ -22,7 +22,9 @@ const SLOT_NAME = /^[a-z_][a-z0-9_]{0,62}$/;
 
 export function assertSlotName(name: string): void {
   if (!SLOT_NAME.test(name)) {
-    throw new Error(`refusing slot name ${JSON.stringify(name)}: lowercase identifier characters only`);
+    throw new Error(
+      `refusing slot name ${JSON.stringify(name)}: lowercase identifier characters only`,
+    );
   }
 }
 
@@ -98,7 +100,14 @@ export async function readSlotState(
   name: string,
   database: string | null = null,
 ): Promise<SlotState | null> {
-  return psqlJson(files, service, slotStateSql(name), slotStateSchema.nullable(), 120_000, database);
+  return psqlJson(
+    files,
+    service,
+    slotStateSql(name),
+    slotStateSchema.nullable(),
+    120_000,
+    database,
+  );
 }
 
 /** `database` names the database the slot lives in; slots are per-database, and so is everything read through one. */
@@ -108,7 +117,14 @@ export async function openSlot(
   name: string,
   database: string | null = null,
 ): Promise<Slot> {
-  await psqlJson(files, service, createSlotSql(name), z.strictObject({ lsn: z.string() }), 120_000, database);
+  await psqlJson(
+    files,
+    service,
+    createSlotSql(name),
+    z.strictObject({ lsn: z.string() }),
+    120_000,
+    database,
+  );
 
   let dropped = false;
   const drop = async (): Promise<void> => {

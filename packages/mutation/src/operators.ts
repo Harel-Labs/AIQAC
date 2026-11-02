@@ -1,5 +1,13 @@
 import type { ColumnarElement, Element, RelationalElement } from "@qarth/alphabet";
-import { firedSql, installSql, quoteIdent, quoteLiteral, removeSql, triggerName, type TriggerSpec } from "#src/sql.ts";
+import {
+  firedSql,
+  installSql,
+  quoteIdent,
+  quoteLiteral,
+  removeSql,
+  triggerName,
+  type TriggerSpec,
+} from "#src/sql.ts";
 
 /**
  * The five operators, each derived from an alphabet element.
@@ -74,7 +82,12 @@ function mutationOf(operator: MutationOperator, element: Element, spec: BodySpec
     spec: {
       operator,
       table: spec.table,
-      column: element.kind === "relational" ? element.childColumn : element.kind === "columnar" ? element.column : "",
+      column:
+        element.kind === "relational"
+          ? element.childColumn
+          : element.kind === "columnar"
+            ? element.column
+            : "",
       values: element.values,
     },
   };
@@ -117,7 +130,8 @@ function divertBody(column: string, values: readonly string[], id: string): stri
   const c = quoteIdent(column);
   const inRotation = `NEW.${c}::text IN (${values.map(quoteLiteral).join(", ")})`;
   const arms = values.map(
-    (value, index) => `      WHEN ${quoteLiteral(value)} THEN ${quoteLiteral(values[(index + 1) % values.length] ?? value)}`,
+    (value, index) =>
+      `      WHEN ${quoteLiteral(value)} THEN ${quoteLiteral(values[(index + 1) % values.length] ?? value)}`,
   );
   const rotate = [
     `      ${firedSql(id)}`,
@@ -162,7 +176,8 @@ function columnarMutation(element: ColumnarElement): Mutation | Inapplicable[] {
     return mutationOf("orphan", element, {
       table: element.table,
       event: "BEFORE INSERT",
-      body: (id) => `  IF NEW.${c} IS NOT NULL THEN\n    ${firedSql(id)}\n    NEW.${c} := NULL;\n  END IF;\n  RETURN NEW;`,
+      body: (id) =>
+        `  IF NEW.${c} IS NOT NULL THEN\n    ${firedSql(id)}\n    NEW.${c} := NULL;\n  END IF;\n  RETURN NEW;`,
     });
   }
   return [
@@ -187,7 +202,8 @@ function relationalMutation(element: RelationalElement): Mutation {
   return mutationOf("drop", element, {
     table: element.childTable,
     event: "BEFORE INSERT",
-    body: (id) => `  IF NEW.${child} IS NOT NULL THEN\n    ${firedSql(id)}\n    RETURN NULL;\n  END IF;\n  RETURN NEW;`,
+    body: (id) =>
+      `  IF NEW.${child} IS NOT NULL THEN\n    ${firedSql(id)}\n    RETURN NULL;\n  END IF;\n  RETURN NEW;`,
   });
 }
 
@@ -218,7 +234,9 @@ export function operatorFor(element: Element): OperatorResult {
   }
   if (element.kind === "columnar") {
     const result = columnarMutation(element);
-    return Array.isArray(result) ? { mutation: null, inapplicable: result } : { mutation: result, inapplicable: [] };
+    return Array.isArray(result)
+      ? { mutation: null, inapplicable: result }
+      : { mutation: result, inapplicable: [] };
   }
   if (element.kind === "relational") {
     return { mutation: relationalMutation(element), inapplicable: [] };

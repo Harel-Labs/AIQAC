@@ -15,7 +15,8 @@ import { percent, zoneOf, type SensitivityBody, type ZoneReading } from "#src/se
  */
 
 const ZONE_READING: Readonly<Record<string, string>> = {
-  "thesis-holds": "The thesis holds hard. Most declared transitions the suite touches can break silently.",
+  "thesis-holds":
+    "The thesis holds hard. Most declared transitions the suite touches can break silently.",
   mixed: "Real detection alongside real blind spots. The product is the map of which is which.",
   "thesis-weakened":
     "The thesis is weakened: this suite does detect state breakage. The value moves to the unexpressible list and the effects with no observer.",
@@ -46,14 +47,30 @@ export function renderSensitivity(body: SensitivityBody): string {
   out.push(line("  tables with a transition", String(declared.tablesWithTransitions)));
   out.push(line("  mutable transitions", String(body.mutations.planned), "one operator each"));
   if (body.states !== null) {
-    out.push(line("  declared states", String(body.states.declared), `anchored on ${String(body.states.anchorTables)} tables`));
-    out.push(line("  states the suite can reach", String(body.states.reachable), "a test wrote to the anchor table"));
+    out.push(
+      line(
+        "  declared states",
+        String(body.states.declared),
+        `anchored on ${String(body.states.anchorTables)} tables`,
+      ),
+    );
+    out.push(
+      line(
+        "  states the suite can reach",
+        String(body.states.reachable),
+        "a test wrote to the anchor table",
+      ),
+    );
   }
   if (declared.byTable.length > 0) {
     out.push("");
-    out.push(`  ${"table".padEnd(32)}${"transitions".padStart(12)}${"tests reaching".padStart(16)}`);
+    out.push(
+      `  ${"table".padEnd(32)}${"transitions".padStart(12)}${"tests reaching".padStart(16)}`,
+    );
     for (const row of declared.byTable) {
-      out.push(`  ${row.table.padEnd(32)}${String(row.mutations).padStart(12)}${String(row.reachedBy).padStart(16)}`);
+      out.push(
+        `  ${row.table.padEnd(32)}${String(row.mutations).padStart(12)}${String(row.reachedBy).padStart(16)}`,
+      );
     }
   }
   out.push("");
@@ -64,21 +81,27 @@ export function renderSensitivity(body: SensitivityBody): string {
     line(
       "  data layer mocked",
       tests.mockedDataLayer === null ? "—" : countAndShare(tests.mockedDataLayer, tests.executed),
-      tests.mockedDataLayer === null ? "not established" : "reach the data layer and replace it with a fake",
+      tests.mockedDataLayer === null
+        ? "not established"
+        : "reach the data layer and replace it with a fake",
     ),
   );
   out.push(
     line(
       "  out of domain",
       tests.outOfDomain === null ? "—" : countAndShare(tests.outOfDomain, tests.executed),
-      tests.outOfDomain === null ? "not measured — needs layer 1" : "no observable state effect — no claim made",
+      tests.outOfDomain === null
+        ? "not measured — needs layer 1"
+        : "no observable state effect — no claim made",
     ),
   );
   out.push(
     line(
       "  state-capable",
       tests.stateCapable === null ? "—" : countAndShare(tests.stateCapable, tests.executed),
-      tests.stateCapable === null ? "not measured — see the note below" : "the denominator for everything below",
+      tests.stateCapable === null
+        ? "not measured — see the note below"
+        : "the denominator for everything below",
     ),
   );
   out.push(line("  failed", String(tests.failed), "kept in the denominator (R8)"));
@@ -88,22 +111,40 @@ export function renderSensitivity(body: SensitivityBody): string {
   // which is the conservative reading: it cannot shrink the denominator.
   out.push(
     tests.stateCapable === null
-      ? line("wrote something", countAndShare(writes.wroteSomething, tests.executed), "layer 2 — of all executed")
-      : line("wrote something", countAndShare(writes.wroteSomething, tests.stateCapable), "layer 2 — of state-capable"),
+      ? line(
+          "wrote something",
+          countAndShare(writes.wroteSomething, tests.executed),
+          "layer 2 — of all executed",
+        )
+      : line(
+          "wrote something",
+          countAndShare(writes.wroteSomething, tests.stateCapable),
+          "layer 2 — of state-capable",
+        ),
   );
   out.push(
     line(
       "crossed a declared boundary",
       writes.crossedDeclaredBoundary === null ? "—" : String(writes.crossedDeclaredBoundary),
-      writes.crossedDeclaredBoundary === null ? "not computed: needs the state graph (R5)" : "layer 2",
+      writes.crossedDeclaredBoundary === null
+        ? "not computed: needs the state graph (R5)"
+        : "layer 2",
     ),
   );
-  out.push(line("unattributable writes", String(writes.unattributable), "real writes with no honest owner"));
+  out.push(
+    line(
+      "unattributable writes",
+      String(writes.unattributable),
+      "real writes with no honest owner",
+    ),
+  );
   out.push(
     line(
       "unexpressible writes",
       writes.unexpressible === null ? "—" : String(writes.unexpressible),
-      writes.unexpressible === null ? "NOT PRODUCED — the number below is withheld (R4)" : "observed, no element describes them",
+      writes.unexpressible === null
+        ? "NOT PRODUCED — the number below is withheld (R4)"
+        : "observed, no element describes them",
     ),
   );
   out.push("");
@@ -111,7 +152,13 @@ export function renderSensitivity(body: SensitivityBody): string {
   out.push(line("mutations planned", String(mutations.planned)));
   out.push(line("  applied", String(mutations.applied)));
   out.push(line("  invalid", String(mutations.invalid), "the operator raised — not a kill"));
-  out.push(line("  anomalous", String(mutations.anomalous), "a test failed, the trigger never fired — not a kill"));
+  out.push(
+    line(
+      "  anomalous",
+      String(mutations.anomalous),
+      "a test failed, the trigger never fired — not a kill",
+    ),
+  );
   out.push(line("  killed", String(mutations.killed)));
   // Rule 2: escaped and unreached are adjacent, always.
   out.push(line("  ESCAPED", String(mutations.escaped), "← the headline"));
@@ -119,7 +166,9 @@ export function renderSensitivity(body: SensitivityBody): string {
   out.push("");
 
   out.push(line("flaky tests", String(tests.flaky), `${String(tests.runs)} identical runs`));
-  out.push(line("unstable write sets", String(tests.unstableWriteSets), "same test, different writes"));
+  out.push(
+    line("unstable write sets", String(tests.unstableWriteSets), "same test, different writes"),
+  );
   out.push("");
 
   out.push("effects with no observer          // counted, never folded into a ratio");
@@ -128,7 +177,13 @@ export function renderSensitivity(body: SensitivityBody): string {
     ["queue", effects.queue],
     ["filesystem", effects.filesystem],
   ] as const) {
-    out.push(line(`  ${channel}`, count === null ? "—" : String(count), count === null ? "no observer in this run" : ""));
+    out.push(
+      line(
+        `  ${channel}`,
+        count === null ? "—" : String(count),
+        count === null ? "no observer in this run" : "",
+      ),
+    );
   }
   out.push("");
 
@@ -152,7 +207,9 @@ export function renderSensitivity(body: SensitivityBody): string {
     out.push(
       `ESCAPE RATE: ${percent(reading.escapeRate)} — ${String(mutations.escaped)} of ${String(reading.denominator)} reached mutations broke with the suite still green`,
     );
-    out.push(`  beside it: ${String(mutations.unreached)} unreached — the suite never went near those`);
+    out.push(
+      `  beside it: ${String(mutations.unreached)} unreached — the suite never went near those`,
+    );
   }
   out.push(`zone: ${reading.zone}`);
   out.push(`  ${ZONE_READING[reading.zone] ?? ""}`);

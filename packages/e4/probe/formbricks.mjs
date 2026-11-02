@@ -26,7 +26,10 @@ const response = (surveyId, group, n) => ({ surveyId, singleUseId: tag(group, n)
 
 /** Random base64 does not compress, so this JSON is stored out of line and W11 can leave it unchanged. */
 const largeQuestions = () =>
-  Array.from({ length: 400 }, () => ({ id: randomUUID(), headline: randomBytes(96).toString("base64") }));
+  Array.from({ length: 400 }, () => ({
+    id: randomUUID(),
+    headline: randomBytes(96).toString("base64"),
+  }));
 
 /** A setup row a W later modifies carries that W's tag; every other fixture row is untagged. */
 export async function setup(db) {
@@ -37,7 +40,9 @@ export async function setup(db) {
   const survey = (name, extra = {}) => ({ name, workspaceId: workspace.id, ...extra });
   const a = await db.survey.create({ data: survey(tag("W2", 0)) });
   const b = await db.survey.create({ data: survey("e4 fixture B") });
-  const toast = await db.survey.create({ data: survey(tag("W11", 0), { questions: largeQuestions() }) });
+  const toast = await db.survey.create({
+    data: survey(tag("W11", 0), { questions: largeQuestions() }),
+  });
   const del = await db.response.create({ data: response(a.id, "W3", 0) });
   const move = await db.response.create({ data: response(a.id, "W12", 0) });
   const batch = await db.response.create({ data: response(b.id, "W5", 2) });
@@ -61,14 +66,23 @@ export function operations(db, fx) {
   const toB = (group, n) => response(fx.surveyB, group, n);
   return [
     { id: "W1", run: one(() => db.response.create({ data: toB("W1", 0) })) },
-    { id: "W2", run: one(() => db.survey.update({ where: { id: fx.surveyA }, data: { status: "inProgress" } })) },
+    {
+      id: "W2",
+      run: one(() =>
+        db.survey.update({ where: { id: fx.surveyA }, data: { status: "inProgress" } }),
+      ),
+    },
     { id: "W3", run: one(() => db.response.delete({ where: { id: fx.responseDelete } })) },
     {
       id: "W4",
       run: async () => {
         const children = [1, 2, 3].map((n) => ({ singleUseId: tag("W4", n) }));
         await db.survey.create({
-          data: { name: tag("W4", 0), workspaceId: fx.workspaceId, responses: { create: children } },
+          data: {
+            name: tag("W4", 0),
+            workspaceId: fx.workspaceId,
+            responses: { create: children },
+          },
         });
         return { calls: 1, rows: 4 };
       },
@@ -79,7 +93,10 @@ export function operations(db, fx) {
         await db.$transaction([
           db.response.create({ data: toB("W5", 0) }),
           db.response.create({ data: toB("W5", 1) }),
-          db.response.update({ where: { id: fx.responseBatch }, data: { singleUseId: tag("W5", 3) } }),
+          db.response.update({
+            where: { id: fx.responseBatch },
+            data: { singleUseId: tag("W5", 3) },
+          }),
         ]);
         return { calls: 1, rows: 3 };
       },
@@ -121,8 +138,18 @@ export function operations(db, fx) {
         return { calls: 1, rows: 1 };
       },
     },
-    { id: "W11", run: one(() => db.survey.update({ where: { id: fx.surveyToast }, data: { status: "paused" } })) },
-    { id: "W12", run: one(() => db.response.update({ where: { id: fx.responseMove }, data: { surveyId: fx.surveyB } })) },
+    {
+      id: "W11",
+      run: one(() =>
+        db.survey.update({ where: { id: fx.surveyToast }, data: { status: "paused" } }),
+      ),
+    },
+    {
+      id: "W12",
+      run: one(() =>
+        db.response.update({ where: { id: fx.responseMove }, data: { surveyId: fx.surveyB } }),
+      ),
+    },
   ];
 }
 

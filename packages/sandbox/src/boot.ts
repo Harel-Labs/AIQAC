@@ -1,10 +1,22 @@
 import { gitSnapshot } from "@qarth/core";
 import { resolveCompose, type ComposeResolution } from "#src/compose.ts";
 import { classifyUpFailure, redactPaths, stderrOf } from "#src/diagnostics.ts";
-import { assignedPort, compose, containerIdFor, readWalLevel, waitForPostgres } from "#src/docker.ts";
+import {
+  assignedPort,
+  compose,
+  containerIdFor,
+  readWalLevel,
+  waitForPostgres,
+} from "#src/docker.ts";
 import { synthesiseEnv } from "#src/env.ts";
 import { checkCorpusGuard } from "#src/guard.ts";
-import { DEFAULT_NODE_IMAGE, runInstall, runMigrate, runVerify, type VerifyInput } from "#src/migrate.ts";
+import {
+  DEFAULT_NODE_IMAGE,
+  runInstall,
+  runMigrate,
+  runVerify,
+  type VerifyInput,
+} from "#src/migrate.ts";
 import { onInterrupt } from "#src/interrupt.ts";
 import { runReplicaIdentity } from "#src/replica.ts";
 import { writeOverlay } from "#src/overlay.ts";

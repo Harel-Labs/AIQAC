@@ -72,7 +72,8 @@ export function renderVitestConfig(injection: VitestInjection): string {
           "  resolve: {",
           "    alias: [",
           ...(injection.aliases ?? []).map(
-            (a) => `      { find: ${exactly(a.specifier)}, replacement: ${JSON.stringify(a.replacement)} },`,
+            (a) =>
+              `      { find: ${exactly(a.specifier)}, replacement: ${JSON.stringify(a.replacement)} },`,
           ),
           "    ],",
           "  },",

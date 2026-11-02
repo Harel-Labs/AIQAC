@@ -28,7 +28,9 @@ import { applyToData, physicalNames, resolveSpec } from "./store-operators.ts";
  */
 
 const LOG = process.env.QARTH_STORE_LOG;
-const MUTATION = process.env.QARTH_STORE_MUTATION ? JSON.parse(process.env.QARTH_STORE_MUTATION) : null;
+const MUTATION = process.env.QARTH_STORE_MUTATION
+  ? JSON.parse(process.env.QARTH_STORE_MUTATION)
+  : null;
 
 /** Where a record goes: the pass log by default; a parity test passes its own. */
 function fileSink(entry) {
@@ -39,7 +41,12 @@ function fileSink(entry) {
 
 function stamp(entry) {
   const where = globalThis.__qarthSpan ?? {};
-  return { testId: where.testId ?? null, span: where.span ?? null, file: where.file ?? null, ...entry };
+  return {
+    testId: where.testId ?? null,
+    span: where.span ?? null,
+    file: where.file ?? null,
+    ...entry,
+  };
 }
 
 /** Every store constructed in this worker, with the test file that built it. */
@@ -49,7 +56,9 @@ const stores = (globalThis.__qarthStores ??= []);
  * The module prismock's client builds its stores with, as Node's require cache
  * holds it — the same object the client calls through.
  */
-const builder = createRequire(join(process.cwd(), "package.json"))("prismock/build/main/lib/prismock");
+const builder = createRequire(join(process.cwd(), "package.json"))(
+  "prismock/build/main/lib/prismock",
+);
 
 /**
  * Run prismock's own generate() and keep the getData of the store it built.
@@ -73,7 +82,9 @@ function generateKeepingData(run) {
     builder.generateDelegates = original;
   }
   if (getData === null) {
-    throw new Error("qarth: prismock built its store without generateDelegates — the store arm cannot read it");
+    throw new Error(
+      "qarth: prismock built its store without generateDelegates — the store arm cannot read it",
+    );
   }
   return getData;
 }
@@ -97,12 +108,21 @@ function diff(before, after, names) {
     for (const [id, row] of byId(b)) {
       const prior = old.get(id);
       for (const [field, value] of Object.entries(row ?? {})) {
-        if (prior === undefined ? value !== null && value !== undefined : JSON.stringify(prior[field]) !== JSON.stringify(value)) {
+        if (
+          prior === undefined
+            ? value !== null && value !== undefined
+            : JSON.stringify(prior[field]) !== JSON.stringify(value)
+        ) {
           columns.add(names.column(key, field) ?? field);
         }
       }
     }
-    changes.push({ table: names.table(key) ?? key, model: key, columns: [...columns].sort(), rows: Math.abs(b.length - a.length) || 1 });
+    changes.push({
+      table: names.table(key) ?? key,
+      model: key,
+      columns: [...columns].sort(),
+      rows: Math.abs(b.length - a.length) || 1,
+    });
   }
   return changes;
 }
@@ -118,11 +138,19 @@ globalThis.__qarthOnSpan = (event) => {
       store.intercepted = 0;
     } else if (store.snapshot !== null) {
       for (const change of diff(store.snapshot, rowsOf(store), store.names)) {
-        store.sink(stamp({ kind: "write", table: change.table, columns: change.columns, rows: change.rows }));
-        if (store.resolved !== null && change.model === store.resolved.key && store.intercepted === 0) {
+        store.sink(
+          stamp({ kind: "write", table: change.table, columns: change.columns, rows: change.rows }),
+        );
+        if (
+          store.resolved !== null &&
+          change.model === store.resolved.key &&
+          store.intercepted === 0
+        ) {
           // The mutated model changed in this span without passing through a
           // method we wrap: a nested write the operator could not act on.
-          store.sink(stamp({ kind: "notInterceptable", mutation: store.mutation.id, table: change.table }));
+          store.sink(
+            stamp({ kind: "notInterceptable", mutation: store.mutation.id, table: change.table }),
+          );
         }
       }
       store.snapshot = null;
@@ -134,7 +162,13 @@ function wrap(client, store) {
   const r = store.resolved;
   const spec = store.mutation.spec;
   const d = client[r.key];
-  const original = { create: d.create, createMany: d.createMany, update: d.update, updateMany: d.updateMany, upsert: d.upsert };
+  const original = {
+    create: d.create,
+    createMany: d.createMany,
+    update: d.update,
+    updateMany: d.updateMany,
+    upsert: d.upsert,
+  };
 
   const note = (outcome) => {
     store.intercepted += 1;
@@ -142,7 +176,9 @@ function wrap(client, store) {
       store.sink(stamp({ kind: "fired", mutation: store.mutation.id }));
     }
     if (outcome.unhandled !== null) {
-      store.sink(stamp({ kind: "unhandled", mutation: store.mutation.id, reason: outcome.unhandled }));
+      store.sink(
+        stamp({ kind: "unhandled", mutation: store.mutation.id, reason: outcome.unhandled }),
+      );
     }
     return outcome;
   };
@@ -175,7 +211,10 @@ function wrap(client, store) {
     // any of them, and then the altered data stands for all.
     const outcomes = rows.map((row) => applyToData(spec, r, "update", args.data ?? {}, row));
     const firing = outcomes.find((o) => o.fired);
-    note(firing ?? outcomes[0] ?? { fired: false, unhandled: null, data: args.data ?? {}, suppress: false });
+    note(
+      firing ??
+        outcomes[0] ?? { fired: false, unhandled: null, data: args.data ?? {}, suppress: false },
+    );
     return original.updateMany({ ...args, data: (firing ?? { data: args.data ?? {} }).data });
   };
   d.upsert = async (args = {}) => {
@@ -214,7 +253,16 @@ export function createPrismockWith(instance, mutation, sink) {
       // The base constructor calls generate() before this subclass has run any
       // of its own code, so the bookkeeping is created here, on first use.
       if (this.__qarth === undefined) {
-        this.__qarth = { getData, file: globalThis.__qarthCollecting ?? null, names, resolved, mutation, sink, snapshot: null, intercepted: 0 };
+        this.__qarth = {
+          getData,
+          file: globalThis.__qarthCollecting ?? null,
+          names,
+          resolved,
+          mutation,
+          sink,
+          snapshot: null,
+          intercepted: 0,
+        };
         stores.push(this.__qarth);
         sink(stamp({ kind: "store", collected: this.__qarth.file }));
       }

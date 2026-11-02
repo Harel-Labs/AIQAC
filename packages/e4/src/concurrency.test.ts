@@ -15,19 +15,29 @@ const committed = (worker: number, round: number, rows = 1): Transaction => ({
   detail: "",
 });
 
-const row = (group: string, n = 0): ReturnType<typeof insert> => insert("Response", { id: `${group}-${String(n)}`, s: tag(group, n) });
+const row = (group: string, n = 0): ReturnType<typeof insert> =>
+  insert("Response", { id: `${group}-${String(n)}`, s: tag(group, n) });
 
 describe("evaluateConcurrency", () => {
   test("interleaved but whole, in each worker's order, with totals that agree: nothing to report", () => {
-    const transactions = [tx("1", row("C0.0")), tx("2", row("C1.0")), tx("3", row("C0.1")), tx("4", row("C1.1"))];
+    const transactions = [
+      tx("1", row("C0.0")),
+      tx("2", row("C1.0")),
+      tx("3", row("C0.1")),
+      tx("4", row("C1.1")),
+    ];
     const report: ConcurrencyReport = {
       workers: 2,
       rounds: 2,
       transactions: [committed(0, 0), committed(0, 1), committed(1, 0), committed(1, 1)],
     };
-    const result = evaluateConcurrency(report, transactions, indexByTag(transactions), [{ table: "Response", count: 5 }], [
-      { table: "Response", count: 9 },
-    ]);
+    const result = evaluateConcurrency(
+      report,
+      transactions,
+      indexByTag(transactions),
+      [{ table: "Response", count: 5 }],
+      [{ table: "Response", count: 9 }],
+    );
     expect(result).toMatchObject({
       committed: 4,
       split: [],
@@ -61,7 +71,13 @@ describe("evaluateConcurrency", () => {
         { ...committed(4, 1), status: "failed" },
       ],
     };
-    const result = evaluateConcurrency(report, transactions, indexByTag(transactions), [], [{ table: "Response", count: 5 }]);
+    const result = evaluateConcurrency(
+      report,
+      transactions,
+      indexByTag(transactions),
+      [],
+      [{ table: "Response", count: 5 }],
+    );
     expect(result.split).toEqual(["C1.0"]);
     expect(result.merged).toEqual(["5"]);
     expect(result.lost).toEqual(["C4.0"]);
@@ -76,7 +92,13 @@ describe("evaluateConcurrency", () => {
 
   test("a transaction the probe saw fail must not decode", () => {
     const transactions = [tx("1", row("C0.0"))];
-    const report: ConcurrencyReport = { workers: 1, rounds: 1, transactions: [{ ...committed(0, 0), status: "failed" }] };
-    expect(evaluateConcurrency(report, transactions, indexByTag(transactions), [], []).phantom).toEqual(["C0.0"]);
+    const report: ConcurrencyReport = {
+      workers: 1,
+      rounds: 1,
+      transactions: [{ ...committed(0, 0), status: "failed" }],
+    };
+    expect(
+      evaluateConcurrency(report, transactions, indexByTag(transactions), [], []).phantom,
+    ).toEqual(["C0.0"]);
   });
 });

@@ -17,7 +17,13 @@ const op = (id: string, verdict: OperationResult["verdict"]): OperationResult =>
   detail: "",
 });
 
-const IMAGES: ImageCheck = { checked: 3, complete: 3, unverifiable: 0, missingBefore: 0, mismatches: [] };
+const IMAGES: ImageCheck = {
+  checked: 3,
+  complete: 3,
+  unverifiable: 0,
+  missingBefore: 0,
+  mismatches: [],
+};
 
 const CONCURRENCY: ConcurrencyResult = {
   workers: 2,
@@ -56,24 +62,38 @@ describe("assignZone", () => {
 
   test("a unit of work in several xids is partial", () => {
     expect(assignZone({ ...CLEAN, operations: [op("W4", "split")] }).zone).toBe("partial");
-    expect(assignZone({ ...CLEAN, concurrency: { ...CONCURRENCY, orderViolations: [{ worker: 0, round: 1 }] } }).zone).toBe(
-      "partial",
-    );
+    expect(
+      assignZone({
+        ...CLEAN,
+        concurrency: { ...CONCURRENCY, orderViolations: [{ worker: 0, round: 1 }] },
+      }).zone,
+    ).toBe("partial");
   });
 
   test("merged, lost or a disagreeing prior row is unreliable, and wins over partial", () => {
     expect(
-      assignZone({ ...CLEAN, operations: [op("W4", "split")], concurrency: { ...CONCURRENCY, merged: ["9"] } }).zone,
+      assignZone({
+        ...CLEAN,
+        operations: [op("W4", "split")],
+        concurrency: { ...CONCURRENCY, merged: ["9"] },
+      }).zone,
     ).toBe("unreliable");
-    expect(assignZone({ ...CLEAN, images: [{ ...IMAGES, missingBefore: 1 }] }).zone).toBe("unreliable");
+    expect(assignZone({ ...CLEAN, images: [{ ...IMAGES, missingBefore: 1 }] }).zone).toBe(
+      "unreliable",
+    );
     expect(
-      assignZone({ ...CLEAN, concurrency: { ...CONCURRENCY, totals: [{ table: "Response", decoded: 3, counted: 2 }] } })
-        .zone,
+      assignZone({
+        ...CLEAN,
+        concurrency: { ...CONCURRENCY, totals: [{ table: "Response", decoded: 3, counted: 2 }] },
+      }).zone,
     ).toBe("unreliable");
   });
 
   test("a condition of clean that §10 zones nowhere assigns no zone, with its reason", () => {
-    const stuck = assignZone({ ...CLEAN, lag: evaluateLag([sample(0, 100), sample(1000, 50_100)], sample(1000, 50_100)) });
+    const stuck = assignZone({
+      ...CLEAN,
+      lag: evaluateLag([sample(0, 100), sample(1000, 50_100)], sample(1000, 50_100)),
+    });
     expect(stuck.zone).toBeNull();
     expect(stuck.reasons[0]).toContain("retention did not fall");
     expect(assignZone({ ...CLEAN, sigintDropped: false }).zone).toBeNull();
@@ -82,7 +102,9 @@ describe("assignZone", () => {
   });
 
   test("unreliable still wins over an unassignable condition", () => {
-    expect(assignZone({ ...CLEAN, sigintDropped: false, operations: [op("W12", "lost")] }).zone).toBe("unreliable");
+    expect(
+      assignZone({ ...CLEAN, sigintDropped: false, operations: [op("W12", "lost")] }).zone,
+    ).toBe("unreliable");
   });
 });
 
@@ -94,7 +116,10 @@ describe("worseZone and evaluateLag", () => {
   });
 
   test("retention is a slope across samples, and falls only below the last sample", () => {
-    const lag = evaluateLag([sample(2000, 300_000), sample(0, 100_000), sample(1000, 200_000)], sample(2000, 1_000));
+    const lag = evaluateLag(
+      [sample(2000, 300_000), sample(0, 100_000), sample(1000, 200_000)],
+      sample(2000, 1_000),
+    );
     expect(lag.samples.map((s) => s.rows)).toEqual([0, 1000, 2000]);
     expect(lag.bytesPer1kWrites).toBe(100_000);
     expect(lag.fell).toBe(true);

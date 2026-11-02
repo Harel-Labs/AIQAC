@@ -69,7 +69,9 @@ export function compareValuations(a: ElementValuation, b: ElementValuation): num
 }
 
 export function compareWrites(a: Write, b: Write): number {
-  return byteCompare(a.table, b.table) || byteCompare(a.column, b.column) || byteCompare(a.verb, b.verb);
+  return (
+    byteCompare(a.table, b.table) || byteCompare(a.column, b.column) || byteCompare(a.verb, b.verb)
+  );
 }
 
 export function compareOutOfVocabulary(a: OutOfVocabulary, b: OutOfVocabulary): number {
@@ -104,13 +106,22 @@ export const transitionSchema = z
   })
   .superRefine((transition, ctx) => {
     if (!strictlySorted(transition.valuations, compareValuations)) {
-      ctx.addIssue({ code: "custom", message: "valuations must be unique and sorted byte-wise by element" });
+      ctx.addIssue({
+        code: "custom",
+        message: "valuations must be unique and sorted byte-wise by element",
+      });
     }
     if (!strictlySorted(transition.writes, compareWrites)) {
-      ctx.addIssue({ code: "custom", message: "writes must be unique and sorted by table, column, verb" });
+      ctx.addIssue({
+        code: "custom",
+        message: "writes must be unique and sorted by table, column, verb",
+      });
     }
     if (!strictlySorted(transition.outOfVocabulary, compareOutOfVocabulary)) {
-      ctx.addIssue({ code: "custom", message: "outOfVocabulary must be unique and sorted by element, raw" });
+      ctx.addIssue({
+        code: "custom",
+        message: "outOfVocabulary must be unique and sorted by element, raw",
+      });
     }
   });
 export type Transition = z.infer<typeof transitionSchema>;
@@ -128,7 +139,9 @@ export type TransitionsBody = z.infer<typeof transitionsBodySchema>;
 export type DerivedTransition = Omit<Transition, "attribution" | "span">;
 
 /** The elements whose value moved. Everything a state projection does not need. */
-export function deltasOf(transition: { readonly valuations: readonly ElementValuation[] }): ElementValuation[] {
+export function deltasOf(transition: {
+  readonly valuations: readonly ElementValuation[];
+}): ElementValuation[] {
   return transition.valuations.filter((valuation) => valuation.before !== valuation.after);
 }
 

@@ -21,7 +21,11 @@ export interface ProbeRunner {
   report<T>(name: string, schema: { parse(value: unknown): T }): Promise<T>;
 }
 
-export async function prepareProbe(workspace: string, target: ProbeTarget, schemaPath: string): Promise<string> {
+export async function prepareProbe(
+  workspace: string,
+  target: ProbeTarget,
+  schemaPath: string,
+): Promise<string> {
   const dir = join(workspace, ".qarth-e4");
   await mkdir(join(dir, "schema"), { recursive: true });
   await cp(join(PROBE_DIR, target.packageJson), join(dir, "package.json"));
@@ -61,6 +65,7 @@ export function probeRunner(
       const command = [target.run, String(phase), target.name, ...rest.map(String)].join(" ");
       await runInWorkspace(dir, PROBE_IMAGE, command, container, timeoutMs, env);
     },
-    report: async (name, schema) => schema.parse(JSON.parse(await readFile(join(dir, "out", name), "utf8"))),
+    report: async (name, schema) =>
+      schema.parse(JSON.parse(await readFile(join(dir, "out", name), "utf8"))),
   };
 }

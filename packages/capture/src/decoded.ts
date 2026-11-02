@@ -155,7 +155,10 @@ function priorImage(columns: readonly DecodedColumn[], table: DecodingTable): Ro
   return Object.fromEntries(values);
 }
 
-export function decodeTransaction(transaction: FramedTransaction, catalog: DecodingCatalog): DecodedTransaction {
+export function decodeTransaction(
+  transaction: FramedTransaction,
+  catalog: DecodingCatalog,
+): DecodedTransaction {
   const changes: RowChange[] = [];
   const toast: ToastNote[] = [];
   const messages: MessageLine[] = [];
@@ -171,7 +174,9 @@ export function decodeTransaction(transaction: FramedTransaction, catalog: Decod
     }
     const table = line.schema === "public" ? catalog.get(line.table) : undefined;
     if (table === undefined) {
-      throw new UnsupportedDecodingError(`${line.schema}.${line.table} is not a catalogued public table`);
+      throw new UnsupportedDecodingError(
+        `${line.schema}.${line.table} is not a catalogued public table`,
+      );
     }
 
     const before = line.old === null ? null : priorImage(line.old, table);
@@ -180,7 +185,8 @@ export function decodeTransaction(transaction: FramedTransaction, catalog: Decod
       const values = present(line.new);
       for (const column of line.new) {
         if (column.value.kind === "unchanged-toast") {
-          const carried = before !== null && Object.hasOwn(before, column.name) ? before[column.name] : undefined;
+          const carried =
+            before !== null && Object.hasOwn(before, column.name) ? before[column.name] : undefined;
           if (carried !== undefined && carried !== null) {
             values.set(column.name, carried);
           }

@@ -169,7 +169,10 @@ async function detectMigrate(
   return null;
 }
 
-export async function detectDeterministic(repo: string, recorder: InputRecorder): Promise<DetectionResult> {
+export async function detectDeterministic(
+  repo: string,
+  recorder: InputRecorder,
+): Promise<DetectionResult> {
   const signals: string[] = [];
   const pkg = await readJson(join(repo, "package.json"), recorder);
   if (pkg === null) {

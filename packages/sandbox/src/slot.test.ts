@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { childCountsSql, quoteIdent, quoteLiteral, tableCountsSql, tableRowsSql } from "#src/baseline.ts";
+import {
+  childCountsSql,
+  quoteIdent,
+  quoteLiteral,
+  tableCountsSql,
+  tableRowsSql,
+} from "#src/baseline.ts";
 import { assertSlotName, changesSql, createSlotSql, dropSlotSql } from "#src/slot.ts";
 
 describe("slot SQL", () => {
@@ -20,7 +26,9 @@ describe("slot SQL", () => {
 
   test("creates on test_decoding, and drops idempotently", () => {
     expect(createSlotSql("qarth_e4")).toContain("'test_decoding'");
-    expect(dropSlotSql("qarth_e4")).toContain("FROM pg_replication_slots WHERE slot_name = 'qarth_e4'");
+    expect(dropSlotSql("qarth_e4")).toContain(
+      "FROM pg_replication_slots WHERE slot_name = 'qarth_e4'",
+    );
   });
 });
 
@@ -41,7 +49,9 @@ describe("baseline SQL", () => {
 
   test("selects rows as text, not as JSON encodings of their types", () => {
     const sql = tableRowsSql([{ table: "Envelope", columns: ["id", "createdAt"] }]);
-    expect(sql).toContain(`ARRAY['id', 'createdAt']::text[], ARRAY["id"::text, "createdAt"::text]::text[]`);
+    expect(sql).toContain(
+      `ARRAY['id', 'createdAt']::text[], ARRAY["id"::text, "createdAt"::text]::text[]`,
+    );
     expect(sql).not.toContain("row_to_json");
   });
 

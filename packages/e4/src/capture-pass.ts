@@ -30,7 +30,12 @@ export const capturePassSchema = z.strictObject({
   transitions: count,
   /** sort key: stream position. */
   errors: z.array(
-    z.strictObject({ xid: z.string(), groups: z.array(z.string()), error: z.string(), message: z.string() }),
+    z.strictObject({
+      xid: z.string(),
+      groups: z.array(z.string()),
+      error: z.string(),
+      message: z.string(),
+    }),
   ),
   /** sort key: childTable, childColumn, parentValue. */
   countMismatches: z.array(
@@ -81,7 +86,11 @@ export function runCapturePass(input: CapturePassInput): CapturePass {
   const keyed = (rows: readonly BaselineRow[]): BaselineRow[] =>
     rows.filter((r) => (vocabulary.primaryKeys.get(r.table)?.length ?? 0) > 0);
   const unkeyedTables = [
-    ...new Set([...input.baselineRows, ...input.freshRows].map((r) => r.table).filter((t) => !vocabulary.primaryKeys.get(t)?.length)),
+    ...new Set(
+      [...input.baselineRows, ...input.freshRows]
+        .map((r) => r.table)
+        .filter((t) => !vocabulary.primaryKeys.get(t)?.length),
+    ),
   ].sort(byteCompare);
 
   const counts = new RelationalCounts(input.baselineCounts);
@@ -93,7 +102,9 @@ export function runCapturePass(input: CapturePassInput): CapturePass {
     try {
       transitions += deriveTransitions(transaction.changes, vocabulary, counts, mirror).length;
     } catch (error) {
-      const groups = [...new Set(transaction.changes.flatMap((c) => groupsOf(c)))].sort(byteCompare);
+      const groups = [...new Set(transaction.changes.flatMap((c) => groupsOf(c)))].sort(
+        byteCompare,
+      );
       errors.push({
         xid: transaction.xid,
         groups,
@@ -111,8 +122,11 @@ export function runCapturePass(input: CapturePassInput): CapturePass {
     }
   }
   for (const { childTable, childColumn } of [...edges.values()]) {
-    const on = (c: BaselineCount): boolean => c.childTable === childTable && c.childColumn === childColumn;
-    const parents = new Set([...input.baselineCounts, ...input.freshCounts].filter(on).map((c) => c.parentValue));
+    const on = (c: BaselineCount): boolean =>
+      c.childTable === childTable && c.childColumn === childColumn;
+    const parents = new Set(
+      [...input.baselineCounts, ...input.freshCounts].filter(on).map((c) => c.parentValue),
+    );
     for (const change of input.transactions.flatMap((t) => t.changes)) {
       if (change.table === childTable) {
         for (const value of [change.before?.[childColumn], change.after?.[childColumn]]) {
@@ -124,7 +138,8 @@ export function runCapturePass(input: CapturePassInput): CapturePass {
     }
     for (const parentValue of parents) {
       const derived = counts.count(childTable, childColumn, parentValue);
-      const counted = input.freshCounts.find((c) => on(c) && c.parentValue === parentValue)?.count ?? 0;
+      const counted =
+        input.freshCounts.find((c) => on(c) && c.parentValue === parentValue)?.count ?? 0;
       if (derived !== counted) {
         countMismatches.push({ childTable, childColumn, parentValue, derived, counted });
       }
@@ -152,7 +167,9 @@ export function runCapturePass(input: CapturePassInput): CapturePass {
       mirrorMismatches.push({ table, instanceKey, kind: "differs", columns });
     }
   }
-  mirrorMismatches.sort((a, b) => byteCompare(a.table, b.table) || byteCompare(a.instanceKey, b.instanceKey));
+  mirrorMismatches.sort(
+    (a, b) => byteCompare(a.table, b.table) || byteCompare(a.instanceKey, b.instanceKey),
+  );
 
   return {
     transactions: input.transactions.length,

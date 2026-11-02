@@ -53,7 +53,11 @@ export const graphBodySchema = z
     }),
     /** sort key: testId, byte-wise. */
     tests: z.array(
-      z.strictObject({ testId: z.string().min(1), verdict: z.enum(TEST_VERDICTS), inferredOnly: z.boolean() }),
+      z.strictObject({
+        testId: z.string().min(1),
+        verdict: z.enum(TEST_VERDICTS),
+        inferredOnly: z.boolean(),
+      }),
     ),
     /** sort key: anchorTable, then exited, then entered — byte-wise over their JSON. */
     observedEdges: z.array(
@@ -77,13 +81,19 @@ export const graphBodySchema = z
     const checks: [boolean, string][] = [
       [strictlySorted(body.tests, (a, b) => byteCompare(a.testId, b.testId)), "tests"],
       [strictlySorted(body.observedEdges, compareEdges), "observedEdges"],
-      [strictlySorted(body.arms.produced, (a, b) => compareCandidates(a.candidate, b.candidate)), "arms.produced"],
+      [
+        strictlySorted(body.arms.produced, (a, b) => compareCandidates(a.candidate, b.candidate)),
+        "arms.produced",
+      ],
       [strictlySorted(body.arms.hypothesisedOnly, compareCandidates), "arms.hypothesisedOnly"],
       [strictlySorted(body.arms.observedOnly, compareCandidates), "arms.observedOnly"],
     ];
     for (const [sorted, field] of checks) {
       if (!sorted) {
-        ctx.addIssue({ code: "custom", message: `${field} must be unique and in its declared sort order` });
+        ctx.addIssue({
+          code: "custom",
+          message: `${field} must be unique and in its declared sort order`,
+        });
       }
     }
   });

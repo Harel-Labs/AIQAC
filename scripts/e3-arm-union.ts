@@ -27,12 +27,20 @@ if (walDir === undefined || storeDir === undefined) {
 /** The element a mutation attacks: everything after the operator. */
 const elementOf = (mutationId: string): string => mutationId.slice(mutationId.indexOf(":") + 1);
 
-const plan: { id: string }[] = JSON.parse(readFileSync(join(walDir, "mutation-plan.json"), "utf8")).mutations;
+const plan: { id: string }[] = JSON.parse(
+  readFileSync(join(walDir, "mutation-plan.json"), "utf8"),
+).mutations;
 const elements = [...new Set(plan.map((m) => elementOf(m.id)))].sort();
 
 const reachedIn = (dir: string): Set<string> => {
-  const outcomes: Outcome[] = JSON.parse(readFileSync(join(dir, "mutations.json"), "utf8")).outcomes;
-  return new Set(outcomes.filter((o) => o.verdict === "killed" || o.verdict === "escaped").map((o) => elementOf(o.mutation)));
+  const outcomes: Outcome[] = JSON.parse(
+    readFileSync(join(dir, "mutations.json"), "utf8"),
+  ).outcomes;
+  return new Set(
+    outcomes
+      .filter((o) => o.verdict === "killed" || o.verdict === "escaped")
+      .map((o) => elementOf(o.mutation)),
+  );
 };
 const wal = reachedIn(walDir);
 const store = reachedIn(storeDir);
@@ -47,5 +55,9 @@ console.log(`${String(elements.length)} declared elements carrying a mutation`);
 console.log(`  both arms     ${String(both.length).padStart(4)}  ${pct(both.length)}`);
 console.log(`  Postgres only ${String(walOnly.length).padStart(4)}  ${pct(walOnly.length)}`);
 console.log(`  store only    ${String(storeOnly.length).padStart(4)}  ${pct(storeOnly.length)}`);
-console.log(`  neither       ${String(neither.length).padStart(4)}  ${pct(neither.length)}   ← never exercised, by either arm`);
-console.log(`\nobserved by the store arm and not by Postgres:\n  ${storeOnly.join("\n  ") || "(none)"}`);
+console.log(
+  `  neither       ${String(neither.length).padStart(4)}  ${pct(neither.length)}   ← never exercised, by either arm`,
+);
+console.log(
+  `\nobserved by the store arm and not by Postgres:\n  ${storeOnly.join("\n  ") || "(none)"}`,
+);

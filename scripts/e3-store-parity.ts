@@ -21,12 +21,16 @@ const specs: Record<string, unknown> = {};
 for (const id of IDS) {
   const mutation = plan.find((m) => m.id === id);
   if (mutation === undefined) {
-    throw new Error(`the plan has no ${id} — parity would be checking a mutation the run never applies`);
+    throw new Error(
+      `the plan has no ${id} — parity would be checking a mutation the run never applies`,
+    );
   }
   specs[id] = mutation.spec;
 }
 
-const pass = await runPass("parity", ["qarth-hook/store-parity.test.mjs"], { QARTH_PARITY_SPECS: JSON.stringify(specs) });
+const pass = await runPass("parity", ["qarth-hook/store-parity.test.mjs"], {
+  QARTH_PARITY_SPECS: JSON.stringify(specs),
+});
 for (const t of pass.tests) {
   console.log(`  ${t.state.padEnd(5)} ${t.name}`);
 }
@@ -35,4 +39,6 @@ if (pass.tests.length === 0 || failed.length > 0) {
   console.error(`\nstore parity FAILED — ${String(failed.length)} of ${String(pass.tests.length)}`);
   process.exit(1);
 }
-console.log(`\nstore parity ok — ${String(pass.tests.length)} of ${String(pass.tests.length)} match Postgres`);
+console.log(
+  `\nstore parity ok — ${String(pass.tests.length)} of ${String(pass.tests.length)} match Postgres`,
+);

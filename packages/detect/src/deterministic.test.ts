@@ -1,11 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { InputRecorder } from "@qarth/core";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { detectDeterministic } from "#src/deterministic.ts";
 
-async function fixture(pkg: unknown, extraFiles: Readonly<Record<string, string>> = {}): Promise<{
+async function fixture(
+  pkg: unknown,
+  extraFiles: Readonly<Record<string, string>> = {},
+): Promise<{
   path: string;
   cleanup: () => Promise<void>;
 }> {
@@ -111,18 +115,26 @@ describe("detectDeterministic — fixtures", () => {
 
 describe("detectDeterministic — real corpus clones", () => {
   const REPO_ROOT = join(import.meta.dir, "..", "..", "..");
+  const DOCUMENSO = join(REPO_ROOT, "experimental/dataset/documenso");
+  const FORMBRICKS = join(REPO_ROOT, "experimental/dataset/formbricks");
 
-  test("documenso: npm + a migrate script, grounded in its own package.json", async () => {
-    const repo = join(REPO_ROOT, "experimental/dataset/documenso");
-    const result = await detectDeterministic(repo, new InputRecorder(repo));
-    expect(result.install).toBe("npm ci");
-    expect(result.migrate).toBe("npm run prisma:migrate-deploy");
-  });
+  // These two repos are gitignored dataset clones (experimental/corpus/repos.yaml),
+  // not committed — skip rather than fail where they haven't been cloned locally.
+  test.skipIf(!existsSync(DOCUMENSO))(
+    "documenso: npm + a migrate script, grounded in its own package.json",
+    async () => {
+      const result = await detectDeterministic(DOCUMENSO, new InputRecorder(DOCUMENSO));
+      expect(result.install).toBe("npm ci");
+      expect(result.migrate).toBe("npm run prisma:migrate-deploy");
+    },
+  );
 
-  test("formbricks: pnpm + a migrate script, both consistent", async () => {
-    const repo = join(REPO_ROOT, "experimental/dataset/formbricks");
-    const result = await detectDeterministic(repo, new InputRecorder(repo));
-    expect(result.install).toBe("pnpm install --frozen-lockfile");
-    expect(result.migrate).toBe("pnpm run db:migrate:deploy");
-  });
+  test.skipIf(!existsSync(FORMBRICKS))(
+    "formbricks: pnpm + a migrate script, both consistent",
+    async () => {
+      const result = await detectDeterministic(FORMBRICKS, new InputRecorder(FORMBRICKS));
+      expect(result.install).toBe("pnpm install --frozen-lockfile");
+      expect(result.migrate).toBe("pnpm run db:migrate:deploy");
+    },
+  );
 });

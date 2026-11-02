@@ -139,6 +139,8 @@ export const NAIVE_PROMPT: PromptDefinition<NaiveInput, unknown> = definePrompt(
 /** The slice is content-hashed, so a changed repo slice is a changed input. */
 export function naiveInputHash(input: NaiveInput): string {
   return sha256(
-    [input.tree.join("\n"), input.schema, input.description, input.routes.join("\n")].join("\n--\n"),
+    [input.tree.join("\n"), input.schema, input.description, input.routes.join("\n")].join(
+      "\n--\n",
+    ),
   );
 }

@@ -10,14 +10,14 @@ whichever plugin E4 settles on cannot leak into them.
 
 ## What it owns
 
-| File               | Owns                                                                        |
-| ------------------ | --------------------------------------------------------------------------- |
-| `row.ts`           | `RowChange`, and refusing an image that cannot support a reading            |
+| File               | Owns                                                                         |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `row.ts`           | `RowChange`, and refusing an image that cannot support a reading             |
 | `vocabulary.ts`    | The element shapes capture reads, declared structurally; instance identity   |
 | `columnar.ts`      | A row's value for enum, boolean, nullable-FK and enum-set elements           |
 | `invariant.ts`     | `check_xor` from column null-ness; other invariants report `unknown`         |
 | `relational.ts`    | Child-row counts per parent, seeded from a baseline, moved by the stream     |
-| `mirror.ts`        | The last-known row of every instance, for parents no write touched          |
+| `mirror.ts`        | The last-known row of every instance, for parents no write touched           |
 | `fold.ts`          | One transaction's changes folded per row and per parent                      |
 | `valuation.ts`     | Reading every element anchored on one instance, before and after             |
 | `derive.ts`        | One transaction → one transition per touched instance                        |

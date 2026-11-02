@@ -73,7 +73,9 @@ export class DecodingParseError extends Error {
   readonly at: number;
 
   constructor(message: string, data: string, at: number) {
-    super(`${message} at ${String(at)}: ${JSON.stringify(data.slice(Math.max(0, at - 30), at + 30))}`);
+    super(
+      `${message} at ${String(at)}: ${JSON.stringify(data.slice(Math.max(0, at - 30), at + 30))}`,
+    );
     this.name = "DecodingParseError";
     this.at = at;
   }
@@ -211,20 +213,30 @@ class Cursor {
   }
 }
 
-const OPS: Readonly<Record<string, RowOp>> = { INSERT: "insert", UPDATE: "update", DELETE: "delete" };
+const OPS: Readonly<Record<string, RowOp>> = {
+  INSERT: "insert",
+  UPDATE: "update",
+  DELETE: "delete",
+};
 
 export function parseTestDecodingLine(data: string): DecodedLine {
   const frame = /^(BEGIN|COMMIT)(?: (\d+))?$/.exec(data);
   if (frame !== null) {
     const xid = frame[2];
     if (xid === undefined) {
-      throw new DecodingParseError("transaction frame without an xid — include-xids is off", data, 0);
+      throw new DecodingParseError(
+        "transaction frame without an xid — include-xids is off",
+        data,
+        0,
+      );
     }
     return frame[1] === "BEGIN" ? { kind: "begin", xid } : { kind: "commit", xid };
   }
 
   // `message: transactional: 1 prefix: qarth, sz: 12 content:begin:body:t1`
-  const message = /^message: transactional: ([01]) prefix: (.*?), sz: (\d+) content:(.*)$/s.exec(data);
+  const message = /^message: transactional: ([01]) prefix: (.*?), sz: (\d+) content:(.*)$/s.exec(
+    data,
+  );
   if (message !== null) {
     return {
       kind: "message",

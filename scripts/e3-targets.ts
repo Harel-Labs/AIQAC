@@ -84,7 +84,10 @@ export const TARGETS: Readonly<Record<string, PilotTarget>> = {
     alphabet: "calcom",
     aliases: [
       { specifier: "prismock/build/main/lib/client", replacement: "qarth-hook/prismock.mjs" },
-      { specifier: "qarth-prismock-real", replacement: "node_modules/prismock/build/main/lib/client.js" },
+      {
+        specifier: "qarth-prismock-real",
+        replacement: "node_modules/prismock/build/main/lib/client.js",
+      },
     ],
   },
 };

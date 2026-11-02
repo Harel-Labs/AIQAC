@@ -34,7 +34,11 @@ export function connect() {
 export const disconnect = (db) => db.$disconnect();
 
 const id = (prefix) => `${prefix}_${randomUUID().replaceAll("-", "")}`;
-const recipientFields = (name) => ({ name, email: `${randomUUID()}@e4.invalid`, token: randomUUID() });
+const recipientFields = (name) => ({
+  name,
+  email: `${randomUUID()}@e4.invalid`,
+  token: randomUUID(),
+});
 const recipient = (envelopeId, name) => ({ envelopeId, ...recipientFields(name) });
 
 function envelope(fx, title, extra = {}) {
@@ -96,7 +100,11 @@ export async function setup(db) {
   const batch = await db.recipient.create({ data: recipient(b.id, tag("W5", 2)) });
   // Random base64 does not compress, so this is stored out of line and W11 can leave it unchanged.
   const data = await db.documentData.create({
-    data: { type: "BYTES_64", data: `${tag("W11", 0)} ${randomBytes(48_000).toString("base64")}`, initialData: randomBytes(48_000).toString("base64") },
+    data: {
+      type: "BYTES_64",
+      data: `${tag("W11", 0)} ${randomBytes(48_000).toString("base64")}`,
+      initialData: randomBytes(48_000).toString("base64"),
+    },
   });
   return {
     ...fx,
@@ -118,7 +126,12 @@ export function operations(db, fx) {
   const toB = (group, n) => recipient(fx.envelopeB, tag(group, n));
   return [
     { id: "W1", run: one(() => db.recipient.create({ data: toB("W1", 0) })) },
-    { id: "W2", run: one(() => db.envelope.update({ where: { id: fx.envelopeA }, data: { status: "PENDING" } })) },
+    {
+      id: "W2",
+      run: one(() =>
+        db.envelope.update({ where: { id: fx.envelopeA }, data: { status: "PENDING" } }),
+      ),
+    },
     { id: "W3", run: one(() => db.recipient.delete({ where: { id: fx.recipientDelete } })) },
     {
       id: "W4",
@@ -204,8 +217,21 @@ export function operations(db, fx) {
         return { calls: 1, rows: 1 };
       },
     },
-    { id: "W11", run: one(() => db.documentData.update({ where: { id: fx.documentData }, data: { type: "S3_PATH" } })) },
-    { id: "W12", run: one(() => db.recipient.update({ where: { id: fx.recipientMove }, data: { envelopeId: fx.envelopeB } })) },
+    {
+      id: "W11",
+      run: one(() =>
+        db.documentData.update({ where: { id: fx.documentData }, data: { type: "S3_PATH" } }),
+      ),
+    },
+    {
+      id: "W12",
+      run: one(() =>
+        db.recipient.update({
+          where: { id: fx.recipientMove },
+          data: { envelopeId: fx.envelopeB },
+        }),
+      ),
+    },
   ];
 }
 

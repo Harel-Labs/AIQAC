@@ -62,7 +62,9 @@ export class RelationalCounts {
   constructor(baseline: readonly BaselineCount[] = []) {
     for (const entry of baseline) {
       if (!Number.isInteger(entry.count) || entry.count < 0) {
-        throw new Error(`baseline count for ${entry.childTable}.${entry.childColumn} is not a non-negative integer`);
+        throw new Error(
+          `baseline count for ${entry.childTable}.${entry.childColumn} is not a non-negative integer`,
+        );
       }
       this.#bucket(entry.childTable, entry.childColumn).set(entry.parentValue, entry.count);
     }
@@ -80,8 +82,10 @@ export class RelationalCounts {
       if (spec.subkind !== "fk_cardinality" || spec.childTable !== change.table) {
         continue;
       }
-      const oldParent = change.before === null ? null : columnValue(change.before, change.table, spec.childColumn);
-      const newParent = change.after === null ? null : columnValue(change.after, change.table, spec.childColumn);
+      const oldParent =
+        change.before === null ? null : columnValue(change.before, change.table, spec.childColumn);
+      const newParent =
+        change.after === null ? null : columnValue(change.after, change.table, spec.childColumn);
 
       // Net per parent, so an update that leaves the foreign key alone moves nothing.
       const net = new Map<string, number>();

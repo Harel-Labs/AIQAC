@@ -32,7 +32,11 @@ const DROP: Mutation = {
 
 /** t1 and t2 passed every clean run and both wrote the table — the round-02 rule called that "reached". */
 function clean(table: string): CleanRun {
-  return { passed: new Set(["t1", "t2"]), flaky: new Set(), wroteTable: new Map([[table, new Set(["t1", "t2"])]]) };
+  return {
+    passed: new Set(["t1", "t2"]),
+    flaky: new Set(),
+    wroteTable: new Map([[table, new Set(["t1", "t2"])]]),
+  };
 }
 
 function mutant(
@@ -43,7 +47,11 @@ function mutant(
   return {
     mutation: mutation.id,
     failed: new Set(failed),
-    fired: { body: new Set(fired.body ?? []), fixture: new Set(fired.fixture ?? []), outside: fired.outside ?? 0 },
+    fired: {
+      body: new Set(fired.body ?? []),
+      fixture: new Set(fired.fixture ?? []),
+      outside: fired.outside ?? 0,
+    },
   };
 }
 

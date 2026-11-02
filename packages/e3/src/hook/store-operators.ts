@@ -32,7 +32,10 @@ export interface DmmfEnum {
 }
 
 export interface DmmfLike {
-  readonly datamodel: { readonly models: readonly DmmfModel[]; readonly enums: readonly DmmfEnum[] };
+  readonly datamodel: {
+    readonly models: readonly DmmfModel[];
+    readonly enums: readonly DmmfEnum[];
+  };
 }
 
 export interface StoreSpec {
@@ -57,11 +60,14 @@ export interface Resolved {
 /** prismock's `camelize`, reproduced: the store keys its delegates by it. */
 export function delegateKey(modelName: string): string {
   return modelName
-    .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index: number) => (index === 0 ? word.toLowerCase() : word.toUpperCase()))
+    .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index: number) =>
+      index === 0 ? word.toLowerCase() : word.toUpperCase(),
+    )
     .replace(/\s+/g, "");
 }
 
-const physicalOf = (named: { readonly name: string; readonly dbName?: string | null }): string => named.dbName ?? named.name;
+const physicalOf = (named: { readonly name: string; readonly dbName?: string | null }): string =>
+  named.dbName ?? named.name;
 
 /**
  * Physical names to the store's. Null when the store has no such model or
@@ -74,13 +80,23 @@ export function resolveSpec(spec: StoreSpec, dmmf: DmmfLike): Resolved | null {
   if (model === undefined || field === undefined) {
     return null;
   }
-  const relation = model.fields.find((f) => f.kind === "object" && (f.relationFromFields ?? []).includes(field.name));
-  const enumDecl = field.kind === "enum" ? dmmf.datamodel.enums.find((e) => e.name === field.type) : undefined;
+  const relation = model.fields.find(
+    (f) => f.kind === "object" && (f.relationFromFields ?? []).includes(field.name),
+  );
+  const enumDecl =
+    field.kind === "enum" ? dmmf.datamodel.enums.find((e) => e.name === field.type) : undefined;
   const values =
     enumDecl === undefined
       ? spec.values
-      : spec.values.map((label) => enumDecl.values.find((v) => physicalOf(v) === label)?.name ?? label);
-  return { key: delegateKey(model.name), field: field.name, relation: relation?.name ?? null, values };
+      : spec.values.map(
+          (label) => enumDecl.values.find((v) => physicalOf(v) === label)?.name ?? label,
+        );
+  return {
+    key: delegateKey(model.name),
+    field: field.name,
+    relation: relation?.name ?? null,
+    values,
+  };
 }
 
 /** The reverse, for observation: what a store write means in the alphabet's names. */
@@ -113,7 +129,9 @@ export interface Outcome {
 
 /** `{ set: v }` is the same write as `v`. */
 function written(value: unknown): unknown {
-  return typeof value === "object" && value !== null && "set" in value ? (value as { set: unknown }).set : value;
+  return typeof value === "object" && value !== null && "set" in value
+    ? (value as { set: unknown }).set
+    : value;
 }
 
 function nested(value: unknown): Record<string, unknown> | null {

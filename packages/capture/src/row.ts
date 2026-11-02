@@ -53,7 +53,9 @@ export class IncompleteImageError extends Error {
   readonly column: string;
 
   constructor(table: string, column: string) {
-    super(`image for ${table} does not carry ${column} — a partial image is not evidence of a value`);
+    super(
+      `image for ${table} does not carry ${column} — a partial image is not evidence of a value`,
+    );
     this.name = "IncompleteImageError";
     this.table = table;
     this.column = column;
@@ -73,13 +75,19 @@ export function checkImages(change: RowChange): void {
     throw new MissingBeforeImageError(change);
   }
   if (change.op !== "delete" && change.after === null) {
-    throw new MalformedChangeError(`${change.op} on ${change.table} in tx ${change.txId} has no after-image`);
+    throw new MalformedChangeError(
+      `${change.op} on ${change.table} in tx ${change.txId} has no after-image`,
+    );
   }
   if (change.op === "insert" && change.before !== null) {
-    throw new MalformedChangeError(`insert on ${change.table} in tx ${change.txId} carries a before-image`);
+    throw new MalformedChangeError(
+      `insert on ${change.table} in tx ${change.txId} carries a before-image`,
+    );
   }
   if (change.op === "delete" && change.after !== null) {
-    throw new MalformedChangeError(`delete on ${change.table} in tx ${change.txId} carries an after-image`);
+    throw new MalformedChangeError(
+      `delete on ${change.table} in tx ${change.txId} carries an after-image`,
+    );
   }
 }
 

@@ -33,7 +33,9 @@ export const concurrencyResultSchema = z.strictObject({
   /** sort key: group. */
   rowMismatches: z.array(z.strictObject({ group: z.string(), written: count, decoded: count })),
   /** sort key: table. */
-  totals: z.array(z.strictObject({ table: z.string(), decoded: z.number().int(), counted: z.number().int() })),
+  totals: z.array(
+    z.strictObject({ table: z.string(), decoded: z.number().int(), counted: z.number().int() }),
+  ),
 });
 export type ConcurrencyResult = z.infer<typeof concurrencyResultSchema>;
 
@@ -81,11 +83,20 @@ export function evaluateConcurrency(
       net.set(change.table, (net.get(change.table) ?? 0) + delta);
     }
   }
-  const countOf = (list: readonly TableCount[], table: string): number => list.find((c) => c.table === table)?.count ?? 0;
-  const tables = new Set([...net.keys(), ...before.map((c) => c.table), ...after.map((c) => c.table)]);
+  const countOf = (list: readonly TableCount[], table: string): number =>
+    list.find((c) => c.table === table)?.count ?? 0;
+  const tables = new Set([
+    ...net.keys(),
+    ...before.map((c) => c.table),
+    ...after.map((c) => c.table),
+  ]);
   const totals = [...tables]
     .sort(byteCompare)
-    .map((table) => ({ table, decoded: net.get(table) ?? 0, counted: countOf(after, table) - countOf(before, table) }))
+    .map((table) => ({
+      table,
+      decoded: net.get(table) ?? 0,
+      counted: countOf(after, table) - countOf(before, table),
+    }))
     .filter((t) => t.decoded !== 0 || t.counted !== 0);
 
   return {
@@ -93,16 +104,29 @@ export function evaluateConcurrency(
     rounds: report.rounds,
     committed: committed.length,
     failed: failed.length,
-    split: committed.filter((t) => xidsOf(t.group).length > 1).map((t) => t.group).sort(byteCompare),
+    split: committed
+      .filter((t) => xidsOf(t.group).length > 1)
+      .map((t) => t.group)
+      .sort(byteCompare),
     merged: [...index.groupsByXid]
       .filter(([, groups]) => groups.filter((g) => CONCURRENT_GROUP.test(g)).length > 1)
       .map(([xid]) => xid)
       .sort(byteCompare),
-    lost: committed.filter((t) => xidsOf(t.group).length === 0).map((t) => t.group).sort(byteCompare),
-    phantom: failed.filter((t) => xidsOf(t.group).length > 0).map((t) => t.group).sort(byteCompare),
+    lost: committed
+      .filter((t) => xidsOf(t.group).length === 0)
+      .map((t) => t.group)
+      .sort(byteCompare),
+    phantom: failed
+      .filter((t) => xidsOf(t.group).length > 0)
+      .map((t) => t.group)
+      .sort(byteCompare),
     orderViolations,
     rowMismatches: committed
-      .map((t) => ({ group: t.group, written: t.rows, decoded: index.rowsByGroup.get(t.group) ?? 0 }))
+      .map((t) => ({
+        group: t.group,
+        written: t.rows,
+        decoded: index.rowsByGroup.get(t.group) ?? 0,
+      }))
       .filter((m) => m.written !== m.decoded)
       .sort((a, b) => byteCompare(a.group, b.group)),
     totals,

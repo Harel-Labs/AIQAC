@@ -10,7 +10,8 @@ import { planMutations, type MutationOutcome } from "@qarth/mutation";
 import { renderSensitivity, sensitivityBodySchema } from "@qarth/report";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanRunOf, loadPass, OUTPUT_DIR as OUT, TARGET_CONFIG, TARGET_NAME } from "./e3-pilot-pass.ts";
+import { cleanRunOf, loadPass, OUTPUT_DIR as OUT } from "./e3-pilot-pass.ts";
+import { TARGET_CONFIG, TARGET_NAME } from "./e3-targets.ts";
 import type { UnexpressibleEntry } from "./e3-pilot-writes.ts";
 
 const ROOT = join(import.meta.dir, "..");
@@ -24,7 +25,9 @@ interface AlphabetBody {
 }
 
 function alphabetBody(): AlphabetBody {
-  return JSON.parse(readFileSync(join(ROOT, `experimental/runs/${TARGET_CONFIG.alphabet}/alphabet.json`), "utf8")).body;
+  return JSON.parse(
+    readFileSync(join(ROOT, `experimental/runs/${TARGET_CONFIG.alphabet}/alphabet.json`), "utf8"),
+  ).body;
 }
 
 export function alphabetElements(): ReturnType<typeof planMutations> {
@@ -50,9 +53,10 @@ function mockedDataLayerCount(executed: number): number | null {
   return /vi\.mock\(\s*"@formbricks\/database/.test(source) ? executed : null;
 }
 
-
 export function report(): void {
-  const passes = [1, 2, 3].filter((i) => existsSync(join(OUT, `clean-${String(i)}.pass.json`))).map((i) => loadPass(`clean-${String(i)}`));
+  const passes = [1, 2, 3]
+    .filter((i) => existsSync(join(OUT, `clean-${String(i)}.pass.json`)))
+    .map((i) => loadPass(`clean-${String(i)}`));
   const first = passes[0];
   if (first === undefined) {
     throw new Error("no clean pass on disk — run `clean` first");
@@ -67,7 +71,8 @@ export function report(): void {
   const mutations: { outcomes: MutationOutcome[] } = existsSync(mutationFile)
     ? JSON.parse(readFileSync(mutationFile, "utf8"))
     : { outcomes: [] };
-  const count = (verdict: string): number => mutations.outcomes.filter((o) => o.verdict === verdict).length;
+  const count = (verdict: string): number =>
+    mutations.outcomes.filter((o) => o.verdict === verdict).length;
   const wrote = new Set(passes.flatMap((p) => p.writesByTest.map((w) => w.testId)));
 
   // R4, unioned across the clean passes. A pass without the field predates the
@@ -85,7 +90,10 @@ export function report(): void {
       merged.set(key, seen === undefined || entry.tests > seen.tests ? entry : seen);
     }
     unexpressible = [...merged.values()].sort(
-      (a, b) => byteCompare(a.table, b.table) || byteCompare(a.column, b.column) || byteCompare(a.verb, b.verb),
+      (a, b) =>
+        byteCompare(a.table, b.table) ||
+        byteCompare(a.column, b.column) ||
+        byteCompare(a.verb, b.verb),
     );
   }
 
@@ -105,14 +113,21 @@ export function report(): void {
     }
   }
   const declaredByTable = [...byTable]
-    .map(([table, mutations]) => ({ table, mutations, reachedBy: reachedPerTable.get(table)?.size ?? 0 }))
+    .map(([table, mutations]) => ({
+      table,
+      mutations,
+      reachedBy: reachedPerTable.get(table)?.size ?? 0,
+    }))
     .sort((a, b) => b.mutations - a.mutations || byteCompare(a.table, b.table));
 
   // The declared states, when a grounded selection exists for this target. A
   // state is reachable by this suite only if some test body wrote to the table
   // it is anchored on — which is a necessary condition, not a sufficient one,
   // and is therefore an upper bound.
-  const statesPath = join(ROOT, `experimental/runs/${TARGET_CONFIG.alphabet}/states-${TARGET_CONFIG.alphabet}-seed1.json`);
+  const statesPath = join(
+    ROOT,
+    `experimental/runs/${TARGET_CONFIG.alphabet}/states-${TARGET_CONFIG.alphabet}-seed1.json`,
+  );
   let statesBlock: { declared: number; anchorTables: number; reachable: number } | null = null;
   if (existsSync(statesPath)) {
     const selection = JSON.parse(readFileSync(statesPath, "utf8")).body;
@@ -128,7 +143,9 @@ export function report(): void {
     statesBlock = {
       declared: selection.states.length,
       anchorTables: new Set(anchors.filter((a: string | null) => a !== null)).size,
-      reachable: anchors.filter((a: string | null) => a !== null && (reachedPerTable.get(a)?.size ?? 0) > 0).length,
+      reachable: anchors.filter(
+        (a: string | null) => a !== null && (reachedPerTable.get(a)?.size ?? 0) > 0,
+      ).length,
     };
   }
 
@@ -178,16 +195,24 @@ export function report(): void {
     notes: [
       `state-capability was not measured in this round: layer 1's census is not yet reproducible from this repository, so the share above is taken over every executed test.`,
       ...(mockedTests !== null
-        ? [`every executed test runs under a setup that mocks the data layer — declared in the target's own configuration, not inferred from the absence of writes.`]
+        ? [
+            `every executed test runs under a setup that mocks the data layer — declared in the target's own configuration, not inferred from the absence of writes.`,
+          ]
         : wrote.size === 0
-          ? [`no data-layer mock was found in the suite's setup, so "wrote nothing" is unexplained.`]
+          ? [
+              `no data-layer mock was found in the suite's setup, so "wrote nothing" is unexplained.`,
+            ]
           : []),
       ...TARGET_CONFIG.established,
       ...((first.unattributableTables ?? []).length > 0
-        ? [`unattributable writes touched ${(first.unattributableTables ?? []).join(", ")} — outside every test span, so owned by no test.`]
+        ? [
+            `unattributable writes touched ${(first.unattributableTables ?? []).join(", ")} — outside every test span, so owned by no test.`,
+          ]
         : []),
       ...(unexpressible !== null && unexpressible.length > 0
-        ? [`${String(unexpressible.length)} written columns are described by no element; the list, with how many tests wrote each, is in unexpressible.json.`]
+        ? [
+            `${String(unexpressible.length)} written columns are described by no element; the list, with how many tests wrote each, is in unexpressible.json.`,
+          ]
         : []),
       ...unreachedNote(mutations.outcomes, plan.mutations.length - mutations.outcomes.length),
       `${String(plan.inapplicable.length)} elements carry no operator; the list, with a reason for each, is in mutation-plan.json.`,
@@ -203,7 +228,10 @@ export function report(): void {
     join(OUT, "mutation-plan.json"),
     `${JSON.stringify({ mutations: plan.mutations.map((m) => ({ id: m.id, operator: m.operator, table: m.table })), inapplicable: plan.inapplicable }, null, 2)}\n`,
   );
-  writeFileSync(join(OUT, `suite-sensitivity.${TARGET_NAME}.json`), `${JSON.stringify(body, null, 2)}\n`);
+  writeFileSync(
+    join(OUT, `suite-sensitivity.${TARGET_NAME}.json`),
+    `${JSON.stringify(body, null, 2)}\n`,
+  );
   const page = renderSensitivity(body);
   writeFileSync(join(OUT, `suite-sensitivity.${TARGET_NAME}.txt`), page);
   console.log(page);
@@ -221,5 +249,7 @@ function unreachedNote(outcomes: readonly MutationOutcome[], notRun: number): st
     return [];
   }
   const parts = [...counts].map(([reason, n]) => `${String(n)} ${reason}`);
-  return [`unreached, by reason: ${String(notRun)} on a table no test wrote · ${parts.join(" · ")}.`];
+  return [
+    `unreached, by reason: ${String(notRun)} on a table no test wrote · ${parts.join(" · ")}.`,
+  ];
 }

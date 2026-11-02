@@ -57,7 +57,9 @@ function interpret(spec: ColumnarSpec, raw: string | null): Reading {
         return value("absent");
       }
       const members = parseArrayLiteral(raw);
-      return members === null ? outside(raw) : value(members.includes(member) ? "present" : "absent");
+      return members === null
+        ? outside(raw)
+        : value(members.includes(member) ? "present" : "absent");
     }
     case "numeric":
       // No corpus element declares a threshold, and parsing one from a CHECK

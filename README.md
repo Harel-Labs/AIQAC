@@ -1,5 +1,7 @@
 # qarth
 
+## Check current active tasks at Plans/tracker/qarth-work-board.html
+
 An instrument, not a product. v0.0.01 answers two questions about an arbitrary
 TypeScript/Node + Postgres repository:
 

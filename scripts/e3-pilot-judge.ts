@@ -16,8 +16,14 @@ export function firedFor(pass: PassResult, mutationId: string): Fired | null {
   }
   const mine = pass.fired.filter((f) => f.mutation === mutationId);
   return {
-    body: new Set(mine.filter((f) => f.span === "body" && f.testId !== null).map((f) => f.testId ?? "")),
-    fixture: new Set(mine.filter((f) => f.span !== null && f.span !== "body" && f.testId !== null).map((f) => f.testId ?? "")),
+    body: new Set(
+      mine.filter((f) => f.span === "body" && f.testId !== null).map((f) => f.testId ?? ""),
+    ),
+    fixture: new Set(
+      mine
+        .filter((f) => f.span !== null && f.span !== "body" && f.testId !== null)
+        .map((f) => f.testId ?? ""),
+    ),
     outside: mine.filter((f) => f.testId === null).length,
   };
 }
@@ -30,9 +36,15 @@ export function firedFor(pass: PassResult, mutationId: string): Fired | null {
  * built the store, and a test it never ran did not fail. A test inside the
  * scope that is missing from the pass did.
  */
-export function failedAgainst(clean: CleanRun, pass: PassResult, scope: ReadonlySet<string> | null = null): Set<string> {
+export function failedAgainst(
+  clean: CleanRun,
+  pass: PassResult,
+  scope: ReadonlySet<string> | null = null,
+): Set<string> {
   const passed = new Set(pass.tests.filter((t) => t.state === "pass").map((t) => t.id));
-  return new Set([...clean.passed].filter((id) => (scope === null || scope.has(id)) && !passed.has(id)));
+  return new Set(
+    [...clean.passed].filter((id) => (scope === null || scope.has(id)) && !passed.has(id)),
+  );
 }
 
 /**
@@ -55,7 +67,9 @@ export function cleanRunOf(passes: readonly PassResult[]): CleanRun & { flaky: S
     }
   }
   const flaky = new Set([...states].filter(([, seen]) => seen.size > 1).map(([id]) => id));
-  const passed = new Set([...states].filter(([, seen]) => seen.size === 1 && seen.has("pass")).map(([id]) => id));
+  const passed = new Set(
+    [...states].filter(([, seen]) => seen.size === 1 && seen.has("pass")).map(([id]) => id),
+  );
   const wroteTable = new Map<string, Set<string>>();
   for (const pass of passes) {
     for (const write of pass.writesByTest) {

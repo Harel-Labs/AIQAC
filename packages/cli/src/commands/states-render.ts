@@ -27,11 +27,12 @@ import {
  */
 
 /** Corpus-specific controls. A repo with no entry gets no renaming and no decoys. */
-const CONTROLS: Readonly<Record<string, { renaming: RenamingMap; decoys: readonly ElementView[] }>> =
-  {
-    documenso: { renaming: DOCUMENSO_RENAMING, decoys: DOCUMENSO_DECOYS },
-    formbricks: { renaming: FORMBRICKS_RENAMING, decoys: [] },
-  };
+const CONTROLS: Readonly<
+  Record<string, { renaming: RenamingMap; decoys: readonly ElementView[] }>
+> = {
+  documenso: { renaming: DOCUMENSO_RENAMING, decoys: DOCUMENSO_DECOYS },
+  formbricks: { renaming: FORMBRICKS_RENAMING, decoys: [] },
+};
 
 export interface RenderManifest {
   readonly corpus: string;

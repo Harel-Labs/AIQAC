@@ -37,7 +37,9 @@ export function psqlCommand(database: string | null): string {
     return psqlLine('"${POSTGRES_DB:-$U}"');
   }
   if (!DATABASE_NAME.test(database)) {
-    throw new Error(`refusing database name ${JSON.stringify(database)}: identifier characters only`);
+    throw new Error(
+      `refusing database name ${JSON.stringify(database)}: identifier characters only`,
+    );
   }
   return psqlLine(`"${database}"`);
 }
@@ -64,7 +66,16 @@ export async function psqlScript(
   timeoutMs = 120_000,
   database: string | null = null,
 ): Promise<string> {
-  const args = ["compose", ...files.flatMap((f) => ["-f", f]), "exec", "-T", service, "sh", "-c", psqlCommand(database)];
+  const args = [
+    "compose",
+    ...files.flatMap((f) => ["-f", f]),
+    "exec",
+    "-T",
+    service,
+    "sh",
+    "-c",
+    psqlCommand(database),
+  ];
   return new Promise((resolve, reject) => {
     const child = spawn("docker", args, { stdio: ["pipe", "pipe", "pipe"] });
     const out: Buffer[] = [];

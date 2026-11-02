@@ -26,11 +26,23 @@ describe.skipIf(SPECS === null)("store parity with Postgres", () => {
 
   const open = (id) => {
     const records = [];
-    const Client = createPrismockWith({ dmmf }, { id, spec: SPECS[id] }, (entry) => records.push(entry));
-    return { db: new Client(), fires: () => records.filter((r) => r.kind === "fired").length, records };
+    const Client = createPrismockWith({ dmmf }, { id, spec: SPECS[id] }, (entry) =>
+      records.push(entry),
+    );
+    return {
+      db: new Client(),
+      fires: () => records.filter((r) => r.kind === "fired").length,
+      records,
+    };
   };
   let serial = 0;
-  const booking = (extra) => ({ uid: `parity-${String((serial += 1))}`, title: "t", startTime: new Date(), endTime: new Date(), ...extra });
+  const booking = (extra) => ({
+    uid: `parity-${String((serial += 1))}`,
+    title: "t",
+    startTime: new Date(),
+    endTime: new Date(),
+    ...extra,
+  });
 
   test("freeze: an update moving the status is accepted and the status does not move", async () => {
     const { db, fires } = open("freeze:col:Booking.status");
@@ -58,7 +70,9 @@ describe.skipIf(SPECS === null)("store parity with Postgres", () => {
     const { db, fires } = open("orphan:col:Booking.userId");
     const user = await db.user.create({ data: { email: "parity@qarth.dev" } });
     const scalar = await db.booking.create({ data: booking({ userId: user.id }) });
-    const connected = await db.booking.create({ data: booking({ user: { connect: { id: user.id } } }) });
+    const connected = await db.booking.create({
+      data: booking({ user: { connect: { id: user.id } } }),
+    });
     expect(scalar.userId ?? null).toBeNull();
     expect((await db.booking.findFirst({ where: { id: connected.id } })).userId ?? null).toBeNull();
     expect(fires()).toBe(2);
@@ -71,7 +85,9 @@ describe.skipIf(SPECS === null)("store parity with Postgres", () => {
     const b = await db.booking.create({ data: booking({}) });
     const attendee = { email: "a@qarth.dev", name: "a", timeZone: "UTC" };
     expect(await db.attendee.create({ data: { ...attendee, bookingId: b.id } })).toBeNull();
-    expect(await db.attendee.createMany({ data: [{ ...attendee, bookingId: b.id }, attendee] })).toEqual({ count: 1 });
+    expect(
+      await db.attendee.createMany({ data: [{ ...attendee, bookingId: b.id }, attendee] }),
+    ).toEqual({ count: 1 });
     expect(await db.attendee.count()).toBe(1);
     expect(fires()).toBe(2);
   });
@@ -97,7 +113,11 @@ describe.skipIf(SPECS === null)("store parity with Postgres", () => {
     const { db, records } = open("drop:rel:Booking.id<-Attendee.bookingId:cardinality");
     const event = { span: "body", testId: "parity", file: null };
     globalThis.__qarthOnSpan?.({ ...event, kind: "begin" });
-    await db.booking.create({ data: booking({ attendees: { create: [{ email: "n@qarth.dev", name: "n", timeZone: "UTC" }] } }) });
+    await db.booking.create({
+      data: booking({
+        attendees: { create: [{ email: "n@qarth.dev", name: "n", timeZone: "UTC" }] },
+      }),
+    });
     globalThis.__qarthOnSpan?.({ ...event, kind: "end" });
     expect(await db.attendee.count()).toBe(1);
     expect(records.some((r) => r.kind === "notInterceptable" && r.table === "Attendee")).toBe(true);

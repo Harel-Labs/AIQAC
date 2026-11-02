@@ -24,7 +24,8 @@ const ARC: CaptureElement = {
   subkind: "check_xor",
   table: "Field",
   columns: ["documentId", "templateId"],
-  expression: '("templateId" IS NULL AND "documentId" IS NOT NULL) OR ("templateId" IS NOT NULL AND "documentId" IS NULL)',
+  expression:
+    '("templateId" IS NULL AND "documentId" IS NOT NULL) OR ("templateId" IS NOT NULL AND "documentId" IS NULL)',
   values: ["holds", "violated", "unknown"],
 };
 const CARDINALITY: CaptureElement = {

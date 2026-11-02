@@ -120,7 +120,11 @@ export async function runInstall(options: RunStageOptions): Promise<void> {
     // becomes a stored `detail`, or a mundane failure whose log mentions one
     // crashes the whole command via `writeArtifact`'s absolute-path guard
     // instead of reporting the coded outcome it should.
-    throw new BootError("install", classifyInstallFailure(message), redactPaths(message).slice(0, 300));
+    throw new BootError(
+      "install",
+      classifyInstallFailure(message),
+      redactPaths(message).slice(0, 300),
+    );
   }
 }
 
@@ -129,7 +133,11 @@ export async function runMigrate(options: RunStageOptions): Promise<void> {
     await runContainerized(options);
   } catch (error) {
     const message = stderrOf(error);
-    throw new BootError("migrate", classifyMigrateFailure(message), redactPaths(message).slice(0, 300));
+    throw new BootError(
+      "migrate",
+      classifyMigrateFailure(message),
+      redactPaths(message).slice(0, 300),
+    );
   }
 }
 
@@ -169,12 +177,20 @@ export function checkCounts(actual: VerifyCounts, input: VerifyInput): readonly 
   const problems: string[] = [];
 
   if (actual.tableCount < input.expectedTableCount) {
-    problems.push(`table count ${String(actual.tableCount)} < expected ${String(input.expectedTableCount)}`);
+    problems.push(
+      `table count ${String(actual.tableCount)} < expected ${String(input.expectedTableCount)}`,
+    );
   }
   if (actual.enumCount < input.expectedEnumCount) {
-    problems.push(`enum count ${String(actual.enumCount)} < expected ${String(input.expectedEnumCount)}`);
+    problems.push(
+      `enum count ${String(actual.enumCount)} < expected ${String(input.expectedEnumCount)}`,
+    );
   }
-  if (input.ledger !== null && actual.ledgerCount !== null && actual.ledgerCount !== input.ledger.expectedCount) {
+  if (
+    input.ledger !== null &&
+    actual.ledgerCount !== null &&
+    actual.ledgerCount !== input.ledger.expectedCount
+  ) {
     problems.push(
       `migration ledger ${String(actual.ledgerCount)} rows, expected ${String(input.ledger.expectedCount)} files on disk`,
     );
@@ -198,13 +214,21 @@ export async function runVerify(
   input: VerifyInput,
 ): Promise<void> {
   if (input.ledger !== null && !LEDGER_TABLE_IDENTIFIER.test(input.ledger.table)) {
-    throw new Error(`refusing to query a ledger table name that isn't a plain identifier: ${input.ledger.table}`);
+    throw new Error(
+      `refusing to query a ledger table name that isn't a plain identifier: ${input.ledger.table}`,
+    );
   }
 
-  const tableCount = await psql(files, service, "SELECT count(*) FROM pg_tables WHERE schemaname='public'");
+  const tableCount = await psql(
+    files,
+    service,
+    "SELECT count(*) FROM pg_tables WHERE schemaname='public'",
+  );
   const enumCount = await psql(files, service, "SELECT count(DISTINCT enumtypid) FROM pg_enum");
   const ledgerCount =
-    input.ledger === null ? null : await psql(files, service, `SELECT count(*) FROM ${input.ledger.table}`);
+    input.ledger === null
+      ? null
+      : await psql(files, service, `SELECT count(*) FROM ${input.ledger.table}`);
 
   const problems = checkCounts({ tableCount, enumCount, ledgerCount }, input);
   if (problems.length > 0) {

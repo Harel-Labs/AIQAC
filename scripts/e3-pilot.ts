@@ -15,7 +15,17 @@
 import { verdictOf, type MutationOutcome } from "@qarth/mutation";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanRunOf, failedAgainst, firedFor, loadPass, OUTPUT_DIR as OUT, psql, runPass, TARGET_CONFIG, type PassResult } from "./e3-pilot-pass.ts";
+import {
+  cleanRunOf,
+  failedAgainst,
+  firedFor,
+  loadPass,
+  OUTPUT_DIR as OUT,
+  psql,
+  runPass,
+  type PassResult,
+} from "./e3-pilot-pass.ts";
+import { TARGET_CONFIG } from "./e3-targets.ts";
 import { alphabetElements, report } from "./e3-pilot-report.ts";
 import { storeScope } from "./e3-pilot-store.ts";
 
@@ -30,7 +40,9 @@ if (command === "run") {
   }
   const passes = Array.from({ length: runs }, (_, i) => loadPass(`clean-${String(i + 1)}`));
   const clean = cleanRunOf(passes);
-  console.log(`\nflaky across ${String(runs)} runs: ${String(clean.flaky.size)} of ${String(passes[0]?.tests.length ?? 0)}`);
+  console.log(
+    `\nflaky across ${String(runs)} runs: ${String(clean.flaky.size)} of ${String(passes[0]?.tests.length ?? 0)}`,
+  );
   console.log(`tables written by any test: ${String(clean.wroteTable.size)}`);
 } else if (command === "mutate") {
   const limit = Number(argument ?? "0");
@@ -40,7 +52,9 @@ if (command === "run") {
   const clean = allClean();
   const candidates = plan.mutations.filter((m) => (clean.wroteTable.get(m.table)?.size ?? 0) > 0);
   const chosen = limit > 0 ? candidates.slice(0, limit) : candidates;
-  console.log(`${String(plan.mutations.length)} planned · ${String(candidates.length)} candidates on a written table · applying ${String(chosen.length)}`);
+  console.log(
+    `${String(plan.mutations.length)} planned · ${String(candidates.length)} candidates on a written table · applying ${String(chosen.length)}`,
+  );
 
   const outcomes: MutationOutcome[] = [];
   for (const [index, mutation] of chosen.entries()) {
@@ -52,7 +66,9 @@ if (command === "run") {
     const idFile = join(OUT, `${label}.mutation`);
     if (existsSync(join(OUT, `${label}.pass.json`)) && existsSync(idFile)) {
       if (readFileSync(idFile, "utf8").trim() !== mutation.id) {
-        throw new Error(`${label} on disk belongs to another mutation — refusing to resume over it`);
+        throw new Error(
+          `${label} on disk belongs to another mutation — refusing to resume over it`,
+        );
       }
       const outcome = judge(mutation, clean, loadPass(label), undefined);
       outcomes.push(outcome);
@@ -63,9 +79,14 @@ if (command === "run") {
     writeFileSync(idFile, `${mutation.id}\n`);
     const outcome = judge(mutation, clean, pass, applyError);
     outcomes.push(outcome);
-    console.log(`  ${mutation.id} → ${outcome.verdict}${outcome.unreachedBecause === undefined ? "" : ` (${outcome.unreachedBecause})`}`);
+    console.log(
+      `  ${mutation.id} → ${outcome.verdict}${outcome.unreachedBecause === undefined ? "" : ` (${outcome.unreachedBecause})`}`,
+    );
   }
-  writeFileSync(join(OUT, "mutations.json"), `${JSON.stringify({ planned: plan.mutations.length, inapplicable: plan.inapplicable.length, outcomes }, null, 2)}\n`);
+  writeFileSync(
+    join(OUT, "mutations.json"),
+    `${JSON.stringify({ planned: plan.mutations.length, inapplicable: plan.inapplicable.length, outcomes }, null, 2)}\n`,
+  );
 } else if (command === "mutate-one") {
   // One mutation by id, under its own label — for re-checking a single verdict
   // after the harness changed, without rerunning the whole loop.
@@ -87,12 +108,18 @@ if (command === "run") {
 } else if (command === "report") {
   report();
 } else {
-  console.error("usage: e3-pilot.ts run <label> | clean <R> | mutate <n> | mutate-one <id> | report");
+  console.error(
+    "usage: e3-pilot.ts run <label> | clean <R> | mutate <n> | mutate-one <id> | report",
+  );
   process.exit(1);
 }
 
 function allClean(): ReturnType<typeof cleanRunOf> {
-  return cleanRunOf([1, 2, 3].filter((i) => existsSync(join(OUT, `clean-${String(i)}.pass.json`))).map((i) => loadPass(`clean-${String(i)}`)));
+  return cleanRunOf(
+    [1, 2, 3]
+      .filter((i) => existsSync(join(OUT, `clean-${String(i)}.pass.json`)))
+      .map((i) => loadPass(`clean-${String(i)}`)),
+  );
 }
 
 function judge(
@@ -103,13 +130,24 @@ function judge(
 ): MutationOutcome {
   const none = { body: new Set<string>(), fixture: new Set<string>(), outside: 0 };
   if (pass === null) {
-    return verdictOf(mutation, clean, { mutation: mutation.id, failed: new Set(), fired: none, applyError: applyError ?? "no pass" });
+    return verdictOf(mutation, clean, {
+      mutation: mutation.id,
+      failed: new Set(),
+      fired: none,
+      applyError: applyError ?? "no pass",
+    });
   }
   const fired = firedFor(pass, mutation.id);
   if (fired === null) {
-    throw new Error(`${pass.label} has no fired record — it predates round 03 and cannot decide reach`);
+    throw new Error(
+      `${pass.label} has no fired record — it predates round 03 and cannot decide reach`,
+    );
   }
-  return verdictOf(mutation, clean, { mutation: mutation.id, failed: failedAgainst(clean, pass, TARGET_CONFIG.arm === "store" ? storeScope(OUT) : null), fired });
+  return verdictOf(mutation, clean, {
+    mutation: mutation.id,
+    failed: failedAgainst(clean, pass, TARGET_CONFIG.arm === "store" ? storeScope(OUT) : null),
+    fired,
+  });
 }
 
 /**
@@ -129,19 +167,28 @@ async function applyAndRun(
   if (TARGET_CONFIG.arm === "store") {
     const files = loadPass("clean-1").store?.files ?? [];
     if (files.length === 0) {
-      throw new Error("clean-1 records no file that built the store — nothing a store mutation could affect");
+      throw new Error(
+        "clean-1 records no file that built the store — nothing a store mutation could affect",
+      );
     }
     const env = { QARTH_STORE_MUTATION: JSON.stringify({ id: mutation.id, spec: mutation.spec }) };
     return { pass: await runPass(label, files, env), applyError: undefined };
   }
-  const leftover = await psql(`SELECT string_agg(tgname, ', ') FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'qarth_mut_%'`);
+  const leftover = await psql(
+    `SELECT string_agg(tgname, ', ') FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'qarth_mut_%'`,
+  );
   if (leftover !== "") {
-    throw new Error(`a mutation trigger is still installed (${leftover}) — remove it before resuming`);
+    throw new Error(
+      `a mutation trigger is still installed (${leftover}) — remove it before resuming`,
+    );
   }
   try {
     await psql(mutation.install);
   } catch (error) {
-    return { pass: null, applyError: error instanceof Error ? error.message.slice(0, 200) : String(error) };
+    return {
+      pass: null,
+      applyError: error instanceof Error ? error.message.slice(0, 200) : String(error),
+    };
   }
   try {
     return { pass: await runPass(label), applyError: undefined };

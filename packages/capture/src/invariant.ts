@@ -74,6 +74,8 @@ export function readInvariant(spec: InvariantSpec, image: Row): Reading {
   if (spec.subkind !== "check_xor" || !isTwoColumnExclusiveArc(spec.expression, spec.columns)) {
     return { kind: "value", value: "unknown" };
   }
-  const set = spec.columns.filter((column) => columnValue(image, spec.table, column) !== null).length;
+  const set = spec.columns.filter(
+    (column) => columnValue(image, spec.table, column) !== null,
+  ).length;
   return { kind: "value", value: set === 1 ? "holds" : "violated" };
 }

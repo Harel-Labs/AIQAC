@@ -14,8 +14,12 @@ import { createHash, createHmac, pbkdf2Sync, randomBytes, timingSafeEqual } from
  */
 
 export function md5Password(user: string, password: string, salt: Buffer): string {
-  const inner = createHash("md5").update(password + user, "utf8").digest("hex");
-  const outer = createHash("md5").update(Buffer.concat([Buffer.from(inner, "utf8"), salt])).digest("hex");
+  const inner = createHash("md5")
+    .update(password + user, "utf8")
+    .digest("hex");
+  const outer = createHash("md5")
+    .update(Buffer.concat([Buffer.from(inner, "utf8"), salt]))
+    .digest("hex");
   return `md5${outer}`;
 }
 
@@ -45,7 +49,10 @@ export interface ScramFirst {
  * RFC 7677's test vector uses it, and that vector is the only outside check
  * this arithmetic gets.
  */
-export function scramClientFirst(nonce = randomBytes(18).toString("base64"), username = ""): ScramFirst {
+export function scramClientFirst(
+  nonce = randomBytes(18).toString("base64"),
+  username = "",
+): ScramFirst {
   const bare = `n=${username},r=${nonce}`;
   return { clientNonce: nonce, bare, message: `n,,${bare}` };
 }
@@ -82,20 +89,35 @@ export interface ScramProof {
  * is the only thing distinguishing a server that knows the password from one
  * that merely accepted ours.
  */
-export function scramClientFinal(password: string, first: ScramFirst, serverFirst: string): ScramProof {
+export function scramClientFinal(
+  password: string,
+  first: ScramFirst,
+  serverFirst: string,
+): ScramProof {
   const parts = attributes(serverFirst);
   const nonce = parts.get("r");
   const salt = parts.get("s");
   const iterations = Number(parts.get("i"));
 
-  if (nonce === undefined || salt === undefined || !Number.isInteger(iterations) || iterations < 1) {
+  if (
+    nonce === undefined ||
+    salt === undefined ||
+    !Number.isInteger(iterations) ||
+    iterations < 1
+  ) {
     throw new ScramError(`server-first-message is not SCRAM: ${JSON.stringify(serverFirst)}`);
   }
   if (!nonce.startsWith(first.clientNonce) || nonce === first.clientNonce) {
     throw new ScramError("server nonce does not extend the client nonce");
   }
 
-  const saltedPassword = pbkdf2Sync(password, Buffer.from(salt, "base64"), iterations, 32, "sha256");
+  const saltedPassword = pbkdf2Sync(
+    password,
+    Buffer.from(salt, "base64"),
+    iterations,
+    32,
+    "sha256",
+  );
   const clientKey = hmac(saltedPassword, "Client Key");
   const storedKey = createHash("sha256").update(clientKey).digest();
   const withoutProof = `c=biws,r=${nonce}`;
@@ -113,11 +135,15 @@ export function scramClientFinal(password: string, first: ScramFirst, serverFirs
 export function checkServerFinal(serverFinal: string, expected: string): void {
   const signature = attributes(serverFinal).get("v");
   if (signature === undefined) {
-    throw new ScramError(`server-final-message carries no signature: ${JSON.stringify(serverFinal)}`);
+    throw new ScramError(
+      `server-final-message carries no signature: ${JSON.stringify(serverFinal)}`,
+    );
   }
   const got = Buffer.from(signature, "base64");
   const want = Buffer.from(expected, "base64");
   if (got.length !== want.length || !timingSafeEqual(got, want)) {
-    throw new ScramError("server signature does not match — the server does not hold this password");
+    throw new ScramError(
+      "server signature does not match — the server does not hold this password",
+    );
   }
 }

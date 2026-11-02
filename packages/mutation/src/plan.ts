@@ -50,14 +50,25 @@ export function planMutations(elements: readonly Element[]): MutationPlan {
   };
 }
 
-export const MUTATION_VERDICTS = ["killed", "escaped", "unreached", "invalid", "anomalous"] as const;
+export const MUTATION_VERDICTS = [
+  "killed",
+  "escaped",
+  "unreached",
+  "invalid",
+  "anomalous",
+] as const;
 export type MutationVerdict = (typeof MUTATION_VERDICTS)[number];
 
 /**
  * Why a mutation was unreached — structured, because the reasons are different
  * findings and a caller counts them rather than reading them.
  */
-export const UNREACHED_REASONS = ["never-fired", "fixtures-only", "outside-spans-only", "failing-or-flaky-only"] as const;
+export const UNREACHED_REASONS = [
+  "never-fired",
+  "fixtures-only",
+  "outside-spans-only",
+  "failing-or-flaky-only",
+] as const;
 export type UnreachedReason = (typeof UNREACHED_REASONS)[number];
 
 export interface CleanRun {
@@ -123,7 +134,12 @@ export interface MutationOutcome {
  */
 export function verdictOf(mutation: Mutation, clean: CleanRun, mutant: MutantRun): MutationOutcome {
   if (mutant.applyError !== undefined) {
-    return { mutation: mutation.id, verdict: "invalid", killedBy: [], reason: `the operator did not apply: ${mutant.applyError}` };
+    return {
+      mutation: mutation.id,
+      verdict: "invalid",
+      killedBy: [],
+      reason: `the operator did not apply: ${mutant.applyError}`,
+    };
   }
 
   const cleanTest = (test: string): boolean => clean.passed.has(test) && !clean.flaky.has(test);
@@ -131,7 +147,9 @@ export function verdictOf(mutation: Mutation, clean: CleanRun, mutant: MutantRun
   const firedAnywhere = fired.body.size > 0 || fired.fixture.size > 0 || fired.outside > 0;
   // Any clean test that fails is a detector — not only one that wrote the
   // table. A test that reads a frozen column and asserts on it never writes.
-  const failedClean = [...clean.passed].filter((test) => cleanTest(test) && mutant.failed.has(test)).sort(byteCompare);
+  const failedClean = [...clean.passed]
+    .filter((test) => cleanTest(test) && mutant.failed.has(test))
+    .sort(byteCompare);
 
   if (failedClean.length > 0 && firedAnywhere) {
     return {

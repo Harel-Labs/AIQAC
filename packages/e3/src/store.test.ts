@@ -51,7 +51,12 @@ const DMMF: DmmfLike = {
   },
 };
 
-const spec = (operator: StoreSpec["operator"], table: string, column: string, values: string[] = []): StoreSpec => ({
+const spec = (
+  operator: StoreSpec["operator"],
+  table: string,
+  column: string,
+  values: string[] = [],
+): StoreSpec => ({
   operator,
   table,
   column,
@@ -76,7 +81,9 @@ describe("names: the alphabet speaks physical, the store speaks Prisma", () => {
       relation: null,
       values: ["CANCELLED", "ACCEPTED", "PENDING"],
     });
-    expect(resolveSpec(spec("freeze", "users", "locked", ["false", "true"]), DMMF)?.key).toBe("user");
+    expect(resolveSpec(spec("freeze", "users", "locked", ["false", "true"]), DMMF)?.key).toBe(
+      "user",
+    );
     expect(resolveSpec(ORPHAN, DMMF)?.relation).toBe("user");
   });
 
@@ -96,20 +103,48 @@ describe("names: the alphabet speaks physical, the store speaks Prisma", () => {
 describe("freeze — the value refuses to move", () => {
   const r = resolveSpec(STATUS, DMMF);
   test("an update moving the value: the column is dropped from data, and it fires", () => {
-    const out = r === null ? null : applyToData(STATUS, r, "update", { status: "CANCELLED", title: "x" }, { status: "ACCEPTED" });
+    const out =
+      r === null
+        ? null
+        : applyToData(
+            STATUS,
+            r,
+            "update",
+            { status: "CANCELLED", title: "x" },
+            { status: "ACCEPTED" },
+          );
     expect(out).toEqual({ data: { title: "x" }, fired: true, suppress: false, unhandled: null });
   });
   test("the { set } spelling is the same write", () => {
-    const out = r === null ? null : applyToData(STATUS, r, "update", { status: { set: "CANCELLED" } }, { status: "ACCEPTED" });
+    const out =
+      r === null
+        ? null
+        : applyToData(
+            STATUS,
+            r,
+            "update",
+            { status: { set: "CANCELLED" } },
+            { status: "ACCEPTED" },
+          );
     expect(out?.fired).toBe(true);
     expect(out?.data).toEqual({});
   });
   test("writing the value it already has does not fire", () => {
-    expect(r === null ? null : applyToData(STATUS, r, "update", { status: "ACCEPTED" }, { status: "ACCEPTED" }).fired).toBe(false);
+    expect(
+      r === null
+        ? null
+        : applyToData(STATUS, r, "update", { status: "ACCEPTED" }, { status: "ACCEPTED" }).fired,
+    ).toBe(false);
   });
   test("an update not touching the column does not fire, and a create is never frozen", () => {
-    expect(r === null ? null : applyToData(STATUS, r, "update", { title: "x" }, { status: "ACCEPTED" }).fired).toBe(false);
-    expect(r === null ? null : applyToData(STATUS, r, "create", { status: "CANCELLED" }, null).fired).toBe(false);
+    expect(
+      r === null
+        ? null
+        : applyToData(STATUS, r, "update", { title: "x" }, { status: "ACCEPTED" }).fired,
+    ).toBe(false);
+    expect(
+      r === null ? null : applyToData(STATUS, r, "create", { status: "CANCELLED" }, null).fired,
+    ).toBe(false);
   });
 });
 
@@ -121,8 +156,16 @@ describe("divert — a legal value, and the wrong one", () => {
     expect(out?.fired).toBe(true);
   });
   test("an update changing the value is rotated; one not touching it is left alone", () => {
-    expect(r === null ? null : applyToData(DIVERT, r, "update", { status: "CANCELLED" }, { status: "ACCEPTED" }).data).toEqual({ status: "ACCEPTED" });
-    expect(r === null ? null : applyToData(DIVERT, r, "update", { title: "x" }, { status: "ACCEPTED" }).fired).toBe(false);
+    expect(
+      r === null
+        ? null
+        : applyToData(DIVERT, r, "update", { status: "CANCELLED" }, { status: "ACCEPTED" }).data,
+    ).toEqual({ status: "ACCEPTED" });
+    expect(
+      r === null
+        ? null
+        : applyToData(DIVERT, r, "update", { title: "x" }, { status: "ACCEPTED" }).fired,
+    ).toBe(false);
   });
 });
 
@@ -134,15 +177,27 @@ describe("orphan — a foreign key the schema says may be null", () => {
     expect(out?.fired).toBe(true);
   });
   test("the connect spelling is the same edge — the relation is dropped, and fires", () => {
-    const out = r === null ? null : applyToData(ORPHAN, r, "create", { user: { connect: { id: 7 } } }, null);
+    const out =
+      r === null ? null : applyToData(ORPHAN, r, "create", { user: { connect: { id: 7 } } }, null);
     expect(out?.data).toEqual({});
     expect(out?.fired).toBe(true);
   });
   test("a key that is already null cannot be orphaned", () => {
-    expect(r === null ? null : applyToData(ORPHAN, r, "create", { userId: null }, null).fired).toBe(false);
+    expect(r === null ? null : applyToData(ORPHAN, r, "create", { userId: null }, null).fired).toBe(
+      false,
+    );
   });
   test("a connectOrCreate is recorded as unhandled, not guessed at", () => {
-    const out = r === null ? null : applyToData(ORPHAN, r, "create", { user: { connectOrCreate: { where: { id: 7 }, create: {} } } }, null);
+    const out =
+      r === null
+        ? null
+        : applyToData(
+            ORPHAN,
+            r,
+            "create",
+            { user: { connectOrCreate: { where: { id: 7 }, create: {} } } },
+            null,
+          );
     expect(out?.fired).toBe(false);
     expect(out?.unhandled).toBe("connectOrCreate");
   });
@@ -156,7 +211,11 @@ describe("drop — the insert carrying the edge does not happen", () => {
     expect(out?.fired).toBe(true);
   });
   test("so is one carrying it through connect", () => {
-    expect(r === null ? null : applyToData(DROP, r, "create", { user: { connect: { id: 7 } } }, null).suppress).toBe(true);
+    expect(
+      r === null
+        ? null
+        : applyToData(DROP, r, "create", { user: { connect: { id: 7 } } }, null).suppress,
+    ).toBe(true);
   });
   test("a create without the edge lands", () => {
     const out = r === null ? null : applyToData(DROP, r, "create", { userId: null }, null);

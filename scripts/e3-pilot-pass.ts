@@ -9,17 +9,27 @@
  * The suite is never modified (R8): the hook is copied beside it and a second
  * vitest config imports theirs.
  */
-import { attributeSpans, decodeTransaction, frameTransactions, testWrites, type DecodingCatalog } from "@qarth/capture";
+import {
+  attributeSpans,
+  decodeTransaction,
+  frameTransactions,
+  testWrites,
+  type DecodingCatalog,
+} from "@qarth/capture";
 import { HOOK_DIR, HOOK_SOURCES, renderVitestConfig } from "@qarth/e3";
-import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FIRED_PREFIX } from "@qarth/mutation";
-import { loadVocabulary, parsePrimaryKeys, PRIMARY_KEYS_SQL, unexpressibleOf, type UnexpressibleEntry } from "./e3-pilot-writes.ts";
+import {
+  loadVocabulary,
+  parsePrimaryKeys,
+  PRIMARY_KEYS_SQL,
+  unexpressibleOf,
+  type UnexpressibleEntry,
+} from "./e3-pilot-writes.ts";
+import { catalog, port, psql, sh } from "./e3-pilot-docker.ts";
 import { readStoreEvidence, type StoreEvidence } from "./e3-pilot-store.ts";
 import { TARGET_CONFIG, TARGET_NAME } from "./e3-targets.ts";
-
-export { TARGET_CONFIG, TARGET_NAME };
 
 const ROOT = join(import.meta.dir, "..");
 
@@ -29,61 +39,7 @@ const WEB = join(ROOT, target.cwd);
 // Raw pass output is run history, not an artifact: `.qarth/runs/` is
 // gitignored for exactly this, and one pass of 8,013 tests is 1.3 MB.
 const OUT = join(ROOT, ".qarth/runs/e3", TARGET_NAME);
-const CONTAINER = target.container;
 const SLOT = target.slot;
-
-function sh(command: string, args: readonly string[], options: { cwd?: string; env?: Record<string, string>; stdin?: string } = {}): Promise<{ code: number; out: string; err: string }> {
-  return new Promise((resolve) => {
-    const child = spawn(command, [...args], {
-      stdio: ["pipe", "pipe", "pipe"],
-      ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
-      env: { ...process.env, ...(options.env ?? {}) },
-    });
-    let out = "";
-    let err = "";
-    child.stdout.on("data", (c: Buffer) => (out += c.toString("utf8")));
-    child.stderr.on("data", (c: Buffer) => (err += c.toString("utf8")));
-    child.on("close", (code) => resolve({ code: code ?? -1, out, err }));
-    if (options.stdin !== undefined) {
-      child.stdin.write(options.stdin);
-    }
-    child.stdin.end();
-  });
-}
-
-export async function psql(sql: string): Promise<string> {
-  const result = await sh("docker", ["exec", "-i", CONTAINER, "psql", "-U", "postgres", "-d", target.database, "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1"], { stdin: sql });
-  if (result.code !== 0) {
-    throw new Error(`psql failed: ${result.err.trim().slice(0, 400)}`);
-  }
-  return result.out.trim();
-}
-
-async function port(): Promise<string> {
-  const published = await sh("docker", ["port", CONTAINER, "5432/tcp"]);
-  const found = published.out.trim().split("\n")[0]?.split(":").at(-1);
-  if (found === undefined) {
-    throw new Error(`${CONTAINER} publishes no port — is it running?`);
-  }
-  return found;
-}
-
-async function catalog(): Promise<DecodingCatalog> {
-  const raw = await psql(`
-    SELECT coalesce(json_agg(json_build_object('table', t, 'columns', cols, 'replicaFull', full_identity)), '[]') FROM (
-      SELECT c.relname AS t,
-             array_agg(a.attname ORDER BY a.attnum) AS cols,
-             bool_or(c.relreplident = 'f') AS full_identity
-      FROM pg_class c
-      JOIN pg_namespace n ON n.oid = c.relnamespace
-      JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
-      WHERE n.nspname = 'public' AND c.relkind = 'r'
-      GROUP BY c.relname
-    ) s
-  `);
-  const rows: { table: string; columns: string[]; replicaFull: boolean }[] = JSON.parse(raw);
-  return new Map(rows.map((r) => [r.table, { columns: r.columns, replicaFull: r.replicaFull }]));
-}
 
 export interface PassResult {
   readonly label: string;
@@ -91,7 +47,12 @@ export interface PassResult {
   readonly markers: number;
   readonly decodedMarkers: number;
   readonly brokenMarkers: string[];
-  readonly writesByTest: { testId: string; tables: string[]; bodyRows: number; fixtureRows: number }[];
+  readonly writesByTest: {
+    testId: string;
+    tables: string[];
+    bodyRows: number;
+    fixtureRows: number;
+  }[];
   readonly unattributable: number;
   // Optional because passes recorded before these existed are still on disk,
   // and a reader must see "absent" rather than a default that looks measured.
@@ -135,7 +96,10 @@ function prepare(): void {
     renderVitestConfig({
       baseConfig: target.baseConfig,
       runnerPath: "./qarth-hook/vitest.mjs",
-      aliases: target.aliases.map((a) => ({ specifier: a.specifier, replacement: join(TARGET, a.replacement) })),
+      aliases: target.aliases.map((a) => ({
+        specifier: a.specifier,
+        replacement: join(TARGET, a.replacement),
+      })),
     }),
   );
   mkdirSync(OUT, { recursive: true });
@@ -153,7 +117,11 @@ function fresh(path: string): string {
  * `env` carries what one pass needs beyond the target's own settings, such as
  * the mutation the store shim applies.
  */
-export async function runPass(label: string, filters: readonly string[] = [], env: Readonly<Record<string, string>> = {}): Promise<PassResult> {
+export async function runPass(
+  label: string,
+  filters: readonly string[] = [],
+  env: Readonly<Record<string, string>> = {},
+): Promise<PassResult> {
   prepare();
   const outcomeLog = fresh(join(OUT, `${label}.outcomes.jsonl`));
   const markerLog = fresh(join(OUT, `${label}.markers.jsonl`));
@@ -162,8 +130,11 @@ export async function runPass(label: string, filters: readonly string[] = [], en
   const armEnv: Record<string, string> = {};
   if (storeLog === null) {
     // Drain anything the last pass left, so this pass reads only its own writes.
-    await psql(`SELECT count(*) FROM pg_logical_slot_get_changes('${SLOT}', NULL, NULL, 'include-xids', '1', 'skip-empty-xacts', '1')`);
-    armEnv["QARTH_MARKER_URL"] = `postgres://postgres:${target.password}@127.0.0.1:${await port()}/${target.database}`;
+    await psql(
+      `SELECT count(*) FROM pg_logical_slot_get_changes('${SLOT}', NULL, NULL, 'include-xids', '1', 'skip-empty-xacts', '1')`,
+    );
+    armEnv["QARTH_MARKER_URL"] =
+      `postgres://postgres:${target.password}@127.0.0.1:${await port()}/${target.database}`;
     armEnv["QARTH_MARKER_LOG"] = markerLog;
   } else {
     armEnv["QARTH_STORE_LOG"] = storeLog;
@@ -173,7 +144,13 @@ export async function runPass(label: string, filters: readonly string[] = [], en
   const suite = await sh(
     join(TARGET, "node_modules/.bin/dotenv"),
     [
-      "-e", join(TARGET, ".env"), "--", join(TARGET, "node_modules/.bin/vitest"), "run", "--config", "vitest.qarth.config.mts",
+      "-e",
+      join(TARGET, ".env"),
+      "--",
+      join(TARGET, "node_modules/.bin/vitest"),
+      "run",
+      "--config",
+      "vitest.qarth.config.mts",
       // The hook directory carries qarth's own parity test; it is never part
       // of a measured pass unless named outright.
       ...(filters.some((f) => f.includes("qarth-hook")) ? [] : ["--exclude", "qarth-hook/**"]),
@@ -182,11 +159,16 @@ export async function runPass(label: string, filters: readonly string[] = [], en
     { cwd: WEB, env: { ...target.suiteEnv, ...armEnv, ...env, QARTH_OUTCOME_LOG: outcomeLog } },
   );
   const seconds = Math.round((Date.now() - started) / 1000);
-  const tests = readLines(outcomeLog).map((o) => ({ id: String(o["testId"]), name: String(o["name"]), state: String(o["state"]) }));
+  const tests = readLines(outcomeLog).map((o) => ({
+    id: String(o["testId"]),
+    name: String(o["name"]),
+    state: String(o["state"]),
+  }));
 
-  const result: PassResult = storeLog === null
-    ? { label, tests, suiteExit: suite.code, ...(await walEvidence(markerLog)) }
-    : { label, tests, suiteExit: suite.code, ...storeEvidence(storeLog) };
+  const result: PassResult =
+    storeLog === null
+      ? { label, tests, suiteExit: suite.code, ...(await walEvidence(markerLog)) }
+      : { label, tests, suiteExit: suite.code, ...storeEvidence(storeLog) };
   writeFileSync(join(OUT, `${label}.pass.json`), `${JSON.stringify(result, null, 2)}\n`);
   console.log(
     `${label}: ${String(tests.length)} tests in ${String(seconds)}s · ` +
@@ -196,7 +178,9 @@ export async function runPass(label: string, filters: readonly string[] = [], en
       `${String(result.writesByTest.length)} tests wrote · ${String(result.fired?.length ?? 0)} fires · exit ${String(suite.code)}`,
   );
   if (result.brokenMarkers.length > 0) {
-    console.log(`  broken markers: ${String(result.brokenMarkers.length)} — ${result.brokenMarkers.slice(0, 3).join("; ")}`);
+    console.log(
+      `  broken markers: ${String(result.brokenMarkers.length)} — ${result.brokenMarkers.slice(0, 3).join("; ")}`,
+    );
   }
   return result;
 }
@@ -210,20 +194,37 @@ async function walEvidence(markerLog: string): Promise<ArmEvidence> {
   `);
   const rows: { xid: string; data: string }[] = JSON.parse(raw);
   const catalogForPass = await decodingCatalogOnce();
-  const decoded = frameTransactions(rows).map((framed) => decodeTransaction(framed, catalogForPass));
+  const decoded = frameTransactions(rows).map((framed) =>
+    decodeTransaction(framed, catalogForPass),
+  );
   const stream = attributeSpans(decoded);
-  const vocabulary = loadVocabulary(ROOT, target.alphabet, parsePrimaryKeys(await psql(PRIMARY_KEYS_SQL)));
+  const vocabulary = loadVocabulary(
+    ROOT,
+    target.alphabet,
+    parsePrimaryKeys(await psql(PRIMARY_KEYS_SQL)),
+  );
   return {
     markers: readLines(markerLog).length,
     decodedMarkers: decoded.flatMap((t) => t.messages).length,
     brokenMarkers: [...stream.brokenMarkers],
     writesByTest: testWrites(stream)
       .filter((w) => w.bodyRows > 0 || w.fixtureRows > 0)
-      .map((w) => ({ testId: w.testId, tables: [...w.tables], bodyRows: w.bodyRows, fixtureRows: w.fixtureRows })),
+      .map((w) => ({
+        testId: w.testId,
+        tables: [...w.tables],
+        bodyRows: w.bodyRows,
+        fixtureRows: w.fixtureRows,
+      })),
     unattributable: stream.unattributable.length,
-    unattributableTables: [...new Set(stream.unattributable.flatMap((t) => [...t.changes.map((c) => c.table), ...t.truncated]))].sort(),
+    unattributableTables: [
+      ...new Set(
+        stream.unattributable.flatMap((t) => [...t.changes.map((c) => c.table), ...t.truncated]),
+      ),
+    ].sort(),
     unexpressible: unexpressibleOf(stream, vocabulary),
-    fired: stream.messages.filter((m) => m.prefix === FIRED_PREFIX).map((m) => ({ mutation: m.content, testId: m.testId, span: m.span })),
+    fired: stream.messages
+      .filter((m) => m.prefix === FIRED_PREFIX)
+      .map((m) => ({ mutation: m.content, testId: m.testId, span: m.span })),
   };
 }
 
@@ -247,7 +248,6 @@ export function loadPass(label: string): PassResult {
   return JSON.parse(readFileSync(join(OUT, `${label}.pass.json`), "utf8"));
 }
 
-
 /**
  * Tests that passed clean and do not pass under the mutation — including the
  * ones that vanished.
@@ -260,3 +260,5 @@ export function loadPass(label: string): PassResult {
  */
 
 export { cleanRunOf, failedAgainst, firedFor } from "./e3-pilot-judge.ts";
+
+export { psql };

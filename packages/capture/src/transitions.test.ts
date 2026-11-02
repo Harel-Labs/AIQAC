@@ -62,11 +62,15 @@ describe("transitionSchema", () => {
 
 describe("deltasOf", () => {
   test("keeps only the elements whose value moved", () => {
-    expect(deltasOf(DERIVED)).toEqual([{ element: "col:Envelope.status", before: "DRAFT", after: "PENDING" }]);
+    expect(deltasOf(DERIVED)).toEqual([
+      { element: "col:Envelope.status", before: "DRAFT", after: "PENDING" },
+    ]);
   });
 
   test("a row appearing is a delta on every element it carries", () => {
-    expect(deltasOf({ valuations: [{ element: "col:Envelope.status", before: null, after: "DRAFT" }] })).toHaveLength(1);
+    expect(
+      deltasOf({ valuations: [{ element: "col:Envelope.status", before: null, after: "DRAFT" }] }),
+    ).toHaveLength(1);
   });
 });
 

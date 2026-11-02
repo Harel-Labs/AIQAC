@@ -48,8 +48,14 @@ for (const [id, old] of before) {
   }
 }
 
-const artifact = JSON.parse(readFileSync(join(ROOT, `experimental/runs/${target}/states-${target}-seed1.json`), "utf8"));
-const states: { name: string; rationale: string; valuations: { element: string; value: string }[] }[] = artifact.body.states;
+const artifact = JSON.parse(
+  readFileSync(join(ROOT, `experimental/runs/${target}/states-${target}-seed1.json`), "utf8"),
+);
+const states: {
+  name: string;
+  rationale: string;
+  valuations: { element: string; value: string }[];
+}[] = artifact.body.states;
 let respelled = 0;
 for (const state of states) {
   for (const valuation of state.valuations) {
@@ -76,4 +82,6 @@ if (problems.length > 0) {
   process.exit(1);
 }
 writeFileSync(outPath, `${JSON.stringify({ states }, null, 2)}\n`);
-console.log(`${String(respelled)} valuations respelled across ${String(states.length)} states — now ground ${outPath}`);
+console.log(
+  `${String(respelled)} valuations respelled across ${String(states.length)} states — now ground ${outPath}`,
+);

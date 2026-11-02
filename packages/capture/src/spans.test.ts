@@ -44,7 +44,11 @@ describe("parseMarker", () => {
       span: "body",
       testId: "suite.ts > sends > when it is due",
     });
-    expect(parseMarker("end:teardown:a:b:c")).toEqual({ kind: "end", span: "teardown", testId: "a:b:c" });
+    expect(parseMarker("end:teardown:a:b:c")).toEqual({
+      kind: "end",
+      span: "teardown",
+      testId: "a:b:c",
+    });
   });
 
   test("refuses a span it does not know, a missing test id, and anything else", () => {
@@ -58,7 +62,11 @@ describe("parseMarker", () => {
 describe("attributeSpans", () => {
   test("writes between two markers are bounded to that test, and the marker transaction is not one", () => {
     const write = tx({ writes: ["Envelope"] });
-    const walk = attributeSpans([tx({ messages: [begin("body", "t1")] }), write, tx({ messages: [end("body", "t1")] })]);
+    const walk = attributeSpans([
+      tx({ messages: [begin("body", "t1")] }),
+      write,
+      tx({ messages: [end("body", "t1")] }),
+    ]);
 
     expect(walk.attributed).toEqual([
       { transaction: write, attribution: { testId: "t1", provenance: "bounded" }, span: "body" },
@@ -107,7 +115,10 @@ describe("attributeSpans", () => {
       tx({ writes: ["Envelope"] }),
     ]);
 
-    expect(walk.brokenMarkers).toEqual(["end body:t0 closes nothing", "begin body:t2 inside body:t1"]);
+    expect(walk.brokenMarkers).toEqual([
+      "end body:t0 closes nothing",
+      "begin body:t2 inside body:t1",
+    ]);
     expect(walk.attributed.map((a) => a.attribution.testId)).toEqual(["t2"]);
   });
 
@@ -191,10 +202,20 @@ describe("testWrites", () => {
   });
 
   test("a test that marked a span and wrote nothing is a row of zeroes, not an absence", () => {
-    const walk = attributeSpans([tx({ messages: [begin("body", "t1")] }), tx({ messages: [end("body", "t1")] })]);
+    const walk = attributeSpans([
+      tx({ messages: [begin("body", "t1")] }),
+      tx({ messages: [end("body", "t1")] }),
+    ]);
 
     expect(testWrites(walk)).toEqual([
-      { testId: "t1", tables: [], bodyTransactions: 0, bodyRows: 0, fixtureRows: 0, truncated: false },
+      {
+        testId: "t1",
+        tables: [],
+        bodyTransactions: 0,
+        bodyRows: 0,
+        fixtureRows: 0,
+        truncated: false,
+      },
     ]);
   });
 
@@ -206,7 +227,11 @@ describe("testWrites", () => {
     ]);
 
     expect(walk.attributed).toHaveLength(1);
-    expect(testWrites(walk)[0]).toMatchObject({ bodyRows: 0, bodyTransactions: 1, truncated: true });
+    expect(testWrites(walk)[0]).toMatchObject({
+      bodyRows: 0,
+      bodyTransactions: 1,
+      truncated: true,
+    });
   });
 
   test("tests sort byte-wise, not by when they ran", () => {

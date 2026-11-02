@@ -28,7 +28,10 @@ describe("what gets copied", () => {
 
 describe("the config qarth runs vitest with", () => {
   test("imports the target's own config rather than replacing it", () => {
-    const rendered = renderVitestConfig({ baseConfig: "./vitest.config.ts", runnerPath: "/w/hook/vitest.mjs" });
+    const rendered = renderVitestConfig({
+      baseConfig: "./vitest.config.ts",
+      runnerPath: "/w/hook/vitest.mjs",
+    });
     expect(rendered).toContain('import base from "./vitest.config.ts";');
     expect(rendered).toContain("mergeConfig(base, {");
     expect(rendered).toContain('runner: "/w/hook/vitest.mjs",');
@@ -71,17 +74,26 @@ describe("aliases — the in-memory arm's shim (round 04)", () => {
       runnerPath: "./qarth-hook/vitest.mjs",
       aliases: [
         { specifier: "prismock/build/main/lib/client", replacement: "/w/qarth-hook/prismock.mjs" },
-        { specifier: "qarth-prismock-real", replacement: "/w/node_modules/prismock/build/main/lib/client.js" },
+        {
+          specifier: "qarth-prismock-real",
+          replacement: "/w/node_modules/prismock/build/main/lib/client.js",
+        },
       ],
     });
-    expect(rendered).toContain(`{ find: /^prismock\\/build\\/main\\/lib\\/client$/, replacement: "/w/qarth-hook/prismock.mjs" },`);
-    expect(rendered).toContain(`{ find: /^qarth-prismock-real$/, replacement: "/w/node_modules/prismock/build/main/lib/client.js" },`);
+    expect(rendered).toContain(
+      `{ find: /^prismock\\/build\\/main\\/lib\\/client$/, replacement: "/w/qarth-hook/prismock.mjs" },`,
+    );
+    expect(rendered).toContain(
+      `{ find: /^qarth-prismock-real$/, replacement: "/w/node_modules/prismock/build/main/lib/client.js" },`,
+    );
     const pattern = /^prismock\/build\/main\/lib\/client$/;
     expect(pattern.test("prismock/build/main/lib/client")).toBe(true);
     expect(pattern.test("prismock/build/main/lib/client-extra")).toBe(false);
   });
 
   test("are absent when none are given — the database arm's config is unchanged", () => {
-    expect(renderVitestConfig({ baseConfig: null, runnerPath: "./r.mjs" })).not.toContain("resolve:");
+    expect(renderVitestConfig({ baseConfig: null, runnerPath: "./r.mjs" })).not.toContain(
+      "resolve:",
+    );
   });
 });

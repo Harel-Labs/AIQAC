@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bootstrap — Review 02</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+.finding.stands{border-left-color:var(--pass)} .finding.stands .v{background:var(--pass)}
+.finding.unsupported{border-left-color:var(--unknown)} .finding.unsupported .v{background:var(--unknown)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 02 · subject: qarth-repository-bootstrap · internal</p>
+    <h1>The corpus is named</h1>
+    <p class="standfirst">Bootstrap §10 question 01 asked whether the published dataset names repositories or uses salted ids, and said to decide before M01. Nobody decided. M01 passed, and the corpus has been named ever since. This review records that as the decision, and lists what the decision leaves unfinished.</p>
+    <div class="meta-row">
+      <div>Round<b>02</b></div>
+      <div>Verdicts<b>0 withdrawn · 1 corrected · 1 unsupported · 2 stand</b></div>
+      <div>Resolves<b>§10 question 01 · ticket B4</b></div>
+      <div>Date<b>2026-11-02</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The question and what happened</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The decision</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>Pages that contradict it</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>What it leaves unfinished</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>What changes</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>The question and what happened</h2></div>
+
+    <p class="lede">The bootstrap closed its open questions with one deadline, and this was the only one that was missed without anyone noticing.</p>
+
+    <p>§10 question 01: <em>"Corpus identity. Does the published dataset name repositories or use salted ids? It names other people's code, and the answer changes the schema. Decide before M01."</em></p>
+
+    <p>No decision was filed. <code>experimental/corpus/repos.yaml</code> was written with names, URLs and pinned SHAs, and every result page since has used them. The question was answered by default, not by decision. That matters because B5, V3 and X2 each list "apply the B4 decision" as an acceptance criterion, so they cannot close against a default.</p>
+  </section>
+
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The decision</h2></div>
+
+    <div class="claim">
+      <small>Decided</small>
+      The published dataset names the repositories. There are no salted ids and no salt field in any schema.
+    </div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">Corrected</span><span class="where">§10 question 01 · "decide before M01"</span><span class="ttl">The question was open when it was recorded closed in practice</span></div>
+      <div class="finding-bd">
+        <p>The bootstrap treats the question as open. It has been closed in practice since the first corpus commit. The shape of the question holds, and the status changes: it is closed as of this review, with the date above.</p>
+      </div>
+    </div>
+
+    <h3>Why named</h3>
+    <ul>
+      <li><b>Reproducibility needs the name.</b> <code>repos.yaml</code> says an unpinned census is an anecdote, and a pinned SHA is meaningless without a repository to clone it from. A salted id would give readers a number they cannot re-derive.</li>
+      <li><b>Salting would contradict the record.</b> Corpus repository names appear in most published pages that are tracked in this repository. Salting means a rewrite of the record. Published pages are never edited, so it would arrive as a large set of corrections.</li>
+      <li><b>Nothing the dataset names is private.</b> Every repository in <code>repos.yaml</code> is a public GitHub URL.</li>
+      <li><b>No schema change.</b> The question said the answer changes the schema. Under "named" it does not: <code>name</code>, <code>url</code> and <code>sha</code> stay as they are.</li>
+    </ul>
+
+    <div class="tension">
+      <span class="tag">Positions that lost</span>
+      <p><b>Salted ids.</b> They protect a repository from an unflattering finding. They lose because every finding is already narrow: a per-transition statement about the tests a repo has, not a score for the repo. Salting would hide the repo and leave the finding in place, and the finding is useless to its maintainer without the name.</p>
+      <p><b>Named by default, salted for sensitive repos.</b> It needs a rule for what counts as sensitive, and a rule that rests on judgment is a paragraph. It is not adopted. If a real case appears, it comes back as a new review with the case attached.</p>
+    </div>
+
+    <div class="finding stands">
+      <div class="finding-hd"><span class="v">Stands</span><span class="where">E3 framing · maintainer updates</span><span class="ttl">Naming a repository never implies a suite score</span></div>
+      <div class="finding-bd">
+        <p>The decision says which repositories are in the dataset. It does not change what may be claimed about them. Statements stay of the form "of the transitions your tests exercise, these break silently", with verified numbers only and open items marked as open.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Pages that contradict it</h2></div>
+
+    <p>Searched: every tracked file under <code>Plans/</code>, <code>experimental/</code>, <code>README.md</code> and <code>CLAUDE.md</code> for "salted", "anonymised", "anonymized" and "unnamed". Result:</p>
+
+    <table class="grid">
+      <thead><tr><th>Page</th><th>What it says</th><th>Contradicts?</th></tr></thead>
+      <tbody>
+        <tr><td>qarth-repository-bootstrap.html §10</td><td>States the question itself.</td><td><b>No.</b> It is the question this review answers, and it stays unedited.</td></tr>
+        <tr><td>qarth-work-board.html</td><td>B4's own acceptance criteria, and B5/V3/X2 "applies the B4 decision".</td><td><b>No.</b> They wait for this decision.</td></tr>
+        <tr><td>workplan/tickets.yaml</td><td>The same ticket text.</td><td><b>No.</b></td></tr>
+      </tbody>
+    </table>
+
+    <p>No published page assumes salted ids. The ticket's third criterion is met with an empty contradiction set, and the set is empty because the search found nothing, not because it was skipped.</p>
+
+    <div class="finding stands">
+      <div class="finding-hd"><span class="v">Stands</span><span class="where">every page naming a corpus repository</span><span class="ttl">Result pages that name repositories</span></div>
+      <div class="finding-bd">
+        <p>These were reviewed against the decision and are unchanged. Nothing in them needs correcting because the decision matches what they already do.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>What it leaves unfinished</h2></div>
+
+    <div class="finding unsupported">
+      <div class="finding-hd"><span class="v">Unsupported</span><span class="where">experimental/corpus/repos.yaml</span><span class="ttl">"The corpus is SHA-pinned"</span></div>
+      <div class="finding-bd">
+        <p>The file's header says SHAs are pinned. That holds for the six repositories with entries. <code>cal.com</code> and <code>twenty</code> appear only under <code>candidates:</code>, with no SHA and the note "Do not repeat these descriptions as fact", while clones of both exist in <code>experimental/dataset/</code> and <code>E3-suite-sensitivity-calcom.html</code> is a published result about cal.com.</p>
+        <p>The claim may be true of what was measured. The pinned entry that would establish it does not exist. The clones' current HEADs are <code>54343aa685</code> (cal.com) and <code>b29d252c20</code> (twenty), but a clone's HEAD today is not evidence of what was measured then. Naming a repository requires the pin, so this is a gap in the named-corpus record, and this review does not fill it.</p>
+      </div>
+    </div>
+
+    <p>The candidates also carry reputation-based descriptions of named third-party repositories (<code>twenty</code>, <code>trigger.dev</code>, <code>medusa</code>). They are not findings. Once names are published, they should not be mistaken for findings.</p>
+  </section>
+
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>What changes</h2></div>
+    <table class="grid">
+      <thead><tr><th></th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>§10 question 01 is closed: named repositories.</b> B4 is done. V3 and X2 apply it as "names, throughout".</td></tr>
+        <tr><td>02</td><td><b>No schema change.</b> No salt field is added anywhere.</td></tr>
+        <tr><td>03</td><td><b>Open, with no owner yet:</b> pin cal.com (and twenty, if it is used) in <code>repos.yaml</code>, from the SHA that was actually measured. It needs a ticket. It is not added here.</td></tr>
+        <tr><td>04</td><td><b>Numbering.</b> B5's ticket names <code>review-02.html</code> as its deliverable. B4 is B5's dependency and files first, so B5 becomes <code>review-03</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Stands</h4>
+    <p>The bootstrap plan, unedited. The milestone order. The review-01 ownership of the diff. The corpus roles in <code>repos.yaml</code>.</p>
+
+    <footer>
+      <p>Review 02 of qarth-repository-bootstrap. The plan itself is unedited; this document and the folder index are the record.<br>
+      The decision was made by the corpus long before it was written down. The useful work in this review is finding that the written-down version is the less complete one.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

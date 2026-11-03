@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Review 04</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review · E3 round 04 · measured · internal</p>
+    <h1>352 of 470 declared elements are exercised by neither arm</h1>
+    <p class="standfirst">Round 03 said cal.com's integration suite "exercises 8%" of the declared state transitions. That sentence measured the instrument: a transition run against an in-memory Prisma store is real, and declared by the same schema, but a Postgres trigger cannot see it. Round 04 adds that second arm — the same schema-derived mutations applied inside prismock, judged by the unchanged verdict rule. The two arms are reported side by side, never merged into one rate. Their reach is unioned element by element: 22 elements observed by both, 20 by the database arm only, 76 by the store arm only, and 352 by neither. "Never exercised" is not a sentence this repository can print. "Never observed" is.</p>
+    <div class="meta-row">
+      <div>Status<b>measured — round 04 complete</b></div>
+      <div>Governed by<b>e3-round-04-plan, pushed ba0cfd1</b></div>
+      <div>Union<b>352 of 470 neither · 74.89%</b></div>
+      <div>Date<b>2026-10-11</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The result</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The two arms</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The union</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The corrected sentence</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Defects in the instrument</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What stands</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>The result</h2></div>
+      <table class="grid">
+        <tr><th>Union over 470 elements carrying a mutation</th><th>Count</th><th>Share</th><th></th></tr>
+        <tr><td>observed by both arms</td><td class="num">22</td><td class="num">4.68%</td><td></td></tr>
+        <tr><td>observed by the database arm only</td><td class="num">20</td><td class="num">4.26%</td><td></td></tr>
+        <tr><td>observed by the store arm only</td><td class="num">76</td><td class="num">16.17%</td><td></td></tr>
+        <tr class="hi"><td>observed by neither — never exercised, by either arm</td><td class="num">352</td><td class="num">74.89%</td><td>the only honest meaning of "never exercised"</td></tr>
+      </table>
+      <p class="lede">The store arm reached 98 elements the union counts, of which 76 the database arm never saw. That is the substantive result of this round: of the 118 elements any arm touches at all, 76 — 64.4% — are invisible to a Postgres trigger, and the round 03 sentence was wrong because it called the invisible ones unexercised.</p>
+      <div class="tension">
+        <span class="tag">What this does not say</span>
+        <p>It does not say the two arms' escape rates can be averaged. They cannot: the database arm ran 103 integration tests against Postgres in 12 files; the store arm ran 461 unit tests against prismock in 48 files. Different suites, different stores, different code paths. Only their <em>reach</em> is commensurable, because reach is a property of the declared element, not of the suite that observed it.</p>
+        <p>The headline stays withheld. §08's pre-registered bound is breached by the union as much as it was by either arm alone: 74.89% of the mutated elements are observed by neither.</p>
+      </div>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>The two arms</h2></div>
+      <p class="lede">The verdict rule is round 03's, unchanged and unrevisited: <code>invalid</code> · <code>killed</code> (fired anywhere, a clean test failed or vanished) · <code>anomalous</code> (a clean test failed, never fired) · <code>escaped</code> (fired in a clean test's body, nothing failed) · <code>unreached</code> with its reason. Three clean passes for the flakiness bound. Only the store the mutation is applied in changed.</p>
+
+      <h3>The database arm — Postgres triggers, integration suite</h3>
+      <table class="grid">
+        <tr><th>Verdict</th><th>Count</th><th>Of 152 applied</th><th></th></tr>
+        <tr><td>killed</td><td class="num">29</td><td class="num">19.08%</td><td></td></tr>
+        <tr><td>escaped</td><td class="num">13</td><td class="num">8.55%</td><td></td></tr>
+        <tr><td>anomalous</td><td class="num">2</td><td class="num">1.32%</td><td>a clean test failed, the trigger never fired</td></tr>
+        <tr><td>unreached</td><td class="num">108</td><td class="num">71.05%</td><td>107 never fired · 1 fired only outside spans</td></tr>
+        <tr class="hi"><td>reached — fired in a clean test's body</td><td class="num">42</td><td class="num">27.63%</td><td>29 killed, 13 escaped</td></tr>
+        <tr><td>escape rate among reached</td><td class="num">30.95%</td><td class="num">13 of 42</td><td>printed, not a headline</td></tr>
+      </table>
+      <p>Unchanged from round 03, and re-derived here from the run directory rather than carried forward. The two <code>anomalous</code> verdicts are <code>drop:rel:SecondaryEmail.id<-EventType.secondaryEmailId:cardinality</code> (2 previously-passing tests failed, the trigger never altered a row) and <code>drop:rel:Team.id<-EventType.teamId:cardinality</code> (9 failed, the trigger never altered a row). Neither reproduced on recheck.</p>
+
+      <h3>The store arm — prismock, unit suite</h3>
+      <table class="grid">
+        <tr><th>Verdict</th><th>Count</th><th>Of 244 applied</th><th></th></tr>
+        <tr><td>killed</td><td class="num">66</td><td class="num">27.05%</td><td></td></tr>
+        <tr><td>escaped</td><td class="num">33</td><td class="num">13.52%</td><td></td></tr>
+        <tr><td>anomalous</td><td class="num">0</td><td class="num">0%</td><td></td></tr>
+        <tr><td>unreached</td><td class="num">145</td><td class="num">59.43%</td><td>145 never fired</td></tr>
+        <tr class="hi"><td>reached — fired in a clean test's body</td><td class="num">99</td><td class="num">40.57%</td><td>66 killed, 33 escaped</td></tr>
+        <tr><td>escape rate among reached</td><td class="num">33.33%</td><td class="num">33 of 99</td><td>printed, not a headline</td></tr>
+      </table>
+      <p>244 mutations applied to 225 distinct elements. The scope is the files that build the prismock store: 48 files constructed one during the clean pass, and 46 of them carry tests — 461 of the suite's 4,087 tests. Only those are judged. The other 3,626 tests never load the store, so a mutation inside it cannot affect them — judging against the whole suite would count each unrun test as failed and call every mutation killed. That is the second defect in §04, and it is why the store arm's denominator is 244 applied mutations rather than 4,087 tests.</p>
+
+      <div class="tension">
+        <span class="tag">Why these two tables are not one table</span>
+        <p>Read the two escape rates side by side and you will be tempted to say the store suite is worse than the integration suite (33.33% against 30.95%). That comparison is not available. The store arm's 99 reached mutations are 99 different code paths — unit tests calling service functions against a mock store — and the database arm's 42 are integration tests driving a real database. A mutation that the unit suite fails to notice may be caught by the integration suite and the reverse; the arms were never run against the same tests, so the difference between their escape rates measures the difference between their suites, not the difference between their stores.</p>
+        <p>What the arms do share is the declared element. That is why the union below is a statement about elements and not about rates.</p>
+      </div>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>The union</h2></div>
+      <p class="lede">Per declared element: observed in Postgres, observed in the store, both, or neither. "Neither" is the only honest meaning of "never exercised", and it is what replaces round 03's 92% sentence.</p>
+      <table class="grid">
+        <tr><th>Class</th><th>Elements</th><th>Share of 470</th><th>Reading</th></tr>
+        <tr><td>both arms</td><td class="num">22</td><td class="num">4.68%</td><td>observed twice, by two different stores</td></tr>
+        <tr><td>database arm only</td><td class="num">20</td><td class="num">4.26%</td><td>a Postgres trigger saw it; prismock did not</td></tr>
+        <tr><td>store arm only</td><td class="num">76</td><td class="num">16.17%</td><td>prismock saw it; no Postgres trigger could</td></tr>
+        <tr class="hi"><td>neither</td><td class="num">352</td><td class="num">74.89%</td><td>no test in either suite moves this state</td></tr>
+      </table>
+      <p>The denominator is 470 — the elements that carry a mutation in the plan, not the 523 declared transitions of round 03. The two denominators are not interchangeable: 523 counts every declared transition, 470 counts only those the operator set could attack. Reporting "352 of 523" would repeat the category error this round exists to correct.</p>
+      <p>Reached by the database arm: 20 + 22 = 42, which is round 03's figure, unchanged. Reached by the store arm: 76 + 22 = 98. Reached by either: 118. Not reached by either: 470 − 118 = 352.</p>
+
+      <h3>The 76 elements the database arm could not see</h3>
+      <p>This list is the result. Each element below is a declared state transition that a test moves, in the store, and that no Postgres trigger in the integration suite can observe. They are the concrete content of round 03's error.</p>
+          <h4>Columns — 35</h4>
+          <ul class="els">
+            <li><code>col:Attendee.noShow</code></li>
+            <li><code>col:Booking.creationSource</code></li>
+            <li><code>col:Booking.destinationCalendarId</code></li>
+            <li><code>col:Booking.paid</code></li>
+            <li><code>col:Booking.rescheduled</code></li>
+            <li><code>col:Credential.appId</code></li>
+            <li><code>col:Credential.delegationCredentialId</code></li>
+            <li><code>col:Credential.teamId</code></li>
+            <li><code>col:Credential.userId</code></li>
+            <li><code>col:DestinationCalendar.credentialId</code></li>
+            <li><code>col:DestinationCalendar.eventTypeId</code></li>
+            <li><code>col:DestinationCalendar.userId</code></li>
+            <li><code>col:EventType.parentId</code></li>
+            <li><code>col:EventType.restrictionScheduleId</code></li>
+            <li><code>col:EventType.schedulingType</code></li>
+            <li><code>col:EventType.teamId</code></li>
+            <li><code>col:FilterSegment.scope</code></li>
+            <li><code>col:FilterSegment.teamId</code></li>
+            <li><code>col:Host.scheduleId</code></li>
+            <li><code>col:HostLocation.credentialId</code></li>
+            <li><code>col:Payment.appId</code></li>
+            <li><code>col:Payment.paymentOption</code></li>
+            <li><code>col:Payment.success</code></li>
+            <li><code>col:SelectedCalendar.credentialId</code></li>
+            <li><code>col:SelectedCalendar.delegationCredentialId</code></li>
+            <li><code>col:SelectedCalendar.eventTypeId</code></li>
+            <li><code>col:UserFilterSegmentPreference.segmentId</code></li>
+            <li><code>col:Watchlist.type</code></li>
+            <li><code>col:Webhook.eventTypeId</code></li>
+            <li><code>col:Webhook.timeUnit</code></li>
+            <li><code>col:Webhook.userId</code></li>
+            <li><code>col:WebhookScheduledTriggers.bookingId</code></li>
+            <li><code>col:WebhookScheduledTriggers.webhookId</code></li>
+            <li><code>col:users.creationSource</code></li>
+            <li><code>col:users.organizationId</code></li>
+          </ul>
+          <h4>Relations — 41</h4>
+          <ul class="els">
+            <li><code>rel:App.slug<-Credential.appId:cardinality</code></li>
+            <li><code>rel:App.slug<-Payment.appId:cardinality</code></li>
+            <li><code>rel:Attendee.id<-BookingSeat.attendeeId:cardinality</code></li>
+            <li><code>rel:Booking.id<-BookingSeat.bookingId:cardinality</code></li>
+            <li><code>rel:Booking.id<-Payment.bookingId:cardinality</code></li>
+            <li><code>rel:Booking.id<-WebhookScheduledTriggers.bookingId:cardinality</code></li>
+            <li><code>rel:Credential.id<-DestinationCalendar.credentialId:cardinality</code></li>
+            <li><code>rel:Credential.id<-HostLocation.credentialId:cardinality</code></li>
+            <li><code>rel:Credential.id<-SelectedCalendar.credentialId:cardinality</code></li>
+            <li><code>rel:DelegationCredential.id<-Credential.delegationCredentialId:cardinality</code></li>
+            <li><code>rel:DelegationCredential.id<-SelectedCalendar.delegationCredentialId:cardinality</code></li>
+            <li><code>rel:DestinationCalendar.id<-Booking.destinationCalendarId:cardinality</code></li>
+            <li><code>rel:EventType.id<-DestinationCalendar.eventTypeId:cardinality</code></li>
+            <li><code>rel:EventType.id<-EventType.parentId:cardinality</code></li>
+            <li><code>rel:EventType.id<-HashedLink.eventTypeId:cardinality</code></li>
+            <li><code>rel:EventType.id<-Host.eventTypeId:cardinality</code></li>
+            <li><code>rel:EventType.id<-SelectedCalendar.eventTypeId:cardinality</code></li>
+            <li><code>rel:EventType.id<-Webhook.eventTypeId:cardinality</code></li>
+            <li><code>rel:FilterSegment.id<-UserFilterSegmentPreference.segmentId:cardinality</code></li>
+            <li><code>rel:Host.eventTypeId<-HostLocation.eventTypeId:cardinality</code></li>
+            <li><code>rel:Host.userId<-HostLocation.userId:cardinality</code></li>
+            <li><code>rel:Schedule.id<-EventType.restrictionScheduleId:cardinality</code></li>
+            <li><code>rel:Schedule.id<-Host.scheduleId:cardinality</code></li>
+            <li><code>rel:Team.id<-Credential.teamId:cardinality</code></li>
+            <li><code>rel:Team.id<-DelegationCredential.organizationId:cardinality</code></li>
+            <li><code>rel:Team.id<-EventType.teamId:cardinality</code></li>
+            <li><code>rel:Team.id<-FilterSegment.teamId:cardinality</code></li>
+            <li><code>rel:Team.id<-Profile.organizationId:cardinality</code></li>
+            <li><code>rel:Team.id<-users.organizationId:cardinality</code></li>
+            <li><code>rel:Webhook.id<-WebhookScheduledTriggers.webhookId:cardinality</code></li>
+            <li><code>rel:WorkspacePlatform.id<-DelegationCredential.workspacePlatformId:cardinality</code></li>
+            <li><code>rel:users.id<-Credential.userId:cardinality</code></li>
+            <li><code>rel:users.id<-DestinationCalendar.userId:cardinality</code></li>
+            <li><code>rel:users.id<-FilterSegment.userId:cardinality</code></li>
+            <li><code>rel:users.id<-Host.userId:cardinality</code></li>
+            <li><code>rel:users.id<-OutOfOfficeEntry.userId:cardinality</code></li>
+            <li><code>rel:users.id<-Profile.userId:cardinality</code></li>
+            <li><code>rel:users.id<-SecondaryEmail.userId:cardinality</code></li>
+            <li><code>rel:users.id<-SelectedCalendar.userId:cardinality</code></li>
+            <li><code>rel:users.id<-UserFilterSegmentPreference.userId:cardinality</code></li>
+            <li><code>rel:users.id<-Webhook.userId:cardinality</code></li>
+          </ul>
+      <p>The list is led by the ten relations on <code>users</code>, and by the credential and team edges that hang off it — <code>Credential.appId</code>, <code>Credential.teamId</code>, <code>Credential.userId</code>, <code>EventType.teamId</code>, <code>SelectedCalendar.credentialId</code>. The booking lifecycle the plan expected is here too, but thinly: four booking columns — <code>Booking.paid</code>, <code>Booking.rescheduled</code>, <code>Booking.creationSource</code>, <code>Booking.destinationCalendarId</code> — and <code>Attendee.noShow</code>. The plan pre-registered that the store arm would reach "booking lifecycle above all"; it reached 4 booking columns out of 76. The prediction was wrong in its emphasis, and the page says so rather than reshaping the list to fit it.</p>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>The corrected sentence</h2></div>
+      <p class="lede">Round 03 published this, at <code>e3-review-03.html</code> §01:</p>
+      <div class="claim">
+        <small>round 03 · e3-review-03.html §01 · corrected by this review</small>
+        "cal.com's integration suite exercises 42 of 523 declared state transitions — 8%. Of those 42, it catches 29 when they break."
+      </div>
+      <p>The word is <em>exercises</em>, and it is wrong. The 42 is a count of transitions a Postgres trigger observed. A test that moves state inside prismock exercises that transition too — the store is built from cal.com's own <code>schema.prisma</code>, so the transition is the same declared one — but no trigger can see it. The sentence measured the instrument and called the result a property of the suite.</p>
+      <p>The corrected sentence, and the one this repository should quote from now on:</p>
+      <div class="claim">
+        <small>round 04 · the sentence that replaces it</small>
+        "Of 470 declared elements carrying a mutation, cal.com's two suites observed 118 between them: 42 through the Postgres integration arm and 98 through the in-memory store arm, overlapping on 22. 352 — 74.89% — were observed by neither."
+      </div>
+      <p>Two things follow. First, <code>exercises</code> is replaced by <code>observed</code>, and the 8% figure is withdrawn as a statement about the suite: it was 8% of what a trigger could see. Second, the 92% "never exercised" sentence is withdrawn too, and replaced by the union's 74.89% — a smaller number, because the store arm reaches 76 elements the database arm could not see, and because the denominator is the 470 mutated elements rather than the 523 declared transitions.</p>
+      <div class="finding corrected">
+        <div class="finding-hd"><span class="v">corrected</span><span class="where">e3-review-03.html §01</span><span class="ttl">"The suite exercises 8%" measured the instrument, not the suite</span></div>
+        <div class="finding-bd">
+          <p>Round 03's 42 reached transitions are the transitions a Postgres trigger observed. The store arm observed 98 elements, 76 of them the trigger could not see. The claim that the suite exercises 8% of the declared surface is withdrawn; the claim that the suite <em>observes</em> 8% of it — by the database arm alone — stands, and the union replaces it as the sentence about the suite as a whole.</p>
+          <p><b>Corrected in the index, not on the page.</b> <code>e3-review-03.html</code> is a published artifact and is not edited; the correction is recorded in <code>index.html</code>, which is where a result is cited from. The page keeps the sentence it published, and this review is what stands beside it.</p>
+        </div>
+      </div>
+      <div class="finding corrected">
+        <div class="finding-hd"><span class="v">corrected</span><span class="where">e3-review-03.html §01</span><span class="ttl">"91.94% of the surface is never exercised" becomes "352 of 470 are observed by neither"</span></div>
+        <div class="finding-bd">
+          <p>91.94% was the database arm's unreached share over 523 declared transitions. The union's "neither" is 74.89% over 470 mutated elements. The number moved down because the store arm reaches 76 elements the database arm never saw, and because the denominator changed. Both movements are recorded here rather than one replacing the other silently.</p>
+        </div>
+      </div>
+      <div class="finding corrected">
+        <div class="finding-hd"><span class="v">withdrawn</span><span class="where">plan §07</span><span class="ttl">The plan's prediction of where the store arm would reach was wrong in its emphasis</span></div>
+        <div class="finding-bd">
+          <p>§07 pre-registered that the store arm "is expected to reach transitions the integration suite never touches — booking lifecycle above all". It reached 76 elements, of which 4 are booking columns. The relations on <code>users</code> and the credential and team edges dominate instead. The pre-registered expectation was about which elements, and it did not hold; the arm's size was modest, as §07 also predicted, and "a small number is not a failure of the arm" (§01) held.</p>
+        </div>
+      </div>
+      <div class="finding corrected">
+        <div class="finding-hd"><span class="v">withdrawn</span><span class="where">plan §01</span><span class="ttl">The plan's sizing of the arm — "about 22 files import the prismock store" — was low by half</span></div>
+        <div class="finding-bd">
+          <p>§01 sized the arm before the run: "about 22 files import the prismock store". The clean pass found 48 files constructing a store, 46 of them carrying tests. The arm was therefore roughly twice the size the plan predicted, which is why it reached 98 elements rather than the handful a 22-file scope would suggest.</p>
+          <p>The direction of the error is the one that flatters a plan: the plan expected a small arm and a small number, and got a larger arm. The correction is recorded here rather than left implicit, because a pre-registered sizing that turns out wrong is the cheapest possible check on the next one.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Defects in the instrument</h2></div>
+      <p class="lede">Two defects were found and fixed <em>before</em> the run, so no published figure depends on either. They are listed because a defect found before the run is still a defect in the instrument, and because the second one changes what the store arm's numbers mean.</p>
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">corrected</span><span class="where">packages/e3/src/hook/store-parity.test.mjs</span><span class="ttl">prismock's reset() leaves getData() bound to the emptied store</span></div>
+        <div class="finding-bd">
+          <p>cal.com resets the prismock store before every test. prismock's <code>reset()</code> replaces the store's data, but its <code>getData()</code> keeps returning the first, emptied store — so after the first reset the shim was diffing writes against a store that was no longer the one under test. The shim now keeps the <code>getData</code> of the store <code>generate()</code> actually built.</p>
+          <p><b>A parity test that calls <code>reset()</code> failed first</b>, before the fix: "after reset(), writes are still observed and the operator still applies". That test is the check that caught this, and it is in the tree at <code>packages/e3/src/hook/store-parity.test.mjs</code>.</p>
+          <p>Had it gone unnoticed, the store arm would have recorded writes against the wrong store after the first test in every file — the arm's fire and write records would have been wrong for the whole run, not for a few mutations.</p>
+        </div>
+      </div>
+      <div class="finding defect">
+        <div class="finding-hd"><span class="v">corrected</span><span class="where">scripts/e3-pilot-store.ts</span><span class="ttl">A store pass was judged against the whole clean suite, so every unrun test counted as a kill</span></div>
+        <div class="finding-bd">
+          <p>A store mutation pass runs only the test files that build the store. Judging the pass against the whole clean suite instead would count each unrun test as failed and call every mutation killed — 4,087 tests against 461 that could possibly be affected. Failures are now judged within the store's own file scope.</p>
+          <p>This defect is why the store arm's table above reports <em>244 applied mutations</em> and not 4,087 tests, and why its scope is the 48 files that build a store. It is a scope correction, not a rate correction: the verdicts are the same verdicts the database arm's are, judged over a different set of tests.</p>
+        </div>
+      </div>
+      <div class="finding new">
+        <div class="finding-hd"><span class="v">stands</span><span class="where">plan §06</span><span class="ttl">The §06 checks were written before the run and had to fail first</span></div>
+        <div class="finding-bd">
+          <p>§06 pre-registered the checks that had to fail before the shim was trusted: a fixture write recorded once and attributed to its test and span; <code>freeze</code> moving a value and not firing when the value is untouched; <code>divert</code> and <code>orphan</code> matching the round 03 operator smoke in the store; parity against Postgres-with-trigger for every operator; and a nested create of the mutated model recorded as not interceptable. The store parity tests in <code>packages/e3/src/hook/store-parity.test.mjs</code> are those checks, and the reset() test above is one of them.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>What stands</h2></div>
+      <table class="grid">
+        <tr><th>Claim</th><th>Verdict</th><th>Evidence</th></tr>
+        <tr><td>The database arm's 30.95% escape rate among reached</td><td><span class="vd r">stands</span></td><td>re-derived from the run directory: 13 escaped of 42 reached, unchanged from round 03</td></tr>
+        <tr><td>The database arm's 42 reached transitions</td><td><span class="vd r">stands</span></td><td>20 database-only + 22 both = 42, the union reproducing round 03's figure</td></tr>
+        <tr><td>The store arm's 33.33% escape rate among reached</td><td><span class="vd r">stands</span></td><td>33 escaped of 99 reached mutations, over 461 tests in the 46 files that carry them</td></tr>
+        <tr><td>The two arms' rates are not comparable</td><td><span class="vd r">stands</span></td><td>different suites, different stores; only reach is unioned</td></tr>
+        <tr><td>The headline stays withheld</td><td><span class="vd r">stands</span></td><td>74.89% of mutated elements observed by neither, over the pre-registered bound</td></tr>
+        <tr><td>Pre-registration</td><td><span class="vd r">stands</span></td><td>plan pushed as ba0cfd1 on 2026-10-03, before the run commit f2d4424 on 2026-10-11</td></tr>
+        <tr><td>The §06 checks failed first</td><td><span class="vd r">stands</span></td><td>the reset() parity test was red before the fix and green after</td></tr>
+        <tr><td>Round 03's "exercises 8%"</td><td><span class="vd u">corrected</span></td><td>the 8% was what a trigger could see; corrected to "observed" in the index</td></tr>
+        <tr><td>Round 03's "91.94% never exercised"</td><td><span class="vd u">corrected</span></td><td>replaced by the union's 352 of 470, 74.89%</td></tr>
+        <tr><td>Round 02's 81.58% escape rate</td><td><span class="vd e">withdrawn</span></td><td>withdrawn by round 03; not re-opened here</td></tr>
+        <tr><td>The store arm reaches the booking lifecycle above all</td><td><span class="vd e">withdrawn</span></td><td>pre-registered expectation; 4 of 76 store-only elements are booking columns</td></tr>
+        <tr><td>"About 22 files import the prismock store"</td><td><span class="vd e">withdrawn</span></td><td>the clean pass found 48 files constructing a store, 46 carrying tests</td></tr>
+        <tr><td>A blended escape rate across both arms</td><td><span class="vd u">unsupported</span></td><td>no shared denominator exists; the arms ran different suites against different stores</td></tr>
+        <tr><td>Defect 1 — prismock's reset() leaves getData() on the emptied store</td><td><span class="vd u">corrected</span></td><td>fixed before the run; a parity test calling reset() was red first</td></tr>
+        <tr><td>Defect 2 — a store pass judged against the whole clean suite</td><td><span class="vd u">corrected</span></td><td>fixed before the run; every unrun test would have counted as a kill</td></tr>
+      </table>
+      <p>Every claim above carries a verdict. The claims that were not examined in this round are not listed, and the ones that were examined and did not hold are marked <code>unsupported</code> rather than dropped.</p>
+    </section>
+
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Order</h2></div>
+      <table class="grid">
+        <tr><th>Next</th><th>Why</th></tr>
+        <tr><td>E3-3 — the quote rule for a union over the bound</td><td>Now answerable: the union exists, and the rule for quoting a number that breaches the bound can be written against a real one.</td></tr>
+        <tr><td>E3-2 — the R5 coverage threshold</td><td>The union gives a coverage figure with two arms behind it; the threshold needs one.</td></tr>
+        <tr><td>Seed cal.com</td><td>352 elements are observed by neither suite. More reach is the only route to a headline on this target.</td></tr>
+        <tr><td>formbricks integration suite</td><td>As the external review asked — and now the first target to run under both arms from the start.</td></tr>
+      </table>
+      <p class="lede">What this round does not settle: whether the 352 are unreachable, unwritten, or simply untested. The union says no test moves that state. It does not say a test could not.</p>
+    </section>
+
+    <footer>
+      <p>E3 review 04 · 2026-10-11<br>
+      Governed by <a href="e3-round-04-plan.html">e3-round-04-plan</a>; follows <a href="e3-review-03.html">e3-review-03</a>, unedited. Run directory <code>.qarth/runs/e3/calcom</code> (database arm) and <code>.qarth/runs/e3/calcom-unit</code> (store arm); re-derive with <code>bun run scripts/e3-arm-union.ts .qarth/runs/e3/calcom .qarth/runs/e3/calcom-unit</code>. <a href="index.html">Index</a></p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

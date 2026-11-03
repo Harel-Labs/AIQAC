@@ -215,7 +215,7 @@ tickets:
     phase: P1
     type: review-artifact
     size: M
-    status: todo
+    status: done
     deliverable: Plans/Tech/experiments/stategraphs/e3-review-04.html and an index row.
     gate: index row exists
     depends_on: 

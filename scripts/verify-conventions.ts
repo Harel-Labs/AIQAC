@@ -14,6 +14,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { notYetBuiltProblems } from "./conventions-not-yet-built.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGES_DIR = join(ROOT, "packages");
@@ -249,6 +250,14 @@ await checkFileLengths();
 await checkTsconfigPaths(packageNames);
 await checkImportStructure();
 await checkHookIsolation();
+const built = new Set(
+  (await readdir(PACKAGES_DIR, { withFileTypes: true }))
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name),
+);
+for (const message of await notYetBuiltProblems(ROOT, built)) {
+  fail("CLAUDE.md", "not-yet-built", message);
+}
 
 if (violations.length > 0) {
   console.error("verify:conventions FAILED");

@@ -210,8 +210,7 @@ Do not rebuild these as "improvements".
 
 ## Not yet built
 
-`detect`, `alphabet`, `model`, `profile`, `sandbox`, `runner`, `capture`,
-`attribute`, `states`, `mutation`, `report`. Milestone order and the gate for
+`profile`, `runner`, `attribute`, `store`. Milestone order and the gate for
 each are in [`Plans/Tech/Bootstrap/`](Plans/Tech/Bootstrap/qarth-repository-bootstrap.html)
 §07. The order is by risk-per-day, not by pipeline stage — do not reorder it to
 make progress feel faster.

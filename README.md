@@ -37,7 +37,7 @@ the repo root only. The link is a development convenience and is not required by
 CI, which invokes the entrypoint directly.
 
 Built: canonical artifacts, evidence brands, run allocation.
-Not yet: detect, alphabet, sandbox, runner, capture, mutation, report.
+Not yet: profile, runner, attribute, store.
 
 ## Two invariants, enforced by the build
 

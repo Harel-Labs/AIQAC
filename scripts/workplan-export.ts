@@ -14,7 +14,7 @@ import { join } from "node:path";
 import vm from "node:vm";
 
 const ROOT = join(import.meta.dir, "..");
-const PAGE = join(ROOT, "Plans", "Tech", "qarth-work-board.html");
+const PAGE = join(ROOT, "Plans", "tracker", "qarth-work-board.html");
 const OUT_DIR = join(ROOT, "Plans", "Tech", "workplan");
 
 interface Ticket {

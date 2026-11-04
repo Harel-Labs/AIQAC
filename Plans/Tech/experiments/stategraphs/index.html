@@ -221,6 +221,11 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <td>E3 round 04 — the in-memory arm, and the union. The same schema-derived mutations applied inside prismock, judged by the unchanged round-03 verdict rule. <b>Store arm: 244 applied, 66 killed, 33 escaped, 145 never fired</b>, over the 48 files that build a store; the database arm beside it, never blended — 152 applied, 29 killed, 13 escaped, 2 anomalous, 108 unreached. <b>Union over 470 elements carrying a mutation: both 22, database only 20, store only 76, neither 352 (74.89%)</b> — 76 elements a Postgres trigger cannot see, listed by name. <b>Corrects round 03's "the suite exercises 8%"</b>, which measured the instrument: the corrected sentence is <b>"observed"</b>, and the 92% becomes 352 of 470 observed by neither. The correction is recorded here, not by editing the round-03 page. Two instrument defects found and fixed before the run: prismock's <code>reset()</code> leaves <code>getData()</code> on the emptied store (a parity test failed first), and a store pass judged against the whole clean suite counted every unrun test as a kill. Withdraws two of the plan's own predictions: the store arm would reach the booking lifecycle "above all" (4 of 76), and "about 22 files import the prismock store" (48 do). The headline stays withheld. 3 withdrawn · 4 corrected · 1 unsupported · 7 stand</td>
       </tr>
       <tr>
+        <td class="f"><a href="e3-r5-coverage-threshold.html">e3-r5-coverage-threshold.html</a></td>
+        <td class="d">2026-11-04</td>
+        <td>Pre-registration, written before the run it governs. Fixes R5's threshold, which the requirements never gave a number: <b>relational coverage ≥ 10% of the relational vocabulary and at least 5 relational elements used</b>, coverage = used / in vocabulary per element class as <a href="e2-review-01.html#s0">E2 review 01 §00</a> defines it — never pooled. Anchored only on E2's coverage measurements, never on an E3 bloat figure. Enforced in code in <code>@qarth/report</code> (<code>COVERAGE_GATE_BP = 1000</code>, <code>COVERAGE_GATE_MIN_ELEMENTS = 5</code>): the sensitivity artifact carries a nullable per-class coverage block, and <code>zoneOf</code> checks the gate with the other withholding conditions, making <code>uninterpretable</code> reachable — with "not measured" and "unmet" kept as different sentences. Resolves ticket E3-2 · issue #14.</td>
+      </tr>
+      <tr>
         <td class="f"><a href="e5-round-03-plan.html">e5-round-03-plan.html</a></td>
         <td class="d">2026-09-21</td>
         <td>E5 — the next round, planned before work. <b>No target has stood up by its own commands; everything observed now waits on that.</b> Eleven pointers in order: documenso's "lockfile drift" may be an npm version we did not honour (pinned 11.11.0, ran 10.9); formbricks' build step is declared in its CI; a lost Docker daemon is coded as a repository failing to boot; verify must check identity, not only counts; Phase B can start now, Prisma-only, decoupled like E4 — with a first lead, formbricks' catalog holding one column its schema never names. Phase C waits for the runner. No boot rate may be read off the shakedown</td>
@@ -267,8 +272,8 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <td>§03's <em>"every write arrives with before and after values"</em> is false under Postgres' default replica identity — measured, and recorded in <a href="r1-edge-representation-plan.html#s4">R1 §04</a>. A published claim needs a review, not a footnote elsewhere.</td>
       </tr>
       <tr>
-        <td class="f">E3 R5 coverage threshold</td>
-        <td><a href="e3-requirements.html#s3">R5</a> requires the threshold to be fixed before any run, and never gave it a number. E3's zones cannot be computed until it has one.</td>
+        <td class="f"><s>E3 R5 coverage threshold</s></td>
+        <td><b>DONE.</b> Fixed as a pre-registration written before any run it governs: <b>relational ≥ 10% and ≥ 5 elements used</b>, per class, never pooled — <a href="e3-r5-coverage-threshold.html">e3-r5-coverage-threshold.html</a>. Enforced in code in <code>@qarth/report</code>; <code>uninterpretable</code> is now reachable when the gate is unmet. Resolves ticket E3-2 · issue #14.</td>
       </tr>
       <tr>
         <td class="f">route → write reachability</td>

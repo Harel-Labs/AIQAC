@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Round 04 Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Plan · E3 · pre-registration · written before the run it governs</p>
+    <h1>The R5 coverage threshold: relational ≥ 10%, at least 5 elements used</h1>
+    <p class="standfirst">R5 requires the coverage gate to be fixed before any run it governs, and never gave a number — so E3's zones, including <code>uninterpretable</code>, could not be computed. This document fixes the number now, states the reason for it, and the same number is enforced in code in <code>@qarth/report</code>, so the gate is computed rather than described.</p>
+    <div class="meta-row">
+      <div>Status<b>proposal — for review</b></div>
+      <div>Resolves<b>ticket E3-2 · issue #14</b></div>
+      <div>Gate<b>relational ≥ 10% and ≥ 5 elements</b></div>
+      <div>Date<b>2026-11-04</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>Why a number is owed</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The threshold</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>How the zones are computed from it</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The mechanism, not prose</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>What the gate is expected to reject</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Checks</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- 00 -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>Why a number is owed</h2></div>
+
+    <p class="lede">R5 was written as a condition on quoting E3's result, and it named no threshold. A gate with no number cannot be met, cannot be failed, and cannot make <code>uninterpretable</code> reachable — which is the zone that exists to catch exactly the failure R5 was written for.</p>
+
+    <p>The requirement, from <a href="e3-requirements.html#s3">e3-requirements §R5</a>:</p>
+
+    <div class="finding">
+      <div class="finding-hd"><span class="v r">owed</span><span class="where">e3-requirements §R5</span><span class="ttl">A coverage gate, declared before the run</span></div>
+      <div class="finding-bd"><p>Per element class, as <a href="e2-review-01.html#s0">E2 review 01</a> requires — a pooled figure hid a 1.6% inside a 13.9%. If relational coverage is below a threshold fixed in advance, the bloat percentage is <strong>not reported as a finding</strong>; the run reports coverage and stops.</p></div>
+    </div>
+
+    <p>And the zone that depends on it, from <a href="e3-final-design.html#s5">e3-final-design §05</a>:</p>
+
+    <div class="finding">
+      <div class="finding-hd"><span class="v r">blocked</span><span class="where">e3-final-design §05</span><span class="ttl">uninterpretable — "or R5's coverage gate unmet"</span></div>
+      <div class="finding-bd"><p>The fourth zone row already names the gate as one of its conditions. Without a number the row is unreachable, and a zone nobody can compute is a zone that never fires.</p></div>
+    </div>
+
+    <p>Round 04's bloat figures already exist. That is precisely why the number is fixed here, against E2's coverage measurements only and never against an E3 result — a threshold picked to let a candidate pass is not a threshold, it is a verdict wearing one.</p>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The threshold</h2></div>
+
+    <p class="lede"><strong>Relational coverage ≥ 10% of the relational vocabulary, and at least 5 relational elements used</strong> — where coverage is <em>used / in vocabulary</em>, per element class, exactly as E2 review 01 §00 defines it. Both arms must hold.</p>
+
+    <table class="grid">
+      <thead><tr><th>Arm</th><th class="num">Value</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>relational coverage</td><td class="num"><b>≥ 10%</b> (1000 bp)</td><td>E2 measured 1.6% on documenso — an order of magnitude below the floor. 10% is the smallest round number that round 04's relational coverage (2 of 127, 1.6%) fails by a wide margin, so the gate is not tuned to a near-miss; and it is low enough that a genuine effort to cover relations — a handful of <code>derivedFrom</code> pairs — clears it.</td></tr>
+        <tr><td>relational elements used</td><td class="num"><b>≥ 5</b></td><td>The rate arm alone is gameable by a tiny vocabulary: 1 of 5 is 20%. Five distinct relational elements is the smallest set that shows the selection engaged the relational half of the alphabet more than once — one pair can be an accident; five cannot.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Two properties the number has, stated so a reviewer can check them:</p>
+    <ul>
+      <li><strong>Anchored only on E2's coverage measurements.</strong> The 1.6% and the 13.9% it is calibrated against are E2 figures, published before any E3 bloat number existed. No E3 result — round 03's, round 04's, or a future one — enters the choice.</li>
+      <li><strong>Per class, never pooled.</strong> The gate reads the relational class only. Pooled, documenso's 13.9% would pass any reasonable gate while hiding the 1.6% — that hiding is the exact failure R5 exists to catch.</li>
+    </ul>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>How the zones are computed from it</h2></div>
+
+    <p class="lede">The sensitivity artifact now carries a nullable per-class coverage block. <code>zoneOf</code> checks the gate with the other withholding conditions, before the rate — so a reader is owed all of the reasons, not the first one.</p>
+
+    <table class="grid">
+      <thead><tr><th>Coverage state</th><th>Zone</th><th>What the reader is told</th></tr></thead>
+      <tbody>
+        <tr><td>relational ≥ 10% <b>and</b> ≥ 5 elements used</td><td>zones computed as before</td><td>the gate passes; nothing is withheld for R5</td></tr>
+        <tr class="hi"><td>either arm unmet</td><td><b>uninterpretable</b></td><td>the reason names the measured coverage, the elements used, and the gate — e.g. <em>"relational coverage is 1.60% with 2 elements used, under the gate of 10.00% and 5 elements"</em></td></tr>
+        <tr><td>coverage null — not measured</td><td><b>uninterpretable</b></td><td><em>"coverage was not measured in this run (R5)"</em> — an unmeasured gate is not an unmet gate, and the two get different sentences</td></tr>
+      </tbody>
+    </table>
+
+    <p>The bloat percentage is withheld under exactly the conditions R5 states: gate unmet or coverage unmeasured, the run reports coverage and stops. The escape rate may still be printed as an instrument reading; it is not reported as a finding.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The mechanism, not prose</h2></div>
+
+    <p class="lede">The number lives in <code>@qarth/report</code> — the package that computes the zones — as named constants, so the gate is enforced by code and cannot drift from this page.</p>
+
+    <table class="grid">
+      <thead><tr><th>Where</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td><code>packages/report/src/coverage.ts</code></td><td><code>COVERAGE_GATE_BP = 1000</code>, <code>COVERAGE_GATE_MIN_ELEMENTS = 5</code>; the per-class coverage schema; <code>coverageGateUnmet()</code> returning <code>true</code> / <code>false</code> / <code>null</code> (null = not measured)</td></tr>
+        <tr><td><code>packages/report/src/sensitivity.ts</code></td><td><code>coverage: coverageSchema.nullable()</code> in the artifact schema; the gate checked in <code>zoneOf</code> with the other withholding conditions</td></tr>
+        <tr><td><code>packages/report/src/sensitivity.test.ts</code></td><td>five tests: under the rate arm, under the floor arm at 100%, exactly at the floor passes, the pooled figure that would have passed while the per-class one fails, and unmeasured ≠ unmet</td></tr>
+      </tbody>
+    </table>
+
+    <p>The test that pins the gate to the zone: <em>a pooled figure would not have caught what the per-class one does</em> builds a body whose pooled coverage is 18.2% — over any pooled gate — while its relational class is 12 of 127, under R5's, and asserts the zone is <code>uninterpretable</code>. Remove the gate check from <code>zoneOf</code> and that test fails. That is the property "uninterpretable is reachable because of R5" reduced to a runnable assertion.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>What the gate is expected to reject</h2></div>
+
+    <p class="lede">On E2's published numbers, documenso's relational coverage is 2 of 127 — 1.6%, with 2 elements used. <strong>The gate rejects that run</strong>: both arms unmet. That is the gate working, not the gate failing — R5's whole purpose is that a run which never engaged the relational half of the alphabet cannot report a bloat finding.</p>
+
+    <p>Round 04's cal.com numbers are pencilled, not published, and this document does not read them into the gate. If cal.com's relational coverage clears 10% and 5 elements, the gate passes and E3 proceeds; if it does not, the run reports coverage and stops, and that is the finding. The threshold was fixed here, before that run, so that either outcome is a measurement and neither is a choice.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Checks</h2></div>
+
+    <ul>
+      <li><code>bun test packages/report/src/sensitivity.test.ts</code> — 27 tests, including the five R5 gate tests; the pooled-figure test fails if the gate check is removed from <code>zoneOf</code>.</li>
+      <li><code>bun run verify</code> — green on the branch.</li>
+      <li>The constants in <code>coverage.ts</code> read 1000 and 5 — the same numbers as §01 of this page.</li>
+      <li>The index records this document and marks the Owed row done in place; no published page is edited.</li>
+    </ul>
+  </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="shell"><p>E3-2 · issue #14 · pre-registration written 2026-11-04, before any run it governs · the threshold is enforced in <code>@qarth/report</code> as <code>COVERAGE_GATE_BP = 1000</code>, <code>COVERAGE_GATE_MIN_ELEMENTS = 5</code></p></div>
+</footer>
+
+</body>
+</html>

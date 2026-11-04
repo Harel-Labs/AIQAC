@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bootstrap — Review 03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+.finding.stands{border-left-color:var(--pass)} .finding.stands .v{background:var(--pass)}
+.finding.unsupported{border-left-color:var(--unknown)} .finding.unsupported .v{background:var(--unknown)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review 03 · subject: qarth-repository-bootstrap · internal</p>
+    <h1>The mutation engine is not the one that was named</h1>
+    <p class="standfirst">Bootstrap §07 names a Stryker adapter and puts it in the last milestone, behind a sandbox that has never booted a target. What exists mutates the declared state transition inside Postgres, with triggers derived from alphabet elements, and it produced a number before the boot gate was measured. This review records both deviations and what they leave unmeasured.</p>
+    <div class="meta-row">
+      <div>Round<b>03</b></div>
+      <div>Verdicts<b>0 withdrawn · 2 corrected · 1 unsupported · 3 stand</b></div>
+      <div>Resolves<b>§07 M06 · §07 M03 · ticket B5</b></div>
+      <div>Date<b>2026-11-03</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>The two deviations</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The mutation engine</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>The gate that was overtaken</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>Findings</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>What this leaves open</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>What changes</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2>The two deviations</h2></div>
+
+    <p class="lede">The plan names an instrument and a sequence. The tree has a different instrument and a different sequence. Both are recorded here; neither published page is edited.</p>
+
+    <p><b>The mutation engine.</b> Bootstrap §07, last milestone: <em>"The Stryker adapter and the single-file HTML emitter."</em> What exists in <code>packages/mutation/src/</code> is not a source-level mutator. It installs Postgres triggers derived from alphabet elements and breaks the declared state transition, leaving the application unmodified. The E3 design chose this on purpose and says why in §05.</p>
+
+    <p><b>The sequence.</b> The Sandbox milestone's gate — boot success rate and p50/p95 time-to-boot, with failures coded against a taxonomy defined before the run — has never been measured. E3 produced a headline number without it, because the headline needs neither E2's model-produced states nor E5's boot. The E3 design says so in §10, and the board's own callout already names this ticket as the place the deviation is recorded.</p>
+
+    <p>Neither deviation is an argument that the milestone order was wrong. The order is recorded as overtaken, with the reason the design gives, and the gates are recorded as unmeasured.</p>
+  </section>
+
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The mutation engine</h2></div>
+
+    <p class="lede">The plan's instrument measures the code. The built one measures the product.</p>
+
+    <p>The E3 design, §05, states the choice in its own words:</p>
+
+    <div class="claim">
+      <small>e3-final-design §05</small>
+      Mutation testing normally edits source and asks whether tests notice. That requires a per-language mutator and measures the code. This mutates the <em>declared state transition</em>, in the database, and measures the product.
+    </div>
+
+    <p>And on why a trigger rather than a patched build:</p>
+
+    <div class="claim">
+      <small>e3-final-design §05</small>
+      It is language-agnostic, it targets exactly the declared element rather than a line of code, and it cannot be defeated by an ORM's caching. It also cannot be confused with a compile error: the application runs unmodified, and only the state transition is broken — which is precisely the failure an end user fears and a green pipeline is supposed to prevent.
+    </div>
+
+    <p>Every operator is derived from an alphabet element and applied as a rule inside Postgres, so nothing is stack-specific and no application code is touched. The five operators — <code>freeze</code>, <code>divert</code>, <code>stale</code>, <code>orphan</code> and <code>drop</code> — are implemented in <code>packages/mutation/src/operators.ts</code>; the trigger installation, removal and firing bookkeeping are in <code>packages/mutation/src/sql.ts</code>. Each operator stays inside the declared domain, because an operator that violates a constraint surfaces as an error rather than a silent divergence, and an error is not the thing being measured.</p>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">Corrected</span><span class="where">§07 · M06</span><span class="ttl">The milestone names a Stryker adapter that was not built</span></div>
+      <div class="finding-bd">
+        <p>§07's last milestone reads: <em>"The Stryker adapter and the single-file HTML emitter."</em> The adapter is not in the tree. The mutation engine that is in the tree is the trigger engine above, and it matches the E3 design rather than the bootstrap plan.</p>
+        <p>The page is not edited. The correction lives here, and this review is the route to it from the index.</p>
+      </div>
+    </div>
+
+    <div class="finding corrected">
+      <div class="finding-hd"><span class="v">Corrected</span><span class="where">§07 · M04</span><span class="ttl">The capture gate was answered by a hook, not by <code>@qarth/runner</code></span></div>
+      <div class="finding-bd">
+        <p>§07's runner milestone gates on <em>"N tests, M produced a durable write"</em>, and §03 assigns that work to <code>@qarth/runner</code>. There is no <code>packages/runner</code>; ticket R1 is still <code>todo</code>. The number came from a purpose-built marker hook in <code>packages/e3/src/hook</code>, which emits <code>pg_logical_emit_message</code> around each test.</p>
+        <p>The gate's question stands and E3 answered it. The instrument the plan names is not the one that answered it, and the difference is not cosmetic: the hook is one runner's adapter, and the milestone asks for a package that works across vitest, jest and node:test.</p>
+      </div>
+    </div>
+
+    <div class="finding unsupported">
+      <div class="finding-hd"><span class="v">Unsupported</span><span class="where">§03 · §10 question 03</span><span class="ttl">"neither can Stryker" is a constraint on a component that is not in the build</span></div>
+      <div class="finding-bd">
+        <p>§03 says that with the overlay's <code>ports: []</code> removing host bindings, <em>"the target's suite cannot reach Postgres from the host, and neither can Stryker."</em> §10 question 03 then defers the execution topology — ephemeral host port versus in-network with a devDependencies image — to M03, behind a transport-agnostic handle.</p>
+        <p>The trigger engine runs inside Postgres and needs no host-side route to the database, so the premise that carried the question does not carry over to the build. The claim may be true of Stryker, and it establishes nothing about the instrument that exists. The question stays open on its own terms: the topology still has to be decided for the runner, the capture path and anything that connects from the host.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The gate that was overtaken</h2></div>
+
+    <p class="lede">E3 did not skip the boot gate by accident. It did not need it.</p>
+
+    <p>The E3 design, §10, says why the headline was reachable before the blocked work:</p>
+
+    <div class="claim">
+      <small>e3-final-design §10</small>
+      Layer 3 does not need the state graph. A mutation is defined by an alphabet element, and the kill signal is the suite's own exit code — so the headline number is reachable without E2's states, and without R5's coverage gate. <b>That is the shortest path from here to a number an end user cares about</b>, and it does not pass through any of the work that is currently blocked.
+    </div>
+
+    <p>The same section's order table records the sandbox dependency as a step, not as a precondition for layer 3: the pilot runs against a migrated sandbox, and the second target <em>"needs its app built, so it waits on E5."</em> The headline did not wait.</p>
+
+    <p>What has not happened is the Sandbox milestone's own gate. Boot success rate and p50/p95 time-to-boot across the M01 corpus, with failures coded against a taxonomy defined before the run, is unmeasured. On the board, S7 — first target ready by its own commands — and S8 — corpus-wide install and migrate success rate — are both still <code>todo</code>, and the board's critical-path callout says it plainly: <em>"Nothing observed downstream can run without it."</em></p>
+
+    <div class="finding stands">
+      <div class="finding-hd"><span class="v">Stands</span><span class="where">§07 · M03</span><span class="ttl">The boot gate is unmeasured, and E3 running ahead did not measure it</span></div>
+      <div class="finding-bd">
+        <p>The Sandbox gate is a number capable of invalidating everything below it, and it is still missing. E3's number came from a target that was migrated by hand rather than booted by its own commands, so it says nothing about whether a repository boots. The gate stands, and the deviation does not discharge it.</p>
+      </div>
+    </div>
+
+    <div class="finding stands">
+      <div class="finding-hd"><span class="v">Stands</span><span class="where">§07 · M05</span><span class="ttl">Independence from E2's states is not evidence that attribution is correct</span></div>
+      <div class="finding-bd">
+        <p>The mis-attribution gate against <code>fixtures/ground-truth-app</code> is unmeasured. The headline's independence from the state graph is what let E3 run early; it says the number does not <em>need</em> the graph, not that the attribution is right. The gate stands.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Findings</h2></div>
+
+    <p class="lede">Six findings. Two corrections, one unsupported claim, three that stand.</p>
+
+    <table class="grid">
+      <thead><tr><th>#</th><th>Verdict</th><th>Where</th><th>Finding</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>Corrected</b></td><td>§07 · M06</td><td>The milestone names a Stryker adapter that was not built. The engine is Postgres triggers derived from alphabet elements, per <code>e3-final-design</code> §05.</td></tr>
+        <tr><td>02</td><td><b>Corrected</b></td><td>§07 · M04</td><td>The capture gate was answered by a purpose-built marker hook, not by <code>@qarth/runner</code>. R1 is still <code>todo</code>.</td></tr>
+        <tr><td>03</td><td><b>Unsupported</b></td><td>§03 · §10 q03</td><td><em>"neither can Stryker"</em> constrains a component that is not in the build. The execution-topology question stays open on its own terms.</td></tr>
+        <tr><td>04</td><td><b>Stands</b></td><td>§07 · M03</td><td>The boot gate — success rate, p50/p95, failures coded against a pre-declared taxonomy — is unmeasured.</td></tr>
+        <tr><td>05</td><td><b>Stands</b></td><td>§07 · M06</td><td>The gate's real question is unchanged and unanswered: session artifact or nightly, and what is the database-reset policy.</td></tr>
+        <tr><td>06</td><td><b>Stands</b></td><td>§07 · M05</td><td>The mis-attribution gate against <code>fixtures/ground-truth-app</code> is unmeasured.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="finding stands">
+      <div class="finding-hd"><span class="v">Stands</span><span class="where">§07 · M06</span><span class="ttl">The gate's question is right; only the instrument named in it is wrong</span></div>
+      <div class="finding-bd">
+        <p>§07's mutation gate asks for wall-clock on a real suite with the database-reset policy declared, and says the restore count dominates the wall-clock, and that the answer decides session artifact versus nightly artifact. The spec's own §09 open question 02 asks the same thing about Stryker and marks it untested.</p>
+        <p>Nothing in the tree measures wall-clock for the trigger engine, so the question transfers intact to the instrument that exists and remains unanswered. The trigger engine restores nothing between mutants, which may change the answer — that is a hypothesis, not a measurement, and this review does not record it as one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>What this leaves open</h2></div>
+
+    <p class="lede">Recording a deviation is not the same as closing it. Three things stay open, and none of them is fixed here.</p>
+
+    <ul>
+      <li><b>The execution topology.</b> §10 question 03 is still deferred to M03 behind a transport-agnostic handle. The trigger engine does not need a host route to Postgres, but the runner, the capture path and the report emitter do.</li>
+      <li><b>The reset policy and the wall-clock.</b> §07's mutation gate asks for both. The trigger engine's restore behaviour is different from a source mutator's, and nothing measures it.</li>
+      <li><b>The runner package.</b> R1 remains <code>todo</code> and depends on S7. Until a target stands up by its own commands, the per-test boundary work stays blocked — and the E3 hook is one runner's adapter, not the package.</li>
+    </ul>
+
+    <p>One further item is recorded because it will otherwise be quoted as current. <code>e3-final-design</code> §10's order table says of step 4: <em>"not built — <code>@qarth/mutation</code> is named in the bootstrap and empty."</em> That was true on 2026-09-22 and is not true now; <code>packages/mutation/src/</code> holds the operators and the trigger SQL. The design page is dated and stays unedited, and this note is the correction of record, in the same spirit as the repo's rule that a moved figure stays recorded as moved.</p>
+  </section>
+
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>What changes</h2></div>
+
+    <table class="grid">
+      <thead><tr><th></th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><b>This review is the record of the Stryker-to-triggers deviation.</b> Bootstrap §07 and the technical spec are unedited. The deviation is reachable from the Bootstrap index.</td></tr>
+        <tr><td>02</td><td><b>E3's run ahead of M03 is recorded, with the design's reason.</b> The Sandbox gate, the attribution gate and the mutation gate are recorded as unmeasured.</td></tr>
+        <tr><td>03</td><td><b>Ticket B5's deliverable string is corrected.</b> It named <code>review-02.html</code>, which B4 filed. B5 files <code>review-03.html</code>.</td></tr>
+        <tr><td>04</td><td><b>Nothing in the milestone order moves.</b> This review records what happened; it does not propose a new order, and the gates it names stay open.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Stands</h4>
+    <p>The bootstrap plan, unedited. The milestone order. The Sandbox gate and its taxonomy-before-the-run rule. The attribution gate. The mutation gate's question about session artifact versus nightly artifact. The spec's §09 open question 02, still untested.</p>
+
+    <h4>Found on the way</h4>
+    <p>The board's callout already asserted that <em>"E3 ran ahead of the M03 gate, which the E3 design justifies and B5 records"</em> before this artifact existed. It is true now, and the board needed no edit to make it so.</p>
+
+    <footer>
+      <p>Review 03 of qarth-repository-bootstrap. The plan itself is unedited; this document and the folder index are the record.<br>
+      A deviation is not a decision about the plan. This one says the instrument is different and the gates are still open — which is a smaller claim than the one the plan made, and the one the tree supports.</p>
+    </footer>
+  </section>
+
+  </main>
+</div>
+
+</body>
+</html>

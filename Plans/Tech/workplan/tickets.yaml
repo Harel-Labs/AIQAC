@@ -198,8 +198,8 @@ tickets:
     phase: P0
     type: review-artifact
     size: S
-    status: todo
-    deliverable: "Plans/Tech/Bootstrap/qarth-repository-bootstrap-review-02.html, plus an index row."
+    status: done
+    deliverable: "Plans/Tech/Bootstrap/qarth-repository-bootstrap-review-03.html, plus an index row."
     gate: review in the Bootstrap index
     depends_on: 
       - B4

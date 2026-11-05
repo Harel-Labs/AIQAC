@@ -1,6 +1,14 @@
 import { basisPoints } from "@qarth/core";
 import { z } from "zod";
 
+import {
+  COVERAGE_GATE_BP,
+  COVERAGE_GATE_MIN_ELEMENTS,
+  coverageGateUnmet,
+  coverageSchema,
+  relationalCoverage,
+} from "#src/coverage.ts";
+
 /**
  * `suite-sensitivity.<target>.json` — the artifact the report is rendered from.
  *
@@ -144,6 +152,12 @@ export const sensitivityBodySchema = z.strictObject({
   writes: writesSchema,
   mutations: mutationsSchema,
   effects: effectsSchema,
+  /**
+   * R5's per-class coverage, as E2 review 01 §00 defines it. Null when no
+   * selection was produced — "covered nothing" and "not measured" are
+   * different claims, and only one of them can unmeet a gate.
+   */
+  coverage: coverageSchema.nullable(),
   /** Everything a reader needs to not over-read the numbers. sort key: none — written order is argument order. */
   notes: z.array(z.string().min(1)),
 });
@@ -206,6 +220,25 @@ export function zoneOf(body: SensitivityBody): ZoneReading {
   }
   if (writes.unexpressible === null) {
     withheld.push("the unexpressible list was not produced in this run (R4)");
+  }
+
+  // R5's gate, checked before the rate like every other withholding condition.
+  // Unmeasured coverage withholds on its own reason; unmeasured-and-unmet is
+  // not a claim the gate is allowed to make.
+  const gate = coverageGateUnmet(body.coverage);
+  if (gate === null) {
+    // Two different nulls, two different sentences: "nobody measured" and
+    // "measured, but no relational row" are not the same claim.
+    withheld.push(
+      body.coverage === null
+        ? "coverage was not measured in this run (R5)"
+        : "coverage was measured but reports no relational class (R5)",
+    );
+  } else if (gate) {
+    const relational = relationalCoverage(body.coverage);
+    withheld.push(
+      `relational coverage is ${percent(relational?.coverage ?? 0)} with ${String(relational?.used ?? 0)} elements used, under the gate of ${percent(COVERAGE_GATE_BP)} and ${String(COVERAGE_GATE_MIN_ELEMENTS)} elements`,
+    );
   }
 
   if (reached === 0) {

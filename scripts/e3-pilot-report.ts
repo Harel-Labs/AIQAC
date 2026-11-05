@@ -190,6 +190,10 @@ export function report(): void {
       anomalous: count("anomalous"),
     },
     effects: { http: null, queue: null, filesystem: null },
+    // No coverage measurement is wired into this pipeline yet, so null is the
+    // honest value: "not measured", not zero. The zone rendering withholds on
+    // R5 with its own reason when this is null.
+    coverage: null,
     // Only what was established for this target. A note carried over from
     // another target is a claim about a run that did not happen.
     notes: [

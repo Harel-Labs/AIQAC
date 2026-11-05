@@ -7,6 +7,7 @@ function body(
     tests?: Partial<SensitivityBody["tests"]>;
     writes?: Partial<SensitivityBody["writes"]>;
     mutations?: Partial<SensitivityBody["mutations"]>;
+    coverage?: SensitivityBody["coverage"];
   } = {},
 ): SensitivityBody {
   return sensitivityBodySchema.parse({
@@ -47,6 +48,16 @@ function body(
       anomalous: 0,
       ...overrides.mutations,
     },
+    coverage:
+      overrides.coverage !== undefined
+        ? overrides.coverage
+        : {
+            byClass: [
+              { class: "columnar", inVocabulary: 102, used: 28 },
+              { class: "relational", inVocabulary: 127, used: 13 },
+              { class: "invariant", inVocabulary: 2, used: 2 },
+            ],
+          },
     effects: { http: null, queue: null, filesystem: null },
     notes: [],
   });

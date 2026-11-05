@@ -234,7 +234,7 @@ tickets:
     phase: P1
     type: decision
     size: S
-    status: todo
+    status: done
     deliverable: "A number, in a pre-registration written before the next run."
     gate: zones computable
     depends_on: 

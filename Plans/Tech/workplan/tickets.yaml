@@ -250,7 +250,7 @@ tickets:
     phase: P1
     type: decision
     size: S
-    status: todo
+    status: done
     deliverable: A paragraph in the E3-2 pre-registration.
     gate: rule is checkable by script
     depends_on: 
@@ -259,6 +259,7 @@ tickets:
       - States what a page may print when both arms exceed the §08 unreached bound
       - The only sentence allowed for the 352 is ‘neither observed’; ‘never exercised’ is banned until stubs and variable state are measured
       - Header of every E3 page states the denominator and what it excludes
+      - "Enforced in code: verify:conventions fails a page without a Denominator header, or using ‘never exercised’ outside quote/correction contexts (self-tested: planted assertion seen to fail)"
     source: e3-round-04-plan §07
   - id: E3-4
     title: Print states-used-of-vocabulary on every E3 page

@@ -30,15 +30,15 @@ export const COVERAGE_GATE_MIN_ELEMENTS = 5;
  * `used` may exceed nothing but may not exceed `inVocabulary` — using an
  * element that is not in the vocabulary is a parser defect, not coverage.
  */
-export const elementClassCoverageSchema = z.strictObject({
-  class: z.enum(["columnar", "relational", "invariant"]),
-  inVocabulary: z.number().int().nonnegative(),
-  used: z
-    .number()
-    .int()
-    .nonnegative()
-    .refine((used) => used >= 0),
-});
+export const elementClassCoverageSchema = z
+  .strictObject({
+    class: z.enum(["columnar", "relational", "invariant"]),
+    inVocabulary: z.number().int().nonnegative(),
+    used: z.number().int().nonnegative(),
+  })
+  .refine((cls) => cls.used <= cls.inVocabulary, {
+    message: "used exceeds inVocabulary — a parser defect, not coverage",
+  });
 
 export type ElementClassCoverage = z.infer<typeof elementClassCoverageSchema>;
 
@@ -68,7 +68,12 @@ export function coverageOf(cls: ElementClassCoverage): number {
 export function relationalCoverage(
   coverage: Coverage | null,
 ): { coverage: number; used: number } | null {
-  const relational = coverage?.byClass.find((cls) => cls.class === "relational");
+  // The gate reads the *worst* relational entry, not the first: the schema
+  // cannot forbid duplicate class rows, and a run that emits two "relational"
+  // entries must not be able to pass the gate by ordering.
+  const relational = coverage?.byClass
+    .filter((cls) => cls.class === "relational")
+    .sort((a, b) => coverageOf(a) - coverageOf(b))[0];
   if (relational === undefined) {
     return null;
   }
@@ -80,8 +85,10 @@ export function relationalCoverage(
  * bloat percentage is not reported as a finding and the run is
  * `uninterpretable`.
  *
- * Returns null when coverage was not measured — an unmeasured gate cannot be
- * unmet, and the zone decision belongs to the caller that knows why.
+ * Returns null when the gate cannot be evaluated — coverage was not measured,
+ * or it was measured but carries no relational row. These are different claims
+ * ("nobody measured" vs "measured, but the relational arm is missing"), and the
+ * caller that knows why owes the reader the right one.
  */
 export function coverageGateUnmet(coverage: Coverage | null): boolean | null {
   const relational = relationalCoverage(coverage);

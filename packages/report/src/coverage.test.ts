@@ -117,6 +117,49 @@ describe("R5's coverage gate", () => {
     expect(coverageGateUnmet(withRelational(12).coverage)).toBe(true);
   });
 
+  test("a coverage block with no relational row is a different null than unmeasured", () => {
+    const missing = body({
+      byClass: [
+        { class: "columnar", inVocabulary: 102, used: 28 },
+        { class: "invariant", inVocabulary: 2, used: 2 },
+      ],
+    });
+    expect(coverageGateUnmet(missing.coverage)).toBeNull();
+    // The zone sentence must say the row is missing, not that nobody measured.
+    const reading = zoneOf(missing);
+    expect(reading.zone).toBe("uninterpretable");
+    expect(reading.withheld).toContain(
+      "coverage was measured but reports no relational class (R5)",
+    );
+    expect(reading.withheld).not.toContain("coverage was not measured in this run (R5)");
+  });
+
+  test("used may not exceed inVocabulary — the schema rejects a parser defect", () => {
+    expect(() =>
+      body({
+        byClass: [
+          { class: "columnar", inVocabulary: 102, used: 28 },
+          { class: "relational", inVocabulary: 127, used: 200 },
+          { class: "invariant", inVocabulary: 2, used: 2 },
+        ],
+      }),
+    ).toThrow();
+  });
+
+  test("duplicate relational entries are judged by the worst, not the first", () => {
+    const duplicated = body({
+      byClass: [
+        { class: "columnar", inVocabulary: 102, used: 28 },
+        { class: "relational", inVocabulary: 127, used: 20 },
+        { class: "relational", inVocabulary: 127, used: 2 },
+        { class: "invariant", inVocabulary: 2, used: 2 },
+      ],
+    });
+    // 20 of 127 passes the gate; 2 of 127 does not. The gate must see the 2.
+    expect(coverageGateUnmet(duplicated.coverage)).toBe(true);
+    expect(zoneOf(duplicated).zone).toBe("uninterpretable");
+  });
+
   test("percent renders the gate's numbers without floating-point arithmetic", () => {
     expect(percent(COVERAGE_GATE_BP)).toBe("10.00%");
   });

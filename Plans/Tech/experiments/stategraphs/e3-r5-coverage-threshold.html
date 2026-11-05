@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>E3 — Round 04 Plan</title>
+<title>E3 — R5 Coverage Threshold</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -163,7 +163,7 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
     <table class="grid">
       <thead><tr><th>Arm</th><th class="num">Value</th><th>Reason</th></tr></thead>
       <tbody>
-        <tr class="hi"><td>relational coverage</td><td class="num"><b>≥ 10%</b> (1000 bp)</td><td>E2 measured 1.6% on documenso — an order of magnitude below the floor. 10% is the smallest round number that round 04's relational coverage (2 of 127, 1.6%) fails by a wide margin, so the gate is not tuned to a near-miss; and it is low enough that a genuine effort to cover relations — a handful of <code>derivedFrom</code> pairs — clears it.</td></tr>
+        <tr class="hi"><td>relational coverage</td><td class="num"><b>≥ 10%</b> (1000 bp)</td><td>E2 measured 1.6% on documenso (2 of 127) — an order of magnitude below the floor. 10% is the smallest round number that E2's documenso relational coverage fails by a wide margin, so the gate is not tuned to a near-miss; and it is low enough that a genuine effort to cover relations — a handful of <code>derivedFrom</code> pairs — clears it.</td></tr>
         <tr><td>relational elements used</td><td class="num"><b>≥ 5</b></td><td>The rate arm alone is gameable by a tiny vocabulary: 1 of 5 is 20%. Five distinct relational elements is the smallest set that shows the selection engaged the relational half of the alphabet more than once — one pair can be an accident; five cannot.</td></tr>
       </tbody>
     </table>
@@ -204,7 +204,7 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <tbody>
         <tr><td><code>packages/report/src/coverage.ts</code></td><td><code>COVERAGE_GATE_BP = 1000</code>, <code>COVERAGE_GATE_MIN_ELEMENTS = 5</code>; the per-class coverage schema; <code>coverageGateUnmet()</code> returning <code>true</code> / <code>false</code> / <code>null</code> (null = not measured)</td></tr>
         <tr><td><code>packages/report/src/sensitivity.ts</code></td><td><code>coverage: coverageSchema.nullable()</code> in the artifact schema; the gate checked in <code>zoneOf</code> with the other withholding conditions</td></tr>
-        <tr><td><code>packages/report/src/sensitivity.test.ts</code></td><td>five tests: under the rate arm, under the floor arm at 100%, exactly at the floor passes, the pooled figure that would have passed while the per-class one fails, and unmeasured ≠ unmet</td></tr>
+        <tr><td><code>packages/report/src/coverage.test.ts</code></td><td>nine tests: under the rate arm, under the floor arm at 100%, exactly at the floor passes, the pooled figure that would have passed while the per-class one fails, and unmeasured ≠ unmet — plus the schema, the used ≤ inVocabulary refine, and the missing-relational-row case</td></tr>
       </tbody>
     </table>
 
@@ -225,7 +225,7 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
     <div class="sec-head"><span class="sec-num">05</span><h2>Checks</h2></div>
 
     <ul>
-      <li><code>bun test packages/report/src/sensitivity.test.ts</code> — 27 tests, including the five R5 gate tests; the pooled-figure test fails if the gate check is removed from <code>zoneOf</code>.</li>
+      <li><code>bun test packages/report/src/coverage.test.ts</code> — nine R5 gate tests; the pooled-figure test fails if the gate check is removed from <code>zoneOf</code>.</li>
       <li><code>bun run verify</code> — green on the branch.</li>
       <li>The constants in <code>coverage.ts</code> read 1000 and 5 — the same numbers as §01 of this page.</li>
       <li>The index records this document and marks the Owed row done in place; no published page is edited.</li>

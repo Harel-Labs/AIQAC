@@ -227,7 +227,13 @@ export function zoneOf(body: SensitivityBody): ZoneReading {
   // not a claim the gate is allowed to make.
   const gate = coverageGateUnmet(body.coverage);
   if (gate === null) {
-    withheld.push("coverage was not measured in this run (R5)");
+    // Two different nulls, two different sentences: "nobody measured" and
+    // "measured, but no relational row" are not the same claim.
+    withheld.push(
+      body.coverage === null
+        ? "coverage was not measured in this run (R5)"
+        : "coverage was measured but reports no relational class (R5)",
+    );
   } else if (gate) {
     const relational = relationalCoverage(body.coverage);
     withheld.push(

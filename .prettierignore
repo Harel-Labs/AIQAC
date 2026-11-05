@@ -9,3 +9,6 @@ bun.lock
 # checkout — git itself already skips them, but Prettier walks the filesystem
 # with no such awareness and will otherwise reformat another worktree's files.
 .kilo/
+
+# Tooling scratch state, not repo content.
+.mason/

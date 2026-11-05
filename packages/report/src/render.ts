@@ -62,6 +62,20 @@ export function renderSensitivity(body: SensitivityBody): string {
       ),
     );
   }
+
+  // E3-4 / risk 07: the states' share of the alphabet, beside the counts.
+  // Under-coverage inflates the numbers below in the flattering direction, so
+  // the page names the denominator the selection actually touches — and when
+  // no selection exists it says so rather than staying silent, which is the
+  // flattering direction risk 07 describes.
+  const covered = body.states === null ? null : body.states.elementsCovered;
+  out.push(
+    line(
+      "  states cover",
+      covered === null ? "—" : `${String(covered)} of ${String(declared.elements)}`,
+      covered === null ? "not measured — needs a state selection" : "alphabet elements",
+    ),
+  );
   if (declared.byTable.length > 0) {
     out.push("");
     out.push(

@@ -97,19 +97,36 @@ repos:
       2541 Python files, 2 JS/TS files, no SQL and no migrations. Confirms a
       wrong-stack repo is rejected cheaply. Low information, near-zero cost.
 
+  - name: twenty
+    url: https://github.com/twentyhq/twenty
+    sha: 2911eb3829
+    stack: { language: typescript, orm: typeorm, db: postgres }
+    role: target
+    experiments: [E3]
+    notes: >
+      The third E3 target. The criteria were written before any candidate was
+      checked: Postgres; vitest or jest; a suite that writes to the database;
+      test count large enough to matter. Twenty passes all four. At
+      2911eb3829: jest 29.7.0 with supertest and testcontainers in
+      packages/twenty-server/package.json; 37 suites under
+      packages/twenty-server/test/integration, 967 *.integration-spec.ts files
+      across the tree; successful-agent-creation.integration-spec.ts issues
+      real GraphQL createOneAgent mutations against the database and cleans up
+      with afterEach deletes. The awkward-case reason stands: NestJS + TypeORM
+      with schema-per-workspace multi-tenancy, the declaration generated at
+      runtime — precisely the case the membership rule was not written for.
+      trigger.dev was evaluated against the same criteria and set aside:
+      Prisma + Postgres, 35 vitest configs, 1784 test files — passes the
+      framework criteria on paper, but nothing checked from outside confirmed
+      its suites write to the database, whereas twenty's does and is on
+      record.
+
 # Not yet cloned. Candidates only — matched on reputation, and the static E1
 # pass is what qualifies them. Do not repeat these descriptions as fact.
 candidates:
   - name: cal.com
     slot: E3-thesis
     why: Prisma + Postgres, booking state machine, substantial mocked vitest suite
-
-  - name: twenty
-    slot: awkward-case
-    why: >
-      NestJS + TypeORM with schema-per-workspace multi-tenancy. The declaration
-      is generated at runtime, which is precisely the case the membership rule
-      was not written for. That is a reason to run it.
 
   - name: trigger.dev
     slot: awkward-case

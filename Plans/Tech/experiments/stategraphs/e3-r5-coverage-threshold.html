@@ -109,6 +109,7 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <div>Status<b>proposal — for review</b></div>
       <div>Resolves<b>ticket E3-2 · issue #14</b></div>
       <div>Gate<b>relational ≥ 10% and ≥ 5 elements</b></div>
+      <div>Denominator<b>none — coverage is used / in vocabulary per element class; no mutation denominator, no escape rate on this page</b></div>
       <div>Date<b>2026-11-04</b></div>
     </div>
   </div>
@@ -230,6 +231,17 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
       <li>The constants in <code>coverage.ts</code> read 1000 and 5 — the same numbers as §01 of this page.</li>
       <li>The index records this document and marks the Owed row done in place; no published page is edited.</li>
     </ul>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>The quote rule for a union over the bound</h2></div>
+
+    <p class="lede">Round 04's union breached §08's unreached bound: 352 of the 470 mutated elements — 74.89% — were observed by neither arm, and 74.89% is far past the 50% mark that makes a run <code>uninterpretable</code>. This section fixes, before the next run it governs, what a page may then print.</p>
+
+    <p>When both arms — or their union — exceed the unreached bound of <a href="e3-final-design.html#s8">e3-final-design §08</a>, the escape-rate headline is withheld and the page reports reach and the per-class union counts, and stops. What it may not do is reach for round 03's withdrawn sentence. <strong>The only sentence allowed for the 352 is “neither observed”: 352 of 470 mutated elements were observed by neither arm.</strong> A page that wants to say more may list the reasons it could not observe more — the two rows of <a href="e3-round-04-plan.html#s1">e3-round-04-plan §01</a> the operator set does not attack, stubs and plain in-process variables — but it may not convert that list into a claim about the suite.</p>
+
+    <p><strong>“Never exercised” is banned until stubs and variable state are measured.</strong> The store arm reached into an in-memory Prisma store; it did not touch a stub's return value or a module-level variable. Until a later arm measures those two, no E3 page may assert of any transition that it was not exercised — only that no arm observed it. Quoted and corrected uses of round 03's sentence — in findings, verdict markup, and the round 04 plan's own account of it — remain what they are: the corrections record, not assertions.</p>
   </section>
 
   </main>

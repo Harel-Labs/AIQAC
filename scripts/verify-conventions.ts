@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { notYetBuiltProblems } from "./conventions-not-yet-built.ts";
 import { checkE3StatesLine } from "./e3-states-line.ts";
+import { checkE3QuoteRule } from "./e3-quote-rule.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGES_DIR = join(ROOT, "packages");
@@ -251,6 +252,7 @@ await checkFileLengths();
 await checkTsconfigPaths(packageNames);
 await checkImportStructure();
 await checkHookIsolation();
+await checkE3QuoteRule(fail, rel);
 const built = new Set(
   (await readdir(PACKAGES_DIR, { withFileTypes: true }))
     .filter((e) => e.isDirectory())

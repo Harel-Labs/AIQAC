@@ -128,7 +128,12 @@ export function report(): void {
     ROOT,
     `experimental/runs/${TARGET_CONFIG.alphabet}/states-${TARGET_CONFIG.alphabet}-seed1.json`,
   );
-  let statesBlock: { declared: number; anchorTables: number; reachable: number } | null = null;
+  let statesBlock: {
+    declared: number;
+    anchorTables: number;
+    reachable: number;
+    elementsCovered: number;
+  } | null = null;
   if (existsSync(statesPath)) {
     const selection = JSON.parse(readFileSync(statesPath, "utf8")).body;
     const anchors = selection.states.map((state: { valuations: { element: string }[] }) => {
@@ -140,12 +145,21 @@ export function report(): void {
       }
       return null;
     });
+    // E3-4 / risk 07: the distinct alphabet elements the selection's valuations
+    // touch — the denominator the page must show beside the counts, because
+    // under-coverage inflates the numbers below in the flattering direction.
+    const elementsCovered = new Set(
+      selection.states.flatMap((state: { valuations: { element: string }[] }) =>
+        state.valuations.map((valuation: { element: string }) => valuation.element),
+      ),
+    ).size;
     statesBlock = {
       declared: selection.states.length,
       anchorTables: new Set(anchors.filter((a: string | null) => a !== null)).size,
       reachable: anchors.filter(
         (a: string | null) => a !== null && (reachedPerTable.get(a)?.size ?? 0) > 0,
       ).length,
+      elementsCovered,
     };
   }
 

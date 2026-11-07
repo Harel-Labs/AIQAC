@@ -15,6 +15,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { notYetBuiltProblems } from "./conventions-not-yet-built.ts";
+import { checkE3StatesLine } from "./e3-states-line.ts";
 import { checkE3QuoteRule } from "./e3-quote-rule.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -260,6 +261,7 @@ const built = new Set(
 for (const message of await notYetBuiltProblems(ROOT, built)) {
   fail("CLAUDE.md", "not-yet-built", message);
 }
+checkE3StatesLine(fail);
 
 if (violations.length > 0) {
   console.error("verify:conventions FAILED");

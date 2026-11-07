@@ -61,6 +61,15 @@ export const statesSchema = z.strictObject({
   anchorTables: z.number().int().nonnegative(),
   /** States whose anchor table at least one test body wrote to. */
   reachable: z.number().int().nonnegative(),
+  /**
+   * E3-4 / risk 07: how many of the alphabet's elements the selected states
+   * cover — the distinct elements in the selection's valuations. Under-coverage
+   * inflates every downstream number in the flattering direction, so the page
+   * prints the denominator beside the counts. Null when the run did not compute
+   * it: "covers none of the alphabet" and "nobody measured the coverage" are
+   * different claims.
+   */
+  elementsCovered: z.number().int().nonnegative().nullable(),
 });
 
 export const testsSchema = z.strictObject({

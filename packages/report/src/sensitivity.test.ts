@@ -8,6 +8,7 @@ function body(
     writes?: Partial<SensitivityBody["writes"]>;
     mutations?: Partial<SensitivityBody["mutations"]>;
     coverage?: SensitivityBody["coverage"];
+    states?: SensitivityBody["states"];
   } = {},
 ): SensitivityBody {
   return sensitivityBodySchema.parse({
@@ -19,7 +20,10 @@ function body(
       tablesWithTransitions: 51,
       byTable: [{ table: "Survey", mutations: 19, reachedBy: 0 }],
     },
-    states: { declared: 48, anchorTables: 25, reachable: 0 },
+    states:
+      overrides.states !== undefined
+        ? overrides.states
+        : { declared: 48, anchorTables: 25, reachable: 0, elementsCovered: 12 },
     tests: {
       executed: 100,
       outOfDomain: 40,
@@ -179,6 +183,19 @@ describe("the declared surface", () => {
     expect(page).toContain("declared states");
     expect(page).toContain("anchored on 25 tables");
     expect(page).toContain("states the suite can reach");
+  });
+
+  test("prints how many of the alphabet's elements the selected states cover (E3-4)", () => {
+    const page = renderSensitivity(
+      body({ states: { declared: 48, anchorTables: 25, reachable: 0, elementsCovered: 12 } }),
+    );
+    expect(page).toContain("states cover");
+    expect(page).toMatch(/states cover\s+12 of 254\s+\/\/ alphabet elements/);
+  });
+
+  test("a page with no state selection prints the withheld form, not a fabricated count (E3-4)", () => {
+    const page = renderSensitivity(body({ states: null }));
+    expect(page).toMatch(/states cover\s+—\s+\/\/ not measured — needs a state selection/);
   });
 
   test("names the mocked bucket rather than folding it into out-of-domain", () => {

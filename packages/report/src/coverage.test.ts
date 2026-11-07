@@ -12,7 +12,7 @@ function body(coverage: SensitivityBody["coverage"]): SensitivityBody {
       tablesWithTransitions: 51,
       byTable: [{ table: "Survey", mutations: 19, reachedBy: 0 }],
     },
-    states: { declared: 48, anchorTables: 25, reachable: 0 },
+    states: { declared: 48, anchorTables: 25, reachable: 0, elementsCovered: 12 },
     tests: {
       executed: 100,
       outOfDomain: 40,

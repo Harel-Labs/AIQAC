@@ -267,7 +267,7 @@ tickets:
     phase: P1
     type: build
     size: M
-    status: todo
+    status: done
     deliverable: "A line in @qarth/report’s E3 page, with a failing test first."
     gate: test fails first
     depends_on: 
@@ -276,6 +276,7 @@ tickets:
       - Every E3 page shows how many of the alphabet’s elements the selected states cover
       - A page missing the line fails a test that was seen to fail
       - "Addresses risk 07: under-coverage inflates E3 in the flattering direction"
+      - "Self-tested: the test failed with 23 failures before the schema knew elementsCovered; a planted renderer regression was seen to fail verify:conventions before removal"
     source: implementation-status risk 07
   - id: E3-5
     title: Find a third E3 target

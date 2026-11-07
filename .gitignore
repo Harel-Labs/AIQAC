@@ -20,3 +20,6 @@ experimental/*
 !experimental/corpus/
 !experimental/overlays/
 !experimental/results/
+# Session transcripts stay out of history (B1, issue #8; see commit e03adf3)
+chats/
+chats.zip

@@ -132,7 +132,7 @@ tickets:
     phase: P0
     type: build
     size: S
-    status: doing
+    status: done
     deliverable: A clean working tree on a green bun run verify.
     gate: verify green
     depends_on: 

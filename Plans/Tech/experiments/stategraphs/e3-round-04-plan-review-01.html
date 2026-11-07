@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 round 04 plan — Review 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+.finding.unsupported{border-left-color:var(--unknown)} .finding.unsupported .v{background:var(--unknown)}
+.finding.stands{border-left-color:var(--pass)} .finding.stands .v{background:var(--pass)}
+.shell{grid-template-columns:minmax(0,1fr)}
+</style></head>
+
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Review · E3 round 04 plan §06 · reconstructed · internal</p>
+    <h1>The §06 checks fail without the shim — but nobody saw them fail first</h1>
+    <p class="standfirst">The round 04 plan required that every check in §06 be seen failing before the shim existed. The shim, its tests and the plan landed together in one squash commit, and no red run was recorded. This round reproduces the red run after the fact, by neutering the shim. It is evidence that the checks <em>can</em> fail. It is not evidence that they were failed first, and nothing here claims it is.</p>
+    <div class="meta-row">
+      <div>Status<b>reconstructed, after the fact</b></div>
+      <div>Governs<b>e3-round-04-plan §06, §08 steps 2–3</b></div>
+      <div>Ticket<b>B1 · issue #8</b></div>
+      <div>Result<b>6 of 6 fail without the shim · 6 of 6 pass with it</b></div>
+      <div>Denominator<b>the 6 parity tests of store-parity.test.mjs against cal.com’s prismock; excludes the Postgres half of parity and span attribution, and measures no escape rate</b></div>
+      <div>Date<b>2026-11-07</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>What was claimed, and what existed</h2></div>
+      <p>§08 step 2 reads "the checks of §06 written and seen to fail — red on the current harness", and step 3 is gated on "§06 green". Ticket B1 restates it: each check "was seen to fail before the shim existed, and the evidence is in the commit message or the review".</p>
+      <p>Commit <code>edc7ac6</code> (#7, squash-merged) carries <code>prismock.mjs</code>, <code>store-operators.ts</code>, <code>store-parity.test.mjs</code> and <code>store.test.ts</code> together with the plan. Its message records no red run, and the squash discarded the branch history where one might have been. <strong>The ordering the plan required cannot be recovered.</strong></p>
+      <div class="tension">
+        <span class="tag">The honesty note</span>
+        <p>The sequence in §08 — checks written, seen red, then shim — is not demonstrated for round 04, and the store-arm result in <a href="e3-review-04.html">e3-review-04</a> was produced without that demonstration on record. This review does not repair that. It records that the gate was not evidenced, and adds the strongest after-the-fact substitute available.</p>
+      </div>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>The reconstruction</h2></div>
+      <p>Target: <code>calcom-unit</code>, run through <code>scripts/e3-store-parity.ts</code>, which copies <code>store-parity.test.mjs</code> into the cal.com clone and runs it against cal.com's real prismock, built from its real schema, with the specs taken from the real mutation plan. Repository at <code>e2b6a98</code>.</p>
+      <h3>Green — shim as committed</h3>
+      <pre>store parity ok — 6 of 6 match Postgres</pre>
+      <h3>Red — shim neutered</h3>
+      <p><code>createPrismockWith</code> was made to return the unwrapped prismock class, which is the store without the shim. The edit was reverted with <code>git checkout</code> and the tree was confirmed clean.</p>
+      <pre><span class="f">store parity FAILED — 6 of 6</span></pre>
+      <table class="grid">
+        <tr><th>§06 row</th><th>Parity test</th><th>Red</th><th>Green</th></tr>
+        <tr><td>freeze moves / no fire</td><td>freeze: an update moving the status is accepted and the status does not move</td><td class="num">fail</td><td class="num">pass</td></tr>
+        <tr><td>divert</td><td>divert: a legal value lands on the next declared one</td><td class="num">fail</td><td class="num">pass</td></tr>
+        <tr><td>orphan</td><td>orphan: the key is nulled whether written as a scalar or as connect</td><td class="num">fail</td><td class="num">pass</td></tr>
+        <tr><td>drop</td><td>drop: the insert carrying the edge returns null and is not stored</td><td class="num">fail</td><td class="num">pass</td></tr>
+        <tr><td>write observed</td><td>after reset(), writes are still observed and the operator still applies</td><td class="num">fail</td><td class="num">pass</td></tr>
+        <tr><td>nested create</td><td>a nested create of the mutated model is recorded as not interceptable</td><td class="num">fail</td><td class="num">pass</td></tr>
+      </table>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Verdicts</h2></div>
+
+      <div class="finding stands">
+        <div class="finding-hd"><span class="v">stands</span><span class="where">e3-round-04-plan §06</span><span class="ttl">The six parity checks are capable of failing</span></div>
+        <div class="finding-bd"><p>Removing the shim turns all six red, and restoring it turns all six green. An assertion that has never failed has never been tested; these have now been seen to fail.</p></div>
+      </div>
+
+      <div class="finding unsupported">
+        <div class="finding-hd"><span class="v">unsupported</span><span class="where">ticket B1 · §08 step 2</span><span class="ttl">"Seen to fail before the shim existed"</span></div>
+        <div class="finding-bd"><p>May be true. The evidence does not establish it: it was not recorded, and the history that could show it was squashed. The red run above happened after the shim, the tests and the results all existed.</p></div>
+      </div>
+
+      <div class="finding unsupported">
+        <div class="finding-hd"><span class="v">unsupported</span><span class="where">this review's red run</span><span class="ttl">The checks failed for the reason §06 names</span></div>
+        <div class="finding-bd"><p>The harness reports each test's state, not the assertion that tripped. All six failing is consistent with the right reasons, but a blunt neuter makes every check fail at once and does not show that each one is sensitive to its own operator. A sharper test neuters one operator at a time. That was not done.</p></div>
+      </div>
+
+      <div class="finding unsupported">
+        <div class="finding-hd"><span class="v">unsupported</span><span class="where">e3-round-04-plan §06 row 5</span><span class="ttl">Parity: the same statements run against Postgres-with-trigger and prismock-with-shim</span></div>
+        <div class="finding-bd"><p>The Postgres side was not re-run: Docker was not running. The test's expectations are outcomes recorded earlier from <code>mutation-operator-smoke.ts</code> and from a probe through cal.com's client. This review therefore shows the store side matches those recorded outcomes, not a fresh Postgres run.</p></div>
+      </div>
+
+      <div class="finding unsupported">
+        <div class="finding-hd"><span class="v">unsupported</span><span class="where">e3-round-04-plan §06 row 1</span><span class="ttl">A fixture test writes Booking.status: one write, attributed to its test and span</span></div>
+        <div class="finding-bd"><p>Not reproduced. Test and span attribution is exercised by the capture and store unit tests, which this round did not neuter. The parity test above checks that writes are observed, not their attribution.</p></div>
+      </div>
+
+      <div class="finding stands">
+        <div class="finding-hd"><span class="v">stands</span><span class="where">e3-review-04.html</span><span class="ttl">The store-arm and union figures</span></div>
+        <div class="finding-bd"><p>Reviewed for this question only and not changed: the shim now fails its checks when removed, which is the property that was missing. The figures were not re-derived. <code>stands</code> here means nothing in this round contradicts them, not that they were re-measured.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>E3 round 04 plan review 01 · 2026-11-07<br>
+      Follows <a href="e3-round-04-plan.html">e3-round-04-plan</a>, unedited. Closes the evidence item of B1 (issue #8) as <em>reconstructed</em>, not as met. <a href="index.html">Index</a></p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

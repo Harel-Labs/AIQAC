@@ -318,7 +318,7 @@ const PH = [
 
 // s = default status, d = dependencies, ty = type, sz = size (S under a day, M a few days, L a week or more)
 const T = [
-{id:"B1",ws:"b",ty:"build",sz:"S",s:"doing",t:"Verify and commit the round 04 working tree",
+{id:"B1",ws:"b",ty:"build",sz:"S",s:"done",t:"Verify and commit the round 04 working tree",
  dl:"A clean working tree on a green bun run verify.",
  ac:["bun run verify passes: typecheck, lint, test, layers, conventions, determinism","Each check in e3-round-04-plan §06 was seen to fail before the shim existed, and the evidence is in the commit message or the review","The untracked chats/ and chats.zip are committed, ignored or moved, by decision","You stage and commit; no Co-Authored-By trailer (per your commit-message memory)"],
  g:"verify green",d:[],src:"e3-round-04-plan §06, §08 steps 2–3"},

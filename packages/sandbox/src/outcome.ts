@@ -166,7 +166,7 @@ export type BootBody = z.infer<typeof bootBodySchema>;
 
 export const BOOT_ARTIFACT = "qarth.dev/boot/1";
 
-export const MIGRATE_ARTIFACT = "qarth.dev/migrate/1";
+export const MIGRATE_ARTIFACT = "qarth.dev/migrate/2";
 
 /**
  * `migrate.json`'s body — the boot result plus which commands produced it.
@@ -180,6 +180,13 @@ export const migrateBodySchema = z.strictObject({
   install: z.string().nullable(),
   migrate: z.string().nullable(),
   nodeImage: z.string().min(1),
+  /**
+   * The npm that actually ran the install, probed inside the same container
+   * and workspace. Null only when the probe could not read one. Recorded
+   * because a version the repository pins and a version the image happens to
+   * ship are different facts, and E5 round 02 confused them.
+   */
+  npmVersion: z.string().nullable(),
   boot: bootBodySchema,
 });
 export type MigrateBody = z.infer<typeof migrateBodySchema>;

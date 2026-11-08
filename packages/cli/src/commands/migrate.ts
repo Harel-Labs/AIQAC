@@ -168,6 +168,7 @@ export async function migrateCommand(argv: readonly string[]): Promise<number> {
     install: detection.install,
     migrate: detection.migrate,
     nodeImage: nodeImageFor(detection.nodeVersion),
+    npmVersion: sandbox.npmVersion,
     boot: sandbox.body,
   };
   const migrateArtifact: Artifact<MigrateBody> = {

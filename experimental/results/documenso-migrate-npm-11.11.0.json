@@ -1,0 +1,913 @@
+{
+  "body": {
+    "boot": {
+      "composeFiles": [],
+      "databaseImage": null,
+      "databaseService": "database",
+      "hostPort": 0,
+      "logicalDecoding": false,
+      "outcome": "migrate-failed",
+      "rung": null,
+      "stages": [
+        {
+          "detail": "",
+          "durationMs": 432,
+          "outcome": "ready",
+          "stage": "workspace"
+        },
+        {
+          "detail": "",
+          "durationMs": 6,
+          "outcome": "ready",
+          "stage": "resolve"
+        },
+        {
+          "detail": "",
+          "durationMs": 1,
+          "outcome": "ready",
+          "stage": "overlay"
+        },
+        {
+          "detail": "",
+          "durationMs": 1,
+          "outcome": "ready",
+          "stage": "env"
+        },
+        {
+          "detail": "",
+          "durationMs": 392,
+          "outcome": "ready",
+          "stage": "up"
+        },
+        {
+          "detail": "",
+          "durationMs": 1497,
+          "outcome": "ready",
+          "stage": "health"
+        },
+        {
+          "detail": "",
+          "durationMs": 109781,
+          "outcome": "ready",
+          "stage": "install"
+        },
+        {
+          "detail": "! Corepack is about to download https://registry.npmjs.org/npm/-/npm-11.11.0.tgz\nwarn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).\nFor more information, see: https://pris.ly/prisma-c",
+          "durationMs": 3074,
+          "outcome": "migrate-failed",
+          "stage": "migrate"
+        },
+        {
+          "detail": "",
+          "durationMs": 51,
+          "outcome": "ready",
+          "stage": "guard"
+        }
+      ],
+      "totalMs": 167385
+    },
+    "install": "npm ci",
+    "migrate": "npm run prisma:migrate-deploy",
+    "nodeImage": "node:22-bookworm",
+    "npmVersion": "11.11.0"
+  },
+  "inputs": {
+    "files": [
+      {
+        "hash": "sha256:d13bc5afba74ecda4ade236794e9e3cb3149483f9bd3f1b43e625b4198dc6739",
+        "mode": "read",
+        "path": "package.json"
+      },
+      {
+        "hash": "sha256:def1213f370dec5b2e38139ed9cb2a9e9cc7ae01240c09b7b95ffc737719f0f2",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230404095503_initial_migration/migration.sql"
+      },
+      {
+        "hash": "sha256:340d59e01198011d379d9b24e9cae093e52783cf72fa0890a30121bc07b908d6",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230411134605_doc_208/migration.sql"
+      },
+      {
+        "hash": "sha256:ada4f284bab4cc0229f8860c1f4ffe7f2dbe5ed3bf26c7e620e5a67a1b943173",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230421134018_doc_214_add_signed_at_field/migration.sql"
+      },
+      {
+        "hash": "sha256:3d0ba4b42369bb353f425e5826424145f91e6e24e98d256d879886c657be3644",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230505085625_create_subscription_table/migration.sql"
+      },
+      {
+        "hash": "sha256:ec5b23dda475dda50ecec9b50d1124d4bbf7f006326f7c2d182f1a3affa042ab",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230505085908_update_unique_constraint/migration.sql"
+      },
+      {
+        "hash": "sha256:ce324ce54931c77bc30f11cbb340b226fe97c230d989795c405e33842c4ff90c",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230505091928_add_past_due_value/migration.sql"
+      },
+      {
+        "hash": "sha256:f0e58f99722383da20f9537ba020752564a2a9e8ccb5765b33f3385f9031c9f5",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230605122017_password_reset/migration.sql"
+      },
+      {
+        "hash": "sha256:34839008d882dcc9d181eb732d73714d28ba4608f6676f96750167b1a996fcb1",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230605164015_expire_password_reset_token/migration.sql"
+      },
+      {
+        "hash": "sha256:3e22351292845960a3a7cfd333f7a4984d699e4c4d9a4620f92aac9a4932d284",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230617040606_add_name_field/migration.sql"
+      },
+      {
+        "hash": "sha256:b02ee04a1fa2cdf37bfcf51d8f287597775c6cfdc79ae390636ca8dfc73a2a81",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230617041623_add_email_field/migration.sql"
+      },
+      {
+        "hash": "sha256:9d877066c9035921ba50807fff47c441f2c1fd3f858cdec0fffc2f72cc3ea138",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230621130930_add_width_and_height_for_fields/migration.sql"
+      },
+      {
+        "hash": "sha256:21c14461ba2d12c1ca418803f72363ef43e4164074226931b41ad72c5f936471",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230621131348_add_document_id_and_email_index/migration.sql"
+      },
+      {
+        "hash": "sha256:787d75155985a7288b8c3fa240bc14919f596107ae850208bea5cf34463fb134",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230621133446_migrate_field_position_to_float/migration.sql"
+      },
+      {
+        "hash": "sha256:a987f250be17c3da208fe334c3f760b2a604eec4918ac700ed8e3c1c7644d6a1",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230829165148_user_sharing_link/migration.sql"
+      },
+      {
+        "hash": "sha256:0168989240835e62f4bf711952967566f6f2adaed2844912492de33fb4644be7",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230829180915_recipient_id_for_user_id/migration.sql"
+      },
+      {
+        "hash": "sha256:b1afadcd800c78bc622c2b237365be95706063cc49a849c39a14e817252b466a",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230830053354_add_service_user/migration.sql"
+      },
+      {
+        "hash": "sha256:0f4170362a339a69d587fbbb2ccfcc4a8ab6d050f9f353096cce79f8dbf74bad",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230901083000_add_user_signature_column/migration.sql"
+      },
+      {
+        "hash": "sha256:054baa7c9ed4e362ab9fb16eaee50b37dc64c18190dd7e8207c1d62643ed7938",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230907041233_add_document_data_table/migration.sql"
+      },
+      {
+        "hash": "sha256:88faf15839b6a55211e16d810be5693a38b309f12243795fa23182e1e9da61ec",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230907074451_insert_old_data_into_document_data_table/migration.sql"
+      },
+      {
+        "hash": "sha256:9bc470e7685717fdd43a913079639a659803004b1ac4d4ac1393dd9527570547",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230907075057_user_roles/migration.sql"
+      },
+      {
+        "hash": "sha256:5e23c62045cfcda57f9357ebcae02a65d0432694a9ff69c56e5b78bc0419764b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230907080056_add_created_at_and_updated_at_columns/migration.sql"
+      },
+      {
+        "hash": "sha256:6280cda507012ca3cb3d3a573cf4522722cd50bb8b13381956666b1c7db2c46d",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230907082622_remove_old_document_data/migration.sql"
+      },
+      {
+        "hash": "sha256:ef0949b5236b5e927460128a0c55ffdd4f63d8add58b15f520be15195e03043d",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230912011344_reverse_document_data_relation/migration.sql"
+      },
+      {
+        "hash": "sha256:eff20c9f55d2a4076087e05f8810958bb5934fc902fe8c3b2a02552c6b5c054b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230914031347_remove_redundant_created_column/migration.sql"
+      },
+      {
+        "hash": "sha256:dbd96a30beff346c499ac60a6e943f9f78ec22b66829db957e27f7f406428863",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230917190854_password_reset_token/migration.sql"
+      },
+      {
+        "hash": "sha256:e8279e118e754312495838d9e7abd815044bc489f9c91eb902e77c5c18ee4ba4",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230918111438_update_subscription_constraints_and_columns/migration.sql"
+      },
+      {
+        "hash": "sha256:d41b359df0548939396157d52868220d9733394aeca79afb47d816232db32a3d",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230920052232_document_meta/migration.sql"
+      },
+      {
+        "hash": "sha256:bb7688f8ccae1ac0c7a9a058b2fd0aaa087b2135855118b85f14f25c1dc3fc30",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230920060743_update_share_link_schema/migration.sql"
+      },
+      {
+        "hash": "sha256:e36ba0802447ccc0fd036dd9698516b3248c3c7cf25999f28f9e3a24b536b540",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230920124941_fix_documentmeta_relation/migration.sql"
+      },
+      {
+        "hash": "sha256:51e6dabf5da59a55eb356dd0bd71b75dd7d2251da22731a235c75671f22eaf85",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20230922121421_fix_document_meta_schema/migration.sql"
+      },
+      {
+        "hash": "sha256:418a042a12682785269393dff5ed3a01ddaf11ffc0dc5e1353ce12a8b2d3d189",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231013012902_add_document_share_link_delete_cascade/migration.sql"
+      },
+      {
+        "hash": "sha256:29a3cc39d2236e0ea8c42d69e55ea7cb462bd81be6785ffcc40bd1bf52167cf2",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231025074705_add_email_confirmation_registration/migration.sql"
+      },
+      {
+        "hash": "sha256:4a8858d2a48923e2ba0fd27ab5265b0144116702abe4dc5967edb698353195de",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231028094931_add_user_timestamp_columns/migration.sql"
+      },
+      {
+        "hash": "sha256:46ed425797d8dbf0f1a302a81bb01e96b9d01d4946ca94217f73b0ec71f453a0",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231028095542_use_now_for_last_signed_in/migration.sql"
+      },
+      {
+        "hash": "sha256:e4bc64ff76970a64923d8bd4d8bb69dea2d2a0fc16dbdbbfb69ab9ac6550e26b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231030055821_add_database_indexes/migration.sql"
+      },
+      {
+        "hash": "sha256:67f6752b04c4359c5f06c13ca1f63a50f2f81997890247f4d3d15b59cff06298",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231031072857_verify_existing_users/migration.sql"
+      },
+      {
+        "hash": "sha256:b999a287a0d205764ed651f2a1863cdfe6a0c1c902039af0b005b93ec0cf3fea",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231103044612_add_completed_date/migration.sql"
+      },
+      {
+        "hash": "sha256:b8d9e4d24efcbb5e95b3e43bf74254cdc70748dd3109ada37acaff9227e90691",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231105184518_add_2fa/migration.sql"
+      },
+      {
+        "hash": "sha256:34bb3b322a993e539b88fd801f2a3d5013cd1b911274077bafa555973f177b84",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231123132053_public_api_api_token/migration.sql"
+      },
+      {
+        "hash": "sha256:7c6feff6a7e49c1c26efd75d852d8e34a77274730f44877f23afbe029f662b2b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231202134005_deletedocuments/migration.sql"
+      },
+      {
+        "hash": "sha256:a9a70d524facd8f2564e7ce2927419b6a0d6945f3400fe93126d7687fe7e23eb",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231202220928_add_recipient_roles/migration.sql"
+      },
+      {
+        "hash": "sha256:4f6979c5c20ee65b05b1ec90e685aed27f419ad9cefe865c3d518e274d1cceeb",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231205000309_add_cascade_delete_for_verification_tokens/migration.sql"
+      },
+      {
+        "hash": "sha256:6dd91fe213979a6d7a06956b463875057a07a6d7b2f7c4d4c86507f9d00dd9fa",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231206073509_add_multple_subscriptions/migration.sql"
+      },
+      {
+        "hash": "sha256:67ee37f973525527670d66d507fe7479bea18fdc02ed5752c0d57430d19a1038",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231207134820_add_document_meta_dateformat_timezone/migration.sql"
+      },
+      {
+        "hash": "sha256:71c3a41d927191f657c0f8cf8d44edc7d0d9aac3e624a9bcd755f1a013ee3365",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231220124343_add_cascade_delete_user_apitoken/migration.sql"
+      },
+      {
+        "hash": "sha256:54c9b8647bb82669ac5d16aeb76d88c320a9c567146bb9f9327721394c645c65",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20231221101005_add_templates/migration.sql"
+      },
+      {
+        "hash": "sha256:a43dc72648b371b0d2e327174afaae03cb4acd3eba944698dd08baaf28a6220b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240115031508_add_password_to_document_meta/migration.sql"
+      },
+      {
+        "hash": "sha256:5671be76aa48c106b14f6495c83d3852722a6baa01a2efaf5d5dee2e37d3ac08",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240131004516_add_user_security_audit_logs/migration.sql"
+      },
+      {
+        "hash": "sha256:b7cf0d2b8f1bf6b0bc9f0ff415bfeebd6de9fa6cfc0495e72f102b6c13616037",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240131132916_verify_paid_users/migration.sql"
+      },
+      {
+        "hash": "sha256:f310db88c3143dd196777b71ad8ba6d7584a7f4702129b4563dc83a944ec379b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240205040421_add_teams/migration.sql"
+      },
+      {
+        "hash": "sha256:f685432b6a1391573d293a042944f66545f30780bcd270138e793805d6fbf1cd",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240205120648_create_delete_account/migration.sql"
+      },
+      {
+        "hash": "sha256:bc60038d6f273f5b0ad026f8defd2cd43fc0f82e4d4dd5c390b149c762bf71e0",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240206051948_add_teams_templates/migration.sql"
+      },
+      {
+        "hash": "sha256:015f6c14aa6af02106961d4c810bef85f092997470207163841654b9de0d47bd",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240206111230_add_document_meta_redirect_url/migration.sql"
+      },
+      {
+        "hash": "sha256:fe59b37756e2e152f21ff917590b49120266b91258a1bea4a7baca9be0593bef",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240206131417_add_user_webhooks/migration.sql"
+      },
+      {
+        "hash": "sha256:4abbf2e24a266431ed3bf88e443d9216f7830bae40d247ccf43eed0204a51288",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240208135802_make_expiry_date_optional_api_tokens/migration.sql"
+      },
+      {
+        "hash": "sha256:0b6fa49339776e9e4c83712febf7d3464b5f64e85adabcaa8e74bc671ba440a3",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240209023519_add_document_audit_logs/migration.sql"
+      },
+      {
+        "hash": "sha256:d4126fc9a3ba74d1b5ae2af86d8547e5e8c51b23b6a19ce83a0b7aa99351520e",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240220115435_add_public_profile_url_bio/migration.sql"
+      },
+      {
+        "hash": "sha256:5a95cb4937da2f7062ea5e99607c1b9bdf13f719a2d0dd8d1e23dce0e85b5126",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240221055920_support_team_tokens/migration.sql"
+      },
+      {
+        "hash": "sha256:7d830df9359e1475a42aea952e9777a6a368ef90d0b2ff18df4bdc5c11818d45",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240222183156_display_banner/migration.sql"
+      },
+      {
+        "hash": "sha256:e97a78a1598b0ecf8543f45913b8142d32615ee846c97818308ddb6367baccd0",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240222183231_banner_show/migration.sql"
+      },
+      {
+        "hash": "sha256:5271578cd53f06d6279247dca41587f5d1f16d2f34169e69b4dd1fb1ea9d78f0",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240222185936_remove_custom/migration.sql"
+      },
+      {
+        "hash": "sha256:3f0c774581663267a7d2a41270ff7ab0cb00ef44b2c15751306bb7a06b23116f",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240222230527_change_banner_to_site_settings_model/migration.sql"
+      },
+      {
+        "hash": "sha256:618251a897d96becbd884d2c2f98ec2d743b5cd01e2705e9947f79aaae112766",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240222230604_add_site_banner_to_site_settings/migration.sql"
+      },
+      {
+        "hash": "sha256:fc33daa6cd604516b30d31008b9430d1f772c11226b025bb38ab282fe12e377d",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240224085633_extend_webhook_trigger_events/migration.sql"
+      },
+      {
+        "hash": "sha256:9b13e8aa8a1e4cac8a5869281727344e91161882dbc86b0c1a4c5bcf1c334206",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240226035048_add_recipient_referential_action_for_fields/migration.sql"
+      },
+      {
+        "hash": "sha256:2902c422b8dc418d7fee324c9ddff909024686a298980e76fa5248298e50cd9b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240227003622_migrate_to_cuids_for_webhooks/migration.sql"
+      },
+      {
+        "hash": "sha256:576f137347074fdb05e8e45647685feafa59118caff62efa6d65ed1d021b8635",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240227015420_add_webhook_call_table/migration.sql"
+      },
+      {
+        "hash": "sha256:1f6d75c6d41ef48fdf417550c0727ddfd276b80fdb6efc26707ced381ba0d28c",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240227023747_add_team_webhooks/migration.sql"
+      },
+      {
+        "hash": "sha256:e4131ac4d7625f7b505644ec9e1c2391cf4062e76b6f78c5e1524698d78ebb99",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240227031228_add_event_to_webhook_call_model/migration.sql"
+      },
+      {
+        "hash": "sha256:dfe39a02d789a736ea67b1db22239ac53793d5bce2ed378ab720bad68b7df47f",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240227111633_rework_user_profiles/migration.sql"
+      },
+      {
+        "hash": "sha256:c68b9bd76d6a5b35e4d79bd9f1fca8b1954e91a0ef20805eedcd8be72c7bdcc5",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240306060259_add_passkeys/migration.sql"
+      },
+      {
+        "hash": "sha256:3c7d4eca19dc19807e68b5f17581fe26a93e5d53c113d041514efe695d211dc1",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240311113243_add_document_auth/migration.sql"
+      },
+      {
+        "hash": "sha256:0e49b12dfc0e230e209afaf9296fbbb9d2df0f8c46fc04ee4cecaf5edb3d313d",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240327074701_add_secondary_verification_id/migration.sql"
+      },
+      {
+        "hash": "sha256:cefb95a07a068f1c1d466ad46b8deb8b4f6a70761f012dbaa15a47897d0c545e",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240408083413_add_form_values_column/migration.sql"
+      },
+      {
+        "hash": "sha256:858ec314c0e6e05d9fac03c1b466db252a21786004469c74b3e3a7d2c7da7e3a",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240408142543_add_recipient_document_delete/migration.sql"
+      },
+      {
+        "hash": "sha256:c81c499cdf325a1700263f9ac2790c0e42509a7af213ed56851143da27aa5719",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240413202001_add_oidc_auth/migration.sql"
+      },
+      {
+        "hash": "sha256:34bac6f2be667233ca49ac28df770c442d4a182fcce228b2667c7e8d1f97d590",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240418140819_remove_impossible_field_optional_states/migration.sql"
+      },
+      {
+        "hash": "sha256:a0f47525e79f6cffad782a2b42e8bbdc5a20b1ac71473e356ed273e447b456b7",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240424072655_update_foreign_key_constraints/migration.sql"
+      },
+      {
+        "hash": "sha256:e3e99b4275abe887f1d941e0b887047edfe8dee380378ca1810777ecacb6d223",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240503072448_add_more_field_types/migration.sql"
+      },
+      {
+        "hash": "sha256:7bf507407d21fe0a1009ba0d5efe1e1d7c2ed201ff9cb5523d61e56195e980bf",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240507131804_add_field_meta_for_advanced_fields/migration.sql"
+      },
+      {
+        "hash": "sha256:10e57918bf61576a210830594034cee2bc4d4ed5ef2172d60c2de04107298ec1",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240508150017_add_template_settings/migration.sql"
+      },
+      {
+        "hash": "sha256:219c873b9a0041b165f0889abc937aded24fe0a9fcb36e0dadf5d9892d83e1d9",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240516022236_add_background_job_models/migration.sql"
+      },
+      {
+        "hash": "sha256:49b297a3bebc520f2479afe5ae2708b62611b4be2e71a7f6ccfb392de82fa472",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240516030441_add_more_timestamp_columns_for_background_jobs/migration.sql"
+      },
+      {
+        "hash": "sha256:9e459af72db602e5661a88bba078c2ff3736412ba5977e7e421fb1131306f0fa",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240516032317_capture_payload_for_background_job/migration.sql"
+      },
+      {
+        "hash": "sha256:5e14f0f977fedd32f23602d452add6419a12fa6cbdd29334268ba5d4e65848cf",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240516034546_update_background_job_task_model/migration.sql"
+      },
+      {
+        "hash": "sha256:a7ff5e70bd4c913306c9637a2b63ea9b9622976c027c97f118e779e6be7f128e",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240530055436_add_template_direct_links/migration.sql"
+      },
+      {
+        "hash": "sha256:f668f59aae3ae960fbbc38ce41ed509eecb534e935ed3a89835367043a1c8d5e",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240530120101_add_missing_fields_to_account_model_for_oidc/migration.sql"
+      },
+      {
+        "hash": "sha256:9390894e715ce097256be5d9b745615ba5d338394331dcb1e8502b053500b1b4",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240606060033_add_public_profiles/migration.sql"
+      },
+      {
+        "hash": "sha256:642372ca722669c114e5a3f46025e7ab5c8a31164566edf35a0cbcd229526c8d",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240627050809_add_avatar_image_model/migration.sql"
+      },
+      {
+        "hash": "sha256:2026236281732bdf4f549641399d4ea46a34587cb8b592193745fa75b0afec06",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240712031001_add_external_id_column/migration.sql"
+      },
+      {
+        "hash": "sha256:8621490684d85c871c75866c8491e63940c96fbc239607d8cc8d3ea2b5a0e298",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240713043633_decline_team_invite/migration.sql"
+      },
+      {
+        "hash": "sha256:63abf2b8885d2fefeea5f9435301f2e5f199c2ab8120d9b668cc2765f9146032",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240730094430_add_document_visibility_scope_per_role/migration.sql"
+      },
+      {
+        "hash": "sha256:d95653a2e0b6df35c65879bff0246a1efb250cd2965121e6d1232d520ad7020f",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240802124021_signing_order/migration.sql"
+      },
+      {
+        "hash": "sha256:debb53bfaa14eef25ef491d17c1befdfacd0e9788f4ee3fa30bd2342bd30fc69",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240802163841_recipient_signing_order/migration.sql"
+      },
+      {
+        "hash": "sha256:07caf53b95134778af2b7d065deb9e6c00ebf7710392994e3b9018363b432cba",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240812065352_add_initials_field_type/migration.sql"
+      },
+      {
+        "hash": "sha256:c76a76bc892512507f0688784150c53e7a375c72712ac325e491eea2a80ab26f",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240826094312_add_document_visibility_enum/migration.sql"
+      },
+      {
+        "hash": "sha256:8396f6ff8f872459adee28fcc63baeaab5b38930a8c728f86e7d01508fecdbb5",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240828014236_add_completed_flag_for_verification_tokens/migration.sql"
+      },
+      {
+        "hash": "sha256:701214e8b1b85c5ae4427557c682d07bd5cff6ce14c7b6de2c85fcb9a6a820bb",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240913024015_add_signing_order_to_template_meta/migration.sql"
+      },
+      {
+        "hash": "sha256:32ec2f1c086a6b9ddf2229e4e3e92a0c5aa49db978d7a6dfab7eb498dcb3d518",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20240920084713_add_typed_signature_option/migration.sql"
+      },
+      {
+        "hash": "sha256:1691d348747d49cee17fc76aff46dfe322fc9a701f1c3c6a87a7bc69f282d96d",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241017035042_rename_typed_signature_option/migration.sql"
+      },
+      {
+        "hash": "sha256:53f6f01b11fdb105d99be4a6aaebdf1256299cfa2820d1e8be801093287ff4d1",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241021133616_add_global_team_settings/migration.sql"
+      },
+      {
+        "hash": "sha256:35474b568dea77d1b54b83ed6903f506e0c729dd4c029e8f636636498979170c",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241101103425_add_language_column_for_documents_and_templates/migration.sql"
+      },
+      {
+        "hash": "sha256:f3fd2fa7421b691e1e5c5ab19fbb6632665616b1d45971ed6dcec32224941ebb",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241101112106_enable_typed_signature_by_default/migration.sql"
+      },
+      {
+        "hash": "sha256:05da282782ce9f10664cbb4db94c3d03ba9d3eaaf226bf1837cdc5b87c0b8669",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241107034521_add_branding_to_team_settings/migration.sql"
+      },
+      {
+        "hash": "sha256:00e937e647d17f8d8c2b63b6f35d92a351fb31713c36483f8ddf9849c75fc633",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241107095908_add_document_email_setting/migration.sql"
+      },
+      {
+        "hash": "sha256:3c25f5ba66056c92c2ba00c26eb4457cf6c3f8523c150c12ceeec6d6c23f57c2",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241107223943_add_document_language_preference/migration.sql"
+      },
+      {
+        "hash": "sha256:ccc3f317f194f087779e528d0d62c5663e4b18a7dd5d4f14b268b4b3ef1b48b8",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241112223435_add_rejection_status_and_reason_to_recipient_schema/migration.sql"
+      },
+      {
+        "hash": "sha256:5860f781d5da601e8533343f93a7f4e00eb8bbfb16c3c3f7baa5b0e462c8bfc0",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241119123601_add_typed_signature_team_global_settings/migration.sql"
+      },
+      {
+        "hash": "sha256:fe21395b111eb85e93650f256e8deb9f8626ba5d7ebba3aaa13351bf7d0afbd1",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241122081012_download_document_without_certificate/migration.sql"
+      },
+      {
+        "hash": "sha256:72201b30ea4a3fd94e3757e460fe702ec12593f4a5fcbad418f4ae6fbeadcdac",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241126014353_add_typed_signature_setting_to_templates/migration.sql"
+      },
+      {
+        "hash": "sha256:cdd3a3964cd504704391f9a09445b9193365f4e8d494b9dc94d57bcebd23d421",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241203223835_add_document_rejected_webhook_enum/migration.sql"
+      },
+      {
+        "hash": "sha256:c5075d1840bbee1f20d219e9941e08965208da5b9dc700070239a76e66c8772f",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241217103826_add_disabled_property_user_table/migration.sql"
+      },
+      {
+        "hash": "sha256:1c69d1fb7cfa2f90ea028c018ad2927b43baff74bab9ba939d8188ca99a92ea5",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20241231121013_add_visibility_to_template/migration.sql"
+      },
+      {
+        "hash": "sha256:fa1f3ab93bd782639735d1a6cc0251005ebcaf766a51e692b6fa4a9bcee3574f",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250108133544_add_assistant_recipient_role/migration.sql"
+      },
+      {
+        "hash": "sha256:d483aa309c48408cbbfcbeafa0b9b9792b3f284908c17254b3e80cf17d9579a4",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250124135853_add_cancelled_event_webhooks/migration.sql"
+      },
+      {
+        "hash": "sha256:0eb8bb6680f7db8695844367a7323bd189f0e54027aec97f11bceed4ceb1d545",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250217120859_add_session_fields/migration.sql"
+      },
+      {
+        "hash": "sha256:e7577534e385cc718754f4e910af18aec1923c08425e7cefa1ef962a34058241",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250311103458_add_rejected_document_status/migration.sql"
+      },
+      {
+        "hash": "sha256:7e375ca5a7e108f1551501d93db0f69b2e9d4a18714092f3b4a0b1d739a807b8",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250313015104_add_signatures_toggle/migration.sql"
+      },
+      {
+        "hash": "sha256:a17b6b4c32d4c38badf933e3fcc52422be8fd8de3ff304da073d8c41d0ec02bf",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250318072444_add_document_folders/migration.sql"
+      },
+      {
+        "hash": "sha256:fdc055d5d49a140fc1ba725f1a9692ed2ba5bb905fbaf80a32053fb2bd4d93ec",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250320113205_add_dictate_signing_order_meta_field/migration.sql"
+      },
+      {
+        "hash": "sha256:d51bbcba1ddb4d4d0501d33b6db4d8cb60d5e1110e5b05b566cf04752c82a49d",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250320113413_add_signing_order_dictate_meta_field_to_templates/migration.sql"
+      },
+      {
+        "hash": "sha256:1f417f9118f737687ec268394187bdb317ce6617034e3cc944be9460c4881d1a",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250324135010_model_folder_update_id_type_and_add_pinned_property/migration.sql"
+      },
+      {
+        "hash": "sha256:ea60f18fb6e1fad320acd40633899d56e94ff4e2a06609834728fc34256dd057",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250328135807_add_folder_visibility/migration.sql"
+      },
+      {
+        "hash": "sha256:6d6bb18dcb2334ffa3d45415afec2e38663d8b6936e88a1e6504ee5b368d5f85",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250404111643_add_folder_type_and_template_folders/migration.sql"
+      },
+      {
+        "hash": "sha256:69c836ecc82818ae939bb58b86eb3cb4ebd3fb4fdd5831e7328a3d1898d08ed2",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250407124054_add_delete_oncascade_folder/migration.sql"
+      },
+      {
+        "hash": "sha256:3f121392c987818ba32c256cce533c79a68fbab28640a0749b06404d6d5bf517",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250423062206_add_legacy_field_insertion_column/migration.sql"
+      },
+      {
+        "hash": "sha256:ac8f7416de4e82a487a33979ac1331ce8ee0355957bff9c6b042712508f144bf",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250423062248_set_legacy_field_insert_default_to_false/migration.sql"
+      },
+      {
+        "hash": "sha256:45a732a871c117e0ad45c2641ab606d0e586d9b534ea8468a988c007ce9531b7",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250425015123_add_qr_token_to_document/migration.sql"
+      },
+      {
+        "hash": "sha256:dcaebbf759570e6956a8120beafdae52b0f3b52ed3e5e3ddc6ff6e1e74893374",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250501123616_add_embedded_authoring_team_flag/migration.sql"
+      },
+      {
+        "hash": "sha256:eda88e78c0ca3a34a0d1f833a00948e2cd2b6b1bf4d0c69a27cd2c20760c204e",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250522054049_add_id_generator/migration.sql"
+      },
+      {
+        "hash": "sha256:b4dcc3988dbdedff5464294218fdec2428c19d0eef805d8d617cd5ffffe80cc3",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250522054050_add_organisations/migration.sql"
+      },
+      {
+        "hash": "sha256:a19760f04e98cc884dfebee94e9eb6054ce8ece93d08aa5125e9db0eccb46d9f",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250611052525_add_session_revoke_enum/migration.sql"
+      },
+      {
+        "hash": "sha256:98e6e69755c224c930164fae9cbdf527e6db83730a03d33893c5d5794aebd08b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250710050651_add_email_domains/migration.sql"
+      },
+      {
+        "hash": "sha256:3ac13c7fdf2d5a6b50a7ae65b8b8c7a27d616f839d39a40d23ace8307462bc61",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250714060452_update_folder_delete_cascade/migration.sql"
+      },
+      {
+        "hash": "sha256:28f9065c3493eab6a60c9a2492969f3e755a2f78a2b041ece0af48ff416a209c",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250721085125_include_audit_trail_log/migration.sql"
+      },
+      {
+        "hash": "sha256:aa2962ac15e8b564784816f20a2a9b2743634c61f2e0b1fcba3208da5581fe4c",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250807011918_add_organisation_sso_portal/migration.sql"
+      },
+      {
+        "hash": "sha256:7520b5954395c510359da6d99d4dce9cef9e5f4510a3ae4065bb9345a158966f",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250917042725_remove_recipient_unique_email_constraints/migration.sql"
+      },
+      {
+        "hash": "sha256:b963299d9615c3f2bf0f24dd9522410c8b3a7731f08e1a3bdf93847065c22c79",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250918070643_remove_template_metadata/migration.sql"
+      },
+      {
+        "hash": "sha256:b41d67d64608353bc225a8e99d6d94c2c99c00a947bec910f798bec426b16490",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20250918070645_add_envelopes/migration.sql"
+      },
+      {
+        "hash": "sha256:65f9a09f35ec4bb68136dd3521b537a54da1ea0c9c789b76fe7c6d225d6ab238",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20251023021213_add_envelope_attachments/migration.sql"
+      },
+      {
+        "hash": "sha256:12a0b78925be6b413ff244a3037b82e0c3b9a48fec84a4ea602f7875eb5c9f64",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20251023021214_add_envelope_item_limits/migration.sql"
+      },
+      {
+        "hash": "sha256:8820ca71bc5f28966ce1850697bde81bcd3a56a343206d55dd493b9bf3b8bfcd",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20251101000330_add_new_webhook_events/migration.sql"
+      },
+      {
+        "hash": "sha256:f4bb31444590a0152ac758e1d8a1088e01e31d03b75ee9bc8c7f90dad47cd3d9",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20251112224336_add_database_indexes/migration.sql"
+      },
+      {
+        "hash": "sha256:ad25c6d618b18ac5b7f959f71d4c8670076ddef417271df6c8a97cd2460110e4",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20251126053402_add_insights_indexes/migration.sql"
+      },
+      {
+        "hash": "sha256:a9755abce91c45bd92ff2c67e7892d69406789bae6c655917a24db38907e7a8b",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20251201000000_add_ai_features_enabled/migration.sql"
+      },
+      {
+        "hash": "sha256:393363c49bb5e41da42a607f8528a76775c10874fb4cef7e585cde77a873142a",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20251202122345_add_default_recipients/migration.sql"
+      },
+      {
+        "hash": "sha256:d7dcd213aaf845184b43b02031d34789cb96a7a5c518443a4c3e1c09a3f096e7",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20251203095514_delegate_document_ownership/migration.sql"
+      },
+      {
+        "hash": "sha256:d12fc505402146f912c70d20c88dbff8fb48a4f1b4bc086dde5db622d9c7ccba",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260113022858_add_envelope_id_index_to_document_audit_log_table/migration.sql"
+      },
+      {
+        "hash": "sha256:91776195b425a512743a75847294de93173c95527429fd3a0fa66f2c39b30c97",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260219091107_add_recipient_expirations/migration.sql"
+      },
+      {
+        "hash": "sha256:2261433f3aa82b61cd1c077870fd6e06e2cdd14871444a8700385f8328e1cb2e",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260219141233_add_rate_limit_table/migration.sql"
+      },
+      {
+        "hash": "sha256:152a1f75c303f2bebc59b33a8b94cf409bb75194e81ab09173e7366200a5adfe",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260224000000_add_email_domain_last_verified_at/migration.sql"
+      },
+      {
+        "hash": "sha256:1b4c2c29e79d7d673f37244469b4f304a0a86c8f68b6cbb18043e759213f1786",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260302223702_optimize_recipient_indexes/migration.sql"
+      },
+      {
+        "hash": "sha256:117df2d15c50c77fe8711fa6eac806722f1ca16450f2876ab119463cbc6e2865",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260311000000_add_organisation_template_type/migration.sql"
+      },
+      {
+        "hash": "sha256:dace38f0f224e6f79260b0c6f171f68ea8336b6dd108ac98887aaf58c5c9ade9",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260401000000_add_reminder_settings/migration.sql"
+      },
+      {
+        "hash": "sha256:506945d2928c2143a2e6d18aff8ae0a81d25d14e96c392ad8eae13532c41a7b7",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260408052212_add_set_null_for_audit_log_foreign_key/migration.sql"
+      },
+      {
+        "hash": "sha256:0cd1b440edcf97a1e41b64fabd5813436dffa656a6ab744256ec8c5244058aa6",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260504000000_add_allow_personal_organisations_to_auth_portal/migration.sql"
+      },
+      {
+        "hash": "sha256:478e375f775a9f9b1d89676a71e653007f3e437da84004cf726b4b6fed9b38b9",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260507043737_add_custom_css_branding/migration.sql"
+      },
+      {
+        "hash": "sha256:544bca24bb4f1dbd0c81898f4e8cc6b61167b4998ff019e3de72dc86261d2f52",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260525103410_add_signature_level_and_csc_tables/migration.sql"
+      },
+      {
+        "hash": "sha256:f4f3f5633d2b0725e197b7fba595607fd885aab05f6a22837cbdbd4a3917c9d9",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260529132406_add_org_rate_limits/migration.sql"
+      },
+      {
+        "hash": "sha256:4306017629aa045a0da04df060671107f98c2093abef01075c42b562af556606",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260603015431_add_email_reports_stat/migration.sql"
+      },
+      {
+        "hash": "sha256:bb592371e11780637ad5dfe1dcdb02cc14be272212a3fc5c8913d015bfe5ee4e",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260604143030_add_email_transports/migration.sql"
+      },
+      {
+        "hash": "sha256:04167517bbe26cb06fff3b8d382c094dbfa2f6321be64fe2fe8a38a3522a5809",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260616120000_add_cancelled_document_status/migration.sql"
+      },
+      {
+        "hash": "sha256:8ad8691dc9df4c934c41d5a00261cb4cd28d72e37572877f75102024ce73a153",
+        "mode": "read",
+        "path": "packages/prisma/migrations/20260622120000_add_recipient_reminder_count/migration.sql"
+      },
+      {
+        "hash": "sha256:3011d8802305348359e992265f6d67d2e8a97cab0d0f60e874c91df8cd10aaa4",
+        "mode": "read",
+        "path": "packages/prisma/schema.prisma"
+      }
+    ],
+    "git": {
+      "dirty": false,
+      "sha": "617f8cc204d73a93290085350bc284157c0aef44"
+    },
+    "hash": "sha256:edcef99c821bc45f2fd96c697176453d947ad0e254509b4de8e536bd71a248a5"
+  },
+  "producer": "@qarth/sandbox@0.0.01",
+  "provenance": {
+    "kind": "direct"
+  },
+  "schema": "qarth.dev/migrate/2"
+}

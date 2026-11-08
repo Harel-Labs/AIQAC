@@ -77,6 +77,8 @@ export {
   readServerVersion,
   type CatalogTable,
 } from "#src/catalog.ts";
+
+export { checkIdentity, type DeclaredColumn } from "#src/identity.ts";
 export {
   containerIdFor,
   readDatabaseCredentials,

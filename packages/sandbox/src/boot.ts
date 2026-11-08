@@ -5,6 +5,7 @@ import {
   assignedPort,
   compose,
   containerIdFor,
+  daemonReachable,
   readWalLevel,
   waitForPostgres,
 } from "#src/docker.ts";
@@ -43,7 +44,19 @@ export interface BootOptions {
   readonly nodeImage?: string | null;
   /** Absent or null skips verification. Only meaningful once `migrate` ran. */
   readonly verify?: VerifyInput | null;
+  /** Whether the container runtime answers. Injectable so a lost daemon can be tested on a healthy host. */
+  readonly daemonProbe?: () => Promise<boolean>;
 }
+
+/** Stages that call docker. A failure elsewhere cannot be the daemon's. */
+const DOCKER_STAGES: ReadonlySet<StageResult["stage"]> = new Set([
+  "up",
+  "health",
+  "install",
+  "migrate",
+  "verify",
+  "replica-identity",
+]);
 
 export interface BootedSandbox {
   readonly body: BootBody;
@@ -60,6 +73,7 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
   const timeoutMs = options.timeoutMs ?? 600_000;
   const healthTimeoutMs = options.healthTimeoutMs ?? 180_000;
   const stages: StageResult[] = [];
+  const probe = options.daemonProbe ?? daemonReachable;
   const startedAll = Date.now();
 
   const before = await gitSnapshot(options.repo);
@@ -93,10 +107,20 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
       stages.push({ stage: name, outcome: "ready", durationMs: Date.now() - at, detail: "" });
       return value;
     } catch (error) {
-      const failure =
+      const own =
         error instanceof BootError
           ? error
           : new BootError(name, "timeout", error instanceof Error ? error.message : "unknown");
+      // Ask the daemon rather than read the error: a corpus-side code is only
+      // honest if the runtime was there to produce it.
+      const lost = DOCKER_STAGES.has(name) && !(await probe());
+      const failure = lost
+        ? new BootError(
+            name,
+            "infrastructure-lost",
+            `docker daemon unreachable (was: ${own.outcome})`,
+          )
+        : own;
       stages.push({
         stage: name,
         outcome: failure.outcome,

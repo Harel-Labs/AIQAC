@@ -18,6 +18,7 @@ something to read. Overlay only — the target's compose is never edited.
 | `migrate.ts`     | Phase A: install/migrate/verify — see below                                |
 | `replica.ts`     | REPLICA IDENTITY FULL, set after migrate and verified by query — see below |
 | `boot.ts`        | The stage pipeline: sequencing, teardown, the taxonomy                     |
+| `rate.ts`        | The boot-success rate; `infrastructure-lost` leaves the denominator        |
 | `psql.ts`        | SQL on stdin, and which database inside the container it is asked of       |
 | `slot.ts`        | One replication slot's lifecycle: create, peek, consume, drop on exit      |
 

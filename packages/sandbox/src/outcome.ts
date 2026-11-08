@@ -123,6 +123,12 @@ export const bootOutcomeSchema = z.enum([
   "replica-identity-wrong",
 
   // any stage
+  /**
+   * The container runtime stopped answering. Instrument-side, never a corpus
+   * fact: assigned only by asking the daemon (`daemonReachable`), never by
+   * matching error text, and excluded from the success-rate denominator.
+   */
+  "infrastructure-lost",
   "timeout",
   "workspace-failed",
 ]);

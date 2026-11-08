@@ -77,8 +77,10 @@ export {
   readServerVersion,
   type CatalogTable,
 } from "#src/catalog.ts";
+export { bootRate, type BootRate, type BootRun } from "#src/rate.ts";
 export {
   containerIdFor,
+  daemonReachable,
   readDatabaseCredentials,
   runInWorkspace,
   type DatabaseCredentials,

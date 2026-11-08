@@ -19,6 +19,23 @@ export async function compose(
   return stdout;
 }
 
+/**
+ * Whether the container runtime answers at all. This is the only source for
+ * `infrastructure-lost`: the daemon is asked, and no error text is read. A
+ * `docker info` that cannot reach the server exits non-zero.
+ */
+export async function daemonReachable(): Promise<boolean> {
+  try {
+    await run("docker", ["info", "--format", "{{.ServerVersion}}"], {
+      timeout: 15_000,
+      encoding: "utf8",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The running container id for a compose service — needed to share its network namespace. */
 export async function containerIdFor(files: readonly string[], service: string): Promise<string> {
   const out = await compose(files, ["ps", "-q", service], 30_000);

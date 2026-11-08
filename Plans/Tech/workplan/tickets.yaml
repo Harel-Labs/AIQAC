@@ -300,7 +300,7 @@ tickets:
     phase: P1
     type: review-artifact
     size: M
-    status: todo
+    status: done
     parked: true
     deliverable: "A plan document, written before any run."
     gate: plan reviewed before code
@@ -311,6 +311,7 @@ tickets:
       - "Targets the stub-using files round 04 skipped (default: {} and vi.fn())"
       - Says which of the 352 ‘neither’ elements it can reach and which it cannot
       - Checks that must fail first are listed
+      - "Written as e3-round-05-plan.html: 11 elements cannot be reached, 102 are candidates, 239 unlikely; the plan awaits review before any code"
     source: e3-round-04-plan §01
   - id: E3-7
     title: Decide a declaration source for in-memory application state

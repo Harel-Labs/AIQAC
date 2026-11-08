@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 third target — criteria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+.shell{grid-template-columns:minmax(0,1fr)}
+</style></head>
+
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Pre-registration · E3 · written before any candidate is examined · internal</p>
+    <h1>What a third E3 target must satisfy, fixed before looking</h1>
+    <p class="standfirst">E3 has been answered on two repositories and has no quotable headline. A third is wanted, and the corpus has already produced two adapters overfitted to a single repository. Choosing a target after seeing the candidates invites the same mistake again, so the criteria are written, committed and pushed first. Three are gates. Two are recorded beside the result and reject nothing.</p>
+    <div class="meta-row">
+      <div>Status<b>proposal — for review</b></div>
+      <div>Resolves<b>ticket E3-5 · issue #17</b></div>
+      <div>Gates<b>C2 runner · C4 not bimodal · C5 R5 gate</b></div>
+      <div>Denominator<b>none — no measurement on this page; the criteria are applied to candidates in a later review, each over its own test files</b></div>
+      <div>Date<b>2026-11-08</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>The criteria</h2></div>
+      <table class="grid">
+        <tr><th>#</th><th>Criterion</th><th>Role</th><th>Source</th></tr>
+        <tr><td>C2</td><td>The test runner is vitest or jest. A jest hook will be built if the chosen target needs one.</td><td><span class="vd e">gate</span></td><td>issue #17; the existing hook is vitest-only</td></tr>
+        <tr><td>C4</td><td>Not bimodal: between 10% and 90% of test files reference the repository's database client, by import or by mock, and at least 20 files do.</td><td><span class="vd e">gate</span></td><td>e3-requirements §06; documenso</td></tr>
+        <tr><td>C5</td><td>Passes the R5 gate: relational coverage ≥ 10% and ≥ 5 relational elements used.</td><td><span class="vd e">gate</span></td><td>e3-r5-coverage-threshold §01</td></tr>
+        <tr><td>C1</td><td>Postgres is the database. The ORM is not constrained, and a migration history is recorded, not required.</td><td><span class="vd o">recorded</span></td><td>v0.0.01 stack boundary; dub</td></tr>
+        <tr><td>C3</td><td>At least 200 test cases (<code>it</code> and <code>test</code> calls; a table-driven test counts once).</td><td><span class="vd o">recorded</span></td><td>e3-requirements §06</td></tr>
+      </table>
+      <p>A gate failure rejects the candidate and the reason is written down. A recorded criterion never rejects, but its value is printed next to the result, so a suite under 200 cases is visible as one.</p>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>What this changes, and what it does not</h2></div>
+      <p>Earlier corpus entries were rejected for instrument reasons: n8n because the only schema adapter reads Prisma, dub because it is MySQL with no migrations. The decision here is that new adapters will be built, so an ORM other than Prisma and a runner other than vitest no longer reject a repository on their own. n8n and twenty become candidates again, and are recorded as <code>target-unreachable</code> only if the adapter they need is not built.</p>
+      <p><strong>Postgres stays.</strong> The v0.0.01 boundary is a Postgres stack, and no adapter is planned for another database. That is why C1 remains a recorded criterion on the database and drops the ORM.</p>
+      <div class="tension">
+        <span class="tag">Two positions in e3-requirements §06 are loosened</span>
+        <p><strong>≥ 200 tests</strong> was a requirement and is now recorded. The reason it existed still holds — below 200, one fixture-heavy file moves a percentage more than the thesis does — so the count is printed with every result and a result over a small suite says so. <strong>Prisma + migrations</strong> was a requirement and is now recorded. Both loosenings are a choice made for this ticket, not new evidence about the requirements.</p>
+      </div>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>C5 before the suite is run, and the order it forces</h2></div>
+      <p>R5 is computed from the state graph, which needs a schema adapter. For a Prisma repository that exists. For any other ORM it does not, and C5 cannot be checked statically. Until the adapter exists, C5 for that candidate is <code>pending adapter</code>. It is never <code>pass</code>, and a pending candidate is not selected on the strength of a criterion it has not met.</p>
+      <p>This ticket therefore chooses and pins a target. Building an adapter is separate work with its own ticket. If the best candidate by C2 and C4 needs one, the outcome of E3-5 is that candidate pinned with C5 <code>pending adapter</code>, and the gate "n for E3 is 3" is not met until C5 is measured.</p>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>The candidate pool, fixed now</h2></div>
+      <ul>
+        <li>The <code>candidates</code> in <code>experimental/corpus/repos.yaml</code>: twenty, trigger.dev, medusa. cal.com is already an E3 target and is not a candidate.</li>
+        <li>One GitHub search for TypeScript repositories using Postgres with vitest or jest, the top 20 by stars, run once. The query and the result list are saved in the review, so the pool cannot be changed after the results are seen.</li>
+        <li>Rejected already and not re-screened: documenso (C4), bun, langchain, dub (MySQL). Formbricks is an existing E3 target.</li>
+      </ul>
+    </section>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Method, and the check that must fail first</h2></div>
+      <ol class="body-list">
+        <li>Screen without cloning, through the GitHub API and git trees: C2 and C1 from manifests, C3 and C4 by counting.</li>
+        <li>Clone only a candidate that passes C2 and C4, then compute C5.</li>
+        <li>Write each candidate's result and reason in a new review artifact, and append it to the index.</li>
+      </ol>
+      <p><strong>The C4 counter is tested before it is used.</strong> It is run on documenso, which it must reject (9 pure unit tests against 125 specs that all touch the database, about 93%), and on cal.com, which it must accept. If it cannot reject documenso it has not been tested, and no candidate is counted with it.</p>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Outcomes</h2></div>
+      <table class="grid">
+        <tr><th>Outcome</th><th>What is written</th></tr>
+        <tr><td>one passes</td><td>A <code>repos.yaml</code> entry with <code>role: target</code>, <code>experiments: [E3]</code> and a pinned SHA</td></tr>
+        <tr><td>passes, C5 pending</td><td>The same entry, with C5 stated as pending the named adapter</td></tr>
+        <tr><td>none qualifies</td><td>A note saying so, with each rejection and its reason. The gate allows this, and n for E3 stays two.</td></tr>
+      </table>
+    </section>
+
+    <footer>
+      <p>E3 third target — criteria · 2026-11-08<br>
+      Resolves ticket E3-5 (issue #17). Follows <a href="e3-requirements.html">e3-requirements</a> §06 and <a href="e3-r5-coverage-threshold.html">e3-r5-coverage-threshold</a>, both unedited. <a href="index.html">Index</a></p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

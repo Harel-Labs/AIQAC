@@ -122,6 +122,7 @@ export async function e4Command(argv: readonly string[]): Promise<number> {
       recorder,
       schemaPath: loaded.schemaPath,
       expected: { tables: loaded.facts.tables.length, enums: loaded.facts.enums.length },
+      declaredColumns: loaded.facts.columns.map((c) => ({ table: c.table, column: c.name })),
       held,
     });
     const { files, service, catalog, probe } = env;

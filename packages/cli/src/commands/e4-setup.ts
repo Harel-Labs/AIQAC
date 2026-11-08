@@ -6,6 +6,8 @@ import {
   boot,
   BootError,
   checkCounts,
+  checkIdentity,
+  type DeclaredColumn,
   containerIdFor,
   planMigrations,
   PsqlError,
@@ -92,6 +94,8 @@ export interface SetupOptions {
   /** Repo-relative, as `@qarth/schema` found it. */
   readonly schemaPath: string;
   readonly expected: { readonly tables: number; readonly enums: number };
+  /** Physical columns the static schema names; compared by name to the migrated catalog. */
+  readonly declaredColumns: readonly DeclaredColumn[];
   /** Set as soon as boot returns, so the caller can tear down whatever fails after it. */
   readonly held: { sandbox: BootedSandbox | null };
 }
@@ -153,5 +157,12 @@ export async function runSetup(o: SetupOptions): Promise<E4Environment> {
 
   const serverVersion = await setupStep("baseline", () => readServerVersion(files, service));
   const catalog = await setupStep("baseline", () => readCatalog(files, service));
+  // Counts agreed while eleven names were wrong (e5-round-03-plan pointer 04).
+  await setupStep("census", async () => {
+    const problems = checkIdentity(o.declaredColumns, catalog);
+    if (problems.length > 0) {
+      throw new SetupFailure("census", problems.join("; "));
+    }
+  });
   return { sandbox, files, service, plan, census, serverVersion, catalog, probe };
 }

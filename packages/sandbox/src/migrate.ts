@@ -1,6 +1,8 @@
 import { psqlText, runInWorkspace } from "#src/docker.ts";
 import { redactPaths, stderrOf } from "#src/diagnostics.ts";
 import { BootError, type BootOutcome } from "#src/outcome.ts";
+import { readCatalog, type CatalogTable } from "#src/catalog.ts";
+import { checkIdentity, type DeclaredColumn } from "#src/identity.ts";
 
 /**
  * Phase A's three write-heavy stages: install, migrate, verify.
@@ -155,6 +157,11 @@ export interface VerifyInput {
    * round's callers only resolve it for Prisma targets.
    */
   readonly ledger: VerifyLedger | null;
+  /**
+   * Physical columns the static schema names, checked by name against the
+   * catalog. Omitted skips the check; counts alone cannot see a rename.
+   */
+  readonly declaredColumns?: readonly DeclaredColumn[];
 }
 
 export const LEDGER_TABLE_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -212,6 +219,7 @@ export async function runVerify(
   files: readonly string[],
   service: string,
   input: VerifyInput,
+  catalogReader: () => Promise<readonly CatalogTable[]> = () => readCatalog(files, service),
 ): Promise<void> {
   if (input.ledger !== null && !LEDGER_TABLE_IDENTIFIER.test(input.ledger.table)) {
     throw new Error(
@@ -230,7 +238,10 @@ export async function runVerify(
       ? null
       : await psql(files, service, `SELECT count(*) FROM ${input.ledger.table}`);
 
-  const problems = checkCounts({ tableCount, enumCount, ledgerCount }, input);
+  const problems = [...checkCounts({ tableCount, enumCount, ledgerCount }, input)];
+  if (input.declaredColumns !== undefined) {
+    problems.push(...checkIdentity(input.declaredColumns, await catalogReader()));
+  }
   if (problems.length > 0) {
     throw new BootError("verify", "migrate-partial", problems.join("; "));
   }

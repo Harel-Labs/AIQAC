@@ -241,6 +241,11 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <td>Pre-registration, written before any candidate is examined (ticket E3-5 · issue #17). Three gates: <b>C2 runner (vitest or jest), C4 not bimodal (10–90% of test files touch the database client, ≥ 20 files), C5 the R5 gate</b>. Two recorded, never rejecting: C1 Postgres, C3 ≥ 200 test cases. New adapters are in scope, so Prisma-only no longer rejects; C5 for a non-Prisma candidate is <code>pending adapter</code>, never <code>pass</code>. Pool fixed in advance; the C4 counter must reject documenso before it is used.</td>
       </tr>
       <tr>
+        <td class="f"><a href="e3-third-target-criteria-review-01.html">e3-third-target-criteria-review-01.html</a></td>
+        <td class="d">2026-11-08</td>
+        <td>Screen of the 23-repository pool fixed in e3-third-target-criteria (ticket E3-5 · issue #17). <b>Five pass C2 and C4</b>: invoicerr, HealthLog, flight-finder, gymcoach, trigger.dev; twenty (4.1%) and medusa (2.2%) fail C4. The criteria do not choose between the five; <b>trigger.dev is pinned by an unregistered judgment, labelled <code>unsupported</code></b>. C5 is <code>pending selection</code> for all five, a <code>corrected</code> reading of the pre-registration, so <b>n for E3 is not yet 3</b>. The search query was narrower than the registered rule (Prisma and vitest named) and the screen cloned at depth 1 instead of using the API; both recorded.</td>
+      </tr>
+      <tr>
         <td class="f"><a href="e5-round-03-plan.html">e5-round-03-plan.html</a></td>
         <td class="d">2026-09-21</td>
         <td>E5 — the next round, planned before work. <b>No target has stood up by its own commands; everything observed now waits on that.</b> Eleven pointers in order: documenso's "lockfile drift" may be an npm version we did not honour (pinned 11.11.0, ran 10.9); formbricks' build step is declared in its CI; a lost Docker daemon is coded as a repository failing to boot; verify must check identity, not only counts; Phase B can start now, Prisma-only, decoupled like E4 — with a first lead, formbricks' catalog holding one column its schema never names. Phase C waits for the runner. No boot rate may be read off the shakedown</td>

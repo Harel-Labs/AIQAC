@@ -284,7 +284,7 @@ tickets:
     phase: P1
     type: measure
     size: M
-    status: todo
+    status: done
     deliverable: "A repos.yaml entry with role and pinned SHA, or a note that none qualifies."
     gate: "n for E3 is 3, or the report says it cannot be"
     depends_on: 

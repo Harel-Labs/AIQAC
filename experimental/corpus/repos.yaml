@@ -43,7 +43,7 @@ repos:
     sha: ace2c9b
     stack: { language: typescript, orm: prisma, db: postgres }
     role: target
-    experiments: [E1]
+    experiments: [E1, E3]
     notes: >
       The second Prisma data point, chosen to be a different domain from
       documenso — surveys, responses, quotas — because the question is whether
@@ -97,23 +97,45 @@ repos:
       2541 Python files, 2 JS/TS files, no SQL and no migrations. Confirms a
       wrong-stack repo is rejected cheaply. Low information, near-zero cost.
 
+  - name: cal.com
+    url: https://github.com/calcom/cal.com
+    sha: 54343aa685
+    stack: { language: typescript, orm: prisma, db: postgres }
+    role: target
+    experiments: [E3]
+    notes: >
+      The E3 thesis target, measured in rounds 02 to 04 (database arm, and the
+      prismock store arm). Recorded here by E3-5 because it was still listed
+      under candidates with no SHA while every E3 result cited it. C4 screen:
+      185 of 439 test files reference the database client, 42.1%.
+
+  - name: trigger.dev
+    url: https://github.com/triggerdotdev/trigger.dev
+    sha: 41ad1995b3
+    stack: { language: typescript, orm: prisma, db: postgres }
+    role: target
+    experiments: [E3]
+    notes: >
+      Third E3 target, chosen by E3-5 (e3-third-target-criteria-review-01). 102
+      tables, 66 enums, 856 migrations; a queue-driven write path (run-queue,
+      run-engine), which e3-requirements §06 asks the awkward target to have.
+      Passes C2 (vitest) and C4 (595 of 1793 test files reference the database
+      client, 33.2%); 12785 test cases. Its database tests use testcontainers,
+      so the suite writes to a real Postgres. C5 is PENDING: coverage is used
+      over vocabulary and needs a state selection, which the screen does not
+      run. Until it is measured, n for E3 is not yet 3. Four other candidates
+      also passed the gates and were not selected; the choice among them was
+      not pre-registered, and the review says so.
+
 # Not yet cloned. Candidates only — matched on reputation, and the static E1
 # pass is what qualifies them. Do not repeat these descriptions as fact.
 candidates:
-  - name: cal.com
-    slot: E3-thesis
-    why: Prisma + Postgres, booking state machine, substantial mocked vitest suite
-
   - name: twenty
     slot: awkward-case
     why: >
       NestJS + TypeORM with schema-per-workspace multi-tenancy. The declaration
       is generated at runtime, which is precisely the case the membership rule
       was not written for. That is a reason to run it.
-
-  - name: trigger.dev
-    slot: awkward-case
-    why: Prisma + Postgres, queue-driven — would exercise resource elements
 
   - name: medusa
     slot: demo

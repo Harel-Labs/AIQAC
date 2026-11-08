@@ -236,6 +236,11 @@ footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2
         <td>Review of e3-round-04-plan §06 (ticket B1 · issue #8). <b>The checks fail without the shim, but were never seen to fail first</b>: the shim, its tests and the plan landed in one squash commit with no red run recorded. Reconstructed after the fact by neutering the shim: 6 of 6 parity checks fail, 6 of 6 pass with it. <b>Four findings <code>unsupported</code></b> — the original ordering, that each check failed for its own reason, the Postgres half of parity (Docker was down), and span attribution. Two <code>stands</code>. Closes B1's evidence item as reconstructed, not met.</td>
       </tr>
       <tr>
+        <td class="f"><a href="e3-third-target-criteria.html">e3-third-target-criteria.html</a></td>
+        <td class="d">2026-11-08</td>
+        <td>Pre-registration, written before any candidate is examined (ticket E3-5 · issue #17). Three gates: <b>C2 runner (vitest or jest), C4 not bimodal (10–90% of test files touch the database client, ≥ 20 files), C5 the R5 gate</b>. Two recorded, never rejecting: C1 Postgres, C3 ≥ 200 test cases. New adapters are in scope, so Prisma-only no longer rejects; C5 for a non-Prisma candidate is <code>pending adapter</code>, never <code>pass</code>. Pool fixed in advance; the C4 counter must reject documenso before it is used.</td>
+      </tr>
+      <tr>
         <td class="f"><a href="e5-round-03-plan.html">e5-round-03-plan.html</a></td>
         <td class="d">2026-09-21</td>
         <td>E5 — the next round, planned before work. <b>No target has stood up by its own commands; everything observed now waits on that.</b> Eleven pointers in order: documenso's "lockfile drift" may be an npm version we did not honour (pinned 11.11.0, ran 10.9); formbricks' build step is declared in its CI; a lost Docker daemon is coded as a repository failing to boot; verify must check identity, not only counts; Phase B can start now, Prisma-only, decoupled like E4 — with a first lead, formbricks' catalog holding one column its schema never names. Phase C waits for the runner. No boot rate may be read off the shakedown</td>

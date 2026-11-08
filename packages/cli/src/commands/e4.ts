@@ -1,4 +1,4 @@
-import { basename, join, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import { ALPHABET_ARTIFACT, alphabetBodySchema } from "@qarth/alphabet";
 import type { Vocabulary } from "@qarth/capture";
 import {
@@ -8,7 +8,7 @@ import {
   openRun,
   QARTH_VERSION,
   readEnvelope,
-  writeArtifact,
+  writeResult,
   type Artifact,
 } from "@qarth/core";
 import { assignZone, E4_ARTIFACT, knownWritesFor, PROBE_TARGETS, type E4Body } from "@qarth/e4";
@@ -190,14 +190,21 @@ export async function e4Command(argv: readonly string[]): Promise<number> {
     provenance: { kind: "direct" },
     body,
   };
-  const dest = join(options.out, "e4.json");
-  await writeArtifact(dest, artifact, { repoRoot: options.repo });
-
   const run = await openRun(options.out, QARTH_VERSION);
+  const dest = await writeResult(
+    options.out,
+    run,
+    "e4.json",
+    artifact,
+    body.outcome === "measured",
+    {
+      repoRoot: options.repo,
+    },
+  );
   run.record({
     stage: "e4",
     schema: E4_ARTIFACT,
-    path: "e4.json",
+    path: relative(options.out, dest),
     durationMs: Date.now() - startedAt,
     outcome: body.outcome === "measured" ? "ok" : "failed",
   });

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 — Round 05 Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EAEC; --paper-2:#DFE2E5;
+  --panel:#1B1F26; --ink:#16191F; --ink-2:#5A626D; --ink-3:#878E97;
+  --rule:#C9CED4;
+  --declared:#3B4E9B; --observed:#A8621B; --flag:#C2352A; --pass:#2F6B4F; --unknown:#8A8F98;
+  --maxw:1240px; --col:672px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spectral",Georgia,serif;font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding:0 22px}}
+
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-inner{max-width:var(--maxw);margin:0 auto;padding:38px 32px 26px}
+@media(max-width:1000px){.masthead-inner{padding:30px 22px 22px}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0 0 20px}
+.masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(34px,5.4vw,62px);line-height:.98;letter-spacing:-.025em;margin:0 0 18px;max-width:17ch}
+.masthead .standfirst{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:58ch;margin:0 0 26px;font-style:italic;font-weight:300}
+.meta-row{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-2)}
+.meta-row div{padding-right:34px;border-right:1px solid var(--rule);margin-right:34px}
+.meta-row div:last-child{border-right:none;margin-right:0;padding-right:0}
+.meta-row b{display:block;color:var(--ink);font-weight:500;letter-spacing:.02em;margin-top:3px;font-size:12px}
+
+.rail{padding:44px 0 80px}
+.rail-sticky{position:sticky;top:26px}
+@media(max-width:1000px){.rail{padding:20px 0 0;border-bottom:1px solid var(--rule);margin-bottom:10px}.rail-sticky{position:static}}
+.rail h2{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px;font-weight:500}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 1px}
+.rail a{display:flex;gap:10px;text-decoration:none;color:var(--ink-2);font-family:"Archivo",sans-serif;font-size:12.5px;line-height:1.35;padding:5px 8px 5px 6px;border-left:2px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.rail a:hover{color:var(--ink);background:var(--paper-2)}
+.rail a .n{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-3);padding-top:2px;min-width:18px}
+.rail a:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+main{padding:44px 0 120px;min-width:0}
+section{margin:0 0 70px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:26px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--flag);font-weight:700;letter-spacing:.04em}
+.sec-head h2{font-family:"Archivo",sans-serif;font-weight:600;font-size:clamp(23px,3.1vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0}
+h3{font-family:"Archivo",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;margin:34px 0 10px}
+h4{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 8px}
+p{margin:0 0 16px;max-width:var(--col)}
+ul,ol.body-list{max-width:var(--col);padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.845em;background:var(--paper-2);padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+.lede{font-size:19.5px;line-height:1.55;color:var(--ink);max-width:60ch;font-weight:300}
+
+.finding{border:1px solid var(--rule);border-left-width:3px;background:var(--paper-2);margin:22px 0;max-width:var(--col)}
+.finding-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--rule)}
+.finding-hd .v{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:2px;color:#fff}
+.finding-hd .where{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.06em}
+.finding-hd .ttl{font-family:"Archivo",sans-serif;font-size:15px;font-weight:600;letter-spacing:-.01em;flex-basis:100%}
+.finding-bd{padding:14px 18px}
+.finding-bd p{font-size:15.5px;line-height:1.56;margin-bottom:11px}
+.finding-bd p:last-child{margin-bottom:0}
+.finding.new{border-left-color:var(--declared)} .finding.new .v{background:var(--declared)}
+.finding.defect{border-left-color:#8E2C24} .finding.defect .v{background:#8E2C24}
+.finding.corrected{border-left-color:var(--observed)} .finding.corrected .v{background:var(--observed)}
+.finding.unsupported{border-left-color:var(--unknown)} .finding.unsupported .v{background:var(--unknown)}
+
+.claim{border-left:3px solid var(--flag);padding:4px 0 4px 20px;margin:26px 0;max-width:var(--col);font-family:"Archivo",sans-serif;font-size:19px;line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.claim small{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;font-weight:400}
+
+.tension{border:1px solid var(--rule);border-top:3px solid var(--observed);background:var(--paper-2);padding:18px 20px;margin:26px 0;max-width:var(--col)}
+.tension .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--observed);font-weight:700;display:block;margin-bottom:8px}
+.tension p{font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.tension p:last-child{margin-bottom:0}
+
+pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.65;background:var(--panel);color:#B4BCC6;padding:16px 18px;overflow-x:auto;margin:20px 0;border-radius:2px;max-width:var(--col)}
+pre .k{color:#8B9AD6} pre .s{color:#C99456} pre .c{color:#5F6874;font-style:italic}
+pre .f{color:#E8837A} pre .g{color:#8FCBA9}
+
+table.grid{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.grid th{text-align:left;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:500;padding:0 14px 9px 0;border-bottom:1.5px solid var(--ink)}
+table.grid td{padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.5}
+table.grid td:first-child{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+table.grid td.num{font-family:"JetBrains Mono",monospace;text-align:right;color:var(--ink);white-space:nowrap}
+table.grid td b{color:var(--ink);font-weight:600}
+table.grid tr.hi td{background:var(--paper-2)}
+.vd{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.vd.r{color:var(--pass)} .vd.u{color:var(--observed)} .vd.e{color:var(--flag)} .vd.o{color:var(--unknown)} .vd.n{color:var(--declared)}
+
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 0;max-width:var(--col)}
+footer p{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="eyebrow">Plan · E3 round 05 · pre-registration · written before any run</p>
+    <h1>The stub arm: break the call where the test's database is a stand-in</h1>
+    <p class="standfirst">Round 04 put the mutation inside an in-memory store and left a third kind of test alone: the ones whose database is a stub, <code>default: {}</code> or <code>vi.fn()</code>. A stub moves no state, so there is no transition to break. What a stub test can still do is notice that the code called the database with the wrong arguments. This plan pre-registers a third arm that breaks the argument at the call, says which of the 352 elements it could possibly reach and which it cannot, and lists the checks that must be seen failing before any code exists.</p>
+    <div class="meta-row">
+      <div>Status<b>proposal — for review, before code (ticket E3-6 · issue #18)</b></div>
+      <div>Target<b>cal.com unit suite, files that mock <code>@calcom/prisma</code> with a stub</b></div>
+      <div>Denominator<b>the 352 elements observed by neither arm (of 470 carrying a mutation); a stub arm's rates are over its own applied mutations, never pooled with the other arms; excludes every element no stub file can run</b></div>
+      <div>Checkout<b>cal.com <code>54343aa</code></b></div>
+      <div>Date<b>2026-11-08</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-sticky">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="n">00</span><span>Why</span></a></li>
+        <li><a href="#s1"><span class="n">01</span><span>The stub files, measured</span></a></li>
+        <li><a href="#s2"><span class="n">02</span><span>What a kill can mean here</span></a></li>
+        <li><a href="#s3"><span class="n">03</span><span>The mechanism</span></a></li>
+        <li><a href="#s4"><span class="n">04</span><span>Which of the 352 it can reach</span></a></li>
+        <li><a href="#s5"><span class="n">05</span><span>Limits, stated first</span></a></li>
+        <li><a href="#s6"><span class="n">06</span><span>Checks that must fail first</span></a></li>
+        <li><a href="#s7"><span class="n">07</span><span>How it is reported</span></a></li>
+        <li><a href="#s8"><span class="n">08</span><span>Order</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>Why</h2></div>
+      <p class="lede">The 352 are "neither observed", and that is all the repository may say. Two of the four rows of <a href="e3-round-04-plan.html#s1">e3-round-04-plan §01</a> are still unmeasured: stubs, and plain in-process variables. This plan takes the first. It does not take the second, which has no declaration source outside the code (ticket E3-7).</p>
+      <p>The quote rule of <a href="e3-r5-coverage-threshold.html#s6">E3-3</a> is unchanged by this plan. A third arm can move elements out of "neither observed". It cannot make the phrase "never exercised" printable: that stays banned until plain variables are measured too.</p>
+    </section>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>The stub files, measured</h2></div>
+      <p class="lede">Round 04 sized this population as "57 files that mock <code>@calcom/prisma</code>, <code>default: {}</code> in 16". Re-measured at the pinned checkout, the numbers differ, and the difference is recorded rather than reconciled.</p>
+      <table class="grid">
+        <tr><th>Measured at cal.com <code>54343aa</code></th><th>Count</th></tr>
+        <tr><td>Test files with <code>vi.mock("@calcom/prisma", …)</code> (<code>*.test.ts</code>, <code>*.test.tsx</code>, <code>*.spec.ts</code>)</td><td>61</td></tr>
+        <tr><td>…of which contain <code>default: {}</code></td><td>18</td></tr>
+        <tr><td>…of which mention <code>vi.fn</code></td><td>57</td></tr>
+        <tr><td>Test files that mention prismock anywhere (the store arm's population, by this method)</td><td>17</td></tr>
+      </table>
+      <p>These are text counts from <code>grep -rlE</code>, so they bound the population and do not define it. They disagree with round 04's 57 and 16 and with its "about 22", and the round 04 method was not recorded, so this plan cannot say which is right. It uses its own counts and states that it does. The population that actually runs is decided in §03 by a rule, not by either count.</p>
+      <p>Three shapes appear in the mock bodies, and they behave differently:</p>
+      <table class="grid">
+        <tr><th>Shape</th><th>Example</th><th>What a write call does</th></tr>
+        <tr><td>Empty</td><td><code>default: {}, prisma: {}</code></td><td>there is no delegate; a call to <code>prisma.booking.update</code> throws before reaching anything</td></tr>
+        <tr class="hi"><td>Per-method stub</td><td><code>user: { update: vi.fn() }</code></td><td>the call returns a canned value; the arguments are available to assertions</td></tr>
+        <tr><td>Aliased mock object</td><td><code>default: prismaMock</code></td><td>depends on what <code>prismaMock</code> is: may be a stub or the prismock store, and the text census cannot tell</td></tr>
+      </table>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>What a kill can mean here</h2></div>
+      <p class="lede">In the store arm a kill meant a test noticed state that moved wrongly. In the stub arm no state moves. A kill can only mean a test failed after an argument changed, and there are two very different reasons it might.</p>
+      <table class="grid">
+        <tr><th>Kill class</th><th>What happened</th><th>What it shows</th></tr>
+        <tr class="hi"><td><b>argument pinned</b></td><td>the failing assertion is a call matcher (<code>toHaveBeenCalledWith</code> and kin) on the mutated stub method</td><td>a test pins that argument</td></tr>
+        <tr><td><b>incidental</b></td><td>any other failure: a destructure of the stub's canned return, a thrown <code>TypeError</code>, an unrelated assertion</td><td>the mutation broke the test, but nothing in it checks the transition</td></tr>
+      </table>
+      <p>The rule is fixed here: a kill is <i>argument pinned</i> only if the first failure in the test is a call matcher naming the mutated stub method, and <i>incidental</i> otherwise. Both are reported, side by side, and neither is merged into "killed".</p>
+      <div class="finding unsupported">
+        <div class="finding-hd"><span class="v">unsupported</span><span class="where">this plan</span><span class="ttl">An <i>argument pinned</i> kill shows the transition is tested</span></div>
+        <div class="finding-bd">
+          <p>It may be true. The evidence does not establish it. A test author often writes the expected argument by reading what the code passes, so the assertion and the code agree because one was copied from the other. That is the tautology test failing: the assertion has no information source the code lacks. An <i>argument pinned</i> kill is therefore a weaker claim than a store-arm kill, and the page says "a test pins this argument", never "the suite checks this transition". This is the item most in need of a reviewer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>The mechanism</h2></div>
+      <p class="lede">What to break comes from the schema, as in rounds 03 and 04: the same elements, the same operators. Only the location differs. The mutation is applied to the target's source as it is loaded, in a transform inside our generated vitest config, so no file of the target is edited and R8 holds.</p>
+      <p><b>Where.</b> A transform plugin, beside the round 04 shim and importing nothing from this repository, rewrites the argument object of a write call, <code>prisma.&lt;delegate&gt;.&lt;create|createMany|update|updateMany|upsert&gt;(…)</code>, in non-test source. The delegate is derived from the table of the element, so the schema decides which call is eligible. The code is used only to find the call, never to decide what is wrong with it.</p>
+      <p><b>Which tests run per mutation.</b> Only test files whose stub defines the mutated delegate and method, and that load a source file containing an eligible call. This rule is fixed here so it cannot be tuned after the results. Consequence, stated now: files with an <code>Empty</code> stub are never run, because a call into them throws already, which is not a transition. They are listed with that reason and are not counted as unreached.</p>
+      <p><b>Observing.</b> The transform reports each eligible call and each effective fire to the runner, in process, in the round 03 per-pass record shape, exactly as the shim does.</p>
+      <table class="grid">
+        <tr><th>Operator</th><th>At the call</th><th>Fires effectively when</th></tr>
+        <tr><td>freeze / stale</td><td>the column is removed from <code>data</code></td><td>the column was present in the literal</td></tr>
+        <tr><td>divert</td><td>the value is rotated to the next declared value</td><td>the column was present with a declared value</td></tr>
+        <tr><td>orphan</td><td>the foreign-key scalar is set to null</td><td>the key was present and non-null</td></tr>
+        <tr><td>drop</td><td>the call is skipped and returns what the stub returns for no call</td><td>the call executes in a test that reaches it</td></tr>
+      </table>
+      <p>Round 04's "fires only when it changes something" rule holds, with one difference that is a limit and not a choice: a stub has no stored row, so <code>freeze</code> cannot be read-first. Its fire condition is presence in the argument, which is weaker, and §05 says so.</p>
+    </section>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Which of the 352 it can reach</h2></div>
+      <p class="lede">Reproduced first: the union script over the round 03 and round 04 run directories gives 470 elements and 352 observed by neither, matching <a href="e3-review-04.html">e3-review-04</a>. The 352 are 232 column elements and 120 relational elements, on 83 tables.</p>
+      <p>Each of the 83 tables is placed in one of three classes by a static text census of the cal.com checkout. The census is an upper bound on reach, not a measurement of it, and it is the only reach statement made before a run.</p>
+      <table class="grid">
+        <tr><th>Class</th><th>Test</th><th>Tables</th><th>Elements</th></tr>
+        <tr class="hi"><td><b>Candidate</b></td><td>a stub-mocking test file names this table's delegate, and non-test source writes it</td><td>18</td><td>102</td></tr>
+        <tr><td><b>Unlikely</b></td><td>non-test source writes the delegate, but no stub-mocking test file names it</td><td>62</td><td>239</td></tr>
+        <tr><td><b>Cannot</b></td><td>no write call to the delegate exists in non-test source (database views and a storage table: <code>BookingTimeStatus</code>, <code>BookingTimeStatusDenormalized</code>, <code>avatars</code>)</td><td>3</td><td>11</td></tr>
+        <tr><td></td><td></td><td>83</td><td>352</td></tr>
+      </table>
+      <p><b>Cannot reach: 11 elements.</b> There is no call to mutate, so no stub test could observe them. They stay "neither observed" after this arm whatever it finds, and the page lists them with that reason.</p>
+      <p><b>Candidate: 102 elements.</b> A stub file names the delegate. Whether a mutation fires is decided by the run, not by the census. A stub file naming a delegate does not mean a test executes the call.</p>
+      <p><b>Unlikely: 239 elements.</b> They are in the run's mutation set, because the census cannot rule out a test that reaches the call through code the stub file never names. The census says only that no evidence exists in the test files. Expected outcome, stated in advance: most of these stay unreached.</p>
+      <p>The delegate for a table is its name with the first letter lowered, with <code>users</code> mapped to <code>user</code>. Any other renamed model (a <code>@@map</code>) would land in <i>Cannot</i> wrongly. The run's first act is to check the three <i>Cannot</i> tables against <code>schema.prisma</code>, and the count above is withdrawn if any is wrong.</p>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Limits, stated before they are hit</h2></div>
+      <p><b>Non-literal arguments.</b> A call written <code>update({ where, data })</code> with <code>data</code> built elsewhere is not a literal the transform can rewrite. Those calls are counted, per delegate, as <i>not mutable</i> and listed. They are never silently treated as unreached.</p>
+      <p><b>Wrappers.</b> cal.com wraps much of its data access in repository classes. A call inside a repository that the test mocks at the repository level (<code>vi.mock("…Repository")</code>) is never reached by this arm, and that is a different stub, one level above the database. This plan does not attack it and says so.</p>
+      <p><b>No state.</b> Nothing is stored, so <code>freeze</code> fires on presence and not on a changed value. An effective fire here is weaker than one in round 03 or 04, and a stub-arm escape rate is not comparable to either.</p>
+      <p><b>Aliased mocks.</b> Where <code>default: prismaMock</code> resolves to the prismock store, the file belongs to the store arm and is excluded here. The run decides per file by what the alias resolves to, not by the text.</p>
+      <p><b>The oracle is the test's own assertion.</b> §02. No source of truth outside the code exists for what a call's argument should be, beyond the schema's declared set of values, which already chose the mutation.</p>
+    </section>
+
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Checks that must fail first</h2></div>
+      <p class="lede">Round 04's checks fail without its shim, but nobody recorded them failing first (<a href="e3-round-04-plan-review-01.html">e3-round-04-plan-review-01</a>, B1). Here the red run is a step with a gate, and its output is recorded in a review artifact before the transform is written.</p>
+      <table class="grid">
+        <tr><th>Check</th><th>Before the transform</th><th>Must give</th></tr>
+        <tr><td>A fixture test, <code>user.update: vi.fn()</code> with a <code>toHaveBeenCalledWith</code> on the column, mutated by <code>freeze</code></td><td>no fire, test passes</td><td>one fire, test fails, kill class <i>argument pinned</i></td></tr>
+        <tr><td>The same fixture with no call assertion</td><td>no fire, test passes</td><td>one fire, test passes: <i>escaped</i></td></tr>
+        <tr><td>A source call the fixture's test never executes</td><td>—</td><td>no fire: <i>unreached</i>, with its reason</td></tr>
+        <tr><td>A fixture whose stub is <code>{}</code></td><td>—</td><td>file is excluded with the <i>Empty</i> reason and appears in no verdict count</td></tr>
+        <tr><td>A call whose <code>data</code> is a variable</td><td>—</td><td>counted as <i>not mutable</i>, not as unreached</td></tr>
+        <tr><td>A fixture where the mutation fires and the test fails on a destructure of the stub's return</td><td>—</td><td>kill class <i>incidental</i>, not <i>argument pinned</i></td></tr>
+        <tr><td>An operator on a column the call does not carry</td><td>—</td><td>no fire</td></tr>
+        <tr><td><b>Cross-check against the store arm.</b> One prismock-backed file run through this transform and through the round 04 shim, for each operator</td><td>—</td><td>the same fire count per mutation. The two are independent implementations, so agreement is evidence neither has alone</td></tr>
+      </table>
+      <p>Each check must be seen failing for its own reason, not merely failing. For each, the red output states which assertion failed and what it compared. Checks 1 and 6 are the ones the whole arm rests on, and they are written first.</p>
+    </section>
+
+    <section id="s7">
+      <div class="sec-head"><span class="sec-num">07</span><h2>How it is reported</h2></div>
+      <p class="lede">Third arm, side by side with the other two, never merged. The union extends to three arms: per element, observed by the database arm, the store arm, the stub arm, or none.</p>
+      <p>Sentence for what remains: "observed by none of the three arms". The element count is the new "neither", and the E3-3 quote rule applies to it unchanged. No quality number is computed, and no escape rate is quoted while the unreached share is over the §08 bound.</p>
+      <p>A prediction, stated in advance so it can fail: the stub arm reaches few of the 352. <b>If fewer than 10 of them fire, the page says the 352 mostly stand as observed by none of the three arms</b>, and that this arm's value was ruling out the stub explanation. The figure 10 is a proposal for the reviewer to move before the run, not after.</p>
+    </section>
+
+    <section id="s8">
+      <div class="sec-head"><span class="sec-num">08</span><h2>Order</h2></div>
+      <table class="grid">
+        <tr><th>#</th><th>Step</th><th>Gate</th></tr>
+        <tr><td>1</td><td>This plan reviewed, committed and pushed</td><td>your yes</td></tr>
+        <tr><td>2</td><td>The checks of §06 written and seen to fail, output recorded in a review artifact</td><td>red recorded before step 3 begins</td></tr>
+        <tr><td>3</td><td>The transform in the generated config, in-process fire records</td><td>§06 green; verify green</td></tr>
+        <tr><td>4</td><td>Check the three <i>Cannot</i> tables against <code>schema.prisma</code></td><td>§04's counts stand or are withdrawn</td></tr>
+        <tr><td>5</td><td>Three clean passes over the files §03 selects; candidate list from the eligible calls</td><td>—</td></tr>
+        <tr><td>6</td><td>Every candidate mutation, one pass each</td><td>resumable, guarded, as round 03</td></tr>
+        <tr><td>7</td><td>The review: the stub arm, the three-arm union, the two kill classes</td><td>—</td></tr>
+      </table>
+    </section>
+
+    <footer>
+      <p>E3 round 05 plan · 2026-11-08 · written before the run it governs<br>
+      Follows <a href="e3-review-04.html">e3-review-04</a>, <a href="e3-round-04-plan.html">e3-round-04-plan</a> and <a href="e3-r5-coverage-threshold.html">e3-r5-coverage-threshold</a>, unedited. <a href="index.html">Index</a></p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

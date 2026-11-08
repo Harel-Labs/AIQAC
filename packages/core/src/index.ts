@@ -62,3 +62,5 @@ export {
   type ManifestEntry,
   type RunContext,
 } from "#src/run.ts";
+
+export { writeResult } from "#src/result.ts";

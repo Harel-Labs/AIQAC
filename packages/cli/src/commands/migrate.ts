@@ -1,4 +1,4 @@
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import {
   corpusViolation,
   gitStamp,
@@ -6,6 +6,7 @@ import {
   openRun,
   QARTH_VERSION,
   writeArtifact,
+  writeResult,
   type Artifact,
 } from "@qarth/core";
 import {
@@ -177,13 +178,19 @@ export async function migrateCommand(argv: readonly string[]): Promise<number> {
     provenance: { kind: "direct" },
     body: migrateBody,
   };
-  const dest = join(options.out, "migrate.json");
-  await writeArtifact(dest, migrateArtifact, { repoRoot: options.repo });
+  const dest = await writeResult(
+    options.out,
+    run,
+    "migrate.json",
+    migrateArtifact,
+    sandbox.body.outcome === "ready",
+    { repoRoot: options.repo },
+  );
 
   run.record({
     stage: "migrate",
     schema: MIGRATE_ARTIFACT,
-    path: "migrate.json",
+    path: relative(options.out, dest),
     durationMs: Date.now() - startedAt,
     outcome: sandbox.body.outcome === "ready" ? "ok" : "failed",
   });

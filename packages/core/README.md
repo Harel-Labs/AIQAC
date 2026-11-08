@@ -13,6 +13,7 @@ nothing internal — every other package depends on this one.
 | `inputs.ts`     | `InputRecorder`: what a stage read or stat-ed, and the content hash        |
 | `provenance.ts` | Provenance union, and which kinds are byte-identity-eligible               |
 | `run.ts`        | `openRun()` — the sole minter of run ids, and the only clock               |
+| `result.ts`     | `writeResult()` — measured run-tier results at top level, failures beside  |
 | `git.ts`        | Commit sha and dirty flag, recorded beside `inputs`, never in it           |
 
 ## What it must not do

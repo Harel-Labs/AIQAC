@@ -1,6 +1,7 @@
 import { psqlText, runInWorkspace } from "#src/docker.ts";
 import { redactPaths, stderrOf } from "#src/diagnostics.ts";
 import { BootError, type BootOutcome } from "#src/outcome.ts";
+import { parseNpmVersion } from "#src/toolchain.ts";
 
 /**
  * Phase A's three write-heavy stages: install, migrate, verify.
@@ -108,6 +109,27 @@ async function runContainerized(options: RunStageOptions): Promise<void> {
     options.networkContainer,
     options.timeoutMs,
   );
+}
+
+/**
+ * Ask the container which npm a target command will get. Same image, same
+ * workspace, same shell prefix as the install itself, so the answer describes
+ * the install and not a neighbouring environment. A failed probe is null, not
+ * an error: it must never be the reason an install is not attempted.
+ */
+export async function probeNpmVersion(options: RunStageOptions): Promise<string | null> {
+  try {
+    const out = await runInWorkspace(
+      options.workspace,
+      options.image,
+      options.command,
+      options.networkContainer,
+      options.timeoutMs,
+    );
+    return parseNpmVersion(out);
+  } catch {
+    return null;
+  }
 }
 
 export async function runInstall(options: RunStageOptions): Promise<void> {

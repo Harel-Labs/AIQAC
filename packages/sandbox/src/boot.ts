@@ -12,6 +12,7 @@ import { synthesiseEnv } from "#src/env.ts";
 import { checkCorpusGuard } from "#src/guard.ts";
 import {
   DEFAULT_NODE_IMAGE,
+  probeNpmVersion,
   runInstall,
   runMigrate,
   runVerify,
@@ -53,6 +54,8 @@ export interface BootedSandbox {
   readonly files: readonly string[];
   /** The disposable copy. Null unless ready. */
   readonly workspace: string | null;
+  /** The npm the install ran under; null when no install ran or the probe failed. */
+  readonly npmVersion: string | null;
   down(): Promise<void>;
 }
 
@@ -115,6 +118,7 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
   }
   let outcome: BootOutcome;
   let ready: ReadyPayload | null = null;
+  let npmVersion: string | null = null;
 
   try {
     workspace = await stage("workspace", () => createWorkspace(options.repo));
@@ -177,6 +181,7 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
       const image = options.nodeImage ?? DEFAULT_NODE_IMAGE;
       const runOptions = { workspace: ws.path, image, networkContainer: dbContainer, timeoutMs };
 
+      npmVersion = await probeNpmVersion({ ...runOptions, command: "npm --version" });
       await stage("install", () => runInstall({ ...runOptions, command: installCommand }));
 
       if (migrateCommand !== null) {
@@ -233,6 +238,7 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
       connection: { host: "127.0.0.1", port: health.port },
       files: [...resolution.files, overlayPath],
       workspace: ws.path,
+      npmVersion,
       down: teardown,
     };
   }
@@ -252,6 +258,7 @@ export async function boot(options: BootOptions): Promise<BootedSandbox> {
     connection: null,
     files: [],
     workspace: null,
+    npmVersion,
     down: async (): Promise<void> => undefined,
   };
 }

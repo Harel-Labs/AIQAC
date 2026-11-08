@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { stderrOf } from "#src/diagnostics.ts";
 import { BootError } from "#src/outcome.ts";
+import { withCorepack } from "#src/toolchain.ts";
 
 const run = promisify(execFile);
 
@@ -27,20 +28,6 @@ export async function containerIdFor(files: readonly string[], service: string):
     throw new Error(`no running container for service ${service}`);
   }
   return id;
-}
-
-/**
- * A plain `node:X-bookworm` image ships `npm` only — `pnpm`/`yarn` are not
- * there, and formbricks' own `pnpm install --frozen-lockfile` fails with
- * `sh: pnpm: not found` before it ever touches the corpus, on the first real
- * run of this stage. `corepack enable` is the standard fix: it shims
- * `pnpm`/`yarn` to install and run whatever version the target's own
- * `packageManager` field names. `; true` so an image with no corepack at all
- * (pre-16.9, or a from-scratch image) degrades to "command not found" from
- * the real install line instead of dying silently on this one.
- */
-function withCorepack(command: string): string {
-  return `corepack enable >/dev/null 2>&1; ${command}`;
 }
 
 /**
